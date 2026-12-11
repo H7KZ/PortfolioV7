@@ -10,7 +10,7 @@ Run **Rollback**:
 
 | Input         | Value                                                                         |
 | ------------- | ----------------------------------------------------------------------------- |
-| `environment` | `production` (default), `development` or `monitoring`                         |
+| `environment` | `production` (default) or `monitoring`                                        |
 | `ref`         | a revision whose pinned toolkit runs it; blank = workflow ref                 |
 | `operation`   | `rollback`                                                                    |
 | `release_id`  | `previous` (default), `current`, or a release version such as `2026.10.25-31` |
@@ -42,7 +42,7 @@ deployment/toolkit reconcile production
 deployment/toolkit doctor
 ```
 
-Replace `production` with `development`, `monitoring` or `ingress`; the Rollback workflow does not list `ingress` (a standalone-only target); use Deploy Ingress `rollback` for `previous`, or these commands for a specific `--release-id`. The toolkit takes its locks itself; never wrap these commands in another lock.
+Replace `production` with `monitoring` or `ingress`; the Rollback workflow does not list `ingress` (a standalone-only target); use Deploy Ingress `rollback` for `previous`, or these commands for a specific `--release-id`. The toolkit takes its locks itself; never wrap these commands in another lock.
 
 ## Restore a CMS migration dump
 
@@ -64,7 +64,7 @@ These dumps protect against a bad migration on the same host, not against host l
 ```bash
 systemctl status toolkit-portfolio-reconcile.service           # VPS as root
 journalctl -u toolkit-portfolio-reconcile.service -n 100 --no-pager
-deployment/toolkit reconcile production development monitoring  # VPS as deploy user, from the checkout
+deployment/toolkit reconcile production monitoring  # VPS as deploy user, from the checkout
 ```
 
 A missing `current` pointer is skipped; a corrupt or legacy pointer fails visibly and needs a fresh `deploy` or `stage` + `activate`. On a standalone server the same service also runs the Cloudflare firewall first when `RECONCILE_BEFORE` is enabled.
@@ -81,5 +81,5 @@ Database or media loss, a wrong delete, or a rebuilt server: [Backups: restore](
 
 ## Drills
 
-- **Rollback drill** (quarterly, and after toolkit changes): on development, Rollback with `release_id` `previous`, then `operation` `activate` back to the newer release; both green.
+- **Rollback drill** (quarterly, and after toolkit changes): on monitoring, Rollback with `release_id` `previous`, then `operation` `activate` back to the newer release; both green.
 - **Reboot drill** (after host changes): reboot the host; every container of `current` comes back and `doctor` is clean.

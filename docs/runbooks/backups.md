@@ -17,8 +17,6 @@ Every run captures both components (every 4 h at :45 UTC, `00/4:45`) into `daily
 
 Not backed up: Traefik certificates (re-issued by ACME on a standalone server), container images (in GHCR), and the pre-migration dumps in `~/portfolio/dumps` (a separate, unpruned safety net for bad migrations).
 
-Development has its own CMS and database ([Development CMS](development-cms.md)), not backed up: refresh it from a production copy. Schema changes are tried there before production, which is still guarded by the pre-migration dump.
-
 ## Owner setup (once for all repositories)
 
 1. **Laptop:** the host's bucket and keys (Infrastructure's `deployment/backup/provision-b2.sh setup`), an age key pair (private key off the VPS) and a Healthchecks project, then the Toolkit's `python3 scripts/setup-secrets.py --apply`: it sets this repository's backup and alert secrets ([Secrets and config](secrets-and-config.md)) and creates the checks `portfolio-backup`, `portfolio-backup-freshness` and `portfolio-backup-drill`. Steps: [Toolkit backups guide](https://github.com/H7KZ/Toolkit/tree/main/docs/backups.md#set-up-owner-once-for-all-repositories).

@@ -28,7 +28,7 @@ def main():
     if len(sys.argv) != 3:
         fail("usage: prepare-release.py <environment> <output-directory>")
     environment = sys.argv[1]
-    projects = {"production": "portfolio", "development": "portfolio-dev", "monitoring": "portfolio-monitoring", "ingress": "global"}
+    projects = {"production": "portfolio", "monitoring": "portfolio-monitoring", "ingress": "global"}
     # Toolkit 0.11 accepts only fixed lock environments; the ingress target uses `infrastructure`.
     toolkit_environments = {"ingress": "infrastructure"}
     if environment not in projects:
@@ -65,13 +65,11 @@ def main():
     else:
         for name in ("PROJECT", "DOMAIN", "CMS_DOMAIN", "POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD", "PAYLOAD_SECRET", "PREVIEW_SECRET", "REVALIDATE_SECRET", "CMS_READ_API_KEY", "CMS_CONTACT_API_KEY"):
             config[name] = value(name)
-        expected_project = "prod" if environment == "production" else "dev"
-        if config["PROJECT"] != expected_project:
-            fail(f"PROJECT must be {expected_project}")
-        if environment == "production":
-            for name in ("UMAMI_WEBSITE_ID", "DISCORD_WEBHOOK_URL"):
-                config[name] = value(name, required=False)
-            health_urls = [f"https://{config['DOMAIN']}/", f"https://{config['DOMAIN']}/robots.txt"]
+        if config["PROJECT"] != "prod":
+            fail("PROJECT must be prod")
+        for name in ("UMAMI_WEBSITE_ID", "DISCORD_WEBHOOK_URL"):
+            config[name] = value(name, required=False)
+        health_urls = [f"https://{config['DOMAIN']}/", f"https://{config['DOMAIN']}/robots.txt"]
         prefix = value("GITHUB_REPOSITORY").lower()
         if prefix != "h7kz/portfoliov7":
             fail("Unexpected image repository")

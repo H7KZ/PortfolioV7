@@ -4,12 +4,11 @@ Use this to ship code or configuration: what each workflow does, its inputs, and
 
 ## Targets
 
-| Target        | Workflow          | What it runs                                      | Compose project        | Files                     |
-| ------------- | ----------------- | ------------------------------------------------- | ---------------------- | ------------------------- |
-| `production`  | Deploy            | web, CMS, Postgres                                | `portfolio`            | `deployment/production/`  |
-| `development` | Deploy            | web, own CMS and Postgres, noindex                | `portfolio-dev`        | `deployment/development/` |
-| `monitoring`  | Deploy Monitoring | self-hosted Umami and its Postgres                | `portfolio-monitoring` | `deployment/monitoring/`  |
-| `ingress`     | Deploy Ingress    | Traefik, socket-proxy, CrowdSec (standalone only) | `global`               | `deployment/ingress/`     |
+| Target       | Workflow          | What it runs                                      | Compose project        | Files                    |
+| ------------ | ----------------- | ------------------------------------------------- | ---------------------- | ------------------------ |
+| `production` | Deploy            | web, CMS, Postgres                                | `portfolio`            | `deployment/production/` |
+| `monitoring` | Deploy Monitoring | self-hosted Umami and its Postgres                | `portfolio-monitoring` | `deployment/monitoring/` |
+| `ingress`    | Deploy Ingress    | Traefik, socket-proxy, CrowdSec (standalone only) | `global`               | `deployment/ingress/`    |
 
 Images go to `ghcr.io/h7kz/portfoliov7/{web,cms}`. Analytics (Umami) is this repository's own `monitoring` target; the site's `/stats` route is served by it. The `ingress` target exists for a dedicated server; on a host that runs Infrastructure's Traefik it is never deployed ([Split to own server](split-to-own-server.md)).
 
@@ -18,7 +17,7 @@ Images go to `ghcr.io/h7kz/portfoliov7/{web,cms}`. Analytics (Umami) is this rep
 | Workflow          | File                                        | Trigger                                        | Purpose                                                                                             |
 | ----------------- | ------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | Verify Code       | `verify.yml`                                | pull request, manual, called                   | toolkit pin, type-check, lint, format check                                                         |
-| Deploy            | `deploy.yml`                                | push to `develop`, manual                      | verify, build or reuse images, Host Sync, deploy development or production                          |
+| Deploy            | `deploy.yml`                                | manual                                         | verify, build or reuse images, Host Sync, deploy production (runs from `main` only)                 |
 | Host Sync         | `host-sync.yml`                             | push to `main` (toolkit files), manual, called | install the pinned toolkit, units and `/etc/toolkit/portfolio.env` on the VPS ([below](#host-sync)) |
 | Deploy Monitoring | `deploy-monitoring.yml`                     | manual                                         | Host Sync, then deploy or stage the Umami stack (`monitoring` target; runs from `main` only)        |
 | Deploy Ingress    | `deploy-ingress.yml`                        | manual                                         | deploy, stage or roll back this repository's own Traefik (standalone servers only)                  |
@@ -27,7 +26,7 @@ Images go to `ghcr.io/h7kz/portfoliov7/{web,cms}`. Analytics (Umami) is this rep
 | Cleanup Registry  | `registry-cleanup.yml`                      | weekly, manual (preview)                       | prune old GHCR image versions; digests retained on the VPS are protected                            |
 | reusable          | `_resolve.yml`, `_build.yml`, `_deploy.yml` | called                                         | resolve a ref to one SHA, build one image, apply one release                                        |
 
-A push to `develop` runs Deploy for development. Everything else is manual. Deploy, Host Sync and Rollback post to `ALERT_DISCORD_WEBHOOK_URL` when they fail. The GitHub branch selector picks the workflow implementation; `ref` picks the source independently, so any branch, tag or SHA can be deployed to any target.
+Deploys are manual; there is no development environment. Deploy, Host Sync and Rollback post to `ALERT_DISCORD_WEBHOOK_URL` when they fail. The GitHub branch selector picks the workflow implementation; `ref` picks the source independently, but every target requires the workflow to run from `main` and a source commit on `main`.
 
 ## Inputs
 
@@ -35,20 +34,20 @@ Same names, order and defaults as the other repositories (see the [repository st
 
 **Deploy**
 
-| Input         | Values (default first)              | Meaning                                                                                                                                                                    |
-| ------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `environment` | `development`, `production`         | target; production includes the CMS                                                                                                                                        |
-| `ref`         | blank = workflow ref                | branch, tag or full SHA to build and release                                                                                                                               |
-| `operation`   | `deploy`, `stage`                   | activate now, or prepare a complete snapshot for later activation                                                                                                          |
-| `mode`        | `reuse`, `build`, `existing`        | reuse images and build missing ones; always build; require existing images (`promote` and `run_id` are not offered: no qualified-development promotion in this repository) |
-| `image_tag`   | blank = `<environment>-<sourceSHA>` | existing tag for `reuse`/`existing`; does not rename new builds                                                                                                            |
-| `digests`     | blank                               | `existing` only: JSON `{"web":"sha256:...","cms":"sha256:..."}` (development needs `web` only); exclusive with `image_tag`                                                 |
-| `verify`      | `true`                              | run Verify Code on the selected source first                                                                                                                               |
-| `no_cache`    | `false`                             | build without the Docker layer cache                                                                                                                                       |
+| Input         | Values (default first)              | Meaning                                                                                                                                                                            |
+| ------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `environment` | `production`                        | target; production includes the CMS                                                                                                                                                |
+| `ref`         | blank = workflow ref                | branch, tag or full SHA to build and release                                                                                                                                       |
+| `operation`   | `deploy`, `stage`                   | activate now, or prepare a complete snapshot for later activation                                                                                                                  |
+| `mode`        | `reuse`, `build`, `existing`        | reuse images and build missing ones; always build; require existing images (`promote` and `run_id` are not offered: no development environment to promote from in this repository) |
+| `image_tag`   | blank = `<environment>-<sourceSHA>` | existing tag for `reuse`/`existing`; does not rename new builds                                                                                                                    |
+| `digests`     | blank                               | `existing` only: JSON `{"web":"sha256:...","cms":"sha256:..."}`; exclusive with `image_tag`                                                                                        |
+| `verify`      | `true`                              | run Verify Code on the selected source first                                                                                                                                       |
+| `no_cache`    | `false`                             | build without the Docker layer cache                                                                                                                                               |
 
 **Host Sync**: `ref`. **Deploy Monitoring**: `ref`, `operation` (`deploy`, `stage`). **Deploy Ingress**: `ref`, `operation` (`deploy`, `stage`, `rollback`; rollback restores the `previous` ingress release).
 
-**Rollback**: `environment` (`production`, `development`, `monitoring`; default `production`; ingress is rolled back with Deploy Ingress), `ref`, `operation` (`rollback`, `activate`, `reconcile`; default `rollback`), `release_id` (default `previous`; `current`, or a release version such as `2026.10.25-31`).
+**Rollback**: `environment` (`production`, `monitoring`; default `production`; ingress is rolled back with Deploy Ingress), `ref`, `operation` (`rollback`, `activate`, `reconcile`; default `rollback`), `release_id` (default `previous`; `current`, or a release version such as `2026.10.25-31`).
 
 **Backup Verify**: `ref`, `check` (`freshness`, `drill`, `both`; default `both`). **Cleanup Registry**: `keep_newest` (6), `min_age_days` (7), `packages`, `dry_run` (true), `protected_digests`. **Verify Code**: `ref`.
 
@@ -71,8 +70,7 @@ Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the r
 
 ## Practical recipes
 
-- **Deploy development from a branch**: Deploy, `environment` `development`, `ref` the branch.
-- **Ship to production**: Deploy, `environment` `production`, `ref` the commit that development already ran, `mode` `reuse` (no rebuild when the images exist).
+- **Ship to production**: Deploy, `environment` `production`, `ref` a commit on `main`, `mode` `reuse` (no rebuild when the images exist).
 - **Redeploy exact images**: `mode` `existing` with `digests` from the earlier run's summary.
 - **Change the Umami or ingress config**: Deploy Monitoring or Deploy Ingress. Third-party images (Umami, Postgres, Traefik, CrowdSec) are pinned to digests when staged.
 
