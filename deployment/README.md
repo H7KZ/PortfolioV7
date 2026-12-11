@@ -9,7 +9,6 @@ Everything that ships this repository to a server: Compose stacks per target, th
 | `toolkit`, `toolkit.lock`, `vendor/toolkit/` | managed copy of the pinned toolkit release; never edit, repin from the Toolkit repository             |
 | `toolkit.conf`                               | this repository's integration: slug `portfolio`, release targets, backups, jobs, host singletons      |
 | `production/`                                | web, CMS, Postgres (project `portfolio`)                                                              |
-| `development/`                               | web, its own CMS and Postgres, seeded from a production copy (project `portfolio-dev`)                |
 | `monitoring/`                                | self-hosted Umami and its Postgres (project `portfolio-monitoring`), `umami/retain.sh` and its SQL    |
 | `ingress/`                                   | Traefik, socket-proxy, CrowdSec (project `global`) for standalone servers; Cloudflare origin firewall |
 | `backup/`                                    | `components.sh`: what to back up and how to drill it ([runbook](../docs/runbooks/backups.md))         |
@@ -21,12 +20,11 @@ Each target directory holds `networks.yml`, `volumes.yml` and `docker-compose.<t
 
 ## Targets
 
-| Target        | Toolkit environment | Compose project        | Root on the VPS                    | Workflow          |
-| ------------- | ------------------- | ---------------------- | ---------------------------------- | ----------------- |
-| `production`  | `production`        | `portfolio`            | `~/portfolio/versions/production`  | Deploy            |
-| `development` | `development`       | `portfolio-dev`        | `~/portfolio/versions/development` | Deploy            |
-| `monitoring`  | `monitoring`        | `portfolio-monitoring` | `~/portfolio/versions/monitoring`  | Deploy Monitoring |
-| `ingress`     | `infrastructure`    | `global`               | `~/portfolio/versions/ingress`     | Deploy Ingress    |
+| Target       | Toolkit environment | Compose project        | Root on the VPS                   | Workflow          |
+| ------------ | ------------------- | ---------------------- | --------------------------------- | ----------------- |
+| `production` | `production`        | `portfolio`            | `~/portfolio/versions/production` | Deploy            |
+| `monitoring` | `monitoring`        | `portfolio-monitoring` | `~/portfolio/versions/monitoring` | Deploy Monitoring |
+| `ingress`    | `infrastructure`    | `global`               | `~/portfolio/versions/ingress`    | Deploy Ingress    |
 
 The `ingress` target is for a dedicated server only; never deploy it where Infrastructure's Traefik runs. It uses the `infrastructure` lock environment because toolkit 0.11 has no `ingress` one ([ADR 0001](../docs/adr/0001-repository-standard.md)).
 
