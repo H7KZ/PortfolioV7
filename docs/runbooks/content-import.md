@@ -28,8 +28,8 @@ scp -r .scratch/media <vps>:~/portfolio/seed-media
 ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && docker restart portfolio-web-1'
 ```
 
-Confirm that the records and media appear in Payload. After deploying development, check representative English and Czech pages, projects, posts, media, old URL redirects, and the CV there. Save an edit in the CMS and confirm the development web refreshes its cache. Repeat the public checks after the apex cutover, following the [fresh-server sequence](fresh-server.md#5-deploy-in-this-order-github).
+Confirm that the records and media appear in Payload. After deploying production, check representative English and Czech pages, projects, posts, media, old URL redirects, and the CV there. Save an edit in the CMS and confirm the site refreshes its cache. Repeat the public checks after the apex cutover, following the [fresh-server sequence](fresh-server.md#5-deploy-in-this-order-github).
 
 ## Verify
 
-Payload shows the imported records and media, the development site renders them in English and Czech, old V6 URLs redirect, and a CMS save refreshes the site.
+Payload shows the imported records and media, the site renders them in English and Czech, old V6 URLs redirect, and a CMS save refreshes the site.
