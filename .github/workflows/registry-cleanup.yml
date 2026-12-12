@@ -55,8 +55,8 @@ jobs:
     secrets: inherit
 
   deployed:
-    needs: [runner]
     name: Read retained release digests
+    needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 10
     permissions:
