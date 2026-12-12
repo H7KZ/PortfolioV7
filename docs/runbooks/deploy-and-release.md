@@ -1,6 +1,6 @@
 # Deploy and release
 
-Use this to ship code or configuration: what each workflow does, its inputs, and how a release moves from build to live. Everything runs on GitHub-hosted runners; the server only receives immutable toolkit releases over SSH. For a server that does not exist yet use [Fresh server](fresh-server.md).
+Use this to ship code or configuration: what each workflow does, its inputs, and how a release moves from build to live. Jobs run on the self-hosted runner when one is idle, otherwise on GitHub-hosted runners ([`_runner.yml`](../../.github/workflows/_runner.yml)); the self-hosted runner has no `gh`, so jobs that call it first run `deployment/scripts/ensure-gh.sh`, which fetches a pinned, checksum-verified copy. The server only receives immutable toolkit releases over SSH. For a server that does not exist yet use [Fresh server](fresh-server.md).
 
 ## Targets
 
