@@ -1,22 +1,19 @@
-# Verifies, builds or reuses images, and deploys development or production as an immutable toolkit
-# release. Every push to develop deploys development; manual development runs pick any source ref, while
+# Verifies, builds or reuses images, and deploys production as an immutable toolkit release. Manual only;
 # production, monitoring and ingress run only from main and only for a commit on main.
-# Not supported here (the repo has no qualified-development promotion): modes `promote`, input `run_id`.
+# Not supported here (the repo has no development environment to promote from): modes `promote`, input `run_id`.
 
 name: Deploy
-run-name: "Deploy · ${{ inputs.environment || 'development' }} · ${{ inputs.ref || github.ref_name }} · ${{ inputs.operation || 'deploy' }}"
+run-name: 'Deploy · ${{ inputs.environment }} · ${{ inputs.ref || github.ref_name }} · ${{ inputs.operation }}'
 
 on:
-  push:
-    branches: [develop]
   workflow_dispatch:
     inputs:
       environment:
-        description: Target environment (each has its own CMS)
+        description: Target environment (web, CMS and Postgres)
         required: true
         type: choice
-        options: [development, production]
-        default: development
+        options: [production]
+        default: production
       ref:
         description: Source branch, tag or SHA; blank = workflow ref
         required: false
@@ -59,7 +56,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ inputs.environment || 'development' }}
+  group: deploy-${{ inputs.environment }}
   cancel-in-progress: false
 
 jobs:
@@ -78,7 +75,7 @@ jobs:
   verify:
     name: Verify code
     needs: source
-    if: github.event_name != 'workflow_dispatch' || inputs.verify
+    if: inputs.verify
     permissions:
       contents: read
     uses: ./.github/workflows/verify.yml
@@ -104,18 +101,18 @@ jobs:
       - name: Resolve complete image set
         id: images
         env:
-          TARGET: ${{ inputs.environment || 'development' }}
-          MODE: ${{ inputs.mode || 'build' }}
-          OPERATION: ${{ inputs.operation || 'deploy' }}
+          TARGET: ${{ inputs.environment }}
+          MODE: ${{ inputs.mode }}
+          OPERATION: ${{ inputs.operation }}
           SOURCE_SHA: ${{ needs.source.outputs.sha }}
           IMAGE_TAG: ${{ inputs.image_tag }}
-          NO_CACHE: ${{ inputs.no_cache || false }}
+          NO_CACHE: ${{ inputs.no_cache }}
           DIGESTS: ${{ inputs.digests }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_ACTOR: ${{ github.actor }}
         run: |
           set -euo pipefail
-          case "$TARGET" in production|development) ;; *) exit 1 ;; esac
+          case "$TARGET" in production) ;; *) exit 1 ;; esac
           case "$MODE" in build|reuse|existing) ;; *) exit 1 ;; esac
           case "$OPERATION" in deploy|stage) ;; *) exit 1 ;; esac
           services='["web","cms"]'
@@ -160,10 +157,10 @@ jobs:
     uses: ./.github/workflows/_build.yml
     with:
       service: web
-      environment: ${{ inputs.environment || 'development' }}
+      environment: ${{ inputs.environment }}
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
-      no_cache: ${{ inputs.no_cache || false }}
+      no_cache: ${{ inputs.no_cache }}
     secrets: inherit
 
   build-cms:
@@ -177,10 +174,10 @@ jobs:
     uses: ./.github/workflows/_build.yml
     with:
       service: cms
-      environment: ${{ inputs.environment || 'development' }}
+      environment: ${{ inputs.environment }}
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
-      no_cache: ${{ inputs.no_cache || false }}
+      no_cache: ${{ inputs.no_cache }}
     secrets: inherit
 
   host-sync:
@@ -205,10 +202,10 @@ jobs:
       packages: read
     uses: ./.github/workflows/_deploy.yml
     with:
-      environment: ${{ inputs.environment || 'development' }}
+      environment: ${{ inputs.environment }}
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
-      operation: ${{ inputs.operation || 'deploy' }}
+      operation: ${{ inputs.operation }}
       web_digest: ${{ needs.resolve-images.outputs.web_digest || needs.build-web.outputs.image_digest }}
       cms_digest: ${{ needs.resolve-images.outputs.cms_digest || needs.build-cms.outputs.image_digest }}
     secrets: inherit

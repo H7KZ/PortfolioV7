@@ -5,18 +5,17 @@ jankominek.com. Nuxt 4 (SSR) site, Payload 3 CMS, self-hosted Umami. Everything 
 | Host                   | What                                         | Access            |
 | ---------------------- | -------------------------------------------- | ----------------- |
 | `jankominek.com`       | `apps/web` production                        | public            |
-| `dev.jankominek.com`   | `apps/web` development, reads the prod CMS   | Cloudflare Access |
 | `cms.jankominek.com`   | `apps/cms` Payload admin + API (one, global) | Cloudflare Access |
 | `umami.jankominek.com` | Umami dashboard (tracker at `/stats`)        | Cloudflare Access |
 
 Start with the [documentation index](docs/README.md).
 
 ```
-Cloudflare (proxied; Access on dev., cms., umami.) -> Traefik (public-network) -> web / cms / umami containers
+Cloudflare (proxied; Access on cms., umami.) -> Traefik (public-network) -> web / cms / umami containers
 web -> cms over portfolio-cms-network (REST, API keys); cms saves call web /_internal/revalidate
 ```
 
-The site and CMS are one deployable unit per environment: production runs web, CMS and Postgres, development runs the same with its own CMS and database, filled from a production copy. Traefik is either Infrastructure's (shared host, today) or this repository's own `deployment/ingress` (dedicated server); see [Split to own server](docs/runbooks/split-to-own-server.md).
+The site and CMS are one deployable unit: production runs web, CMS and Postgres. There is no deployed development environment; work locally ([Local development](#local-development)). Traefik is either Infrastructure's (shared host, today) or this repository's own `deployment/ingress` (dedicated server); see [Split to own server](docs/runbooks/split-to-own-server.md).
 
 ## Layout
 
@@ -24,7 +23,7 @@ The site and CMS are one deployable unit per environment: production runs web, C
 apps/web          Nuxt site (port 45173)
 apps/cms          Payload CMS on Next (port 43000), migrations, V6 import script
 packages/content  generated Payload types + contact form schema shared by both
-deployment/       compose stacks (production, development, monitoring, ingress), pinned toolkit and toolkit.conf, Umami retention job, backup components
+deployment/       compose stacks (production, monitoring, ingress), pinned toolkit and toolkit.conf, Umami retention job, backup components
 .github/workflows verify, deploy, host-sync, deploy-ingress, rollback, backup-verify, registry-cleanup
 docs/             runbooks and ADRs
 ```
