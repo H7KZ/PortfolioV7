@@ -32,8 +32,8 @@ jobs:
     secrets: inherit
 
   verify-toolkit:
-    needs: [runner]
     name: Verify toolkit pin
+    needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 5
     steps:
@@ -45,8 +45,8 @@ jobs:
         run: bash deployment/toolkit verify
 
   verify-code:
-    needs: [runner]
     name: Type-check, lint and format
+    needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 30
     steps:
