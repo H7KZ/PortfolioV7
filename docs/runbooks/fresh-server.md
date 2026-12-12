@@ -22,11 +22,10 @@ In shared mode skip steps 2 and 3 where the server already has Docker, the deplo
    | Hostname               | Serves                                  | Access            |
    | ---------------------- | --------------------------------------- | ----------------- |
    | `jankominek.com`       | production web and first-party `/stats` | public            |
-   | `dev.jankominek.com`   | development web                         | Cloudflare Access |
    | `cms.jankominek.com`   | Payload admin                           | Cloudflare Access |
    | `umami.jankominek.com` | Umami dashboard                         | Cloudflare Access |
 
-   Create Cloudflare Access applications for `dev`, `cms` and `umami` before their DNS records resolve (Zero Trust, Access, Applications, Add, Self-hosted; one application per hostname; an Allow policy for the e-mail addresses of the people who need it). The Payload and Umami logins stay enabled as a second control. Set the zone's SSL mode to Full (strict) once the first certificate exists. HTML must never be cached at the edge; only `/_nuxt/*`, `/media/*` and fonts may be. If the apex is still bound to an old Cloudflare Worker, remove that binding (Custom Domain and Route need different steps) in step 8, not before.
+   Create Cloudflare Access applications for `cms` and `umami` before their DNS records resolve (Zero Trust, Access, Applications, Add, Self-hosted; one application per hostname; an Allow policy for the e-mail addresses of the people who need it). The Payload and Umami logins stay enabled as a second control. Set the zone's SSL mode to Full (strict) once the first certificate exists. HTML must never be cached at the edge; only `/_nuxt/*`, `/media/*` and fonts may be. If the apex is still bound to an old Cloudflare Worker, remove that binding (Custom Domain and Route need different steps) in step 8, not before.
 
 2. **Cloudflare API token** (standalone only): DNS edit for the zone, nothing else. It becomes `CF_DNS_API_TOKEN`; Traefik uses it for ACME DNS-01.
 3. **Backblaze B2, age key, Healthchecks**: follow the Toolkit [backup setup](https://github.com/H7KZ/Toolkit/tree/main/docs/backups.md#set-up-a-repository-owner-once). Reuse the existing bucket, keys and age key when moving servers.
@@ -86,7 +85,7 @@ This installs `/usr/local/libexec/toolkit-run-bundle` and the deploy user's sing
 
 ## 4. GitHub secrets, variables, environments (GitHub)
 
-Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environments `production`, `development`, `monitoring` and, for standalone, `ingress`, with the values listed in [Secrets and config](secrets-and-config.md). Allow all deployment branches so any target can be deployed from any workflow ref.
+Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environments `production`, `monitoring` and, for standalone, `ingress`, with the values listed in [Secrets and config](secrets-and-config.md). Allow all deployment branches so any target can be deployed from any workflow ref.
 
 When moving servers, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRINT` (last, at the cutover in step 8). Every application secret stays the same: the restored databases and the API keys indexed by `PAYLOAD_SECRET` expect the original values.
 
@@ -108,7 +107,6 @@ Run each workflow from the Actions tab and wait for it to finish before the next
 2. **Host Sync** (`host-sync.yml`). Deploy runs it too; alone first, it surfaces missing secrets early.
 3. **Deploy Monitoring** (Umami; runs from `main`). Initialize it as in step 7.
 4. **Deploy** with `environment` `production`. Builds web and CMS images, dumps any existing CMS database, starts Postgres, CMS and web. First deployment may skip the dump only when neither a database container nor volume exists.
-5. **Deploy** with `environment` `development`. Web, CMS and Postgres of its own; fill its database from production as in [Development CMS](development-cms.md).
 
 Public health URLs (`https://jankominek.com/` and `/robots.txt`) must answer when production activates. If DNS cannot route yet, run `operation` `stage` instead and activate through [Rollback](rollback-and-recovery.md#activate-a-staged-release) after step 8.
 
@@ -148,8 +146,8 @@ docker ps --format '{{.Names}}' | grep '^portfolio-' | xargs -r docker stop
 
 ## Verify
 
-- Actions: Deploy Ingress (standalone), Host Sync, Deploy production and development all green.
-- **VPS as deploy user:** `deployment/toolkit doctor` reports no `fail`; `docker ps` shows `portfolio-web-1`, `portfolio-cms-1`, `portfolio-postgres-1`, `portfolio-dev-web-1`, `portfolio-dev-cms-1`, `portfolio-dev-postgres-1` healthy, plus `traefik`, `crowdsec`, `socket-proxy` when standalone.
+- Actions: Deploy Ingress (standalone), Host Sync, Deploy production all green.
+- **VPS as deploy user:** `deployment/toolkit doctor` reports no `fail`; `docker ps` shows `portfolio-web-1`, `portfolio-cms-1`, `portfolio-postgres-1` healthy, plus `traefik`, `crowdsec`, `socket-proxy` when standalone.
 - `https://jankominek.com/` loads, `/stats/stats.js` is served, a CMS edit appears on the site after a refresh.
 - Backup Verify (freshness, then drill) is green in Actions.
 - Reboot rehearsal: `sudo reboot`, then `systemctl status toolkit-portfolio-reconcile.service` is `active (exited)` and all containers are back.

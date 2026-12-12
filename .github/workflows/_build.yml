@@ -21,7 +21,7 @@ on:
         required: true
         type: string
       environment:
-        description: Target environment the image is built for (production or development)
+        description: Target environment the image is built for (production)
         required: true
         type: string
       source_commit:
@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
-          case "$TARGET" in production|development) ;; *) exit 1 ;; esac
+          case "$TARGET" in production) ;; *) exit 1 ;; esac
           TAG="$TARGET-$SOURCE_SHA"
           PREFIX="$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
           echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
