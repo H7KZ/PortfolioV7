@@ -2,7 +2,7 @@
 
 Use this once per environment after the V7 redesign is merged, to write the V7 copy and images into the CMS. [`apps/cms/scripts/seed-v7.ts`](../../apps/cms/scripts/seed-v7.ts) reads `docs/redesign/content/copy.{en,cs}.json` and `docs/redesign/assets/`, compares every document with what is stored and writes only the differences, so it is safe to rerun. It renames `corac_sith` to `deeptrace` and `iont_info` to `iont_platform`, creates `intedat`, hides every other project card, and adds the 301 redirects from the old project URLs.
 
-Seed the [development CMS](development-cms.md) first; production only at V7 launch, because the migration and the seed break the V6 site.
+Try the seed against a local database first; run it on production only at V7 launch, because the migration and the seed break the V6 site.
 
 The deploy applies the V7 schema migration when the CMS starts. Until the seed runs, V7 pages render with the V6 text in the fields that already existed and leave the new ones empty, so seed right after the deploy.
 
@@ -36,3 +36,11 @@ ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms:/data/media && docke
 ## Verify
 
 Home, a case study, the résumé and contact render the V7 copy in English and under `/cs`. `/projects/corac_sith`, `/projects/iont_info`, `/projects/iont_charge` and `/projects/iont_admin` answer 301 to their new pages, also under `/cs`. The images show on the home cards and case studies, and the CMS admin shows their alt text in both languages.
+
+## Reset an admin password
+
+The CMS has no email adapter, so "Forgot password" sends nothing. Five wrong passwords lock the user for 15 minutes. With the tunnel open, generate a password and set it through Payload, which also clears the lockout:
+
+```bash
+USER_EMAIL=<email> USER_PASSWORD=<password> DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433/<db> PAYLOAD_SECRET=<prod secret> REVALIDATE_URLS=" " PAYLOAD_DISABLE_JOBS=1 pnpm --filter @portfolio/cms run password:set
+```
