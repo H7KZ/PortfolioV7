@@ -58,8 +58,8 @@ jobs:
     secrets: inherit
 
   deploy:
-    needs: [runner]
     name: Apply release
+    needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 120
     environment: ${{ inputs.environment }}
