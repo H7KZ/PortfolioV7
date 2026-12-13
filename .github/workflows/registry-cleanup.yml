@@ -55,8 +55,8 @@ jobs:
     secrets: inherit
 
   deployed:
-    needs: [runner]
     name: Read retained release digests
+    needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 10
     permissions:
@@ -117,6 +117,9 @@ jobs:
           - portfoliov7/web
           - portfoliov7/cms
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Ensure the GitHub CLI
+        run: bash deployment/scripts/ensure-gh.sh
       - name: Prune old versions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -35,8 +35,8 @@ jobs:
     secrets: inherit
 
   source:
-    needs: [runner]
     name: Resolve source
+    needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 5
     outputs:
