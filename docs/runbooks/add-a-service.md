@@ -6,8 +6,8 @@ Use this to put one more container in an existing target, or to add a new deploy
 
 - **Prebuilt images only.** The repository builds web and CMS in CI (`apps/<service>/Dockerfile`); everything else is a pinned third-party image. Toolkit pins every service to a digest when it stages.
 - **Names carry data.** Container, network and volume names are prefixed `portfolio-`. Toolkit creates missing external networks and volumes **only** when the name starts with `portfolio-` (it refuses anything else with "shared external network missing" or "external volume not owned by repository"). Never rename a populated volume; migrate its data first.
-- **Everything is created by the deploy.** Declare networks in `networks.yml` and volumes in `volumes.yml` of the target as `external: true` with a fixed `name:`. A runbook step "create network X by hand" is a bug. The one exception is `public-network`: Infrastructure's Traefik owns it in shared mode, and `deployment/ingress` creates it in standalone mode.
-- **Ingress contract.** Attach the service to `public-network` and label it for Traefik exactly like the existing services: `traefik.enable=true`, `traefik.docker.network=public-network`, router `portfolio-<name>`, `entrypoints=websecure`, `tls=true`, `tls.certresolver=letsencrypt`, `loadbalancer.server.port`. The same labels work in shared and standalone mode.
+- **Everything is created by the deploy.** Declare networks in `networks.yml` and volumes in `volumes.yml` of the target as `external: true` with a fixed `name:`. A runbook step "create network X by hand" is a bug. The one exception is `public-network`: Infrastructure's Traefik owns it.
+- **Ingress contract.** Attach the service to `public-network` and label it for Traefik exactly like the existing services: `traefik.enable=true`, `traefik.docker.network=public-network`, router `portfolio-<name>`, `entrypoints=websecure`, `tls=true`, `tls.certresolver=letsencrypt`, `loadbalancer.server.port`.
 - **Health.** Give the container a `healthcheck`; Toolkit waits for it. Add `health_urls` in `prepare-release.py` only for public HTTPS endpoints that really answer on activation.
 - **Resources and logs.** Set `deploy.resources.limits` and `json-file` log rotation like the existing services.
 
@@ -22,13 +22,13 @@ Use this to put one more container in an existing target, or to add a new deploy
 
 ## Add a new environment (target)
 
-Toolkit 0.11 accepts the lock environments `development`, `production`, `infrastructure`, `monitoring` and `analytics` only; `ingress` therefore uses `infrastructure` (see [ADR 0001](../adr/0001-repository-standard.md)). A new target needs:
+Toolkit 0.11 accepts the lock environments `development`, `production`, `infrastructure`, `monitoring` and `analytics` only. A new target needs:
 
 1. A directory `deployment/<name>/` with `networks.yml`, `volumes.yml`, `docker-compose.<name>.yml`.
 2. `deployment/toolkit.conf`: add `<environment>:portfolio/versions/<name>` to `RELEASE_TARGETS`. The target name is the last path segment.
 3. `prepare-release.py`: add the project name to `projects` and its settings branch.
 4. `_deploy.yml`: add the name to the three `case "$TARGET"` lists and the preflight list; `rollback.yml`: add it to `environment` options.
-5. A deploy workflow (`deploy-<name>.yml`, name `Deploy <Name>`) copied from `deploy-monitoring.yml`, and a GitHub Environment with its secrets.
+5. A deploy workflow (`deploy-<name>.yml`, name `Deploy <Name>`) modelled on `deploy.yml` (git history has `deploy-monitoring.yml` as a small example), and a GitHub Environment with its secrets.
 6. Update [Deploy and release](deploy-and-release.md), [Secrets and config](secrets-and-config.md) and this repository's `deployment/README.md`.
 
 ## Scheduled work
