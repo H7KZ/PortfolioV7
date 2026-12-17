@@ -143,7 +143,7 @@ services:
           memory: 768M
 
   postgres:
-    image: postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5 # the running data image: toolkit refuses a changed one; 18.7 is a separate explicit upgrade (docs/runbooks/dependency-updates.md#postgres-patch-upgrade)
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5 # the running data image: toolkit refuses a changed one; 18.7 is a separate explicit upgrade (docs/runbooks/dependency-updates.md#postgres-patch-upgrade)
     restart: unless-stopped
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
@@ -177,7 +177,7 @@ services:
   # can only ever reach this environment's Postgres. Adminer reads only the last path segment of
   # the request, so the prefix is stripped and the bare path is redirected to a trailing slash.
   adminer:
-    image: adminer:6.3.2-standalone@sha256:7e01ddfd77ca57837ec81acc49baa9fb5df40450c6c911bd6e7679585958f4a1
+    image: adminer:6.3.2-standalone@sha256:0880577b7461faa752da5b2387c208ff9fa4ce07e797c489d3ad87810ba0f2bd
     restart: unless-stopped
     depends_on:
       postgres:

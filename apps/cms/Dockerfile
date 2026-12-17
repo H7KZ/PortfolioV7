@@ -1,8 +1,8 @@
-ARG NODE_VERSION=24.24.0
+ARG NODE_VERSION=26.15.1
 
-FROM node:${NODE_VERSION}-alpine AS base
+FROM node:${NODE_VERSION}-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 RUN apk add --no-cache libc6-compat
-RUN npm install -g pnpm@12.6.0 turbo@2.11.10
+RUN npm install -g pnpm@12.29.0 turbo@2.11.16
 
 FROM base AS pruner
 WORKDIR /app
@@ -28,7 +28,7 @@ RUN pnpm install --frozen-lockfile
 ENV BUILD_STANDALONE=1 PAYLOAD_SKIP_ENV_CHECK=1 NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @portfolio/cms run build
 
-FROM node:${NODE_VERSION}-alpine AS runner
+FROM node:${NODE_VERSION}-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runner
 WORKDIR /app
 RUN apk add --no-cache libc6-compat && addgroup -S cms && adduser -S cms -G cms && mkdir -p /data/media && chown cms:cms /data/media
 ENV NODE_ENV=production

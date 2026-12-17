@@ -211,8 +211,7 @@ onMounted(() => {
 								:href="`#${fieldId(part.field)}`"
 								class="text-ink underline decoration-danger underline-offset-4"
 								@click.prevent="focusField(part.field)"
-								>{{ fieldLabel(part.field) }}</a
-							><template v-else>{{ part.text }}</template>
+								>{{ fieldLabel(part.field) }}</a><template v-else>{{ part.text }}</template>
 						</template>
 					</p>
 				</div>

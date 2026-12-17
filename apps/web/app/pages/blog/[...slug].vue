@@ -80,8 +80,7 @@ useHead(() => ({
 					<p class="type-mono-s text-mute">
 						<time :datetime="publishedIso">{{
 							formatDate(post.date, dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-						}}</time
-						><template v-if="post.readingTime"> · {{ post.readingTime }}&nbsp;{{ page.minutesLong }}</template>
+						}}</time><template v-if="post.readingTime"> · {{ post.readingTime }}&nbsp;{{ page.minutesLong }}</template>
 					</p>
 					<UiTags :tags="tags" />
 				</div>

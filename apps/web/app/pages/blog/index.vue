@@ -74,8 +74,7 @@ useHead(() => ({
 						<p class="type-mono-s text-mute lg:hidden">
 							<time :datetime="post.date">{{
 								formatDate(post.date, dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-							}}</time
-							><template v-if="post.readingTime"> · {{ post.readingTime }}&nbsp;{{ page.minutesLong }}</template>
+							}}</time><template v-if="post.readingTime"> · {{ post.readingTime }}&nbsp;{{ page.minutesLong }}</template>
 						</p>
 						<h2 class="type-h2 text-ink">
 							<NuxtLink
