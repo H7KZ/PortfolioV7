@@ -15,12 +15,12 @@ whenever an advisory matches. GitHub reads `.github/dependabot.yml` from the **d
 **One PR per month** (06:00 Europe/Prague) holds every update of every ecosystem, majors included (multi-ecosystem group `all-dependencies`, commit prefix `build(deps)`). You edit it by hand and merge it; nothing is auto-merged.
 `cooldown`: a release must be 7 days old (npm majors 14). It is supply-chain protection against a bad or hijacked release; it does not delay security updates.
 
-| Ecosystem            | Directories                                        | Ignored                                       |
-| -------------------- | -------------------------------------------------- | --------------------------------------------- |
-| github-actions       | `/`                                                | none                                          |
-| npm (pnpm workspace) | `/` (covers `apps/`, `packages/`)                  | `@types/node`, `typescript`, `graphql`: major |
-| docker (Dockerfiles) | `/apps/*`                                          | `node`: major                                 |
-| docker-compose       | `/`, `/deployment/{ingress,monitoring,production}` | postgres: all versions                        |
+| Ecosystem            | Directories                       | Ignored                                       |
+| -------------------- | --------------------------------- | --------------------------------------------- |
+| github-actions       | `/`                               | none                                          |
+| npm (pnpm workspace) | `/` (covers `apps/`, `packages/`) | `@types/node`, `typescript`, `graphql`: major |
+| docker (Dockerfiles) | `/apps/*`                         | `node`: major                                 |
+| docker-compose       | `/`, `/deployment/production`     | postgres: all versions                        |
 
 ### Target branch
 
@@ -34,10 +34,10 @@ default branch (`main`); merge or cherry-pick them to `develop` as well so the t
 
 An `ignore` entry blocks only the listed update type; minor and patch updates of the same dependency still arrive. Each has a comment in the YAML.
 
-- **postgres, every version**: the pinned toolkit refuses a changed stable data image ("perform an explicit data upgrade first"), so any bumped tag would fail at deploy; a major also changes the on-disk format. Change the tag by hand after a backup and restore proof. See [A major update](#a-major-update).
+- **postgres, every version**: the pinned toolkit refuses a changed stable data image ("perform an explicit data upgrade first"), so any bumped tag would fail at deploy; a major also changes the on-disk format. Change the tag and digest by hand after a backup and restore proof. See [A major update](#a-major-update).
 - **node major**: Node moves by hand to the next LTS (even) major, together with `engines`, the Dockerfiles, `@types/node` and the CI Node version.
 - **@types/node major**: tracks the Node major above; bumped in the same change.
-- **Check before keeping**: Traefik, CrowdSec, the socket proxy and Umami (it migrates its schema on start).
+- **Check before keeping**: Adminer (the `/ops/db` prefix handling: strip prefix plus trailing-slash redirect).
 - **Skipped by nature**: images tagged by `${VAR}` (the app images built from this repository, pinned by digest at deploy time) cannot be resolved by Dependabot.
 
 ## Reviewing a PR
@@ -46,8 +46,7 @@ An `ignore` entry blocks only the listed update type; minor and patch updates of
 2. Check CI. `Verify Code` runs type-check, lint, the format check, the docs link check and the toolkit pin check (there are no tests yet).
    It does **not** build the Docker images, start the Compose stack or exercise a database against a new engine version.
 3. A merged bump changes nothing on a server until a deploy runs it: merging to `main` triggers the workflows described in
-   [Deploy and release](deploy-and-release.md); infrastructure images in `deployment/ingress` and `deployment/monitoring` move only through
-   **Deploy Ingress** and **Deploy Monitoring**, run by hand.
+   [Deploy and release](deploy-and-release.md); image changes in `deployment/production` reach the server with the next production Deploy.
 4. For an image PR read the upstream release notes for a changed default, a removed environment variable or a migration. For a patch or
    minor bump of a database engine, check that a recent backup exists ([Backups](backups.md)).
 5. Edit the PR branch as needed (revert or adjust any bump), then merge once green. Never put `[dependabot skip]` in your commit

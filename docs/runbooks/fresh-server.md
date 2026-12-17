@@ -1,19 +1,14 @@
 # Fresh server
 
-Use this to take a brand-new Ubuntu 26.04 amd64 VPS from empty to a running jankominek.com, either as the only tenant (standalone, this repository deploys its own ingress) or next to Infrastructure (shared, Infrastructure's Traefik owns ports 80/443). It is also the move-to-a-new-VPS path: the last two sections restore data from backup and retire the old server.
+Use this to take a brand-new Ubuntu 26.04 amd64 VPS from empty to a running jankominek.com, next to Infrastructure (Infrastructure's Traefik owns ports 80/443 and the shared observability stack). It is also the move-to-a-new-VPS path: the last two sections restore data from backup and retire the old server.
 
 Everything after step 4 runs through GitHub Actions; the server only ever receives pinned, immutable releases. Each command says where it runs: **local**, **GitHub**, **VPS as root**, **VPS as deploy user**. Secret and variable names are in [Secrets and config](secrets-and-config.md); values never go in Git or in chat.
 
-## 0. Decide the mode
+## 0. Prerequisite: Infrastructure
 
-| Mode       | Choose it when                                                | Ingress                                                    | `public-network`          |
-| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------- |
-| Standalone | the server runs only this repository (the usual new-VPS case) | this repository's `deployment/ingress`, via Deploy Ingress | created by Deploy Ingress |
-| Shared     | the server already runs Infrastructure                        | Infrastructure's Traefik; never deploy ingress here        | created by Infrastructure |
+This repository ships no Traefik and no analytics. The host must already run Infrastructure's `ingress` (creates `public-network`) and, for `/stats`, its `observability` target (Umami; creates `observability-network`). Deploy those first from the Infrastructure repository. See [Split to own server](split-to-own-server.md) and [ADR 0002](../adr/0002-shared-ingress-and-observability.md).
 
-Never run both ingress stacks on one host: ports 80/443 and the network `public-network` clash. Background: [Split to own server](split-to-own-server.md) and [ADR 0001](../adr/0001-repository-standard.md).
-
-In shared mode skip steps 2 and 3 where the server already has Docker, the deploy user and Infrastructure's checkout, and skip every "standalone only" step.
+Skip step 2 and 3 where the server already has Docker, the deploy user and Infrastructure's checkout.
 
 ## 1. Accounts and DNS (before touching the server)
 
@@ -23,13 +18,12 @@ In shared mode skip steps 2 and 3 where the server already has Docker, the deplo
    | ---------------------- | --------------------------------------- | ----------------- |
    | `jankominek.com`       | production web and first-party `/stats` | public            |
    | `cms.jankominek.com`   | Payload admin                           | Cloudflare Access |
-   | `umami.jankominek.com` | Umami dashboard                         | Cloudflare Access |
+   | `umami.jankominek.com` | shared Umami dashboard (Infrastructure) | Cloudflare Access |
 
-   Create Cloudflare Access applications for `cms` and `umami` before their DNS records resolve (Zero Trust, Access, Applications, Add, Self-hosted; one application per hostname; an Allow policy for the e-mail addresses of the people who need it). The Payload and Umami logins stay enabled as a second control. Set the zone's SSL mode to Full (strict) once the first certificate exists. HTML must never be cached at the edge; only `/_nuxt/*`, `/media/*` and fonts may be. If the apex is still bound to an old Cloudflare Worker, remove that binding (Custom Domain and Route need different steps) in step 8, not before.
+   Create Cloudflare Access applications for `cms`, `umami` and the path `jankominek.com/ops/*` (Adminer, [Shared services](shared-services.md)) before their DNS records resolve (Zero Trust, Access, Applications, Add, Self-hosted; one application per hostname; an Allow policy for the e-mail addresses of the people who need it). The Payload and Umami logins stay enabled as a second control. Set the zone's SSL mode to Full (strict) once the first certificate exists. HTML must never be cached at the edge; only `/_nuxt/*`, `/media/*` and fonts may be. If the apex is still bound to an old Cloudflare Worker, remove that binding (Custom Domain and Route need different steps) in step 8, not before.
 
-2. **Cloudflare API token** (standalone only): DNS edit for the zone, nothing else. It becomes `CF_DNS_API_TOKEN`; Traefik uses it for ACME DNS-01.
-3. **Backblaze B2, age key, Healthchecks**: follow the Toolkit [backup setup](https://github.com/H7KZ/Toolkit/tree/main/docs/backups.md#set-up-a-repository-owner-once). Reuse the existing bucket, keys and age key when moving servers.
-4. **GitHub**: repository admin on `H7KZ/PortfolioV7`. GHCR needs no extra account; the workflows log in with `GITHUB_TOKEN`.
+2. **Backblaze B2, age key, Healthchecks**: follow the Toolkit [backup setup](https://github.com/H7KZ/Toolkit/tree/main/docs/backups.md#set-up-a-repository-owner-once). Reuse the existing bucket, keys and age key when moving servers.
+3. **GitHub**: repository admin on `H7KZ/PortfolioV7`. GHCR needs no extra account; the workflows log in with `GITHUB_TOKEN`.
 
 ## 2. Prepare the host (VPS as root)
 
@@ -85,7 +79,7 @@ This installs `/usr/local/libexec/toolkit-run-bundle` and the deploy user's sing
 
 ## 4. GitHub secrets, variables, environments (GitHub)
 
-Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environments `production`, `monitoring` and, for standalone, `ingress`, with the values listed in [Secrets and config](secrets-and-config.md). Allow all deployment branches so any target can be deployed from any workflow ref.
+Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environment `production`, with the values listed in [Secrets and config](secrets-and-config.md). Allow all deployment branches so any target can be deployed from any workflow ref.
 
 When moving servers, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRINT` (last, at the cutover in step 8). Every application secret stays the same: the restored databases and the API keys indexed by `PAYLOAD_SECRET` expect the original values.
 
@@ -93,40 +87,28 @@ When moving servers, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRIN
 
 Run each workflow from the Actions tab and wait for it to finish before the next.
 
-1. **Standalone only: Deploy Ingress** (`ref` blank, `operation` `deploy`). Creates `public-network`, Traefik, socket-proxy and CrowdSec. Verify on the VPS as deploy user:
-
-   ```bash
-   docker exec crowdsec cscli bouncers list     # traefik must be valid
-   docker network inspect public-network --format '{{.Name}}'
-   ```
-
-   Optional hardening: enable the Cloudflare-only origin firewall and the weekly range refresh by following [Split to own server](split-to-own-server.md#enable-the-host-singletons).
-
-   Shared host: Infrastructure's Traefik is already running.
-
-2. **Host Sync** (`host-sync.yml`). Deploy runs it too; alone first, it surfaces missing secrets early.
-3. **Deploy Monitoring** (Umami; runs from `main`). Initialize it as in step 7.
-4. **Deploy** with `environment` `production`. Builds web and CMS images, dumps any existing CMS database, starts Postgres, CMS and web. First deployment may skip the dump only when neither a database container nor volume exists.
+1. **Host Sync** (`host-sync.yml`). Deploy runs it too; alone first, it surfaces missing secrets early.
+2. **Deploy** with `environment` `production`. Builds web and CMS images, dumps any existing CMS database, starts Postgres, CMS and web. First deployment may skip the dump only when neither a database container nor volume exists.
 
 Public health URLs (`https://jankominek.com/` and `/robots.txt`) must answer when production activates. If DNS cannot route yet, run `operation` `stage` instead and activate through [Rollback](rollback-and-recovery.md#activate-a-staged-release) after step 8.
 
-All `portfolio-*` networks and volumes are created by these deploys from the resolved Compose model, never by hand. Only `public-network` is shared: standalone Deploy Ingress creates it; shared mode needs Infrastructure's Traefik deployed first.
+All `portfolio-*` networks and volumes are created by these deploys from the resolved Compose model, never by hand. Only `public-network` is shared: Infrastructure's Traefik creates it and must be deployed first.
 
 ## 6. Restore data (a moved server or a rebuilt one)
 
-On a first-ever install there is nothing to restore; skip to step 7. Otherwise, after step 5 has produced running, empty containers, restore the CMS database, Umami database and media from the encrypted backups: follow [Backups: restore](backups.md#restore). Use the same secrets as before.
+On a first-ever install there is nothing to restore; skip to step 7. Otherwise, after step 5 has produced running, empty containers, restore the CMS database and media from the encrypted backups: follow [Backups: restore](backups.md#restore). Use the same secrets as before.
 
 ## 7. Initialize and enable
 
 1. Create the first Payload admin user at `https://cms.jankominek.com/admin`, or skip it when the database was restored. Import V6 content only on a brand-new empty CMS: [V6 content import](content-import.md).
-2. Umami: sign in at `https://umami.jankominek.com` with Umami's default administrator account (user `admin`, password `umami`; Cloudflare Access must already protect the host), change the password immediately, create a website for `jankominek.com`, and store its ID as the `production` environment variable `UMAMI_WEBSITE_ID`. Redeploy production so the web emits the tracker. A restored Umami database already has the website: reuse its ID.
+2. Umami: the website id is kept in the shared Umami; set it as the `production` environment variable `UMAMI_WEBSITE_ID` (a restored or merged Umami already has it) and redeploy production so the web emits the tracker.
 3. Host Sync already enabled boot reconcile and, after one successful backup, the backup timer ([Backups](backups.md#owner-setup-once-for-all-repositories)). Confirm with `deployment/toolkit doctor` (**VPS as deploy user**), then dispatch Backup Verify with `check` `both`.
 
 ## 8. Cut over DNS (moves only)
 
 1. Lower the TTL of the records from step 1 a day ahead (proxied records are already short-lived).
 2. Stop writers on the old server, capture a final copy there (`sudo deployment/toolkit backup run --pinned`) and restore it to the new one (step 6, `--tier pinned`) so the data is current. Moving every repository of a shared host follows Infrastructure's [migrate-host runbook](https://github.com/H7KZ/Infrastructure/tree/main/docs/runbooks/migrate-host.md).
-3. Point the proxied records at the new server's IP. Check the apex, `/cs`, `/media`, `/stats/stats.js`, a contact-form submission, CMS save then page refresh, and the three protected hostnames through Cloudflare. Direct requests to the VPS may be rejected by the origin firewall; test through the proxy.
+3. Point the proxied records at the new server's IP. Check the apex, `/cs`, `/media`, `/stats/stats.js`, a contact-form submission, CMS save then page refresh, and the protected hostnames and `/ops/db` through Cloudflare. Direct requests to the VPS may be rejected by the origin firewall; test through the proxy.
 4. Update `SSH_HOST`, `SSH_PORT`, `SSH_HOST_FINGERPRINT` to the new server if not done yet, and prove the pipeline reaches the new host by running **Rollback** with `environment` `production`, `operation` `reconcile` (see [Rollback and recovery](rollback-and-recovery.md#reconcile)).
 
 ## 9. Decommission the old VPS
@@ -146,8 +128,8 @@ docker ps --format '{{.Names}}' | grep '^portfolio-' | xargs -r docker stop
 
 ## Verify
 
-- Actions: Deploy Ingress (standalone), Host Sync, Deploy production all green.
-- **VPS as deploy user:** `deployment/toolkit doctor` reports no `fail`; `docker ps` shows `portfolio-web-1`, `portfolio-cms-1`, `portfolio-postgres-1` healthy, plus `traefik`, `crowdsec`, `socket-proxy` when standalone.
+- Actions: Host Sync and Deploy production green.
+- **VPS as deploy user:** `deployment/toolkit doctor` reports no `fail`; `docker ps` shows `portfolio-web-1`, `portfolio-cms-1`, `portfolio-postgres-1` and `portfolio-adminer-1` healthy.
 - `https://jankominek.com/` loads, `/stats/stats.js` is served, a CMS edit appears on the site after a refresh.
 - Backup Verify (freshness, then drill) is green in Actions.
 - Reboot rehearsal: `sudo reboot`, then `systemctl status toolkit-portfolio-reconcile.service` is `active (exited)` and all containers are back.

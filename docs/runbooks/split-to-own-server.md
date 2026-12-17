@@ -1,55 +1,26 @@
 # Split to own server
 
-Use this to decide where ingress lives and to move this repository between a shared host and a dedicated server. The site deploys from this repository's checkout and secrets alone; the only thing it can share with Infrastructure is the front door.
+Use this to decide where ingress and observability live and to move this repository between hosts. The site deploys from this repository's checkout and secrets alone; the front door and the analytics belong to Infrastructure ([ADR 0002](../adr/0002-shared-ingress-and-observability.md)).
 
-## Ingress modes
+## What this repository needs from a host
 
-Apps always attach to the external network `public-network` and carry the same Traefik labels, so switching mode needs no app change.
+| Need                                        | Provided by                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| external network `public-network`, Traefik  | Infrastructure `ingress` target (also owns the origin firewall, `MAINTENANCE_AT`)        |
+| Umami for `/stats`                          | Infrastructure `observability` target (service `umami`, network `observability-network`) |
+| Docker, the deploy user, the toolkit loader | [Fresh server](fresh-server.md) steps 2 and 3                                            |
 
-| Mode       | Who runs Traefik                                         | Deploy Ingress | Singletons (`MAINTENANCE_AT`, firewall) |
-| ---------- | -------------------------------------------------------- | -------------- | --------------------------------------- |
-| Shared     | Infrastructure (project `global`, owns `public-network`) | never          | Infrastructure declares them            |
-| Standalone | this repository, `deployment/ingress` (project `global`) | first, once    | this repository declares them (below)   |
+Apps attach to `public-network` with the same Traefik labels everywhere. This repository ships no Traefik, so a dedicated server that has none must first run Infrastructure's `ingress` (and `observability` for analytics) from the Infrastructure repository, then follow [Fresh server](fresh-server.md).
 
-**Never run two ingress stacks on one host.** Both bind ports 80 and 443 and both want `public-network`. Compose refuses to adopt a network it did not create ("incorrect label"), so a second ingress usually fails loudly, but do not rely on that. On a shared host leave **Deploy Ingress** alone.
+## Move to another server
 
-## Dedicated server (the normal split)
+Follow [Fresh server](fresh-server.md), restore from backup, cut DNS over, then retire the old host's copy of the site: remove only this repository's containers, networks and volumes there.
 
-Follow [Fresh server](fresh-server.md) in standalone mode, then retire the old host's copy of the site when the new one is verified. The old shared host keeps running Infrastructure; remove only this repository's containers, networks and volumes there.
+## History
 
-## Enable the host singletons
-
-Standalone servers are the one place this repository owns host-wide behaviour. In [`deployment/toolkit.conf`](../../deployment/toolkit.conf) uncomment the lines under "Host-wide singletons":
-
-- `MAINTENANCE_AT=...` schedules weekly package updates (`toolkit-maintenance.timer`).
-- `RECONCILE_BEFORE=deployment/ingress/cloudflare-firewall.sh` applies the Cloudflare-only origin firewall at every boot before containers are reconciled.
-- the `cloudflare-firewall` job lines refresh the Cloudflare ranges weekly; also add `JOBS=cloudflare-firewall`.
-
-Commit and merge the change: **Host Sync** installs and enables the firewall and maintenance timers. Then **VPS as deploy user** `git pull`, and **VPS as root**:
-
-```bash
-cd /home/deploy/portfolio-checkout
-bash deployment/toolkit verify
-bash deployment/ingress/cloudflare-firewall.sh --dry-run          # review the ruleset
-deployment/toolkit job cloudflare-firewall                        # apply once, by hand
-install -m 0644 -o root -g root /home/deploy/portfolio/versions/ingress/current/ingress/logrotate/traefik /etc/logrotate.d/traefik
-```
-
-The firewall touches only ports 80 and 443 (TCP and UDP), so SSH is unaffected. To let an uptime monitor or your own IP reach the origin directly, set the defaults of `EXTRA_ALLOWED_V4` and `EXTRA_ALLOWED_V6` in the script (jobs and the boot step run without extra environment), commit, and let Host Sync reinstall. Declare each singleton in exactly one repository per host: never enable these lines on a host where Infrastructure declares them.
-
-## Shared host to standalone on the same machine
-
-Avoid it. `public-network` is owned by Infrastructure's Traefik; replacing it means removing the network, which needs every container on every stack detached, so every site on the host goes down. If you must: stop all app stacks, deploy a restore point of each, remove Infrastructure's `global` project and `public-network`, run **Deploy Ingress**, then redeploy every stack of every repository. Moving this repository to a new server is simpler and reversible.
-
-## Standalone back to shared
-
-Point DNS at a host that runs Infrastructure, deploy production and monitoring there ([Fresh server](fresh-server.md) skipping the ingress steps), and never deploy ingress. Nothing in the apps changes.
-
-## Toolkit lock environment
-
-Toolkit 0.11 has no `ingress` lock environment, so the `ingress` target is declared as `infrastructure:portfolio/versions/ingress` in `toolkit.conf` and `prepare-release.py` writes the matching manifest environment. The lock is per repository (`portfolio`), so it never collides with Infrastructure's. When a toolkit release adds `ingress`, change both and repin.
+Until 2026-12 the repository carried `deployment/ingress` (a copy of Infrastructure's Traefik stack for dedicated servers) and `deployment/monitoring` (its own Umami and Postgres). Both were removed; git history keeps them. The analytics database moved to the shared Umami with its website id unchanged.
 
 ## Verify
 
-- Shared: `docker ps` shows Infrastructure's `traefik`; `docker inspect traefik --format '{{.Config.Labels}}'` is not from this repository; Deploy Ingress has never run.
-- Standalone: `docker ps` shows `traefik`, `crowdsec`, `socket-proxy` from compose project `global`; `ss -ltnp | grep -E ':(80|443)\b'` shows only Traefik; `nft list table inet cloudflare_origin` exists when the firewall is enabled.
+- `docker ps` shows Infrastructure's `traefik` and Umami; nothing from this repository's compose project named `traefik`.
+- `https://jankominek.com/stats/stats.js` is served by the shared Umami.
