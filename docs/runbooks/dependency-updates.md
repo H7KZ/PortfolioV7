@@ -55,12 +55,13 @@ An `ignore` entry blocks only the listed update type; minor and patch updates of
 
 ## Postgres patch upgrade
 
-The pinned toolkit refuses a changed image for a stable data service (`stable data image differs; perform an explicit data upgrade first`), so a patch bump of `portfolio-postgres` is never part of a normal deploy. Production runs `postgres:18.6-alpine@sha256:10a5c69a...`; the latest 18.x checked on 2026-12-17 is `18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5`. A patch within major 18 keeps the on-disk format, but go through the toolkit's explicit data-upgrade path anyway:
+The pinned toolkit refuses a changed image for a stable data service (`stable data image differs; perform an explicit data upgrade first`), so a patch bump of `portfolio-postgres` is never part of a normal deploy. Production runs `postgres:18.6-alpine@sha256:10a5c69a...`; the latest 18.x checked on 2026-12-17 is `18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5`. The toolkit refuses only when an existing container of a stable service runs a different image. Within major 18 the data directory is compatible, so the explicit upgrade is to remove the container, keep the volume, and deploy the new image:
 
-1. Run Backup Verify (`check` `both`) and confirm a fresh pinned backup of `cms-postgres` exists ([Backups](backups.md)); take a pre-migration dump (`~/portfolio/dumps`) by deploying with `operation` `stage` or running the prepare hook.
-2. Follow the Toolkit's data-upgrade procedure for the pinned release ([Toolkit docs](https://github.com/H7KZ/Toolkit/tree/main/docs)), which authorizes the new image for the data service.
-3. In a PR change the tag and digest in `deployment/production/docker-compose.production.yml` (and `docker-compose.local.yml`), then Deploy production.
-4. Verify `portfolio-postgres-1` is healthy, `SELECT version();` shows the new patch, and the site and CMS answer.
+1. Run Backup Verify (`check` `both`) and confirm a fresh pinned backup of `cms-postgres` exists ([Backups](backups.md)).
+2. In a PR change the tag and digest in `deployment/production/docker-compose.production.yml` (and `docker-compose.local.yml`) to the 18.7 reference above; merge it.
+3. **VPS as deploy user**, in a quiet window (the CMS is briefly without its database): `docker stop portfolio-postgres-1 && docker rm portfolio-postgres-1`. Never remove the volume `portfolio-postgres-volume`.
+4. Run **Deploy** (`production`). The toolkit creates the container from the 18.7 image on the existing volume; the pre-migration dump hook runs as usual.
+5. Verify `portfolio-postgres-1` is healthy, `SELECT version();` shows 18.7, and the site and CMS answer.
 
 Rollback is a restore from the backup taken in step 1 ([Rollback and recovery](rollback-and-recovery.md)).
 
