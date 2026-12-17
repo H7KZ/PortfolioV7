@@ -10,20 +10,16 @@ Run **Rollback**:
 
 | Input         | Value                                                                         |
 | ------------- | ----------------------------------------------------------------------------- |
-| `environment` | `production` (default) or `monitoring`                                        |
+| `environment` | `production`                                                                  |
 | `ref`         | a revision whose pinned toolkit runs it; blank = workflow ref                 |
 | `operation`   | `rollback`                                                                    |
 | `release_id`  | `previous` (default), `current`, or a release version such as `2026.10.25-31` |
 
 The whole target's snapshot is restored, including the web and CMS together in production. Images of the newest three snapshots plus `current` and `previous` stay on the host, so a rollback pulls nothing; Cleanup Registry protects every digest a retained snapshot references. Rollback needs no Host Sync and alerts Discord when it fails.
 
-### Roll back ingress (standalone server only)
-
-Run **Deploy Ingress** with `operation` `rollback`: it restores the `previous` ingress release. For another release ID use the VPS commands below.
-
 ### Activate a staged release
 
-A **Deploy** or **Deploy Monitoring** with `operation` `stage` printed a release ID. Run Rollback with `operation` `activate` and that ID.
+A **Deploy** with `operation` `stage` printed a release ID. Run Rollback with `operation` `activate` and that ID.
 
 ### Reconcile
 
@@ -42,7 +38,7 @@ deployment/toolkit reconcile production
 deployment/toolkit doctor
 ```
 
-Replace `production` with `monitoring` or `ingress`; the Rollback workflow does not list `ingress` (a standalone-only target); use Deploy Ingress `rollback` for `previous`, or these commands for a specific `--release-id`. The toolkit takes its locks itself; never wrap these commands in another lock.
+Use these commands for a specific `--release-id`. The toolkit takes its locks itself; never wrap these commands in another lock.
 
 ## Restore a CMS migration dump
 
@@ -64,10 +60,10 @@ These dumps protect against a bad migration on the same host, not against host l
 ```bash
 systemctl status toolkit-portfolio-reconcile.service           # VPS as root
 journalctl -u toolkit-portfolio-reconcile.service -n 100 --no-pager
-deployment/toolkit reconcile production monitoring  # VPS as deploy user, from the checkout
+deployment/toolkit reconcile production  # VPS as deploy user, from the checkout
 ```
 
-A missing `current` pointer is skipped; a corrupt or legacy pointer fails visibly and needs a fresh `deploy` or `stage` + `activate`. On a standalone server the same service also runs the Cloudflare firewall first when `RECONCILE_BEFORE` is enabled.
+A missing `current` pointer is skipped; a corrupt or legacy pointer fails visibly and needs a fresh `deploy` or `stage` + `activate`.
 
 ## Restore from backup
 
@@ -81,5 +77,5 @@ Database or media loss, a wrong delete, or a rebuilt server: [Backups: restore](
 
 ## Drills
 
-- **Rollback drill** (quarterly, and after toolkit changes): on monitoring, Rollback with `release_id` `previous`, then `operation` `activate` back to the newer release; both green.
+- **Rollback drill** (quarterly, and after toolkit changes): on production (staged copy, or in a quiet window), Rollback with `release_id` `previous`, then `operation` `activate` back to the newer release; both green.
 - **Reboot drill** (after host changes): reboot the host; every container of `current` comes back and `doctor` is clean.

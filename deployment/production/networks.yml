@@ -3,7 +3,8 @@
 #   public-network:              shared Traefik network (Infrastructure's Traefik, or this
 #                                repository's deployment/ingress on a standalone host).
 #   portfolio-cms-network:       web <-> cms.
-#   portfolio-internal-network:  cms <-> postgres only.
+#   portfolio-internal-network:  cms <-> postgres only (adminer joins it too).
+#   portfolio-ops-network:       Traefik and the ops UIs (adminer) only; created by Infrastructure.
 # Toolkit creates portfolio-* networks; Infrastructure must provision public-network.
 # ==============================================================================
 
@@ -18,4 +19,8 @@ networks:
 
   portfolio-internal-network:
     name: portfolio-internal-network
+    external: true
+
+  portfolio-ops-network:
+    name: portfolio-ops-network
     external: true

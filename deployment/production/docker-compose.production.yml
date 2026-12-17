@@ -4,7 +4,13 @@
 #              database. Application images use CI-provided digests; networks and
 #              volumes live in networks.yml / volumes.yml and are merged at deploy.
 #
-# cms.jankominek.com is protected by Cloudflare Access.
+# cms.jankominek.com is protected by Cloudflare Access. So is jankominek.com/ops/* (the Adminer
+# database UI): an Access application must cover that path, the service has no login of its own.
+#
+# jankominek.com/stats/stats.js and /stats/api/send are the first-party tracker routes (only those
+# two paths; the Umami UI stays on umami.jankominek.com). They point at the shared Umami of the
+# observability stack (Infrastructure, project `observability`; service `umami@docker`), which
+# Traefik reaches over observability-network. This stack runs no Umami of its own.
 #
 # Router names carry the ${PROJECT} suffix so they never collide with other
 # routers on the one shared Infrastructure Traefik.
@@ -17,6 +23,7 @@
 #   WEB_IMAGE_REFERENCE, CMS_IMAGE_REFERENCE (full digest references)
 #   PROJECT, DOMAIN, CMS_DOMAIN, UMAMI_WEBSITE_ID (optional)
 #   POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
+#   OPS_BASIC_AUTH (htpasswd entries for /ops/*)
 #   PAYLOAD_SECRET, PREVIEW_SECRET, REVALIDATE_SECRET
 #   CMS_READ_API_KEY, CMS_CONTACT_API_KEY, DISCORD_WEBHOOK_URL (optional)
 # ==============================================================================
@@ -42,13 +49,24 @@ services:
       - traefik.enable=true
       - traefik.docker.network=public-network
       - traefik.http.routers.portfolio-web-${PROJECT}.rule=Host(`${DOMAIN}`)
-      # Below the analytics stack's /stats router (210).
+      # Below the /stats (210) and /ops/db (300) routers.
       - traefik.http.routers.portfolio-web-${PROJECT}.priority=10
       - traefik.http.routers.portfolio-web-${PROJECT}.entrypoints=websecure
       - traefik.http.routers.portfolio-web-${PROJECT}.tls=true
       - traefik.http.routers.portfolio-web-${PROJECT}.tls.certresolver=letsencrypt
       - traefik.http.routers.portfolio-web-${PROJECT}.service=portfolio-web-${PROJECT}
       - traefik.http.services.portfolio-web-${PROJECT}.loadbalancer.server.port=3000
+      # First-party tracker: /stats/stats.js and /stats/api/send on the site itself, served by the
+      # shared Umami (service `umami`, defined by the observability stack's container labels).
+      # Only the tracker script and the event endpoint: never the Umami UI or its other API routes.
+      - traefik.http.routers.portfolio-stats-${PROJECT}.rule=Host(`${DOMAIN}`) && (Path(`/stats/stats.js`) || Path(`/stats/api/send`))
+      - traefik.http.routers.portfolio-stats-${PROJECT}.priority=210
+      - traefik.http.routers.portfolio-stats-${PROJECT}.entrypoints=websecure
+      - traefik.http.routers.portfolio-stats-${PROJECT}.tls=true
+      - traefik.http.routers.portfolio-stats-${PROJECT}.tls.certresolver=letsencrypt
+      - traefik.http.routers.portfolio-stats-${PROJECT}.service=umami@docker
+      - traefik.http.routers.portfolio-stats-${PROJECT}.middlewares=portfolio-stats-strip-${PROJECT}
+      - traefik.http.middlewares.portfolio-stats-strip-${PROJECT}.stripprefix.prefixes=/stats
     # Two replicas behind Traefik: a crash or a deploy (start-first) never drops the site. The CMS
     # revalidates every replica: it resolves the portfolio-web alias to all its addresses.
     stop_grace_period: 20s
@@ -125,7 +143,7 @@ services:
           memory: 768M
 
   postgres:
-    image: postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5 # the running data image: a new digest needs an explicit data upgrade
+    image: postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5 # the running data image: toolkit refuses a changed one; 18.7 is a separate explicit upgrade (docs/runbooks/dependency-updates.md#postgres-patch-upgrade)
     restart: unless-stopped
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
@@ -154,3 +172,64 @@ services:
         limits:
           cpus: '0.5'
           memory: 256M
+
+  # Database UI at jankominek.com/ops/db, inside this environment's own project and network, so it
+  # can only ever reach this environment's Postgres. Adminer reads only the last path segment of
+  # the request, so the prefix is stripped and the bare path is redirected to a trailing slash.
+  adminer:
+    image: adminer:6.3.2-standalone@sha256:7e01ddfd77ca57837ec81acc49baa9fb5df40450c6c911bd6e7679585958f4a1
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # The login-servers plugin allows exactly one server, this project's Postgres, so Adminer cannot be
+    # pointed at any other host. It is NOT on public-network (a compromised public container could bypass
+    # Traefik's auth): only on portfolio-ops-network (Traefik and ops UIs only, created by Infrastructure)
+    # and this project's internal network.
+    configs:
+      - source: adminer-login-servers
+        target: /var/www/html/plugins-enabled/login-servers.php
+    networks:
+      portfolio-ops-network:
+      portfolio-internal-network:
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=portfolio-ops-network
+      - traefik.http.routers.portfolio-adminer-${PROJECT}.rule=Host(`${DOMAIN}`) && PathPrefix(`/ops/db`)
+      - traefik.http.routers.portfolio-adminer-${PROJECT}.priority=300
+      - traefik.http.routers.portfolio-adminer-${PROJECT}.entrypoints=websecure
+      - traefik.http.routers.portfolio-adminer-${PROJECT}.tls=true
+      - traefik.http.routers.portfolio-adminer-${PROJECT}.tls.certresolver=letsencrypt
+      - traefik.http.routers.portfolio-adminer-${PROJECT}.service=portfolio-adminer-${PROJECT}
+      - traefik.http.routers.portfolio-adminer-${PROJECT}.middlewares=portfolio-adminer-auth-${PROJECT},portfolio-adminer-slash-${PROJECT},portfolio-adminer-strip-${PROJECT}
+      # Defense in depth next to Cloudflare Access: htpasswd entries from the OPS_BASIC_AUTH secret.
+      - traefik.http.middlewares.portfolio-adminer-auth-${PROJECT}.basicauth.users=${OPS_BASIC_AUTH:?An OPS_BASIC_AUTH htpasswd entry is required}
+      - traefik.http.middlewares.portfolio-adminer-auth-${PROJECT}.basicauth.removeheader=true
+      - traefik.http.middlewares.portfolio-adminer-slash-${PROJECT}.redirectregex.regex=^(https?://[^/]+/ops/db)$$
+      - traefik.http.middlewares.portfolio-adminer-slash-${PROJECT}.redirectregex.replacement=$${1}/
+      - traefik.http.middlewares.portfolio-adminer-strip-${PROJECT}.stripprefix.prefixes=/ops/db
+      - traefik.http.services.portfolio-adminer-${PROJECT}.loadbalancer.server.port=8080
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/']
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 3s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+configs:
+  adminer-login-servers:
+    content: |
+      <?php
+      require_once('plugins/login-servers.php');
+      return new AdminerLoginServers(['portfolio-postgres' => ['server' => 'portfolio-postgres', 'driver' => 'pgsql']]);

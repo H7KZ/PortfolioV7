@@ -1,8 +1,8 @@
-ARG NODE_VERSION=24
+ARG NODE_VERSION=24.24.0
 
 FROM node:${NODE_VERSION}-alpine AS base
 RUN apk add --no-cache libc6-compat
-RUN npm install -g pnpm@12.4.1 turbo@2.11.2
+RUN npm install -g pnpm@12.6.0 turbo@2.11.10
 
 FROM base AS pruner
 WORKDIR /app

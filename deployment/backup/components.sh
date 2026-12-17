@@ -10,17 +10,12 @@
 declare -gA BACKUP_EXT BACKUP_PAUSE BACKUP_MIN_BYTES BACKUP_DRILL
 
 # Capture order: databases first, files last.
-BACKUP_COMPONENTS=(cms-postgres umami-postgres cms-uploads)
+BACKUP_COMPONENTS=(cms-postgres cms-uploads)
 
 # CMS content. Custom-format dump, so the drill and a restore use pg_restore.
 BACKUP_EXT["cms-postgres"]=pgdump
 BACKUP_MIN_BYTES["cms-postgres"]=10000
 BACKUP_DRILL["cms-postgres"]="postgres deployment/production/docker-compose.production.yml"
-
-# Umami analytics (13-month retention). Aggregate traffic; the schema is small.
-BACKUP_EXT["umami-postgres"]=pgdump
-BACKUP_MIN_BYTES["umami-postgres"]=8000
-BACKUP_DRILL["umami-postgres"]="postgres deployment/monitoring/docker-compose.monitoring.yml"
 
 # CMS media (/media/<file> on the site). Files are write-once, so nothing is paused.
 # The floor applies to the compressed, encrypted object: an empty tar comes out near 300 bytes, a
@@ -49,12 +44,6 @@ produce_cms_postgres() {
   docker exec "$id" sh -ceu 'exec pg_dump -Fc --compress=0 --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 }
 
-produce_umami_postgres() {
-  local id
-  id="$(_container portfolio-monitoring umami-db)" || return 1
-  docker exec "$id" sh -ceu 'exec pg_dump -Fc --compress=0 --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
-}
-
 produce_cms_uploads() {
   local id
   id="$(_container portfolio cms)" || return 1
@@ -73,4 +62,3 @@ _drill_has_table() {
 }
 
 drill_check_cms_postgres() { _drill_has_table "$1" payload_migrations; }
-drill_check_umami_postgres() { _drill_has_table "$1" website; }
