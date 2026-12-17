@@ -1,7 +1,7 @@
-ARG NODE_VERSION=24.24.0
+ARG NODE_VERSION=26.15.1
 
-FROM node:${NODE_VERSION}-alpine AS base
-RUN npm install -g pnpm@12.6.0 turbo@2.11.10
+FROM node:${NODE_VERSION}-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
+RUN npm install -g pnpm@12.29.0 turbo@2.11.16
 
 FROM base AS pruner
 WORKDIR /app
@@ -26,7 +26,7 @@ COPY --from=pruner /app/out/pnpm-workspace.yaml ./pnpm-workspace.yaml
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @portfolio/web run build
 
-FROM node:${NODE_VERSION}-alpine AS runner
+FROM node:${NODE_VERSION}-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runner
 WORKDIR /app
 RUN addgroup -S web && adduser -S web -G web
 ENV NODE_ENV=production
