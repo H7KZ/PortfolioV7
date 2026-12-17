@@ -1,6 +1,6 @@
 # 0001. Repository standard and ingress modes
 
-Status: accepted, 2026-10-22.
+Status: accepted, 2026-10-22. Points 2 and 4 (ingress modes, host singletons) are superseded by [0002](0002-shared-ingress-and-observability.md); `deployment/ingress/` and `deployment/monitoring/` no longer exist.
 
 ## Context
 

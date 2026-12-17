@@ -4,27 +4,23 @@ Use this to ship code or configuration: what each workflow does, its inputs, and
 
 ## Targets
 
-| Target       | Workflow          | What it runs                                      | Compose project        | Files                    |
-| ------------ | ----------------- | ------------------------------------------------- | ---------------------- | ------------------------ |
-| `production` | Deploy            | web, CMS, Postgres                                | `portfolio`            | `deployment/production/` |
-| `monitoring` | Deploy Monitoring | self-hosted Umami and its Postgres                | `portfolio-monitoring` | `deployment/monitoring/` |
-| `ingress`    | Deploy Ingress    | Traefik, socket-proxy, CrowdSec (standalone only) | `global`               | `deployment/ingress/`    |
+| Target       | Workflow | What it runs                | Compose project | Files                    |
+| ------------ | -------- | --------------------------- | --------------- | ------------------------ |
+| `production` | Deploy   | web, CMS, Postgres, Adminer | `portfolio`     | `deployment/production/` |
 
-Images go to `ghcr.io/h7kz/portfoliov7/{web,cms}`. Analytics (Umami) is this repository's own `monitoring` target; the site's `/stats` route is served by it. The `ingress` target exists for a dedicated server; on a host that runs Infrastructure's Traefik it is never deployed ([Split to own server](split-to-own-server.md)).
+Images go to `ghcr.io/h7kz/portfoliov7/{web,cms}`. Analytics is the shared Umami of Infrastructure's `observability` stack; the site's `/stats` route (a label on the web service) points at it ([Shared services](shared-services.md)). Ingress is Infrastructure's Traefik; this repository deploys neither.
 
 ## Workflows
 
-| Workflow          | File                                        | Trigger                                        | Purpose                                                                                             |
-| ----------------- | ------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Verify Code       | `verify.yml`                                | pull request, manual, called                   | toolkit pin, type-check, lint, format check                                                         |
-| Deploy            | `deploy.yml`                                | manual                                         | verify, build or reuse images, Host Sync, deploy production (runs from `main` only)                 |
-| Host Sync         | `host-sync.yml`                             | push to `main` (toolkit files), manual, called | install the pinned toolkit, units and `/etc/toolkit/portfolio.env` on the VPS ([below](#host-sync)) |
-| Deploy Monitoring | `deploy-monitoring.yml`                     | manual                                         | Host Sync, then deploy or stage the Umami stack (`monitoring` target; runs from `main` only)        |
-| Deploy Ingress    | `deploy-ingress.yml`                        | manual                                         | deploy, stage or roll back this repository's own Traefik (standalone servers only)                  |
-| Rollback          | `rollback.yml`                              | manual                                         | restore, activate or reconcile an existing release ([runbook](rollback-and-recovery.md))            |
-| Backup Verify     | `backup-verify.yml`                         | daily and weekly, manual                       | freshness check and restore drill ([runbook](backups.md))                                           |
-| Cleanup Registry  | `registry-cleanup.yml`                      | weekly, manual (preview)                       | prune old GHCR image versions; digests retained on the VPS are protected                            |
-| reusable          | `_resolve.yml`, `_build.yml`, `_deploy.yml` | called                                         | resolve a ref to one SHA, build one image, apply one release                                        |
+| Workflow         | File                                        | Trigger                                        | Purpose                                                                                             |
+| ---------------- | ------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Verify Code      | `verify.yml`                                | pull request, manual, called                   | toolkit pin, type-check, lint, format check                                                         |
+| Deploy           | `deploy.yml`                                | manual                                         | verify, build or reuse images, Host Sync, deploy production (runs from `main` only)                 |
+| Host Sync        | `host-sync.yml`                             | push to `main` (toolkit files), manual, called | install the pinned toolkit, units and `/etc/toolkit/portfolio.env` on the VPS ([below](#host-sync)) |
+| Rollback         | `rollback.yml`                              | manual                                         | restore, activate or reconcile an existing release ([runbook](rollback-and-recovery.md))            |
+| Backup Verify    | `backup-verify.yml`                         | daily and weekly, manual                       | freshness check and restore drill ([runbook](backups.md))                                           |
+| Cleanup Registry | `registry-cleanup.yml`                      | weekly, manual (preview)                       | prune old GHCR image versions; digests retained on the VPS are protected                            |
+| reusable         | `_resolve.yml`, `_build.yml`, `_deploy.yml` | called                                         | resolve a ref to one SHA, build one image, apply one release                                        |
 
 Deploys are manual; there is no development environment. Deploy, Host Sync and Rollback post to `ALERT_DISCORD_WEBHOOK_URL` when they fail. The GitHub branch selector picks the workflow implementation; `ref` picks the source independently, but every target requires the workflow to run from `main` and a source commit on `main`.
 
@@ -45,9 +41,9 @@ Same names, order and defaults as the other repositories (see the [repository st
 | `verify`      | `true`                              | run Verify Code on the selected source first                                                                                                                                       |
 | `no_cache`    | `false`                             | build without the Docker layer cache                                                                                                                                               |
 
-**Host Sync**: `ref`. **Deploy Monitoring**: `ref`, `operation` (`deploy`, `stage`). **Deploy Ingress**: `ref`, `operation` (`deploy`, `stage`, `rollback`; rollback restores the `previous` ingress release).
+**Host Sync**: `ref`.
 
-**Rollback**: `environment` (`production`, `monitoring`; default `production`; ingress is rolled back with Deploy Ingress), `ref`, `operation` (`rollback`, `activate`, `reconcile`; default `rollback`), `release_id` (default `previous`; `current`, or a release version such as `2026.10.25-31`).
+**Rollback**: `environment` (`production`), `ref`, `operation` (`rollback`, `activate`, `reconcile`; default `rollback`), `release_id` (default `previous`; `current`, or a release version such as `2026.10.25-31`).
 
 **Backup Verify**: `ref`, `check` (`freshness`, `drill`, `both`; default `both`). **Cleanup Registry**: `keep_newest` (6), `min_age_days` (7), `packages`, `dry_run` (true), `protected_digests`. **Verify Code**: `ref`.
 
@@ -72,7 +68,7 @@ Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the r
 
 - **Ship to production**: Deploy, `environment` `production`, `ref` a commit on `main`, `mode` `reuse` (no rebuild when the images exist).
 - **Redeploy exact images**: `mode` `existing` with `digests` from the earlier run's summary.
-- **Change the Umami or ingress config**: Deploy Monitoring or Deploy Ingress. Third-party images (Umami, Postgres, Traefik, CrowdSec) are pinned to digests when staged.
+- **Change Adminer or Postgres**: Deploy production. Third-party images (Postgres, Adminer) are pinned by digest in the Compose file.
 
 A source ref older than the toolkit 0.11 migration has no `deployment/toolkit` and cannot be deployed or restored through these workflows.
 
@@ -80,14 +76,11 @@ A source ref older than the toolkit 0.11 migration has no `deployment/toolkit` a
 
 `host-sync.yml` packs the pinned toolkit, `toolkit.conf` and `deployment/backup/`, renders `/etc/toolkit/portfolio.env` from GitHub secrets (`BACKUP_BUCKET` variable, `BACKUP_B2_KEY_ID`, `BACKUP_B2_KEY`, `BACKUP_AGE_RECIPIENT`, `HC_PING_KEY`, `ALERT_DISCORD_WEBHOOK_URL`) and runs `deployment/toolkit install --env-file` on the host, then `doctor`. It runs before every Deploy, on every push to `main` that touches the pin, `toolkit.conf` or `deployment/backup/`, and by hand. The toolkit refuses deploys on an unsynced host (`host is not synced`); rollback never needs it. Install generates and enables, from [`deployment/toolkit.conf`](../../deployment/toolkit.conf):
 
-| Unit                                      | Runs                                                            | When                                                  |
-| ----------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
-| `toolkit-portfolio-reconcile.service`     | `reconcile` of every target that has a `current` release        | boot                                                  |
-| `toolkit-portfolio-umami-retention.timer` | `deployment/monitoring/umami/retain.sh` (job `umami-retention`) | daily 03:17 Europe/Prague                             |
-| `toolkit-portfolio-backup.timer`          | `backup run` (CMS database, Umami database, CMS media)          | every four hours at :45 UTC, after one successful run |
-| `toolkit-portfolio-notify@.service`       | posts a failed unit to `ALERT_DISCORD_WEBHOOK_URL`              | `OnFailure` of the units above                        |
-
-The retention job runs as root under the `portfolio` repository lock, takes the SQL from the current monitoring snapshot and keeps 13 months of Umami data. Host Sync enables its timer; it does nothing until the first monitoring deploy. The Umami stack's memory limits total about 450 MiB (Postgres 192 MiB, Umami 256 MiB).
+| Unit                                  | Runs                                                     | When                                                  |
+| ------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- |
+| `toolkit-portfolio-reconcile.service` | `reconcile` of every target that has a `current` release | boot                                                  |
+| `toolkit-portfolio-backup.timer`      | `backup run` (CMS database, CMS media)                   | every four hours at :45 UTC, after one successful run |
+| `toolkit-portfolio-notify@.service`   | posts a failed unit to `ALERT_DISCORD_WEBHOOK_URL`       | `OnFailure` of the units above                        |
 
 ## Verify
 
