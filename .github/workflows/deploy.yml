@@ -1,5 +1,5 @@
 # Verifies, builds or reuses images, and deploys production as an immutable toolkit release. Manual only;
-# production, monitoring and ingress run only from main and only for a commit on main.
+# production runs only from main and only for a commit on main.
 # Not supported here (the repo has no development environment to promote from): modes `promote`, input `run_id`.
 
 name: Deploy
