@@ -183,16 +183,18 @@ services:
       postgres:
         condition: service_healthy
     # The login-servers plugin allows exactly one server, this project's Postgres, so Adminer cannot be
-    # pointed at any other host. Networks: public-network (Traefik) and this project's internal network only.
+    # pointed at any other host. It is NOT on public-network (a compromised public container could bypass
+    # Traefik's auth): only on portfolio-ops-network (Traefik and ops UIs only, created by Infrastructure)
+    # and this project's internal network.
     configs:
       - source: adminer-login-servers
         target: /var/www/html/plugins-enabled/login-servers.php
     networks:
-      public-network:
+      portfolio-ops-network:
       portfolio-internal-network:
     labels:
       - traefik.enable=true
-      - traefik.docker.network=public-network
+      - traefik.docker.network=portfolio-ops-network
       - traefik.http.routers.portfolio-adminer-${PROJECT}.rule=Host(`${DOMAIN}`) && PathPrefix(`/ops/db`)
       - traefik.http.routers.portfolio-adminer-${PROJECT}.priority=300
       - traefik.http.routers.portfolio-adminer-${PROJECT}.entrypoints=websecure
