@@ -30,8 +30,7 @@ const headingFlat = computed(() => headingPlain.value.replace(/\s*\n\s*/g, ' '))
 			<div class="flex flex-col gap-4 pt-9 pb-6 md:gap-5 md:pt-14 md:pb-8 lg:gap-6 lg:pt-0 lg:pb-0">
 				<p class="type-mono-s text-mute"><span class="text-accent" aria-hidden="true">$ </span>{{ page.label }}</p>
 				<h1 class="type-display-l">
-					<span class="whitespace-pre-line max-lg:hidden">{{ headingPlain }}</span
-					><span class="lg:hidden">{{ headingFlat }}</span
+					<span class="whitespace-pre-line max-lg:hidden">{{ headingPlain }}</span><span class="lg:hidden">{{ headingFlat }}</span
 					><span v-if="headingPeriod" class="text-accent">.</span>
 				</h1>
 				<p class="type-body-l text-ink-soft">{{ page.intro }}</p>
