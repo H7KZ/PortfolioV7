@@ -135,6 +135,7 @@ jobs:
           CMS_READ_API_KEY: ${{ secrets.CMS_READ_API_KEY }}
           CMS_CONTACT_API_KEY: ${{ secrets.CMS_CONTACT_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          OPS_BASIC_AUTH: ${{ secrets.OPS_BASIC_AUTH }}
           TARGET_ENVIRONMENT: ${{ inputs.environment }}
           SOURCE_SHA: ${{ inputs.source_commit }}
           RELEASE_VERSION: ${{ steps.meta.outputs.version }}

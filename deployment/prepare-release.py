@@ -48,6 +48,10 @@ def main():
         config[name] = value(name)
     if config["PROJECT"] != "prod":
         fail("PROJECT must be prod")
+    # htpasswd entries (bcrypt) hold dollars; the dotenv is single-quoted, so they stay literal.
+    config["OPS_BASIC_AUTH"] = value("OPS_BASIC_AUTH", allow="$")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+:\$2[aby]\$[0-9]{2}\$[A-Za-z0-9./]{53}(,[A-Za-z0-9._-]+:\$2[aby]\$[0-9]{2}\$[A-Za-z0-9./]{53})*", config["OPS_BASIC_AUTH"]):
+        fail("OPS_BASIC_AUTH must be comma-separated bcrypt htpasswd entries (htpasswd -nbB)")
     for name in ("UMAMI_WEBSITE_ID", "DISCORD_WEBHOOK_URL"):
         config[name] = value(name, required=False)
     health_urls = [f"https://{config['DOMAIN']}/", f"https://{config['DOMAIN']}/robots.txt"]
