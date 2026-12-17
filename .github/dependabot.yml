@@ -67,13 +67,10 @@ updates:
         update-types: ['version-update:semver-major']
 
   # Third-party images in the compose files. Images whose tag is a ${VAR} (the app images built here) are not
-  # resolvable and are skipped. Check Traefik, CrowdSec, the socket proxy and Umami (migrates its schema on
-  # start) before keeping their bumps.
+  # resolvable and are skipped. Check Adminer after a bump (the /ops/db prefix handling).
   - package-ecosystem: docker-compose
     directories:
       - '/'
-      - '/deployment/ingress'
-      - '/deployment/monitoring'
       - '/deployment/production'
     multi-ecosystem-group: all-dependencies
     patterns: ['*']
@@ -81,6 +78,6 @@ updates:
       default-days: 7
     ignore:
       # postgres: the toolkit refuses a changed stable data image ("perform an explicit data upgrade first"),
-      # so every version bump, not only a major, would fail at deploy. Change the tag by hand in a
+      # so every version bump, not only a major, would fail at deploy. Change the tag and digest by hand in a
       # normal PR after a backup and restore proof (docs/runbooks/dependency-updates.md).
       - dependency-name: postgres
