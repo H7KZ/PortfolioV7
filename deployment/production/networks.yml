@@ -24,3 +24,4 @@ networks:
   portfolio-ops-network:
     name: portfolio-ops-network
     external: true
+    x-toolkit-internal: true
