@@ -28,7 +28,7 @@ const quoteLang = computed(() => (testimonial.quoteLanguage && testimonial.quote
 					@click="trackLink(testimonial.linkedinUrl)"
 					>{{ readMore.text
 					}}<template v-if="readMore.after"
-						>{{ ' ' }}<span aria-hidden="true">{{ readMore.after.trim() }}</span></template
+						>{{ '\u00a0' }}<span aria-hidden="true">{{ readMore.after.trim() }}</span></template
 					><span v-if="newTabLabel" class="sr-only"> {{ newTabLabel }}</span></a
 				>
 			</p>

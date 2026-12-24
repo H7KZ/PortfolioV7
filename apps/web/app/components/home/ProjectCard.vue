@@ -26,7 +26,7 @@ const image = computed(() => asMedia(project.thumbnail))
 				class="absolute inset-0 bg-[radial-gradient(circle,rgb(255_255_255/0.05)_1px,transparent_1.5px)] bg-size-[20px_20px]"
 				aria-hidden="true"
 			></div>
-			<UiStatus v-if="project.card?.badge" tone="live" class="relative">{{ project.card.badge }}</UiStatus>
+			<UiStatus v-if="project.card?.badge" tone="live" class="relative bg-bg!">{{ project.card.badge }}</UiStatus>
 			<UiStatus v-if="project.card?.year" class="relative bg-bg!">{{ project.card.year }}</UiStatus>
 		</div>
 		<div class="flex flex-1 flex-col gap-3 px-6 pt-6 pb-[22px]">
