@@ -23,7 +23,7 @@ const toc = computed(() => page.toc.filter(item => split.value.body.includes(`id
 	<article class="site-container pt-9 pb-[72px] md:pt-14 md:pb-24 lg:pt-16 lg:pb-36">
 		<div class="lg:flex lg:items-start lg:gap-[120px]">
 			<div class="flex max-w-[800px] min-w-0 flex-col gap-4 lg:flex-1 lg:gap-[22px]">
-				<p class="type-mono-s text-mute"><span class="text-accent" aria-hidden="true">$ </span>{{ page.label }}</p>
+				<p class="type-mono-label text-mute">{{ page.label }}</p>
 				<h1 class="type-display-l">
 					{{ title.plain }}<span class="text-accent">{{ title.accent }}</span>
 				</h1>

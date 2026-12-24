@@ -34,6 +34,20 @@ const shareUrl = computed(() => {
 	return `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(postUrl.value)}`
 })
 
+const shareOnLinkedIn = computed(() => splitGlyphs(page.value.shareOnLinkedInLabel).text)
+const linkedInUrl = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl.value)}`)
+const follow = computed(() =>
+	[
+		{
+			label: page.value.relatedProjectLabel,
+			to: `/projects/${data.value.project?.slug}`,
+			title: data.value.project?.title,
+			text: data.value.project?.lede
+		},
+		{ label: page.value.nextPostLabel, to: `/blog/${data.value.next?.slug}`, title: data.value.next?.title, text: null }
+	].filter(item => item.label && item.title)
+)
+
 useSeo(() => ({
 	title: post.value.meta?.title ?? post.value.title,
 	description: description.value,
@@ -98,12 +112,33 @@ useHead(() => ({
 						<p class="type-body-s text-mute">{{ page.shareText }}</p>
 					</div>
 					<div class="flex flex-wrap gap-2.5 sm:flex-nowrap">
+						<UiButton v-if="shareOnLinkedIn" kind="secondary" :href="linkedInUrl" external>
+							{{ shareOnLinkedIn }}<span v-if="site?.newTabLabel" class="sr-only"> {{ site.newTabLabel }}</span>
+						</UiButton>
 						<UiButton kind="secondary" :href="shareUrl" external>
 							{{ shareOnX }}<span v-if="site?.newTabLabel" class="sr-only"> {{ site.newTabLabel }}</span>
 						</UiButton>
 						<UiButton kind="secondary" href="/feed.xml">{{ rss }}</UiButton>
 					</div>
 				</aside>
+
+				<ul v-if="follow.length" class="m-0 flex list-none flex-col gap-3 p-0">
+					<li
+						v-for="item in follow"
+						:key="item.to"
+						class="group relative flex flex-col gap-1.5 border-b border-line py-5 first:border-t has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus"
+					>
+						<p class="type-mono-label text-accent">{{ item.label }}</p>
+						<h2 class="type-h3 text-ink">
+							<NuxtLink
+								:to="href(item.to)"
+								class="text-ink no-underline group-hover:underline group-hover:underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+								>{{ item.title }}</NuxtLink
+							>
+						</h2>
+						<p v-if="item.text" class="line-clamp-2 type-body text-ink-soft">{{ item.text }}</p>
+					</li>
+				</ul>
 			</div>
 			<div v-if="page.tocLabel && data.toc.length" class="sticky top-24 hidden shrink-0 lg:block">
 				<TocBox :label="page.tocLabel" :items="data.toc" />

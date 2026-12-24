@@ -22,7 +22,8 @@ useHead(() => {
 	const image = s ? mediaUrl(s.image) : null
 	return {
 		htmlAttrs: { lang: localeHead.value.htmlAttrs.lang },
-		link: localeHead.value.link,
+		// A page in one language has no alternate to point search engines to.
+		link: localeHead.value.link.filter(link => link.rel !== 'alternate' || !layout.value?.singleLanguagePaths.includes(barePath.value)),
 		meta: [
 			...localeHead.value.meta,
 			{ key: 'robots', name: 'robots', content: robots },

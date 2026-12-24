@@ -5,7 +5,7 @@ const { kicker, label, spec, fill = false } = defineProps<{ kicker?: string | nu
 <template>
 	<div
 		:class="fill ? 'h-full' : 'aspect-[348/271] md:aspect-16/10'"
-		class="relative flex w-full flex-col items-center justify-center gap-3 border-[1.5px] border-transparent bg-surface-2 bg-[radial-gradient(circle_at_12px_12px,rgb(255_255_255/0.08)_1px,transparent_1.5px)] bg-size-[24px_24px] bg-top-left p-6 text-center"
+		class="relative flex w-full flex-col items-center justify-center gap-3 border-[1.5px] border-transparent bg-surface-2 bg-[radial-gradient(circle_at_12px_12px,color-mix(in_srgb,var(--color-ink)_8%,transparent)_1px,transparent_1.5px)] bg-size-[24px_24px] bg-top-left p-6 text-center"
 	>
 		<!-- A CSS dashed border draws 1.5px dashes about 4px long; Figma strokes 8px dashes with 8px gaps. -->
 		<svg class="pointer-events-none absolute inset-0 size-full text-line-strong" aria-hidden="true">

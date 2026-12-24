@@ -21,10 +21,18 @@ const { config, title, step, sentLabel } = defineProps<{
 const locale = useLocaleCode()
 const { track } = useAnalytics()
 
-const form = ref<ContactFormValues>(initialContactValues())
+const route = useRoute()
+/** `?topic=` from a service card selects the project type, as long as the form still offers it. */
+const topic = computed(() => (config.projectType.options ?? []).find(option => option.key === route.query.topic)?.key ?? '')
+
+function startValues(): ContactFormValues {
+	return { ...initialContactValues(), projectType: topic.value }
+}
+
+const form = ref<ContactFormValues>(startValues())
 const errors = ref<ContactFormErrors>({})
 const submitted = ref(false)
-const serverError = ref(false)
+const serverError = ref<string | null>(null)
 const sending = ref(false)
 const sentName = ref<string | null>(null)
 const compact = ref(false)
@@ -111,10 +119,16 @@ function focusField(field: keyof ContactFormValues): void {
 	})
 }
 
+function failureText(status: number): string {
+	if (status === 429) return config.errorRateLimited || config.errorMessage
+	if (status === 403 || status === 413 || status === 415) return config.errorForbidden || config.errorMessage
+	return config.errorMessage
+}
+
 async function submit(): Promise<void> {
 	if (sending.value) return
 	submitted.value = true
-	serverError.value = false
+	serverError.value = null
 	if (!validate()) {
 		await nextTick()
 		summary.value?.focus()
@@ -123,20 +137,20 @@ async function submit(): Promise<void> {
 
 	sending.value = true
 	try {
-		const response = await $fetch<{ ok: boolean; errors?: ContactFormErrors }>('/api/contact', {
+		const { status, _data: response } = await $fetch.raw<{ ok: boolean; errors?: ContactFormErrors }>('/api/contact', {
 			method: 'POST',
 			body: { locale: locale.value, values: form.value },
 			ignoreResponseError: true
 		})
 		if (!response?.ok) {
 			if (response?.errors) errors.value = response.errors
-			else serverError.value = true
+			else serverError.value = failureText(status)
 			await nextTick()
 			summary.value?.focus()
 			return
 		}
 	} catch {
-		serverError.value = true
+		serverError.value = config.errorMessage
 		await nextTick()
 		summary.value?.focus()
 		return
@@ -151,10 +165,10 @@ async function submit(): Promise<void> {
 }
 
 function reset(): void {
-	form.value = initialContactValues()
+	form.value = startValues()
 	errors.value = {}
 	submitted.value = false
-	serverError.value = false
+	serverError.value = null
 	sentName.value = null
 	nextTick(() => document.getElementById(fieldId('fullName'))?.focus())
 }
@@ -203,7 +217,7 @@ onMounted(() => {
 					class="flex items-start gap-2.5 rounded-[8px] border border-danger bg-danger-soft px-4 py-3.5 type-body-s text-ink"
 				>
 					<span aria-hidden="true" class="type-mono-s text-danger">!</span>
-					<p v-if="serverError" class="min-w-0 flex-1">{{ config.errorMessage }}</p>
+					<p v-if="serverError" class="min-w-0 flex-1">{{ serverError }}</p>
 					<p v-else class="min-w-0 flex-1">
 						<template v-for="(part, index) in summaryParts" :key="index">
 							<a
@@ -245,6 +259,7 @@ onMounted(() => {
 					multiline
 					:label="config.message.label"
 					:placeholder="placeholder"
+					:hint="config.message.hint"
 					:maxlength="MESSAGE_MAX_LENGTH"
 					required
 					:error="errors.message"
@@ -259,7 +274,7 @@ onMounted(() => {
 					<ChoiceChips v-model="form.budget" name="contact-budget" labelled-by="contact-budget-label" :options="budgetOptions" />
 				</div>
 
-				<details ref="advanced" class="group border-y border-line" :open="advancedHasError || undefined">
+				<details ref="advanced" class="group border-y border-line" :open="advancedHasError || Boolean(topic) || undefined">
 					<summary
 						class="flex min-h-target cursor-pointer list-none items-center gap-2.5 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
 					>
