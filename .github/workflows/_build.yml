@@ -94,6 +94,16 @@ jobs:
           echo "::notice::Building ${{ inputs.service }} image with tag: ${TAG}"
           echo "::notice::Image prefix: ${PREFIX}"
 
+      # Self-hosted runners share one home directory. With a shared Docker config, the logout of a parallel
+      # job removes this job's registry login, and its Buildx setup replaces this job's current builder.
+      # GitHub-hosted runners keep their own config: one job per machine, and it holds a Docker Hub login.
+      - name: Use a Docker config private to this job
+        if: runner.environment == 'self-hosted'
+        run: |
+          set -euo pipefail
+          config="$(mktemp -d "$RUNNER_TEMP/docker-config.XXXXXXXX")"
+          echo "DOCKER_CONFIG=$config" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
