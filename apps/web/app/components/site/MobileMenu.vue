@@ -76,19 +76,22 @@ onBeforeUnmount(() => {
 		</nav>
 
 		<div class="mt-auto flex flex-col items-start gap-4 pt-8">
-			<div class="flex gap-2 rounded-[8px] border border-line-strong p-1">
-				<NuxtLink
-					v-for="code in locales"
-					:key="code"
-					:to="localePath(code)"
-					:hreflang="code"
-					:lang="code"
-					:aria-current="code === currentLocale ? 'true' : undefined"
-					class="flex min-h-target items-center rounded-sm px-4 type-body-s no-underline"
-					:class="code === currentLocale ? 'bg-surface-2 text-ink' : 'text-mute hover:text-ink'"
-					@click="switchTo(code)"
-					>{{ languageNames?.[code] }}</NuxtLink
-				>
+			<div class="flex items-center gap-3">
+				<div class="flex gap-2 rounded-[8px] border border-line-strong p-1">
+					<NuxtLink
+						v-for="code in locales"
+						:key="code"
+						:to="localePath(code)"
+						:hreflang="code"
+						:lang="code"
+						:aria-current="code === currentLocale ? 'true' : undefined"
+						class="flex min-h-target items-center rounded-sm px-4 type-body-s no-underline"
+						:class="code === currentLocale ? 'bg-surface-2 text-ink' : 'text-mute hover:text-ink'"
+						@click="switchTo(code)"
+						>{{ languageNames?.[code] }}</NuxtLink
+					>
+				</div>
+				<ThemeToggle :light-label="navigation.lightThemeLabel" :dark-label="navigation.darkThemeLabel" class="size-13 rounded-[8px]!" />
 			</div>
 			<UiButton
 				v-if="navigation.mobileMenu?.primaryCta?.href"

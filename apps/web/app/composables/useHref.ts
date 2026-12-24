@@ -1,4 +1,4 @@
-const PASSTHROUGH = /^\/(media|cv\.pdf|feed\.xml|fonts|favicon|files|images)(\/|$)/
+const PASSTHROUGH = /^\/(media|cv\.pdf|cs\/cv\.pdf|feed\.xml|fonts|favicon|files|images)(\/|$)/
 
 /** Localizes internal links from the CMS; external, mail and asset links pass through untouched. */
 export function useHref() {

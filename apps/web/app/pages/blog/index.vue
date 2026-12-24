@@ -45,7 +45,7 @@ useHead(() => ({
 <template>
 	<div class="site-container pb-[72px] md:pb-24 lg:pb-36">
 		<header class="flex flex-col gap-4 pt-9 pb-7 md:pt-14 md:pb-9 lg:gap-5 lg:pt-[72px] lg:pb-12">
-			<p class="type-mono-s text-mute"><span class="text-accent" aria-hidden="true">$ </span>{{ page.label }}</p>
+			<p class="type-mono-label text-mute">{{ page.label }}</p>
 			<h1 class="type-display-l whitespace-pre-line">
 				{{ heading.plain }}<span class="text-accent">{{ heading.accent }}</span>
 			</h1>

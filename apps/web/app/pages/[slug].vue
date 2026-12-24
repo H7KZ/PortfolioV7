@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import type { PageData } from '#shared/types/content'
+
+const route = useRoute()
+const data = await useContent<PageData>(`pages/${String(route.params.slug)}`)
+const href = useHref()
+
+// The page exists only in the other language, so its counterpart is the home page.
+if (!data.value.page) await navigateTo(href('/'), { redirectCode: 302, replace: true })
+
+const page = computed(() => data.value.page)
+const title = computed(() => {
+	const raw = page.value?.title ?? ''
+	return raw.endsWith('.') ? { text: raw.slice(0, -1), dot: true } : { text: raw, dot: false }
+})
+const ONE_COLUMN = 'site-container pb-(--block-gap)'
+const SPLIT = 'site-container grid gap-4 pb-(--block-gap) lg:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] lg:gap-0'
+
+useSeo(() => ({
+	title: page.value?.meta?.title ?? title.value.text,
+	description: page.value?.meta?.description ?? page.value?.lede,
+	image: page.value?.meta?.image,
+	type: 'website',
+	extra: page.value?.faq?.length
+		? [
+				{
+					'@context': 'https://schema.org',
+					'@type': 'FAQPage',
+					mainEntity: page.value.faq.map(item => ({
+						'@type': 'Question',
+						name: item.question,
+						acceptedAnswer: { '@type': 'Answer', text: item.answer }
+					}))
+				}
+			]
+		: []
+}))
+</script>
+
+<template>
+	<article v-if="page">
+		<header class="site-container flex flex-col items-start gap-4 pt-9 pb-9 md:gap-5 md:pt-14 md:pb-12 lg:pt-[72px] lg:pb-16">
+			<p v-if="page.label" class="type-mono-label text-accent">{{ page.label }}</p>
+			<h1 class="max-w-[1000px] type-display-l text-ink">{{ title.text }}<span v-if="title.dot" class="text-accent">.</span></h1>
+			<p v-if="page.lede" class="max-w-[760px] type-body-l text-ink-soft">{{ page.lede }}</p>
+			<UiButton v-if="page.ctaLabel && page.ctaHref" :to="href(page.ctaHref)" class="mt-2 max-md:w-full">{{ page.ctaLabel }}</UiButton>
+		</header>
+
+		<section v-if="data.now?.items?.length" :class="ONE_COLUMN" aria-labelledby="page-now">
+			<div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+				<h2 id="page-now" class="m-0 flex">
+					<UiStatus tone="live">{{ data.now.label }}</UiStatus>
+				</h2>
+				<p v-if="data.now.updated" class="type-mono-s text-mute">{{ data.now.updated }}</p>
+			</div>
+			<NowList :items="data.now.items" detailed />
+		</section>
+
+		<section v-if="data.services.length" :class="ONE_COLUMN">
+			<SectionHeader v-if="data.servicesHeader" :heading="data.servicesHeader.heading" :sub="data.servicesHeader.sub" class="mb-7 lg:mb-10" />
+			<ServiceList :services="data.services" />
+		</section>
+
+		<div v-if="page.contentHtml" :class="SPLIT">
+			<!-- eslint-disable-next-line vue/no-v-html -->
+			<div class="page-body prose-site prose max-w-[760px]! lg:col-start-2" v-html="demoteHeadings(page.contentHtml)"></div>
+		</div>
+
+		<section v-if="data.projects.length" :class="SPLIT" aria-labelledby="page-projects">
+			<h2 id="page-projects" class="m-0 type-h3 text-ink">{{ page.projectsHeading }}</h2>
+			<ul class="m-0 list-none border-t border-line p-0">
+				<li
+					v-for="project in data.projects"
+					:key="project.slug"
+					class="group relative flex flex-col gap-1.5 border-b border-line py-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus"
+				>
+					<p v-if="project.kicker" class="type-mono-label text-mute">{{ project.kicker }}</p>
+					<h3 class="type-h4 text-ink">
+						<NuxtLink
+							:to="href(`/projects/${project.slug}`)"
+							class="text-ink no-underline group-hover:underline group-hover:underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+							>{{ project.title }}</NuxtLink
+						>
+					</h3>
+					<p v-if="project.lede" class="type-body text-ink-soft">{{ project.lede }}</p>
+				</li>
+			</ul>
+		</section>
+
+		<section v-if="page.faq?.length" :class="SPLIT" aria-labelledby="page-faq">
+			<h2 id="page-faq" class="m-0 type-h3 text-ink">{{ page.faqHeading }}</h2>
+			<dl class="m-0 border-t border-line">
+				<div v-for="item in page.faq" :key="item.id ?? item.question" class="flex flex-col gap-2 border-b border-line py-6">
+					<dt class="type-h4 text-ink">{{ item.question }}</dt>
+					<dd class="m-0 max-w-[720px] type-body text-ink-soft">{{ item.answer }}</dd>
+				</div>
+			</dl>
+		</section>
+	</article>
+</template>
+
+<style scoped>
+.page-body :deep(h2:first-child) {
+	margin-top: 0;
+}
+</style>

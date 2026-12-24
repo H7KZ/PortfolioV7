@@ -7,28 +7,34 @@ function localized(site: string, path: string, locale: (typeof LOCALES)[number])
 
 export default defineEventHandler(async event => {
 	const site = useRuntimeConfig().public.siteUrl
-	const { projects, posts } = await content().sitemap()
+	const { projects, posts, pages: singlePages } = await content().sitemap()
 
-	const pages: { path: string; priority: string; lastmod?: string }[] = [
+	const pages: { path: string; priority: string; lastmod?: string; locales?: readonly (typeof LOCALES)[number][] }[] = [
 		{ path: '/', priority: '1.0' },
 		{ path: '/resume', priority: '0.6' },
 		{ path: '/contact', priority: '0.6' },
 		{ path: '/blog', priority: '0.5' },
 		...projects.map(project => ({ path: `/projects/${project.slug}`, priority: '0.8', lastmod: project.updatedAt })),
 		...posts.map(post => ({ path: `/blog/${post.slug}`, priority: '0.7', lastmod: post.updatedAt })),
+		...singlePages.map(page => ({
+			path: `/${page.slug}`,
+			priority: '0.6',
+			lastmod: page.updatedAt,
+			locales: page.language === 'both' ? LOCALES : [page.language]
+		})),
 		{ path: '/privacy', priority: '0.2' },
 		{ path: '/terms', priority: '0.2' }
 	]
 
-	const urls = pages.flatMap(({ path, priority, lastmod }) =>
-		LOCALES.map(locale => {
-			const alternates = LOCALES.map(alt => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${localized(site, path, alt)}" />`).join('\n')
+	const urls = pages.flatMap(({ path, priority, lastmod, locales = LOCALES }) =>
+		locales.map(locale => {
+			const alternates = locales.map(alt => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${localized(site, path, alt)}" />`).join('\n')
 			return `  <url>
     <loc>${localized(site, path, locale)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
 ${alternates}
-    <xhtml:link rel="alternate" hreflang="x-default" href="${localized(site, path, 'en')}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${localized(site, path, locales[0] ?? 'en')}" />
   </url>`
 		})
 	)
