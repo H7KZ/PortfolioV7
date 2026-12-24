@@ -48,29 +48,29 @@ const ALT: Record<string, Record<Locale, string>> = {
 		en: 'Two DeepTrace hash-chain checks side by side: every block passes on the left, tampered block 411 is flagged on the right, demo data',
 		cs: 'Dvě kontroly řetězce hashů v DeepTrace vedle sebe: vlevo projdou všechny bloky, vpravo je označený pozměněný blok 411, ukázková data'
 	},
-	'ohlidame-hero-hd': {
-		en: 'Ohlídáme home page: a free e-shop check with an address field next to a sample result listing four tasks with their Czech law paragraphs and a fix',
-		cs: 'Úvodní stránka Ohlídáme: bezplatná kontrola e-shopu s polem pro adresu vedle ukázky výsledku se čtyřmi úkoly, paragrafy a postupem opravy'
+	'ohlidame-hero-dark-hd': {
+		en: 'Ohlídáme home page: a free e-shop check with an address field next to a lighthouse whose beam lights up a price finding marked as a recommendation',
+		cs: 'Úvodní stránka Ohlídáme: bezplatná kontrola e-shopu s polem pro adresu vedle majáku, který svítí na zjištění o cenách označené jako doporučení'
 	},
-	'ohlidame-report-hd': {
-		en: 'Ohlídáme report of a fictional test shop: one thing left to fix, a bar of passed and waiting checks, and questions about how the shop sells',
-		cs: 'Výsledek Ohlídáme pro smyšlený testovací e-shop: zbývá jedna věc k opravě, pruh hotových a čekajících kontrol a otázky, jak e-shop prodává'
+	'ohlidame-report-hd2': {
+		en: 'Ohlídáme repair plan for a fictional test shop: two issues, two recommendations, two checks it could not judge and three passed, with the first three steps in order',
+		cs: 'Plán oprav Ohlídáme pro smyšlený testovací e-shop: dva nedostatky, dvě doporučení, dvě neposouzené a tři splněné povinnosti a pořadí prvních tří kroků'
 	},
-	'ohlidame-scope-hd': {
-		en: 'Ohlídáme report panel listing the pages it read, the product sample and what it could not reach, with the reason for each',
-		cs: 'Panel výsledku Ohlídáme se seznamem načtených stránek, vzorkem produktů a tím, co se nepodařilo získat, u každé položky s důvodem'
+	'ohlidame-finding-hd2': {
+		en: 'One Ohlídáme finding: the terms do not mention out-of-court dispute resolution, with the quoted sentence from the page and a checklist to fix it, next to the task queue',
+		cs: 'Jedno zjištění Ohlídáme: v obchodních podmínkách chybí mimosoudní řešení sporů, s citací ze stránky a kroky opravy vedle fronty úkolů'
 	},
-	'ohlidame-deep-hd': {
-		en: 'Ohlídáme offer for the 490 CZK deep check: 70 products instead of 20, with a comparison table of the free and deep check',
-		cs: 'Nabídka hlubší kontroly Ohlídáme za 490 Kč: 70 produktů místo 20 a tabulka porovnání bezplatné a hlubší kontroly'
+	'ohlidame-changes-hd2': {
+		en: 'Ohlídáme log of rule changes: upcoming laws with their start date, who they affect and a link to the source',
+		cs: 'Přehled změn v pravidlech v Ohlídáme: chystané zákony s datem účinnosti, koho se týkají a odkazem na zdroj'
 	},
-	'ohlidame-progress-hd': {
-		en: 'Ohlídáme scan in progress with seven steps, from preparing a safe scan through reading legal pages to the result',
-		cs: 'Probíhající kontrola Ohlídáme se sedmi kroky, od přípravy bezpečné kontroly přes čtení právních stránek po výsledek'
+	'ohlidame-calculator-hd2': {
+		en: 'Ohlídáme calculator of the lowest price in 30 days: a price history on the left, the resulting 1,399 CZK with a small chart on the right, sample data',
+		cs: 'Kalkulačka nejnižší ceny za 30 dní v Ohlídáme: vlevo historie ceny, vpravo výsledek 1 399 Kč s malým grafem, ukázková data'
 	},
-	'ohlidame-guides-hd': {
-		en: 'Ohlídáme public guide for e-shops: a list of Czech obligations such as the 30-day discount rule and the withdrawal button',
-		cs: 'Veřejná příručka Ohlídáme pro e-shopy: seznam povinností, například pravidlo 30 dnů u slev a tlačítko pro odstoupení'
+	'ohlidame-guides-hd2': {
+		en: 'Ohlídáme public guide for e-shops with a search field, topic filters and cards, the first about the withdrawal button required from January 2027',
+		cs: 'Veřejná příručka Ohlídáme pro e-shopy s hledáním, filtry témat a kartami, první o tlačítku pro odstoupení od smlouvy povinném od ledna 2027'
 	},
 	'ohlidame-shop-hd': {
 		en: 'Fictional test e-shop used to exercise Ohlídáme, labelled as selling nothing, with a list of made-up paper machines',
@@ -80,9 +80,9 @@ const ALT: Record<string, Record<Locale, string>> = {
 		en: 'Three installed IONT chargers: an e:car charging post, a smaller e:car unit in a garden and a wall-mounted e:bike charger',
 		cs: 'Tři nainstalované nabíječky IONT: stojan e:car, menší jednotka e:car v zahradě a nástěnná nabíječka e:bike'
 	},
-	'kreditozrouti-usage-hd': {
-		en: 'Umami dashboard of Kreditožrouti: 589 visitors, 783 visits, 2.14k views, 13% bounce rate and monthly bars from June to October',
-		cs: 'Přehled Umami pro Kreditožrouty: 589 návštěvníků, 783 návštěv, 2,14 tis. zobrazení, 13 % míra okamžitého opuštění a měsíční sloupce od června do října'
+	'kreditozrouti-usage-hd2': {
+		en: 'Umami dashboard of Kreditožrouti from 16 June to 24 December 2026: 742 visitors, 972 visits, 2.74k views, 14% bounce rate and a bar for every day',
+		cs: 'Přehled Umami pro Kreditožrouty od 16. června do 24. prosince 2026: 742 návštěvníků, 972 návštěv, 2,74 tis. zobrazení, 14 % míra okamžitého opuštění a sloupec za každý den'
 	},
 	'scorecard-report-hd': {
 		en: 'Two pages of an exported Scorecard PDF: the compliance overview with charts and the cyber-risk treatment table, demo data',
@@ -116,13 +116,17 @@ const ALT: Record<string, Record<Locale, string>> = {
 		en: 'IONT admin panel: the charger pairing screen with its code next to two phone screens with charger status and settings',
 		cs: 'Administrace IONT: párování nabíječky s kódem vedle dvou obrazovek telefonu se stavem a nastavením nabíječky'
 	},
-	'kreditozrouti-timetable-hd': {
-		en: 'Kreditožrouti week timetable with seven courses and one conflict, lecturer names hidden',
-		cs: 'Týdenní rozvrh v Kreditožroutech se sedmi předměty a jednou kolizí, jména vyučujících jsou skrytá'
+	'kreditozrouti-timetable-hd2': {
+		en: 'Kreditožrouti week timetable with six courses, lectures in green and seminars in blue, next to the course filters',
+		cs: 'Týdenní rozvrh v Kreditožroutech se šesti předměty, přednášky zeleně a cvičení modře, vedle filtrů předmětů'
 	},
-	'kreditozrouti-search-hd': {
-		en: 'Kreditožrouti course list with faculty, ECTS and schedule columns next to the filters',
-		cs: 'Seznam předmětů v Kreditožroutech se sloupci fakulta, ECTS a rozvrh vedle filtrů'
+	'kreditozrouti-optimizer-hd2': {
+		en: 'Kreditožrouti optimizer with five suggested timetables for all chosen courses and more variants that leave one course out, each rated by its gaps',
+		cs: 'Optimalizátor v Kreditožroutech s pěti navrženými rozvrhy pro všechny vybrané předměty a dalšími variantami bez jednoho předmětu, každá ohodnocená podle mezer'
+	},
+	'kreditozrouti-search-hd2': {
+		en: 'Kreditožrouti course list with faculty, ECTS, Studolog rating and schedule columns next to filters for semester, time, rating and campus',
+		cs: 'Seznam předmětů v Kreditožroutech se sloupci fakulta, ECTS, hodnocení ze Studologu a rozvrh vedle filtrů podle semestru, času, hodnocení a kampusu'
 	},
 	'disenchantment-world-hd': {
 		en: 'Minecraft library with an anvil and an enchanting table among bookshelves, with enchanted swords, tools and books on display',
@@ -140,15 +144,15 @@ const ALT: Record<string, Record<Locale, string>> = {
 		en: 'Disenchantment admin GUI listing enchantments, with a tooltip showing Looting set to keep on disenchant and enabled on shatter',
 		cs: 'Administrátorské GUI Disenchantment se seznamem očarování a popiskem, že se Looting při odčarování ponechá a při rozdělení je povolený'
 	},
-	'disenchantment-repo-hd': {
-		en: 'GitHub repository of Disenchantment with its files, stars, forks and releases',
-		cs: 'Repozitář Disenchantment na GitHubu se soubory, hvězdičkami, forky a vydáními'
+	'disenchantment-repo-hd2': {
+		en: 'GitHub repository of Disenchantment with its files, 8 stars, 4 forks and 53 releases',
+		cs: 'Repozitář Disenchantment na GitHubu se soubory, 8 hvězdičkami, 4 forky a 53 vydáními'
 	},
-	'kreditozrouti-dark-hd': {
+	'kreditozrouti-dark-hd2': {
 		en: 'Kreditožrouti in dark mode: the first step of the study plan wizard, choosing a faculty',
 		cs: 'Kreditožrouti v tmavém režimu: první krok průvodce studijním plánem, výběr fakulty'
 	},
-	'kreditozrouti-desktop-hd': {
+	'kreditozrouti-desktop-hd2': {
 		en: 'Kreditožrouti in light mode: the first step of the study plan wizard, choosing a faculty',
 		cs: 'Kreditožrouti ve světlém režimu: první krok průvodce studijním plánem, výběr fakulty'
 	},
@@ -175,6 +179,26 @@ const ALT: Record<string, Record<Locale, string>> = {
 	'scorecard-main-hd': {
 		en: 'Scorecard dashboard: overall compliance, compliance by treatment parameter and treatments planned by deadline, above the treatment table',
 		cs: 'Přehled Scorecard: celková shoda, shoda podle parametrů opatření a opatření plánovaná podle termínu nad tabulkou opatření'
+	},
+	'kmk-hero-hd': {
+		en: 'KMK family home page: a headline about accounting for small and medium firms next to a bakery receipt, a delivery note, an invoice and a tour ticket, sample documents',
+		cs: 'Úvodní stránka KMK family: nadpis o účetnictví pro malé a střední firmy vedle účtenky z pekárny, dodacího listu, faktury a vstupenky, ukázkové doklady'
+	},
+	'kmk-trades-hd': {
+		en: 'KMK family section on what makes the documents of e-shops, bakeries, carpenters and tours different',
+		cs: 'Sekce KMK family o tom, čím se liší doklady e-shopů, pekáren, truhlářů a prohlídek'
+	},
+	'kmk-services-hd': {
+		en: 'KMK family list of services: bookkeeping, tax records, financial statements, payroll, documents for a tax adviser and how the price is set',
+		cs: 'Seznam služeb KMK family: vedení účetnictví, daňová evidence, účetní závěrka, mzdy, podklady pro daňového poradce a jak vzniká cena'
+	},
+	'kmk-phones-hd': {
+		en: 'Three phone screens of the KMK family website: the hero with documents, the services and the trades',
+		cs: 'Tři obrazovky webu KMK family v telefonu: úvod s doklady, služby a obory'
+	},
+	'kmk-editor-hd': {
+		en: 'WordPress editor with the KMK family page as the client sees it: the headline is selected and ready to be retyped in place',
+		cs: 'Editor WordPressu se stránkou KMK family tak, jak ji vidí klient: vybraný nadpis, který jde přepsat přímo na místě'
 	},
 	portrait: {
 		en: 'Jan Komínek, smiling, in glasses and a white shirt, cut out from his background',
@@ -210,7 +234,7 @@ const EXTRA: Record<Locale, { homeTitle: string; navLabel: string; newTabLabel: 
 		newTabLabel: '(opens in a new tab)',
 		primarySkillLabel: '(daily)',
 		personDescription:
-			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
+			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
 	},
 	cs: {
 		homeTitle: 'Jan Komínek · Fullstack Engineer · Praha',
@@ -218,11 +242,11 @@ const EXTRA: Record<Locale, { homeTitle: string; navLabel: string; newTabLabel: 
 		newTabLabel: '(otevře se v nové kartě)',
 		primarySkillLabel: '(denně)',
 		personDescription:
-			'Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
+			'Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
 	}
 }
 
-const MIME: Record<string, string> = { '.avif': 'image/avif', '.webp': 'image/webp' }
+const MIME: Record<string, string> = { '.avif': 'image/avif', '.webp': 'image/webp', '.pdf': 'application/pdf' }
 
 function log(message: string): void {
 	console.log(`seed-v7: ${message}`)
@@ -310,13 +334,14 @@ function preview(value: unknown): string {
 	return text.length > 60 ? `${text.slice(0, 57)}...` : text
 }
 
+/** The text with link targets, so a link added to unchanged words still counts as a change. */
 function lexicalText(state: unknown): string {
 	const walk = (node: unknown): string => {
 		if (!isObject(node)) return ''
 		if (typeof node.text === 'string') return node.text
 		const children = Array.isArray(node.children) ? node.children : []
 		const joined = children.map(walk).join(node.type === 'root' ? '\n\n' : '')
-		return joined
+		return isObject(node.fields) && typeof node.fields.url === 'string' ? `${joined} (${node.fields.url})` : joined
 	}
 	return isObject(state) ? walk(state.root).trim() : ''
 }
@@ -389,6 +414,9 @@ async function writeDocument(collection: CollectionSlug, label: string, id: numb
 // --------------------------------------------------------------------------------------------- media
 
 const mediaByName = new Map<string, number>()
+
+/** Built by docs/redesign/cv/build.mjs. A new version needs a new name, because the seed keeps a file it already has. */
+const CV_FILE = 'jan-kominek-cv-2026-12.pdf'
 
 async function findMedia(filename: string): Promise<number | null> {
 	const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1, depth: 0 })
@@ -559,6 +587,7 @@ async function importGlobals(): Promise<void> {
 		return { ...labels }
 	})
 
+	const cv = await uploadFile(CV_FILE)
 	await writeGlobal(
 		'resume',
 		locale => {
@@ -573,6 +602,7 @@ async function importGlobals(): Promise<void> {
 				subtitle: resume.subtitle,
 				bio: resume.bio,
 				portrait: image('portrait-resume'),
+				...(cv ? { cv } : {}),
 				downloadLabel: resume.downloadLabel,
 				hireCta: resume.hireCta,
 				impact: resume.impact,
@@ -866,7 +896,38 @@ interface CopyProject {
 	gallery: { path: string; image?: string; crop?: 'default' | 'strip'; placeholder?: { label: string; spec: string } }[]
 }
 
-const NEW_PROJECT_DATES: Record<string, string> = { intedat: '2024-09-01T00:00:00.000Z', ohlidame: '2026-08-26T00:00:00.000Z' }
+/**
+ * Domains of client sites. The case study shows the domain in the hero window and the status tile. Set `live` once the site answers there and seed again:
+ * only then the tile says Live and the page links to it, so nothing ever links to a domain the client does not run yet.
+ */
+const CLIENT_DOMAINS: Record<string, { domain: string; live: boolean }> = { kmk_family: { domain: 'kmkbusiness.cz', live: false } }
+
+const CLIENT_COPY: Record<Locale, { moving: string; status: string; sentence: string }> = {
+	en: { moving: 'Moving to', status: 'Live', sentence: 'The site is live at' },
+	cs: { moving: 'Stěhuje se na', status: 'Živě', sentence: 'Web běží na' }
+}
+
+function withClientDomain(project: CopyProject, locale: Locale): Json {
+	const client = CLIENT_DOMAINS[project.slug]
+	if (!client) return projectData(project)
+	const { domain, live } = client
+	const { moving, status, sentence } = CLIENT_COPY[locale]
+	const tile = live ? { value: status, sub: domain } : { sub: `${moving} ${domain}` }
+	const data = projectData({
+		...project,
+		hero: { ...project.hero, path: domain },
+		impact: project.impact.map((row, index) => (index === project.impact.length - 1 ? { ...row, ...tile } : row))
+	})
+	if (!live) return data
+	const markdown = [...project.challenge, `${sentence} [${domain}](https://${domain}).`].join('\n\n')
+	return { ...data, content: convertMarkdownToLexical({ editorConfig, markdown }) }
+}
+
+const NEW_PROJECT_DATES: Record<string, string> = {
+	kmk_family: '2026-12-23T00:00:00.000Z',
+	intedat: '2024-09-01T00:00:00.000Z',
+	ohlidame: '2026-08-26T00:00:00.000Z'
+}
 
 async function findProject(slug: string): Promise<{ id: number; slug: string } | null> {
 	const found = await payload.find({ collection: 'projects', where: { slug: { equals: slug } }, limit: 1, depth: 0, draft: true })
@@ -947,7 +1008,7 @@ async function importProjects(): Promise<void> {
 		const target = (await findProject(project.slug)) ?? (await firstExisting(project.redirectFrom?.slice(0, 1) ?? []))
 		const id = await writeDocument('projects', project.slug, target?.id ?? null, locale => {
 			const localized = pick<CopyProject[]>(locale, 'collections.projects')[index]!
-			const data = projectData(localized)
+			const data = withClientDomain(localized, locale)
 			return target ? data : { ...data, date: NEW_PROJECT_DATES[project.slug] ?? new Date().toISOString() }
 		})
 		if (id) seeded.add(String(id))
@@ -1014,6 +1075,106 @@ const TRAEFIK_FILENAMES: [string, string][] = [
 	['networks:\n    public:', '~/traefik/docker-compose.yml']
 ]
 
+/** Its presence in the stored post means the 2026-12 corrections below are in. */
+const TRAEFIK_UPDATE_MARK = 'Updated December 2026'
+
+/** Corrections to the Traefik post's prose, run in Docker against traefik:v3.8. The paragraph or list item that starts with the first string becomes the markdown. */
+const TRAEFIK_BLOCKS: [string, string][] = [
+	[
+		'Running multiple services on a single VPS used to mean',
+		`*${TRAEFIK_UPDATE_MARK}: tested with Traefik v3.8 on Docker 29, where the v3.3 image from the first version of this guide no longer works. The setup now requests a real wildcard certificate, needs no Global API Key and has a fixed HTTP redirect.*\n\nRunning multiple services on a single VPS used to mean wrestling with NGINX configs, manual certificate renewals, and cron jobs holding it all together. Traefik changes that: it reads Docker labels, discovers services automatically, and handles Let's Encrypt certificates without manual intervention. Pair it with Cloudflare's DNS challenge and every container you deploy gets wildcard TLS, even behind Cloudflare's proxy, with zero additional config per service.`
+	],
+	[
+		"Works behind Cloudflare's proxy.",
+		"**Works behind Cloudflare's proxy.** When Cloudflare proxies your traffic (orange cloud), an HTTP validation request has to get through its redirects and firewall rules first. DNS challenge doesn't care: it reads your DNS, not your server."
+	],
+	[
+		'Go to Profile → API Tokens',
+		'In the Cloudflare dashboard, open your profile icon and go to **Settings → User settings → API credentials → API tokens → Create token**. Choose **Start from scratch** and a zone policy. The screenshots below show the older form, so labels can differ slightly.'
+	],
+	[
+		'You also need the Global API Key',
+		"You do not need the **Global API Key**. Traefik's Cloudflare provider takes either your account email with the global key, or scoped tokens. The global key can change everything in your account, so leave it out."
+	],
+	[
+		'Then escape every $',
+		'It prints `admin:` followed by the hash. Put only the hash into `.env` and keep the single quotes: Docker Compose reads a single-quoted value literally, so the `$` signs survive.'
+	],
+	[
+		':ro on the Docker socket',
+		'- `*.yourdomain.com` covers one level. `api.yourdomain.com` is fine, `www.api.yourdomain.com` is not.\n- `:ro` protects the socket file, not the Docker API behind it. Whoever takes over Traefik can still control Docker. For a stricter setup, put a [socket proxy](https://github.com/Tecnativa/docker-socket-proxy) in between that only allows reads.'
+	],
+	[
+		'Cloudflare proxy and real client IPs.',
+		"**Certificate lifetimes are shrinking.** Let's Encrypt moves its default from 90 to 64 days in February 2027 and to 45 days in 2028 ([schedule](https://letsencrypt.org/2025/12/02/from-90-to-45)). Traefik renews on its own, so there is nothing to do as long as the tokens stay valid.\n\n**Cloudflare proxy and real client IPs.** When Cloudflare proxies your traffic, Traefik's access logs will show Cloudflare's IP ranges, not real visitor IPs. Configure Traefik to trust Cloudflare's IP ranges and read the `CF-Connecting-IP` header if you need accurate client IPs for logging or rate limiting."
+	]
+]
+
+/** The same corrections in the post's code blocks. */
+const TRAEFIK_CODE: [string, string][] = [
+	['CF_API_EMAIL=you@example.com\n', ''],
+	['CF_API_KEY=your-global-api-key\n', ''],
+	['DASHBOARD_PASSWORD=$$2y$$...bcrypt-hash...', "DASHBOARD_PASSWORD='$2y$...bcrypt-hash...'"],
+	['echo $(htpasswd -nB admin)', 'htpasswd -nB admin'],
+	['image: traefik:v3.3', 'image: traefik:v3.8'],
+	[
+		'# Read-only. Traefik only needs to watch container events, not manage them',
+		'# :ro protects the socket file, not the Docker API behind it. See the notes below'
+	],
+	['            - CF_API_EMAIL=${CF_API_EMAIL}\n', ''],
+	['            - CF_API_KEY=${CF_API_KEY}\n', ''],
+	['redirections.entrypoint.to=https', 'redirections.entrypoint.to=websecure'],
+	['--entryPoints.web.http', '--entrypoints.web.http'],
+	[
+		'            # Allows routing to backends using self-signed certs internally\n            - --serverstransport.insecureskipverify=true\n',
+		'            # One wildcard certificate for every router on websecure\n            - --entrypoints.websecure.http.tls.certresolver=certresolver\n            - --entrypoints.websecure.http.tls.domains[0].main=yourdomain.com\n            - --entrypoints.websecure.http.tls.domains[0].sans=*.yourdomain.com\n'
+	],
+	[' || Host(`www.dashboard.yourdomain.com`)', ''],
+	['            - traefik.http.routers.mydashboard.tls.certresolver=certresolver\n', ''],
+	[
+		'            # www → apex redirect\n            - traefik.http.routers.traefik.middlewares=traefik-redirect\n            - traefik.http.middlewares.traefik-redirect.redirectregex.regex=^https://www\\.(.*)\n            - traefik.http.middlewares.traefik-redirect.redirectregex.replacement=https://$${1}\n\n',
+		''
+	],
+	[' || Host(`www.service.yourdomain.com`)', ''],
+	[
+		'    - traefik.http.routers.yourservice.entrypoints=websecure\n    - traefik.http.routers.yourservice.tls.certresolver=certresolver\n',
+		'    - traefik.http.routers.yourservice.entrypoints=websecure'
+	],
+	[
+		'\n    # www → apex redirect\n    - traefik.http.routers.yourservice.middlewares=yourservice-redirect\n    - traefik.http.middlewares.yourservice-redirect.redirectregex.regex=^https://www\\.(.*)\n    - traefik.http.middlewares.yourservice-redirect.redirectregex.replacement=https://$${1}',
+		''
+	]
+]
+
+function correctTraefik(content: unknown): unknown {
+	if (lexicalText(content).includes(TRAEFIK_UPDATE_MARK)) return content
+	const pending = new Set([...TRAEFIK_BLOCKS, ...TRAEFIK_CODE].map(([from]) => from))
+	const walk = (node: unknown): unknown[] => {
+		if (!isObject(node)) return [node]
+		const fields = node.fields
+		if (node.type === 'block' && isObject(fields) && typeof fields.code === 'string') {
+			let code = fields.code
+			for (const [from, to] of TRAEFIK_CODE) {
+				if (!code.includes(from)) continue
+				code = code.split(from).join(to)
+				pending.delete(from)
+			}
+			return [{ ...node, fields: { ...fields, code } }]
+		}
+		if (node.type === 'paragraph' || node.type === 'listitem') {
+			const block = TRAEFIK_BLOCKS.find(([from]) => lexicalText({ root: node }).startsWith(from))
+			if (!block) return [node]
+			pending.delete(block[0])
+			const next = convertMarkdownToLexical({ editorConfig, markdown: block[1] }).root.children as unknown as Json[]
+			return node.type === 'listitem' ? (next[0]!.children as Json[]) : next
+		}
+		return Array.isArray(node.children) ? [{ ...node, children: node.children.flatMap(walk) }] : [node]
+	}
+	const next = isObject(content) ? { ...content, root: walk(content.root)[0] } : content
+	if (pending.size > 0) throw new Error(`Traefik post: no match for ${[...pending].map(from => JSON.stringify(from.slice(0, 60))).join(', ')}`)
+	return next
+}
+
 function setFilenames(node: unknown): void {
 	if (Array.isArray(node)) return node.forEach(setFilenames)
 	if (!isObject(node)) return
@@ -1045,8 +1206,9 @@ async function importPostText(): Promise<void> {
 	const found = await payload.find({ collection: 'posts', where: { slug: { like: 'traefik' } }, limit: 1, depth: 0, draft: false, locale: 'en' })
 	const post = found.docs[0]
 	if (!post) return
-	const content = cleanTree(post.content)
-	setFilenames(content)
+	const cleaned = cleanTree(post.content)
+	setFilenames(cleaned)
+	const content = correctTraefik(cleaned)
 	const description = fixDashes(post.description ?? '')
 	if (JSON.stringify([content, description]).includes('\u2014'))
 		throw new Error(
@@ -1056,7 +1218,7 @@ async function importPostText(): Promise<void> {
 					?.join(' / ')
 		)
 	const diff = [
-		...(JSON.stringify(content) === JSON.stringify(post.content) ? [] : ['content (em dashes, code file names)']),
+		...(JSON.stringify(content) === JSON.stringify(post.content) ? [] : ['content (em dashes, code file names, corrections)']),
 		...(description === (post.description ?? '') ? [] : ['description (em dash)'])
 	]
 	if (!report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
@@ -1097,7 +1259,7 @@ const V7_POSTS: {
 		date: '2026-11-01T00:00:00.000Z',
 		readingTime: 6,
 		tags: ['AI agents', 'SaaS', 'Infrastructure'],
-		thumbnail: 'ohlidame-hero-hd',
+		thumbnail: 'ohlidame-hero-dark-hd',
 		title: {
 			en: '61 days to production: building a compliance SaaS with AI agents',
 			cs: '61 dní do produkce: SaaS na kontrolu e-shopů postavený s AI agenty'
