@@ -51,7 +51,9 @@
           "href": "/contact"
         },
         "email": "contact@jankominek.com"
-      }
+      },
+      "lightThemeLabel": "Přepnout na světlý vzhled",
+      "darkThemeLabel": "Přepnout na tmavý vzhled"
     },
     "footer": {
       "cta": {
@@ -106,8 +108,26 @@
           "href": "/terms"
         },
         {
+          "label": "Právě teď",
+          "href": "/now"
+        },
+        {
+          "label": "Jak pracuju s AI",
+          "href": "/ai-workflow"
+        },
+        {
+          "label": "Vývoj na míru",
+          "href": "/vyvoj-aplikaci"
+        },
+        {
           "label": "RSS",
           "href": "/feed.xml"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/H7KZ",
+          "external": true,
+          "arrow": true
         },
         {
           "label": "LinkedIn",
@@ -122,7 +142,7 @@
         "eyebrowCommand": "whoami  # Jan Komínek · fullstack engineer na volné noze · Praha, CZ",
         "eyebrowCommandShort": "whoami  # Praha, CZ",
         "headline": "Od prázdného repa\naž do produkce.",
-        "valueProp": "SaaS na kontrolu e-shopů, který celý vlastním, síť nabíjecích stanic s ostrými platbami a rozvrhovač předmětů, který dodnes provozuju. Postavené celé, od infrastruktury po UI. Od roku 2022 sedm firem a přes 12 dodaných projektů.",
+        "valueProp": "Stavím webové produkty pro firmy a zakladatele a opravuju ty, které se zasekly. Za všechno odpovídá jeden člověk: za návrh, kód, spuštění i servery po něm. Od roku 2022 sedm firem a přes 12 dodaných projektů.",
         "primaryCta": {
           "label": "Začít projekt",
           "href": "/contact"
@@ -142,22 +162,32 @@
         "label": "Právě teď",
         "items": [
           {
-            "key": "Fullstack",
-            "value": "VEROC Group: uzo.com, upcomers.com"
+            "key": "Pro klienty",
+            "value": "VEROC Group: uzo.com, upcomers.com",
+            "href": "/resume#experience",
+            "detail": "Fullstack engineer na dvou produktech skupiny, od září 2026."
           },
           {
-            "key": "Building",
-            "value": "Ohlídáme, kontrola povinností e-shopů"
+            "key": "Stavím",
+            "value": "Ohlídáme, kontrola povinností e-shopů",
+            "href": "/projects/ohlidame",
+            "detail": "Bezplatná kontrola běží a ověřený majitel vidí každé zjištění. Placená kontrola je hotová, ale ještě se neprodává."
           },
           {
-            "key": "Running",
-            "value": "Kreditožrouti, přes 250 studentů VŠE"
+            "key": "Provozuju",
+            "value": "Kreditožrouti, přes 250 studentů VŠE",
+            "href": "/projects/kreditozrouti",
+            "detail": "V prosinci 2026 přepracované stránku po stránce, s optimalizátorem rozvrhu a hodnocením ze Studologu."
           },
           {
-            "key": "Teaching",
-            "value": "C# pro prváky na Smíchovské"
+            "key": "Učím",
+            "value": "C# pro prváky na Smíchovské",
+            "href": "/resume#leadership",
+            "detail": "Úvod do programování na střední průmyslové škole, na částečný úvazek, od září 2026."
           }
-        ]
+        ],
+        "moreLabel": "Co teď dělám",
+        "updated": "Aktualizováno v prosinci 2026"
       },
       "work": {
         "heading": "Postavené celé.\nNasazené v produkci.",
@@ -166,14 +196,22 @@
       },
       "more": {
         "heading": "Další práce.",
-        "sub": "Aktuální práce pro klienty, delší spolupráce a menší projekty.",
+        "sub": "Aktuální práce pro klienty, delší spolupráce, open source a bakalářka.",
         "items": [
           {
             "meta": "VEROC Group · Teď",
-            "title": "uzo.com a upcomers.com",
-            "description": "Fullstack engineer na dvou produktech VEROC Group.",
+            "title": "uzo.com",
+            "description": "Fullstack engineer na produktu VEROC Group.",
             "linkLabel": "uzo.com ↗",
             "href": "https://uzo.com",
+            "external": true
+          },
+          {
+            "meta": "VEROC Group · Teď",
+            "title": "upcomers.com",
+            "description": "Fullstack engineer na produktu skupiny pro financování traderů.",
+            "linkLabel": "upcomers.com ↗",
+            "href": "https://upcomers.com",
             "external": true
           },
           {
@@ -191,14 +229,6 @@
             "href": "/projects/intedat"
           },
           {
-            "meta": "Bakalářská práce · 2026",
-            "title": "InSIS MCP",
-            "description": "Veřejný server, díky kterému AI asistenti odpovídají na otázky o předmětech, rozvrzích a studijních plánech VŠE. Bez přihlášení.",
-            "linkLabel": "bpmcp.vse.cz ↗",
-            "href": "https://bpmcp.vse.cz",
-            "external": true
-          },
-          {
             "meta": "CORAC Engineering · 2025–2026",
             "title": "Scorecard",
             "description": "Nástroj na reporty z kyberauditů s postupy podle NIS2 a exportem do PDF ve značce klienta.",
@@ -206,28 +236,40 @@
             "href": "/projects/corac_scorecard"
           },
           {
-            "meta": "VŠE · Tým pěti · 2025–2026",
-            "title": "Diář FISáka",
-            "description": "Jako tech lead jsem vedl čtyři vývojáře na univerzitní platformě a nastavil jim workflow, pravidla code review i infrastrukturu.",
-            "linkLabel": "Viz životopis",
-            "href": "/resume#leadership"
+            "meta": "Bakalářská práce · 2026",
+            "title": "InSIS MCP",
+            "description": "Veřejný server, díky kterému AI asistenti odpovídají na otázky o předmětech, rozvrzích a studijních plánech VŠE. Bez přihlášení.",
+            "linkLabel": "Číst případovou studii",
+            "href": "/projects/insis_mcp",
+            "kind": "open"
           },
           {
             "meta": "Open source · 2026",
             "title": "Proofstone",
             "description": "End-to-end testy pluginů do Minecraftu na skutečných serverech se skutečnými klienty. Raná verze, vydaná na Maven Central.",
-            "linkLabel": "GitHub ↗",
-            "href": "https://github.com/H7KZ/Proofstone",
-            "external": true
+            "linkLabel": "Číst případovou studii",
+            "href": "/projects/proofstone",
+            "kind": "open"
           },
           {
             "meta": "Open source · od roku 2023",
             "title": "Disenchantment",
             "description": "Plugin do Minecraftu, který hráčům umožní odebrat a získat zpět enchanty, pro verze 1.18 až 26.x.",
             "linkLabel": "Číst případovou studii",
-            "href": "/projects/disenchantment"
+            "href": "/projects/disenchantment",
+            "kind": "open"
+          },
+          {
+            "meta": "VŠE · Tým pěti · 2025–2026",
+            "title": "Diář FISáka",
+            "description": "Jako tech lead jsem vedl čtyři vývojáře na univerzitní platformě a nastavil jim workflow, pravidla code review i infrastrukturu.",
+            "linkLabel": "Viz životopis",
+            "href": "/resume#leadership",
+            "kind": "open"
           }
-        ]
+        ],
+        "clientLabel": "Práce pro klienty",
+        "openLabel": "Open source a studium"
       },
       "services": {
         "heading": "Tři způsoby spolupráce.",
@@ -235,7 +277,7 @@
       },
       "testimonials": {
         "heading": "Skutečná zpětná vazba\nod kolegů a vedoucích.",
-        "sub": "Převzato přímo z doporučení na LinkedInu, bez úprav. Citace jsou v původní angličtině.",
+        "sub": "Celá doporučení z LinkedInu, bez úprav. Citace jsou v původní angličtině.",
         "readMoreLabel": "Číst dál ↗",
         "allRecommendationsLabel": "Zobrazit všech {count} doporučení na LinkedInu ↗",
         "allRecommendationsUrl": "https://www.linkedin.com/in/jan-kominek/details/recommendations/",
@@ -253,10 +295,17 @@
       "stackLabel": "Technologie",
       "nextLabel": "Další případová studie",
       "placeholderLabel": "Místo pro snímek obrazovky",
-      "placeholderSuffix": "ukázka"
+      "placeholderSuffix": "ukázka",
+      "learnedLabel": "Co bych udělal jinak",
+      "quoteLabel": "Jejich slovy",
+      "relatedPostLabel": "Z blogu",
+      "zoomLabel": "Otevřít v plné velikosti",
+      "closeLabel": "Zavřít",
+      "playLabel": "Přehrát ukázku",
+      "pauseLabel": "Pozastavit"
     },
     "resume": {
-      "label": "cat ./zivotopis.md  # aktualizováno 12/2026",
+      "label": "Aktualizováno v prosinci 2026",
       "name": "Jan Komínek.",
       "subtitle": "Fullstack Engineer na volné noze · Praha, CZ",
       "bio": "Dostávám produkty od prázdného repozitáře až do produkce. Od roku 2022 sedm firem, produkty postavené od nuly a spuštěné naostro a dva, které provozuju sám. Všude TypeScript: Vue a React na frontendu, za nimi Node, na data PostgreSQL, Redis a Elasticsearch, pod tím Docker a CI/CD.",
@@ -341,10 +390,12 @@
           "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "Systémová architektura", "Mentoring", "Playwright E2E", "Claude Code"]
         }
       ],
-      "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding."
+      "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding.",
+      "showMoreLabel": "Zobrazit podrobnosti",
+      "showLessLabel": "Skrýt podrobnosti"
     },
     "contact": {
-      "label": "./najmi --part-time",
+      "label": "Part-time na IČO",
       "heading": "Pojďme\nspolupracovat.",
       "intro": "Mám volno na part-time spolupráci na IČO, zhruba 10 hodin týdně, hybridně v Praze (osobně ve čtvrtek a v pátek) nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
       "emailLabel": "Napsat e-mail",
@@ -374,7 +425,8 @@
       "message": {
         "label": "Zpráva *",
         "placeholder": "Popište projekt: problém, technologie, termín…",
-        "placeholderShort": "Problém, technologie, termín…"
+        "placeholderShort": "Problém, technologie, termín…",
+        "hint": "Pomůže mi vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie a dokdy to potřebujete."
       },
       "budget": {
         "label": "Předpokládaný rozpočet",
@@ -382,23 +434,23 @@
         "options": [
           {
             "key": "lt2k",
-            "label": "Do 2 tis. €"
+            "label": "Do 50 tis. Kč"
           },
           {
             "key": "2-5k",
-            "label": "2–5 tis. €"
+            "label": "50–125 tis. Kč"
           },
           {
             "key": "5-10k",
-            "label": "5–10 tis. €"
+            "label": "125–250 tis. Kč"
           },
           {
             "key": "10-25k",
-            "label": "10–25 tis. €"
+            "label": "250–600 tis. Kč"
           },
           {
             "key": "gt25k",
-            "label": "Nad 25 tis. €"
+            "label": "Nad 600 tis. Kč"
           },
           {
             "key": "unsure",
@@ -428,7 +480,9 @@
         "invalidOption": "Vyberte jednu z možností.",
         "invalidDate": "Zadejte platné datum."
       },
-      "note": "The design shows 'Two fields need a fix before this can send: email address and message.' Build the summary from the live error list; number words are optional."
+      "note": "The design shows 'Two fields need a fix before this can send: email address and message.' Build the summary from the live error list; number words are optional.",
+      "errorRateLimited": "Přišlo hodně zpráv v krátké době. Zkuste to za pár minut, nebo napište na contact@jankominek.com.",
+      "errorForbidden": "Server zprávu odmítl. Načtěte stránku znovu a zkuste to ještě jednou, nebo napište na contact@jankominek.com."
     },
     "errors": {
       "backLabel": "Zpět na úvod",
@@ -463,7 +517,7 @@
       "codeLabel": "HTTP {status}"
     },
     "blog": {
-      "label": "ls -lt ./blog",
+      "label": "Psaní",
       "heading": "Blog.",
       "lead": "Články o DevOps, infrastruktuře a vývoji s AI agenty ze systémů, které provozuju v produkci.",
       "feedDescription": "DevOps, infrastruktura a vývoj s AI agenty, píše Jan Komínek, fullstack engineer z Prahy.",
@@ -475,19 +529,40 @@
       "readLabel": "Číst článek",
       "copyLabel": "kopírovat",
       "copiedLabel": "zkopírováno",
-      "draftingLabel": "Rozpracováno",
-      "nextUpText": "Další články se píšou. Sledujte přes RSS: jankominek.com/feed.xml."
+      "draftingLabel": "",
+      "nextUpText": "",
+      "shareOnLinkedInLabel": "Sdílet na LinkedInu",
+      "nextPostLabel": "Další článek",
+      "relatedProjectLabel": "Případová studie"
     },
     "privacy": {
-      "label": "cat ./ochrana-udaju.md",
+      "label": "Právní informace",
       "title": "Ochrana osobních údajů.",
       "updatedLabel": "Aktualizováno",
       "bindingNote": "K dispozici i v angličtině. Při rozdílech mezi verzemi platí česká.",
       "tocLabel": "Na této stránce",
-      "metaDescription": "Kdo odpovídá za vaše údaje na jankominek.com, co ukládá kontaktní formulář a statistiky návštěvnosti a jaká máte práva."
+      "metaDescription": "Kdo odpovídá za vaše údaje na jankominek.com, co ukládá kontaktní formulář a statistiky návštěvnosti a jaká máte práva.",
+      "corrections": [
+        {
+          "from": "Tento web nepoužívá cookies",
+          "to": "Tento web nepoužívá reklamní ani sledovací služby. Pamatuje si jen jazyk, a pokud ho změníte, světlý vzhled."
+        },
+        {
+          "from": "Na vlastním serveru provozuji Umami",
+          "to": "Na vlastním serveru provozuji Umami, open-source nástroj pro statistiky. Nenastavuje žádné cookies a nic neukládá do vašeho zařízení, pokud ho níže nevypnete. Zaznamenává, které stránky jsou zobrazeny, odkazující web, prohlížeč, operační systém, typ zařízení a zemi, a také několik akcí, například otevření rezervačního kalendáře nebo stažení mého životopisu. Vaši IP adresu použije jen v okamžiku návštěvy k určení země a anonymního identifikátoru návštěvníka a neukládá ji. Parametry v adrese a části adresy za znakem # se nezaznamenávají."
+        },
+        {
+          "from": "Právní základ: můj oprávněný zájem vědět",
+          "to": "Právní základ: můj oprávněný zájem vědět, který obsah je užitečný (čl. 6 odst. 1 písm. f) GDPR). Protože statistiky do vašeho zařízení nic neukládají ani z něj nic nečtou, souhlas není potřeba. Statistiky uchovávám 13 měsíců, poté se mažou. Tento prohlížeč můžete ze statistik vyřadit přepínačem níže.\n\n## Co zůstává ve vašem prohlížeči\n\nWeb ukládá jen to, co potřebuje, aby udělal, o co jste ho požádali, takže souhlas není potřeba:\n\n- **Jazyk.** Cookie `locale` si pamatuje, jestli čtete web česky, nebo anglicky. Platí jeden rok.\n- **Vzhled.** Pokud zvolíte světlý vzhled, prohlížeč uloží položku `theme`. Návratem k tmavému se smaže.\n- **Vypnuté statistiky.** Pokud statistiky vypnete, prohlížeč uloží položku `umami.disabled`. Zapnutím se smaže.\n\nVšechno můžete v prohlížeči kdykoli smazat."
+        },
+        {
+          "from": "Rezervační kalendář na stránce kontaktu",
+          "to": "Hovory se rezervují na webu společnosti Cal.com, Inc. (USA). Tento web na něj jen odkazuje, takže se Cal.com o vás nic nedozví, dokud odkaz neotevřete. Potom získá vaši IP adresu a může nastavit vlastní cookies. Pokud si hovor zarezervujete, Cal.com zpracuje zadané jméno, e-mail a poznámky jako samostatný správce podle [svých zásad ochrany soukromí](https://cal.com/privacy). Vaše údaje mohou být předány do USA."
+        }
+      ]
     },
     "terms": {
-      "label": "cat ./podminky.md",
+      "label": "Právní informace",
       "title": "Podmínky užívání.",
       "updatedLabel": "Aktualizováno",
       "bindingNote": "K dispozici i v angličtině. Při rozdílech mezi verzemi platí česká.",
@@ -502,37 +577,45 @@
         "label": "Od nuly",
         "title": "Nový produkt od nuly",
         "description": "Od nápadu do produkce. Převezmu stack, dodám MVP a nasadím ho. Platformu pro nabíjení elektroaut jsem dostal od prázdného repozitáře ke spuštění za pět měsíců.",
-        "chips": ["Architecture", "Full-stack", "DevOps"]
+        "chips": ["Architecture", "Full-stack", "DevOps"],
+        "topic": "saas",
+        "ctaLabel": "Začít nový produkt"
       },
       {
         "order": 2,
         "label": "Záchrana",
         "title": "Rychle opravit, co nefunguje",
         "description": "Najdu příčinu, stabilizuju a nastavím pipeline, aby se váš tým zase pohnul.",
-        "chips": ["Refactor", "CI / CD", "Docker"]
+        "chips": ["Refactor", "CI / CD", "Docker"],
+        "topic": "webApp",
+        "ctaLabel": "Nechat opravit aplikaci"
       },
       {
         "order": 3,
         "label": "Růst",
         "title": "Rozvíjet platformu spolu s týmem",
         "description": "Dlouhodobě jako senior engineer na částečný úvazek: code review, architektura a mentoring. Tak jsem pracoval s CORAC Engineering a Intedatem.",
-        "chips": ["Mentoring", "Code review", "System design"]
+        "chips": ["Mentoring", "Code review", "System design"],
+        "topic": "other",
+        "ctaLabel": "Přidat seniora do týmu"
       }
     ],
     "testimonials": [
       {
         "order": 1,
-        "name": "Adam Motvička",
-        "initials": "AM",
-        "role": "Intedat · Přímý nadřízený",
-        "quote": "Jan joined our team as a junior, just starting university. Even back then, it was clear to me that he was a talented programmer. He understands very well that as a programmer, he needs to have a broader perspective beyond just coding. He handled a great deal of work at our company, and it was always evident that he could research the context himself and ask the right questions to fill in any missing product context."
-      },
-      {
-        "order": 2,
         "name": "Petr Hric",
         "initials": "PH",
         "role": "IONT tech · Stejný tým",
-        "quote": "We worked with Jan for several months on a complete system for electric vehicle charging stations. Jan is a skilled and thoughtful full-stack developer with an innovative approach to problem-solving and a strong team spirit."
+        "quote": "We worked with Jan for several months on a complete system for electric vehicle charging stations. Jan is a skilled and thoughtful full-stack developer with an innovative approach to problem-solving and a strong team spirit.",
+        "project": "iont_platform"
+      },
+      {
+        "order": 2,
+        "name": "Adam Motvička",
+        "initials": "AM",
+        "role": "Intedat · Přímý nadřízený",
+        "quote": "Jan joined our team as a junior, just starting university. Even back then, it was clear to me that he was a talented programmer. He understands very well that as a programmer, he needs to have a broader perspective beyond just coding. He handled a great deal of work at our company, and it was always evident that he could research the context himself and ask the right questions to fill in any missing product context.",
+        "project": "intedat"
       },
       {
         "order": 3,
@@ -587,7 +670,9 @@
         "contributions": [
           {
             "title": "Produkt, byznys a značka",
-            "body": "Nastavil jsem bezplatnou kontrolu jako vstup, navrhl placenou kontrolu s platbami přes Stripe a vracením peněz a postavil značku, veřejné příručky, kalkulačku 30 dní i přehled změn v pravidlech, které e-shopy přivádějí."
+            "body": "Nastavil jsem bezplatnou kontrolu jako vstup, navrhl placenou kontrolu s platbami přes Stripe a vracením peněz a postavil značku, veřejné příručky, kalkulačku 30 dní i přehled změn v pravidlech, které e-shopy přivádějí.",
+            "image": "ohlidame-calculator-hd2",
+            "path": "~/projects/ohlidame/price-calculator"
           },
           {
             "title": "Architektura",
@@ -595,7 +680,9 @@
           },
           {
             "title": "Výsledky, kterým jde věřit",
-            "body": "FAIL vyžaduje jistotu: potvrzená správná stránka a povinný prvek jasně chybí. Cokoli slabšího je doporučení nebo poctivé „nelze ověřit“ a každý výsledek odkazuje na právní zdroj. Ověřenému majiteli kontrola projde i nákup až po krok před zaplacením a objednávku nikdy neodešle."
+            "body": "FAIL vyžaduje jistotu: potvrzená správná stránka a povinný prvek jasně chybí. Cokoli slabšího je doporučení nebo poctivé „nelze ověřit“ a každý výsledek odkazuje na právní zdroj. Ověřenému majiteli kontrola projde i nákup až po krok před zaplacením a objednávku nikdy neodešle.",
+            "image": "ohlidame-finding-hd2",
+            "path": "~/projects/ohlidame/finding"
           },
           {
             "title": "Vývoj s AI agenty",
@@ -603,7 +690,9 @@
           },
           {
             "title": "Testovací strategie",
-            "body": "Smyšlený Testovací e-shop se 75 variantami, konformní sada a Playwright cesty proti produkčním obrazům. Testovacího kódu je víc než produktového."
+            "body": "Smyšlený Testovací e-shop se 75 variantami, konformní sada a Playwright cesty proti produkčním obrazům. Testovacího kódu je víc než produktového.",
+            "image": "ohlidame-shop-hd",
+            "path": "~/projects/ohlidame/test-shop"
           },
           {
             "title": "Soukromí a provoz",
@@ -739,30 +828,34 @@
         "gallery": [
           {
             "path": "~/projects/ohlidame/report",
-            "image": "ohlidame-report-hd2"
-          },
-          {
-            "path": "~/projects/ohlidame/finding",
-            "image": "ohlidame-finding-hd2"
-          },
-          {
-            "path": "~/projects/ohlidame/price-calculator",
-            "image": "ohlidame-calculator-hd2"
+            "image": "ohlidame-report-hd2",
+            "caption": "Plán oprav začíná tím, co opravit jako první."
           },
           {
             "path": "~/projects/ohlidame/rule-changes",
-            "image": "ohlidame-changes-hd2"
+            "image": "ohlidame-changes-hd2",
+            "caption": "Veřejný přehled změn v pravidlech, u každé je zdroj."
           },
           {
             "path": "~/projects/ohlidame/guides",
-            "image": "ohlidame-guides-hd2"
-          },
-          {
-            "path": "~/projects/ohlidame/test-shop",
-            "image": "ohlidame-shop-hd"
+            "image": "ohlidame-guides-hd2",
+            "caption": "Příručka přivádí e-shopy, které kontrolu ještě nehledají."
           }
         ],
-        "factsToConfirm": ["61 days to production", "Trade Inspection fines wording"]
+        "factsToConfirm": ["61 days to production", "Trade Inspection fines wording"],
+        "accent": "#ffc94d",
+        "links": [
+          {
+            "label": "Otevřít ohlidame.cz",
+            "href": "https://ohlidame.cz"
+          },
+          {
+            "label": "Ukázka výsledku",
+            "href": "https://ohlidame.cz/ukazka-vysledku"
+          }
+        ],
+        "video": "ohlidame-tour",
+        "learned": "Placenou kontrolu jsem napoprvé navrhl špatně. Nabízela větší hloubku, 70 produktů místo 20, jenže majitel e-shopu si nekupuje víc verdiktů. Chce mít problém z krku, a tak jsem ji přepsal kolem nápravy. Příště bych si nejdřív ujasnil, za co zákazník platí, a teprve potom navrhoval, kolik toho dostane."
       },
       {
         "slug": "iont_platform",
@@ -805,7 +898,9 @@
         "contributions": [
           {
             "title": "Veřejná aplikace pro nabíjení",
-            "body": "Aplikace ve SvelteKitu, kde řidič najde nabíječku, autorizuje ji a sleduje nabíjení živě. Navržená primárně pro mobil."
+            "body": "Aplikace ve SvelteKitu, kde řidič najde nabíječku, autorizuje ji a sleduje nabíjení živě. Navržená primárně pro mobil.",
+            "image": "iont-phones-hd",
+            "path": "~/projects/iont_info/mobile"
           },
           {
             "title": "Platební brána",
@@ -813,7 +908,9 @@
           },
           {
             "title": "Administrace v zařízení",
-            "body": "Offline-first panel na Raspberry Pi v nabíječce pro konfiguraci a diagnostiku, s podepsanými automatickými aktualizacemi pro celou flotilu."
+            "body": "Offline-first panel na Raspberry Pi v nabíječce pro konfiguraci a diagnostiku, s podepsanými automatickými aktualizacemi pro celou flotilu.",
+            "image": "iont-panel-hd",
+            "path": "~/projects/iont_platform/admin-panel"
           },
           {
             "title": "Infrastruktura a dodávka",
@@ -828,34 +925,38 @@
         "gallery": [
           {
             "path": "~/projects/iont_info/landing",
-            "image": "iont-landing-hd"
-          },
-          {
-            "path": "~/projects/iont_info/mobile",
-            "image": "iont-phones-hd"
+            "image": "iont-landing-hd",
+            "caption": "Veřejná úvodní stránka sítě."
           },
           {
             "path": "~/projects/iont_charge",
-            "image": "iont-charge-hd"
+            "image": "iont-charge-hd",
+            "caption": "Probíhající nabíjení: energie, čas a cena."
           },
           {
             "path": "~/projects/iont_admin",
-            "image": "iont-admin-hd"
+            "image": "iont-admin-hd",
+            "caption": "Administrace běží v nabíječce i bez internetu."
           },
           {
             "path": "~/projects/iont_platform/driver-app",
-            "image": "iont-driver-hd"
-          },
-          {
-            "path": "~/projects/iont_platform/admin-panel",
-            "image": "iont-panel-hd"
+            "image": "iont-driver-hd",
+            "caption": "Nabíjení, zásuvky, karty RFID a časovače v aplikaci."
           },
           {
             "path": "~/projects/iont_platform/hardware",
-            "image": "iont-photos-hd"
+            "image": "iont-photos-hd",
+            "caption": "Hardware, na kterém software běží."
           }
         ],
-        "factsToConfirm": ["ČSOB certification wording", "five months to launch"]
+        "factsToConfirm": ["ČSOB certification wording", "five months to launch"],
+        "accent": "#4fd1e8",
+        "links": [
+          {
+            "label": "Otevřít iont.info",
+            "href": "https://iont.info"
+          }
+        ]
       },
       {
         "slug": "deeptrace",
@@ -888,7 +989,9 @@
           },
           {
             "title": "Ověřovač hash chainu v prohlížeči",
-            "body": "Kryptografická kontrola integrity čistě v prohlížeči. Projde řetězec od listu ke kořeni, ověří každý SHA-512 hash proti důvěryhodné kotvě a pozměněný článek označí s přesnou diagnostikou."
+            "body": "Kryptografická kontrola integrity čistě v prohlížeči. Projde řetězec od listu ke kořeni, ověří každý SHA-512 hash proti důvěryhodné kotvě a pozměněný článek označí s přesnou diagnostikou.",
+            "image": "deeptrace-verify-hd",
+            "path": "~/projects/deeptrace/verification"
           },
           {
             "title": "Zero-trust přihlašování přes Cognito",
@@ -907,18 +1010,17 @@
         "gallery": [
           {
             "path": "~/projects/deeptrace/hashchain",
-            "image": "deeptrace-hashchain-hd"
+            "image": "deeptrace-hashchain-hd",
+            "caption": "Záznam jednoho souboru, blok po bloku."
           },
           {
             "path": "~/projects/deeptrace/trusted-sources",
-            "image": "deeptrace-sources-hd"
-          },
-          {
-            "path": "~/projects/deeptrace/verification",
-            "image": "deeptrace-verify-hd"
+            "image": "deeptrace-sources-hd",
+            "caption": "Důvěra se nastavuje pro každou organizaci."
           }
         ],
-        "factsToConfirm": ["1000+ nodes"]
+        "factsToConfirm": ["1000+ nodes"],
+        "accent": "#b3a1ff"
       },
       {
         "slug": "kreditozrouti",
@@ -962,7 +1064,10 @@
         "contributions": [
           {
             "title": "Scrapování InSISu a plánování",
-            "body": "Stahuje veřejná data o předmětech z InSISu a nabízí nad nimi lepší vyhledávání a plánování, než má univerzitní systém, takže student zaplní díru v rozvrhu za pár vteřin. Ukazuje i hodnocení předmětů ze Studologu, filtruje podle kampusu a celé rozvrhy umí navrhnout optimalizátorem. Název je vtip s pointou: se špatně sestaveným rozvrhem vám předměty sežerou kredity."
+            "body": "Stahuje veřejná data o předmětech z InSISu a nabízí nad nimi lepší vyhledávání a plánování, než má univerzitní systém, takže student zaplní díru v rozvrhu za pár vteřin. Ukazuje i hodnocení předmětů ze Studologu, filtruje podle kampusu a celé rozvrhy umí navrhnout optimalizátorem. Název je vtip s pointou: se špatně sestaveným rozvrhem vám předměty sežerou kredity.",
+            "image": "kreditozrouti-optimizer-en-hd",
+            "path": "~/projects/kreditozrouti/optimizer",
+            "imageCs": "kreditozrouti-optimizer-hd2"
           },
           {
             "title": "Od hackathonu k produktu",
@@ -1091,30 +1196,46 @@
         "stack": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker", "Traefik", "CI/CD", "Git"],
         "hero": {
           "path": "~/projects/kreditozrouti",
-          "image": "kreditozrouti-dark-hd2"
+          "image": "kreditozrouti-dark-en-hd",
+          "imageCs": "kreditozrouti-dark-hd2"
         },
         "gallery": [
           {
             "path": "~/projects/kreditozrouti/light-mode",
-            "image": "kreditozrouti-desktop-hd2"
+            "image": "kreditozrouti-desktop-en-hd",
+            "caption": "Nastavení má čtyři kroky a začíná fakultou.",
+            "imageCs": "kreditozrouti-desktop-hd2"
           },
           {
             "path": "~/projects/kreditozrouti/timetable",
-            "image": "kreditozrouti-timetable-hd2"
+            "image": "kreditozrouti-timetable-en-hd",
+            "caption": "Týden se šesti předměty, přednášky a cvičení odlišuje barva.",
+            "imageCs": "kreditozrouti-timetable-hd2"
           },
           {
             "path": "~/projects/kreditozrouti/search",
-            "image": "kreditozrouti-search-hd2"
-          },
-          {
-            "path": "~/projects/kreditozrouti/optimizer",
-            "image": "kreditozrouti-optimizer-hd2"
+            "image": "kreditozrouti-search-en-hd",
+            "caption": "Filtry podle semestru, času, hodnocení a kampusu.",
+            "imageCs": "kreditozrouti-search-hd2"
           },
           {
             "path": "~/projects/kreditozrouti/usage",
-            "image": "kreditozrouti-usage-hd2"
+            "image": "kreditozrouti-usage-hd2",
+            "caption": "Půl roku návštěv v Umami, červen až prosinec 2026."
           }
-        ]
+        ],
+        "accent": "#5be38f",
+        "links": [
+          {
+            "label": "Otevřít kreditozrouti.cz",
+            "href": "https://kreditozrouti.cz"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/H7KZ/Kreditozrouti"
+          }
+        ],
+        "video": "kreditozrouti-tour"
       },
       {
         "slug": "kmk_family",
@@ -1156,11 +1277,15 @@
           },
           {
             "title": "Design",
-            "body": "Růžová, kopírovací modrá a žlutá pocházejí z českých propisovacích faktur. Písma posílá sám web, takže žádná data návštěvníků nejdou do služby s fonty."
+            "body": "Růžová, kopírovací modrá a žlutá pocházejí z českých propisovacích faktur. Písma posílá sám web, takže žádná data návštěvníků nejdou do služby s fonty.",
+            "image": "kmk-trades-hd",
+            "path": "~/projects/kmk_family/trades"
           },
           {
             "title": "Bloková šablona",
-            "body": "Malá vlastní šablona pro WordPress se zamčenými sekcemi. Klient klikne na text a píše, službu nebo obor zduplikuje a rozvržení zůstane na místě."
+            "body": "Malá vlastní šablona pro WordPress se zamčenými sekcemi. Klient klikne na text a píše, službu nebo obor zduplikuje a rozvržení zůstane na místě.",
+            "image": "kmk-editor-hd",
+            "path": "~/projects/kmk_family/editor"
           },
           {
             "title": "Kontaktní formulář",
@@ -1182,22 +1307,17 @@
         },
         "gallery": [
           {
-            "path": "~/projects/kmk_family/trades",
-            "image": "kmk-trades-hd"
-          },
-          {
             "path": "~/projects/kmk_family/services",
-            "image": "kmk-services-hd"
+            "image": "kmk-services-hd",
+            "caption": "Služby srozumitelně, i s tím, jak vzniká cena."
           },
           {
             "path": "~/projects/kmk_family/mobile",
-            "image": "kmk-phones-hd"
-          },
-          {
-            "path": "~/projects/kmk_family/editor",
-            "image": "kmk-editor-hd"
+            "image": "kmk-phones-hd",
+            "caption": "Stejná stránka v telefonu."
           }
-        ]
+        ],
+        "accent": "#ff9ab8"
       },
       {
         "slug": "intedat",
@@ -1229,7 +1349,9 @@
           },
           {
             "title": "Přestavba vyhledávání",
-            "body": "Přestavěl jsem vyhledávání nad velkými datasety na Elasticsearch a vyladil relevanci i odezvu."
+            "body": "Přestavěl jsem vyhledávání nad velkými datasety na Elasticsearch a vyladil relevanci i odezvu.",
+            "image": "intedat-global-search-hd",
+            "path": "~/projects/intedat/search"
           },
           {
             "title": "CI/CD a infrastruktura",
@@ -1247,14 +1369,12 @@
         },
         "gallery": [
           {
-            "path": "~/projects/intedat/search",
-            "image": "intedat-global-search-hd"
-          },
-          {
             "path": "~/projects/intedat/detail",
-            "image": "intedat-company-hd"
+            "image": "intedat-company-hd",
+            "caption": "Jedna firma: lidé, další schůzka a historie."
           }
-        ]
+        ],
+        "accent": "#7db7ff"
       },
       {
         "slug": "corac_scorecard",
@@ -1275,7 +1395,9 @@
         "contributions": [
           {
             "title": "Export reportu do PDF",
-            "body": "Automatický export do plně konfigurovatelných PDF reportů ve značce klienta (logo, název firmy a metadata), aby se audit dodal rychleji."
+            "body": "Automatický export do plně konfigurovatelných PDF reportů ve značce klienta (logo, název firmy a metadata), aby se audit dodal rychleji.",
+            "image": "scorecard-report-hd",
+            "path": "~/projects/corac_scorecard/report"
           },
           {
             "title": "Přenositelnost dat v JSONu",
@@ -1283,7 +1405,9 @@
           },
           {
             "title": "UI pro auditory",
-            "body": "Postavené na komponentách Shadcn a reaktivitě Vue.js, aby auditoři měli rychlé a nerušivé rozhraní pro práci s velkými daty analýzy rizik."
+            "body": "Postavené na komponentách Shadcn a reaktivitě Vue.js, aby auditoři měli rychlé a nerušivé rozhraní pro práci s velkými daty analýzy rizik.",
+            "image": "scorecard-thumbnail-hd",
+            "path": "~/projects/corac_scorecard/treatments"
           },
           {
             "title": "Standardizace vývoje",
@@ -1295,16 +1419,8 @@
           "path": "~/projects/corac_scorecard",
           "image": "scorecard-main-hd"
         },
-        "gallery": [
-          {
-            "path": "~/projects/corac_scorecard/treatments",
-            "image": "scorecard-thumbnail-hd"
-          },
-          {
-            "path": "~/projects/corac_scorecard/report",
-            "image": "scorecard-report-hd"
-          }
-        ]
+        "gallery": [],
+        "accent": "#6fdcc4"
       },
       {
         "slug": "disenchantment",
@@ -1327,7 +1443,10 @@
           {
             "label": "Stažení",
             "value": "23 000+",
-            "sub": "SpigotMC a Modrinth, prosinec 2026"
+            "sub": "SpigotMC a Modrinth, prosinec 2026",
+            "live": "pluginDownloads",
+            "liveSource": "modrinth:disenchantment,spigot:110741",
+            "liveSub": "SpigotMC a Modrinth, aktualizuje se denně"
           },
           {
             "label": "Zdroj",
@@ -1341,7 +1460,9 @@
         "contributions": [
           {
             "title": "Vylepšená kovadlina",
-            "body": "Přepracoval jsem vanilla kovadlinu tak, aby šlo enchanty odebírat a získávat zpět, a hráči tak mají jemnou kontrolu nad předměty i strategií enchantů. Verze 6.6 přidala režim mazání, získání enchantů na brusu a menu pro hráče na Bedrocku."
+            "body": "Přepracoval jsem vanilla kovadlinu tak, aby šlo enchanty odebírat a získávat zpět, a hráči tak mají jemnou kontrolu nad předměty i strategií enchantů. Verze 6.6 přidala režim mazání, získání enchantů na brusu a menu pro hráče na Bedrocku.",
+            "image": "disenchantment-compare-hd",
+            "path": "~/projects/disenchantment/compare"
           },
           {
             "title": "Kompatibilita napříč verzemi",
@@ -1349,7 +1470,9 @@
           },
           {
             "title": "Vlastní GUI a příkazy",
-            "body": "Vytvořil jsem přívětivá rozhraní inventáře a herní příkazy s oprávněními a podrobnou zpětnou vazbou pro hráče."
+            "body": "Vytvořil jsem přívětivá rozhraní inventáře a herní příkazy s oprávněními a podrobnou zpětnou vazbou pro hráče.",
+            "image": "disenchantment-gui-hd",
+            "path": "~/projects/disenchantment/admin-gui"
           },
           {
             "title": "Testy na skutečných serverech",
@@ -1363,22 +1486,385 @@
         },
         "gallery": [
           {
-            "path": "~/projects/disenchantment/compare",
-            "image": "disenchantment-compare-hd"
-          },
-          {
             "path": "~/projects/disenchantment/anvil",
-            "image": "disenchantment-anvil-hd"
-          },
-          {
-            "path": "~/projects/disenchantment/admin-gui",
-            "image": "disenchantment-gui-hd"
+            "image": "disenchantment-anvil-hd",
+            "caption": "Získaná očarování se vrátí do knihy."
           },
           {
             "path": "~/projects/disenchantment/repo",
-            "image": "disenchantment-repo-hd2"
+            "image": "disenchantment-repo-hd2",
+            "caption": "Kód i všechna vydání jsou veřejná."
+          }
+        ],
+        "accent": "#d896ff",
+        "links": [
+          {
+            "label": "Modrinth",
+            "href": "https://modrinth.com/plugin/disenchantment"
+          },
+          {
+            "label": "SpigotMC",
+            "href": "https://www.spigotmc.org/resources/110741/"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/H7KZ/Disenchantment"
           }
         ]
+      },
+      {
+        "slug": "insis_mcp",
+        "order": 9,
+        "card": {
+          "show": false
+        },
+        "kicker": "Bakalářská práce · 2026",
+        "title": "InSIS MCP.",
+        "lede": "Veřejný server, díky kterému AI asistenti odpovídají na otázky ke studiu na VŠE: předměty, rozvrhy, studijní plány a studijní oddělení. Nevyžaduje přihlášení, nevidí ničí známky ani zápis a běží od prosince 2026.",
+        "role": "Autor a správce",
+        "timeline": "srpen 2026 – dosud",
+        "sector": "EdTech · Vysoké školy",
+        "impact": [
+          {
+            "label": "Nástroje",
+            "value": "6",
+            "sub": "Předměty, rozvrhy, plány, oddělení"
+          },
+          {
+            "label": "Návody",
+            "value": "11",
+            "sub": "AI aplikací, česky i anglicky"
+          },
+          {
+            "label": "Stav",
+            "value": "V provozu",
+            "sub": "První veřejná verze 14. 12. 2026"
+          }
+        ],
+        "challenge": [
+          "InSIS je studijní informační systém Vysoké školy ekonomické v Praze. Co student potřebuje vědět, v něm je, jenže kvůli jedné otázce může procházet katalog předmětů, rozvrh i studijní plán. [InSIS MCP](https://bpmcp.vse.cz) dává stejná veřejná data AI asistentovi přes Model Context Protocol, takže se student prostě zeptá.",
+          "Jazykový model umí podat odhad, jako by to byl fakt. Velká část práce proto byla v tom, co server posílá a kdy přizná, že něco neví. Každá odpověď nese datum dat a web vypisuje, co služba neumí. Je to moje bakalářská práce na FIS VŠE, ne oficiální součást InSIS."
+        ],
+        "contributions": [
+          {
+            "title": "Šest nástrojů",
+            "body": "Hledání předmětů, detail předmětu, rozvrhy, studijní programy, studijní plány a studijní oddělení. Na každý druh otázky jeden nástroj a všechny jen čtou. Server vrací strukturovaná data a k nim text, se kterým asistent umí pracovat."
+          },
+          {
+            "title": "Přiznané mezery",
+            "body": "Každý výsledek končí datem a časem dat. Když rozvrh chybí, server řekne, jestli možná ještě nevyšel, nebo ho služba nemá vůbec, aby si asistent mezeru nevyložil jako volno."
+          },
+          {
+            "title": "Noční kopie dat",
+            "body": "Server se InSIS sám nikdy neptá. Samostatná úloha zkopíruje studijní data do PostgreSQL, vedle současného snímku postaví celý nový a na konci je prohodí. Když běh selže, zůstanou předchozí data."
+          },
+          {
+            "title": "Soukromí",
+            "body": "Služba neřekne, kdo předmět učí, a nedává kontakty na vyučující. Neukládá IP adresy a web nepoužívá cookies. Co se zaznamenává, proč a na jak dlouho, je popsané přímo na stránce."
+          },
+          {
+            "title": "Návody k připojení",
+            "body": "Postupy pro 11 aplikací, od Claude a ChatGPT po VS Code a Open WebUI. Říkají i to, kde nestačí účet zdarma nebo kde musí server přidat správce."
+          },
+          {
+            "title": "Provoz",
+            "body": "Běží v Dockeru na serveru na VŠE za Traefikem, s metrikami, logy a upozorněními."
+          }
+        ],
+        "stack": ["TypeScript", "Node.js", "MCP SDK", "PostgreSQL", "Zod", "Vitest", "Docker", "Traefik", "Prometheus", "Grafana", "GitHub Actions"],
+        "architecture": {
+          "nodes": [
+            {
+              "key": "browser",
+              "name": "Prohlížeč",
+              "tech": "Web s návody k připojení"
+            },
+            {
+              "key": "assistant",
+              "name": "AI asistent",
+              "tech": "Claude · ChatGPT · jiný MCP klient"
+            },
+            {
+              "key": "traefik",
+              "name": "Traefik",
+              "tech": "TLS · směrování"
+            },
+            {
+              "key": "source",
+              "name": "InSIS",
+              "tech": "Kopie studijních dat VŠE",
+              "external": true
+            },
+            {
+              "key": "server",
+              "name": "MCP server",
+              "tech": "Node.js · MCP SDK · 6 nástrojů"
+            },
+            {
+              "key": "etl",
+              "name": "Noční úloha",
+              "tech": "TypeScript · kopíruje a kontroluje"
+            },
+            {
+              "key": "postgres",
+              "name": "PostgreSQL",
+              "tech": "Současný a předchozí snímek"
+            }
+          ],
+          "edges": [
+            {
+              "from": "assistant",
+              "to": "traefik",
+              "kind": "request"
+            },
+            {
+              "from": "browser",
+              "to": "traefik",
+              "kind": "sync"
+            },
+            {
+              "from": "traefik",
+              "to": "server",
+              "kind": "request"
+            },
+            {
+              "from": "server",
+              "to": "postgres",
+              "kind": "request",
+              "label": "jen čtení"
+            },
+            {
+              "from": "source",
+              "to": "etl",
+              "kind": "async"
+            },
+            {
+              "from": "etl",
+              "to": "postgres",
+              "kind": "async"
+            }
+          ],
+          "legend": {
+            "request": "Otázka studenta",
+            "sync": "Návštěva webu",
+            "async": "Noční kopie dat"
+          },
+          "observability": "Monitoring: Alloy → Prometheus a Loki → Grafana. Alertmanager → Discord.",
+          "caption": "Veřejný server a noční úloha mají společnou jen databázi. Úloha uloží do PostgreSQL hotový snímek a server ho pouze čte, takže se otázka studenta k InSIS nikdy nedostane.",
+          "textAlternative": "AI asistent posílá otázku studenta přes Traefik na MCP server, který čte z PostgreSQL. Prohlížeč otevírá web s návody přes stejný Traefik a server. Nezávisle na tom noční úloha vezme z InSIS kopii studijních dat VŠE a uloží do PostgreSQL nový snímek."
+        },
+        "hero": {
+          "path": "~/projects/insis_mcp",
+          "image": "insis-mcp-home-hd"
+        },
+        "gallery": [
+          {
+            "path": "~/projects/insis_mcp/questions",
+            "image": "insis-mcp-questions-hd",
+            "caption": "Web ukazuje, na co se ptát a co služba neumí."
+          },
+          {
+            "path": "~/projects/insis_mcp/tool-call",
+            "image": "insis-mcp-tool-call-hd",
+            "caption": "Skutečné volání: každá odpověď končí datem dat."
+          }
+        ],
+        "learned": "Vydal jsem hledání kolizí napříč celými studijními plány a druhý den jsem ho zase stáhl. Některé souběhy jsou v rozvrhu záměrně a z dat se nepozná které, takže nástroj nedokázal odlišit chybu od záměru. Příště bych nejdřív zjistil, co se z dat dá doložit, a teprve pak nad nimi stavěl nástroj.",
+        "links": [
+          {
+            "label": "Otevřít bpmcp.vse.cz",
+            "href": "https://bpmcp.vse.cz"
+          }
+        ],
+        "accent": "#9db4ff"
+      },
+      {
+        "slug": "proofstone",
+        "order": 10,
+        "card": {
+          "show": false
+        },
+        "kicker": "Open source · 2026",
+        "title": "Proofstone.",
+        "lede": "Open source framework, který testuje pluginy do Minecraftu na skutečných serverech. Spustí server v Dockeru, připojí klienta, který se chová jako hráč, a porovná, co ví server a co dostal klient.",
+        "role": "Autor a správce",
+        "timeline": "listopad 2026 – dosud",
+        "sector": "Vývojářské nástroje · Testování",
+        "impact": [
+          {
+            "label": "Verze",
+            "value": "1.8.8–26.3",
+            "sub": "13 verzí Paperu"
+          },
+          {
+            "label": "Platformy",
+            "value": "6",
+            "sub": "4 servery a 2 proxy"
+          },
+          {
+            "label": "Vydání",
+            "value": "0.2.1",
+            "sub": "Na Maven Central, listopad 2026"
+          }
+        ],
+        "challenge": [
+          "Můj plugin [Disenchantment](https://github.com/H7KZ/Disenchantment) mění chování kovadliny v mnoha verzích Minecraftu. Nástroje, které server jen napodobují, nevidí jeho vnitřní kód, skutečné inventáře, síťové pakety ani to, co nakonec uvidí hráč. A zkoušet každou verzi ručně se nedá.",
+          "Začal jsem prototypem, který plugin spustil na Paperu a Folii. Ukázal, že vzdálená konzole se na kontrolu výsledků nehodí: dlouhé odpovědi ořízne, syntaxe se mezi verzemi mění a Folia na některé příkazy neodpoví vůbec. Z toho vznikl [Proofstone](https://github.com/H7KZ/Proofstone). Do verze 1.0 mu ještě kus chybí a jako první ho začal používat můj vlastní plugin."
+        ],
+        "contributions": [
+          {
+            "title": "Jeden test, mnoho serverů",
+            "body": "Test je třída v JUnit 5 se seznamem verzí, na kterých má běžet. Podporované verze jsou v jednom souboru, každá s pevně daným buildem serveru a kontrolním součtem, takže nová verze znamená hlavně nový řádek dat."
+          },
+          {
+            "title": "Dva nezávislé pohledy",
+            "body": "Agent uvnitř serveru hlásí jeho stav a klient hlásí, co dostal. Když se neshodnou, test neprojde a beru to jako chybu frameworku."
+          },
+          {
+            "title": "Nejdřív se testuje framework",
+            "body": "Před testy pluginu projde každý server krátkou kontrolou samotného frameworku. V repozitáři jsou i schválně špatné testy a každý z nich musí skončit verdiktem, pro který vznikl."
+          },
+          {
+            "title": "Žádné čekání naslepo, žádné opakování",
+            "body": "Testy čekají na podmínku, ne na počet sekund, a červený test se neopakuje, dokud nezezelená. Díky tomu jsem narazil na zaseknutí, které potkalo asi 1 ze 100 připojení ke starším serverům. Příčinou byl souběh (data race) v projektu ViaProxy. Našel jsem nastavení, které se mu vyhne, v dalších 1 000 připojeních se už neobjevilo a chybu jsem nahlásil autorům."
+          },
+          {
+            "title": "Každou noc na Disenchantmentu",
+            "body": "Plugin má 177 testů a ty každou noc běží na osmi serverech, od Paperu 1.18.2 po Paper a Folii 26.3. Podle verze se jeden až tři testy přeskočí."
+          },
+          {
+            "title": "Připravený pro AI agenty",
+            "body": "Většinu práce na kódu dělají AI agenti podle zadání s jasnými podmínkami přijetí. U každého pull requestu běží automatické kontroly a 21 záznamů o rozhodnutích říká, co už je dané a proč."
+          }
+        ],
+        "stack": ["Java", "JUnit 5", "Testcontainers", "Docker", "Gradle", "MCProtocolLib", "ViaProxy", "Maven Central", "GitHub Actions"],
+        "architecture": {
+          "nodes": [
+            {
+              "key": "test",
+              "name": "Test",
+              "tech": "JUnit 5 · proofstone-api"
+            },
+            {
+              "key": "versions",
+              "name": "versions.yml",
+              "tech": "Buildy serverů · kontrolní součty"
+            },
+            {
+              "key": "core",
+              "name": "Jádro",
+              "tech": "Spouští servery · vydá verdikt"
+            },
+            {
+              "key": "driver",
+              "name": "Klient",
+              "tech": "MCProtocolLib · nejnovější protokol"
+            },
+            {
+              "key": "agent",
+              "name": "Agent",
+              "tech": "Plugin v serveru · JSON přes HTTP"
+            },
+            {
+              "key": "viaproxy",
+              "name": "ViaProxy",
+              "tech": "Jen pro starší verze"
+            },
+            {
+              "key": "plugin",
+              "name": "Testovaný plugin",
+              "tech": "JAR od autora",
+              "external": true
+            },
+            {
+              "key": "server",
+              "name": "Minecraft server",
+              "tech": "Paper · Folia · Spigot · Purpur"
+            }
+          ],
+          "edges": [
+            {
+              "from": "test",
+              "to": "core",
+              "kind": "request"
+            },
+            {
+              "from": "versions",
+              "to": "core",
+              "kind": "async"
+            },
+            {
+              "from": "core",
+              "to": "driver",
+              "kind": "request"
+            },
+            {
+              "from": "core",
+              "to": "agent",
+              "kind": "sync"
+            },
+            {
+              "from": "driver",
+              "to": "viaproxy",
+              "kind": "request"
+            },
+            {
+              "from": "agent",
+              "to": "server",
+              "kind": "sync"
+            },
+            {
+              "from": "viaproxy",
+              "to": "server",
+              "kind": "request"
+            },
+            {
+              "from": "plugin",
+              "to": "server",
+              "kind": "async"
+            }
+          ],
+          "legend": {
+            "request": "Co dělá hráč",
+            "sync": "Stav serveru",
+            "async": "Připravené před testem"
+          },
+          "observability": "Po každém jiném výsledku než úspěchu zůstane balíček: logy, záznamy agenta a klienta, přesné verze a příkaz k opakování běhu.",
+          "caption": "Klient hraje, agent se dívá zevnitř serveru a jádro oba pohledy spojí. Klient mluví jen nejnovějším protokolem, takže se ke starším verzím připojuje přes ViaProxy a k nejnovější přímo. Fabric, NeoForge a Bedrock přes Geyser fungují také, zatím ale jen experimentálně.",
+          "textAlternative": "Test v JUnit běží přes jádro, které čte verze serverů ze souboru versions.yml. Jádro ovládá klienta a agenta. Klient se připojuje k Minecraft serveru, u starších verzí přes ViaProxy. Agent běží uvnitř serveru a hlásí jeho stav. Testovaný plugin se do serveru zkopíruje před testem."
+        },
+        "hero": {
+          "path": "~/projects/proofstone",
+          "image": "proofstone-test-hd"
+        },
+        "gallery": [
+          {
+            "path": "~/projects/proofstone/nightly",
+            "image": "proofstone-nightly-hd",
+            "caption": "Noční běh testů Disenchantmentu na osmi serverech."
+          },
+          {
+            "path": "~/projects/proofstone/decisions",
+            "image": "proofstone-decisions-hd",
+            "caption": "Rozhodnutí jsou zapsaná, takže se o nich nediskutuje dvakrát."
+          }
+        ],
+        "learned": "Verzi 0.1.0 jsem vydal dřív, než jí prošel větší skutečný plugin. Testy Disenchantmentu pak ukázaly, co chybí: čtení logu serveru, zjištění, jaké okno má hráč otevřené, pokládání a ničení bloků. Doplnil jsem to o pár dní později ve verzi 0.2.0. Příště bych přes framework protáhl skutečný projekt ještě před prvním vydáním.",
+        "links": [
+          {
+            "label": "GitHub",
+            "href": "https://github.com/H7KZ/Proofstone"
+          },
+          {
+            "label": "Dokumentace",
+            "href": "https://h7kz.github.io/Proofstone/README.html"
+          },
+          {
+            "label": "Maven Central",
+            "href": "https://central.sonatype.com/artifact/io.github.h7kz.proofstone/proofstone-api"
+          }
+        ],
+        "accent": "#ffae70"
       }
     ],
     "projectsNote": "Next-case-study order follows 'order' and wraps: IONT platform → DeepTrace → Kreditožrouti → KMK family → Intedat → Scorecard → Disenchantment → IONT platform. Archived (published, card.show false, never linked): pangolin, noteful. 'iont_charge' and 'iont_admin' redirect to iont_platform.",
@@ -1405,7 +1891,8 @@
             "Implementoval jsem ověřování hash chainu v prohlížeči, takže data se ověří bez nutnosti věřit serveru",
             "Zapojil jsem AWS Cognito (OAuth) pro přihlašování čistě na straně klienta nad Vue 3, Vite a Shadcn UI"
           ],
-          "chips": ["Vue 3", "TypeScript", "D3.js", "AWS Cognito", "Vite", "pnpm"]
+          "chips": ["Vue 3", "TypeScript", "D3.js", "AWS Cognito", "Vite", "pnpm"],
+          "href": "/projects/deeptrace"
         },
         {
           "order": 3,
@@ -1419,7 +1906,8 @@
             "Přestavěl jsem vyhledávání nad velkými datasety na Elasticsearch a vyladil relevanci i odezvu dotazů",
             "Měl jsem na starosti CI/CD pipeline a linuxovou infrastrukturu na DigitalOcean pod produkcí"
           ],
-          "chips": ["Node.js", "TypeScript", "Nuxt", "AdonisJS", "PostgreSQL", "Elasticsearch"]
+          "chips": ["Node.js", "TypeScript", "Nuxt", "AdonisJS", "PostgreSQL", "Elasticsearch"],
+          "href": "/projects/intedat"
         },
         {
           "order": 4,
@@ -1433,7 +1921,8 @@
             "Navrhl a od nuly nasadil celé prostředí jako mikroslužby v Docker Swarmu na IaaS",
             "Spolu s týmem hardwaru a firmwaru postavil systém pro automatickou distribuci firmwaru"
           ],
-          "chips": ["SvelteKit", "Fastify", "TypeScript", "Docker Swarm", "MongoDB", "Redis"]
+          "chips": ["SvelteKit", "Fastify", "TypeScript", "Docker Swarm", "MongoDB", "Redis"],
+          "href": "/projects/iont_platform"
         },
         {
           "order": 5,
@@ -1478,7 +1967,8 @@
             "Jeden crawler a jedenáct modulů s pravidly, hranici mezi nimi hlídá CI",
             "Ceny, platby, podmínky, záznamy o zpracování, infrastruktura i provoz na jednom člověku"
           ],
-          "chips": ["System architecture", "Claude Code", "OpenAI Codex"]
+          "chips": ["System architecture", "Claude Code", "OpenAI Codex"],
+          "href": "/projects/ohlidame"
         },
         {
           "order": 2,
@@ -1493,7 +1983,8 @@
             "Začal jako vítězný prototyp z hackathonu se dvěma kolegy, do produkce s monitoringem, alertingem a nasazováním na jedno kliknutí jsem ho dotáhl sám",
             "Vedl přímo k mé bakalářce: InSIS MCP, veřejnému serveru nad daty z InSISu, který běží na bpmcp.vse.cz"
           ],
-          "chips": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker"]
+          "chips": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker"],
+          "href": "/projects/kreditozrouti"
         }
       ],
       "leadership": [
@@ -1569,7 +2060,94 @@
           ]
         }
       ]
-    }
+    },
+    "posts": {
+      "ohlidame_61_days_with_ai_agents": {
+        "kicker": "Blog · 2026",
+        "image": "ohlidame-hero-dark-hd",
+        "project": "ohlidame",
+        "title": "61 dní do produkce: SaaS na kontrolu e-shopů postavený s AI agenty"
+      },
+      "traefik_with_cloudflare_inside_docker_simplified": {
+        "kicker": "Blog · DevOps",
+        "image": "post-traefik-diagram-hd",
+        "project": "kreditozrouti",
+        "title": "Traefik s Cloudflare v Dockeru, jednoduše"
+      }
+    },
+    "pages": [
+      {
+        "slug": "now",
+        "language": "both",
+        "label": "Právě teď",
+        "title": "Na čem teď pracuju.",
+        "lede": "Práce pro klienty, dva vlastní produkty a jedna třída. Stránka se mění podle toho, co zrovna dělám.",
+        "ctaLabel": "Začít projekt",
+        "ctaHref": "/contact",
+        "showNow": true,
+        "metaDescription": "Na čem Jan Komínek právě pracuje: práce pro klienty, Ohlídáme, Kreditožrouti a výuka."
+      },
+      {
+        "slug": "ai-workflow",
+        "language": "both",
+        "label": "Jak pracuju",
+        "title": "Kód píšou AI agenti. Odpovídám za něj já.",
+        "lede": "S Claude Code a OpenAI Codex pracuju jako vedoucí s týmem. Napíšou velkou část kódu, já rozhoduju, kontroluju a výsledek provozuju.",
+        "content": [
+          "## Co dělají agenti a co zůstává na mně",
+          "Agenti píšou kód a testy, hledají příčiny chyb a navzájem si kontrolují změny. Rozhodnutí zůstávají na mně: co se postaví, jak se systém rozdělí a co je dost dobré na vydání. Změny si před vydáním čtu a produkci opravuju já.",
+          "## Co drží kvalitu",
+          "- **Společný slovník.** Pojmy jsou sepsané ve slovníku, takže se stejná věc jmenuje stejně v kódu, v dokumentaci i v zadání.\n- **Zapsaná rozhodnutí.** Vyřešená otázka má záznam i s důvodem. Agenti si ho přečtou a znovu ji neotevírají.\n- **Pravidla, která hlídá build.** Důležité hranice nejsou jen popsané, kontroluje je CI. Změna, která je poruší, neprojde.\n- **Testy jako smlouva.** V Ohlídáme je víc testů než samotného kódu a hlavní průchody se zkoušejí na produkčních imagích.",
+          "## Jak to vypadalo v praxi",
+          "[Ohlídáme](/projects/ohlidame) jsem dovedl od prvního commitu do produkce za 61 dní, sám. Do prosince 2026 má 1 888 z 2 148 commitů Claude jako spoluautora. Sepsal jsem, [co fungovalo a co ne](/blog/ohlidame_61_days_with_ai_agents).",
+          "## Kde to nepomůže",
+          "Agenti píšou rychleji, než stíhám číst. Úzkým hrdlem je tedy kontrola a změny držím malé. A když se nikdo nezeptá na příčinu, opravují jen příznaky. Ptát se je pořád moje práce."
+        ],
+        "projectsHeading": "Takhle vzniklo",
+        "projects": ["ohlidame", "kreditozrouti", "proofstone"],
+        "metaDescription": "Jak Jan Komínek vyvíjí software s AI agenty: co dělají oni, co zůstává na něm a jaká pravidla drží kvalitu."
+      },
+      {
+        "slug": "vyvoj-aplikaci",
+        "language": "cs",
+        "label": "Vývoj na míru",
+        "title": "Webová aplikace, která se opravdu spustí.",
+        "lede": "Pomáhám českým firmám a zakladatelům dostat do provozu první verzi produktu, nebo opravit aplikaci, na které se vývoj zastavil. Mluvíte přímo s tím, kdo ji píše.",
+        "ctaLabel": "Popsat projekt",
+        "ctaHref": "/contact",
+        "showServices": true,
+        "content": [
+          "## Kdy dává smysl se ozvat",
+          "- Máte nápad na produkt, ale ne tým, který by ho postavil.\n- Aplikace běží, jenže každá úprava rozbije něco jiného.\n- Vývojář odešel a nikdo neví, jak se aplikace nasazuje.\n- Tým potřebuje zkušeného vývojáře na část týdne.",
+          "## Jak to probíhá",
+          "1. **Hovor na 30 minut, zdarma.** Řeknete mi, co potřebujete, a já řeknu, jestli to je práce pro mě.\n2. **Rozsah.** Domluvíme se, co bude v první verzi a co počká.\n3. **Vývoj po malých částech.** Průběžně vidíte, co je hotové, a můžete si to vyzkoušet.\n4. **Spuštění a provoz.** Nasazení, monitoring a zálohy patří k práci, nepřijdou až potom.",
+          "## Co už běží",
+          "Platformu pro nabíjení elektroaut jsem dovedl od prázdného repozitáře ke spuštění za pět měsíců. Vlastní produkt Ohlídáme šel do produkce 61 dní po prvním commitu."
+        ],
+        "projectsHeading": "Ukázky práce",
+        "projects": ["iont_platform", "ohlidame", "kmk_family", "kreditozrouti"],
+        "faqHeading": "Časté otázky",
+        "faq": [
+          {
+            "question": "Kolik to bude stát?",
+            "answer": "Záleží na rozsahu. Ve formuláři můžete vybrat orientační rozpočet a po hovoru vám řeknu, co se za něj dá stihnout."
+          },
+          {
+            "question": "Kolik času na projekt máte?",
+            "answer": "Zhruba 10 hodin týdně, hybridně v Praze nebo na dálku. Ve všední dny odpovídám do 24 hodin."
+          },
+          {
+            "question": "Převezmete aplikaci po někom jiném?",
+            "answer": "Ano. Začínám tím, že ji rozběhnu, zjistím příčiny potíží a nastavím nasazování, aby se dala bezpečně měnit."
+          },
+          {
+            "question": "Jak spolupráce funguje formálně?",
+            "answer": "Pracuju na IČO a fakturuju."
+          }
+        ],
+        "metaDescription": "Vývoj webových aplikací na míru: první verze produktu, záchrana zaseknuté aplikace nebo senior vývojář na část týdne. Jan Komínek, Praha."
+      }
+    ]
   },
   "unchanged": {
     "posts": "Post 'Traefik with Cloudflare inside Docker, simplified.' keeps its CMS body. Only the template is re-skinned (Figma 1084:1511).",

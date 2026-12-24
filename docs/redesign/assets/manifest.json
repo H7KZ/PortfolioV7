@@ -633,6 +633,394 @@
         "kmk-editor-hd-800.avif",
         "kmk-editor-hd-800.webp"
       ]
+    },
+    {
+      "name": "kreditozrouti-dark-en-hd",
+      "source": "kreditozrouti.cz, English interface, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Kreditožrouti setup wizard in dark mode with the English interface, step 1 of 4:",
+      "files": [
+        "kreditozrouti-dark-en-hd.avif",
+        "kreditozrouti-dark-en-hd.webp",
+        "kreditozrouti-dark-en-hd-1600.avif",
+        "kreditozrouti-dark-en-hd-1600.webp",
+        "kreditozrouti-dark-en-hd-800.avif",
+        "kreditozrouti-dark-en-hd-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-desktop-en-hd",
+      "source": "kreditozrouti.cz, English interface, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Kreditožrouti setup wizard in light mode with the English interface, step 1 of 4",
+      "files": [
+        "kreditozrouti-desktop-en-hd.avif",
+        "kreditozrouti-desktop-en-hd.webp",
+        "kreditozrouti-desktop-en-hd-1600.avif",
+        "kreditozrouti-desktop-en-hd-1600.webp",
+        "kreditozrouti-desktop-en-hd-800.avif",
+        "kreditozrouti-desktop-en-hd-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-timetable-en-hd",
+      "source": "kreditozrouti.cz, English interface, 2026-12-24",
+      "width": 2400,
+      "height": 1240,
+      "description": "Weekly timetable in Kreditožrouti with six courses worth 37 ECTS, lectures in gr",
+      "files": [
+        "kreditozrouti-timetable-en-hd.avif",
+        "kreditozrouti-timetable-en-hd.webp",
+        "kreditozrouti-timetable-en-hd-1600.avif",
+        "kreditozrouti-timetable-en-hd-1600.webp",
+        "kreditozrouti-timetable-en-hd-800.avif",
+        "kreditozrouti-timetable-en-hd-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-search-en-hd",
+      "source": "kreditozrouti.cz, English interface, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Kreditožrouti course list with 847 courses: filters on the left, a table with cr",
+      "files": [
+        "kreditozrouti-search-en-hd.avif",
+        "kreditozrouti-search-en-hd.webp",
+        "kreditozrouti-search-en-hd-1600.avif",
+        "kreditozrouti-search-en-hd-1600.webp",
+        "kreditozrouti-search-en-hd-800.avif",
+        "kreditozrouti-search-en-hd-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-optimizer-en-hd",
+      "source": "kreditozrouti.cz, English interface, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Kreditožrouti optimizer with five suggested timetables that fit all courses and ",
+      "files": [
+        "kreditozrouti-optimizer-en-hd.avif",
+        "kreditozrouti-optimizer-en-hd.webp",
+        "kreditozrouti-optimizer-en-hd-1600.avif",
+        "kreditozrouti-optimizer-en-hd-1600.webp",
+        "kreditozrouti-optimizer-en-hd-800.avif",
+        "kreditozrouti-optimizer-en-hd-800.webp"
+      ]
+    },
+    {
+      "name": "insis-mcp-home-hd",
+      "source": "bpmcp.vse.cz",
+      "width": 2400,
+      "height": 1500,
+      "description": "The InSIS MCP website: a short introduction, the server address bpmcp.vse.cz wit",
+      "files": [
+        "insis-mcp-home-hd.avif",
+        "insis-mcp-home-hd.webp",
+        "insis-mcp-home-hd-1600.avif",
+        "insis-mcp-home-hd-1600.webp",
+        "insis-mcp-home-hd-800.avif",
+        "insis-mcp-home-hd-800.webp"
+      ]
+    },
+    {
+      "name": "insis-mcp-questions-hd",
+      "source": "bpmcp.vse.cz",
+      "width": 2400,
+      "height": 1500,
+      "description": "A table of example questions about courses, study offices, study plans and timet",
+      "files": [
+        "insis-mcp-questions-hd.avif",
+        "insis-mcp-questions-hd.webp",
+        "insis-mcp-questions-hd-1600.avif",
+        "insis-mcp-questions-hd-1600.webp",
+        "insis-mcp-questions-hd-800.avif",
+        "insis-mcp-questions-hd-800.webp"
+      ]
+    },
+    {
+      "name": "insis-mcp-tool-call-hd",
+      "source": "bpmcp.vse.cz",
+      "width": 2400,
+      "height": 1500,
+      "description": "A terminal with a call of the get_timetable tool on the public server. The reply",
+      "files": [
+        "insis-mcp-tool-call-hd.avif",
+        "insis-mcp-tool-call-hd.webp",
+        "insis-mcp-tool-call-hd-1600.avif",
+        "insis-mcp-tool-call-hd-1600.webp",
+        "insis-mcp-tool-call-hd-800.avif",
+        "insis-mcp-tool-call-hd-800.webp"
+      ]
+    },
+    {
+      "name": "proofstone-test-hd",
+      "source": "github.com/H7KZ/Proofstone",
+      "width": 2400,
+      "height": 1500,
+      "description": "A Java test from the Proofstone repository: a client puts iron and gold into an ",
+      "files": [
+        "proofstone-test-hd.avif",
+        "proofstone-test-hd.webp",
+        "proofstone-test-hd-1600.avif",
+        "proofstone-test-hd-1600.webp",
+        "proofstone-test-hd-800.avif",
+        "proofstone-test-hd-800.webp"
+      ]
+    },
+    {
+      "name": "proofstone-nightly-hd",
+      "source": "github.com/H7KZ/Proofstone",
+      "width": 2400,
+      "height": 1500,
+      "description": "A terminal with the nightly run of the Disenchantment tests: all eight servers s",
+      "files": [
+        "proofstone-nightly-hd.avif",
+        "proofstone-nightly-hd.webp",
+        "proofstone-nightly-hd-1600.avif",
+        "proofstone-nightly-hd-1600.webp",
+        "proofstone-nightly-hd-800.avif",
+        "proofstone-nightly-hd-800.webp"
+      ]
+    },
+    {
+      "name": "proofstone-decisions-hd",
+      "source": "github.com/H7KZ/Proofstone",
+      "width": 2400,
+      "height": 1500,
+      "description": "A page of the Proofstone documentation with a table of architecture decision rec",
+      "files": [
+        "proofstone-decisions-hd.avif",
+        "proofstone-decisions-hd.webp",
+        "proofstone-decisions-hd-1600.avif",
+        "proofstone-decisions-hd-1600.webp",
+        "proofstone-decisions-hd-800.avif",
+        "proofstone-decisions-hd-800.webp"
+      ]
+    },
+    {
+      "name": "post-traefik-diagram-hd",
+      "source": "drawn for the post, 2026-12-24",
+      "width": 2400,
+      "height": 1350,
+      "description": "Diagram: requests go through Cloudflare to Traefik inside Docker Compose, which ",
+      "files": [
+        "post-traefik-diagram-hd.avif",
+        "post-traefik-diagram-hd.webp",
+        "post-traefik-diagram-hd-1600.avif",
+        "post-traefik-diagram-hd-1600.webp",
+        "post-traefik-diagram-hd-800.avif",
+        "post-traefik-diagram-hd-800.webp"
+      ]
+    },
+    {
+      "name": "ohlidame-tour",
+      "source": "ohlidame.cz, screen recording, 2026-12-24",
+      "width": 1600,
+      "height": 1000,
+      "description": "Silent tour",
+      "files": ["ohlidame-tour.mp4"]
+    },
+    {
+      "name": "kreditozrouti-tour",
+      "source": "kreditozrouti.cz, screen recording, 2026-12-24",
+      "width": 1600,
+      "height": 1000,
+      "description": "Silent tour",
+      "files": ["kreditozrouti-tour.mp4"]
+    },
+    {
+      "name": "share-ohlidame-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, ohlidame, en",
+      "files": ["share-ohlidame-en-v1.jpg"]
+    },
+    {
+      "name": "share-iont_platform-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, iont_platform, en",
+      "files": ["share-iont_platform-en-v1.jpg"]
+    },
+    {
+      "name": "share-deeptrace-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, deeptrace, en",
+      "files": ["share-deeptrace-en-v1.jpg"]
+    },
+    {
+      "name": "share-kreditozrouti-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, kreditozrouti, en",
+      "files": ["share-kreditozrouti-en-v1.jpg"]
+    },
+    {
+      "name": "share-kmk_family-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, kmk_family, en",
+      "files": ["share-kmk_family-en-v1.jpg"]
+    },
+    {
+      "name": "share-intedat-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, intedat, en",
+      "files": ["share-intedat-en-v1.jpg"]
+    },
+    {
+      "name": "share-corac_scorecard-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, corac_scorecard, en",
+      "files": ["share-corac_scorecard-en-v1.jpg"]
+    },
+    {
+      "name": "share-disenchantment-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, disenchantment, en",
+      "files": ["share-disenchantment-en-v1.jpg"]
+    },
+    {
+      "name": "share-insis_mcp-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, insis_mcp, en",
+      "files": ["share-insis_mcp-en-v1.jpg"]
+    },
+    {
+      "name": "share-proofstone-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, proofstone, en",
+      "files": ["share-proofstone-en-v1.jpg"]
+    },
+    {
+      "name": "share-ohlidame_61_days_with_ai_agents-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, ohlidame_61_days_with_ai_agents, en",
+      "files": ["share-ohlidame_61_days_with_ai_agents-en-v1.jpg"]
+    },
+    {
+      "name": "share-traefik_with_cloudflare_inside_docker_simplified-en-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, traefik_with_cloudflare_inside_docker_simplified, en",
+      "files": ["share-traefik_with_cloudflare_inside_docker_simplified-en-v1.jpg"]
+    },
+    {
+      "name": "share-ohlidame-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, ohlidame, cs",
+      "files": ["share-ohlidame-cs-v1.jpg"]
+    },
+    {
+      "name": "share-iont_platform-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, iont_platform, cs",
+      "files": ["share-iont_platform-cs-v1.jpg"]
+    },
+    {
+      "name": "share-deeptrace-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, deeptrace, cs",
+      "files": ["share-deeptrace-cs-v1.jpg"]
+    },
+    {
+      "name": "share-kreditozrouti-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, kreditozrouti, cs",
+      "files": ["share-kreditozrouti-cs-v1.jpg"]
+    },
+    {
+      "name": "share-kmk_family-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, kmk_family, cs",
+      "files": ["share-kmk_family-cs-v1.jpg"]
+    },
+    {
+      "name": "share-intedat-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, intedat, cs",
+      "files": ["share-intedat-cs-v1.jpg"]
+    },
+    {
+      "name": "share-corac_scorecard-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, corac_scorecard, cs",
+      "files": ["share-corac_scorecard-cs-v1.jpg"]
+    },
+    {
+      "name": "share-disenchantment-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, disenchantment, cs",
+      "files": ["share-disenchantment-cs-v1.jpg"]
+    },
+    {
+      "name": "share-insis_mcp-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, insis_mcp, cs",
+      "files": ["share-insis_mcp-cs-v1.jpg"]
+    },
+    {
+      "name": "share-proofstone-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, proofstone, cs",
+      "files": ["share-proofstone-cs-v1.jpg"]
+    },
+    {
+      "name": "share-ohlidame_61_days_with_ai_agents-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, ohlidame_61_days_with_ai_agents, cs",
+      "files": ["share-ohlidame_61_days_with_ai_agents-cs-v1.jpg"]
+    },
+    {
+      "name": "share-traefik_with_cloudflare_inside_docker_simplified-cs-v1",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, traefik_with_cloudflare_inside_docker_simplified, cs",
+      "files": ["share-traefik_with_cloudflare_inside_docker_simplified-cs-v1.jpg"]
     }
   ]
 }

@@ -200,6 +200,62 @@ const ALT: Record<string, Record<Locale, string>> = {
 		en: 'WordPress editor with the KMK family page as the client sees it: the headline is selected and ready to be retyped in place',
 		cs: 'Editor WordPressu se stránkou KMK family tak, jak ji vidí klient: vybraný nadpis, který jde přepsat přímo na místě'
 	},
+	'kreditozrouti-dark-en-hd': {
+		en: 'Kreditožrouti setup wizard in dark mode with the English interface, step 1 of 4: choosing one of eight faculties, each with its number of study plans',
+		cs: 'Průvodce nastavením Kreditožroutů v tmavém režimu a v anglickém rozhraní, krok 1 ze 4: výběr z osmi fakult s počtem studijních plánů'
+	},
+	'kreditozrouti-desktop-en-hd': {
+		en: 'Kreditožrouti setup wizard in light mode with the English interface, step 1 of 4: choosing one of eight faculties, each with its number of study plans',
+		cs: 'Průvodce nastavením Kreditožroutů ve světlém režimu a v anglickém rozhraní, krok 1 ze 4: výběr z osmi fakult s počtem studijních plánů'
+	},
+	'kreditozrouti-timetable-en-hd': {
+		en: 'Weekly timetable in Kreditožrouti with six courses worth 37 ECTS, lectures in green and exercises in blue, and one course marked as incomplete',
+		cs: 'Týdenní rozvrh v Kreditožroutech v anglickém rozhraní: šest předmětů za 37 ECTS, přednášky zeleně, cvičení modře a jeden předmět označený jako nekompletní'
+	},
+	'kreditozrouti-search-en-hd': {
+		en: 'Kreditožrouti course list with 847 courses: filters on the left, a table with credits, completion, Studolog rating and teaching days on the right',
+		cs: 'Seznam 847 předmětů v Kreditožroutech v anglickém rozhraní: vlevo filtry, vpravo tabulka s kredity, ukončením, hodnocením ze Studologu a dny výuky'
+	},
+	'kreditozrouti-optimizer-en-hd': {
+		en: 'Kreditožrouti optimizer with five suggested timetables that fit all courses and more options that drop one course, each rated by the gaps between classes',
+		cs: 'Optimalizátor Kreditožroutů v anglickém rozhraní: pět návrhů rozvrhu se všemi předměty a další varianty bez jednoho předmětu, každá ohodnocená podle mezer mezi hodinami'
+	},
+	'insis-mcp-home-hd': {
+		en: 'The InSIS MCP website: a short introduction, the server address bpmcp.vse.cz with a copy button, and tabs with setup guides for 11 AI apps',
+		cs: 'Web InSIS MCP v anglické verzi: krátký úvod, adresa serveru bpmcp.vse.cz s tlačítkem pro kopírování a záložky s návody pro 11 AI aplikací'
+	},
+	'insis-mcp-questions-hd': {
+		en: 'A table of example questions about courses, study offices, study plans and timetables, with a list below of what the service cannot do',
+		cs: 'Tabulka s příklady otázek na předměty, studijní oddělení, studijní plány a rozvrhy, pod ní seznam toho, co služba neumí'
+	},
+	'insis-mcp-tool-call-hd': {
+		en: 'A terminal with a call of the get_timetable tool on the public server. The reply lists seven parallel seminars of the course 4ST206 and ends with the date of the data',
+		cs: 'Terminál s voláním nástroje get_timetable na veřejném serveru. Odpověď vypisuje sedm paralelních cvičení předmětu 4ST206 a končí datem dat'
+	},
+	'proofstone-test-hd': {
+		en: 'A Java test from the Proofstone repository: a client puts iron and gold into an anvil on a Paper 26.3 server and the test expects one diamond',
+		cs: 'Test v Javě z repozitáře Proofstone: klient vloží do kovadliny na serveru Paper 26.3 železo a zlato a test čeká jeden diamant'
+	},
+	'proofstone-nightly-hd': {
+		en: 'A terminal with the nightly run of the Disenchantment tests: all eight servers succeeded, and on Paper 26.3 177 tests ran with no failure and one skipped',
+		cs: 'Terminál s nočním během testů Disenchantmentu: všech osm serverů prošlo a na Paperu 26.3 proběhlo 177 testů bez chyby, jeden byl přeskočen'
+	},
+	'proofstone-decisions-hd': {
+		en: 'A page of the Proofstone documentation with a table of architecture decision records, each with its number, title and status',
+		cs: 'Stránka dokumentace Proofstone s tabulkou záznamů o architektonických rozhodnutích, u každého je číslo, název a stav'
+	},
+	'post-traefik-diagram-hd': {
+		en: "Diagram: requests go through Cloudflare to Traefik inside Docker Compose, which routes them to three containers, while Let's Encrypt issues one wildcard certificate through Cloudflare DNS",
+		cs: "Schéma: požadavky jdou přes Cloudflare do Traefiku v Docker Compose, který je směruje na tři kontejnery, a Let's Encrypt vydá jeden wildcard certifikát přes DNS v Cloudflare"
+	},
+	'ohlidame-tour': {
+		en: 'Screen recording of Ohlídáme: the home page, a sample repair plan for a fictional shop with one finding opened, and the 30-day lowest price calculator recalculating a discount',
+		cs: 'Záznam obrazovky Ohlídáme: úvodní stránka, ukázkový plán oprav smyšleného e-shopu s otevřeným zjištěním a kalkulačka nejnižší ceny za 30 dní, která přepočítá slevu'
+	},
+	'kreditozrouti-tour': {
+		en: 'Screen recording of Kreditožrouti: choosing a faculty, year and study plan, then adding a lecture and an exercise of a sixth course to a weekly timetable without conflicts',
+		cs: 'Záznam obrazovky Kreditožroutů: výběr fakulty, roku nástupu a studijního plánu a potom přidání přednášky a cvičení šestého předmětu do týdenního rozvrhu bez kolizí'
+	},
 	portrait: {
 		en: 'Jan Komínek, smiling, in glasses and a white shirt, cut out from his background',
 		cs: 'Jan Komínek s úsměvem, v brýlích a bílé košili, vystřižený z pozadí'
@@ -246,7 +302,7 @@ const EXTRA: Record<Locale, { homeTitle: string; navLabel: string; newTabLabel: 
 	}
 }
 
-const MIME: Record<string, string> = { '.avif': 'image/avif', '.webp': 'image/webp', '.pdf': 'application/pdf' }
+const MIME: Record<string, string> = { '.avif': 'image/avif', '.webp': 'image/webp', '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' }
 
 function log(message: string): void {
 	console.log(`seed-v7: ${message}`)
@@ -376,7 +432,7 @@ function report(label: string, diff: string[]): boolean {
 // --------------------------------------------------------------------------------------------- writes
 
 type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
-type CollectionSlug = 'projects' | 'posts' | 'experience' | 'testimonials' | 'services' | 'media'
+type CollectionSlug = 'pages' | 'projects' | 'posts' | 'experience' | 'testimonials' | 'services' | 'media'
 
 async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = false): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
@@ -417,6 +473,7 @@ const mediaByName = new Map<string, number>()
 
 /** Built by docs/redesign/cv/build.mjs. A new version needs a new name, because the seed keeps a file it already has. */
 const CV_FILE = 'jan-kominek-cv-2026-12.pdf'
+const CV_FILE_CS = 'jan-kominek-cv-2026-12-cs.pdf'
 
 async function findMedia(filename: string): Promise<number | null> {
 	const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1, depth: 0 })
@@ -438,14 +495,31 @@ async function uploadFile(filename: string): Promise<number | null> {
 	return Number(doc.id)
 }
 
+/** Built by docs/redesign/share/build.mjs, which names the files with the same version. */
+const SHARE_VERSION = 'v1'
+
+/** A share image shows the title, so its alt text is that title. */
+function shareAlt(name: string): Record<Locale, string> | undefined {
+	const match = new RegExp(`^share-(.+)-(?:en|cs)-${SHARE_VERSION}$`).exec(name)
+	if (!match) return undefined
+	const title = (locale: Locale) =>
+		pick<CopyProject[]>(locale, 'collections.projects').find(project => project.slug === match[1])?.title ??
+		pick<Record<string, CopyPost>>(locale, 'collections.posts')[match[1]!]!.title
+	return { en: title('en'), cs: title('cs') }
+}
+
+function shareImage(slug: string, locale: Locale): number | null {
+	return image(`share-${slug}-${locale}-${SHARE_VERSION}`)
+}
+
 async function importMedia(): Promise<void> {
 	for (const asset of manifest.assets) {
 		const ids = new Map<string, number | null>()
 		for (const file of asset.files) ids.set(file, await uploadFile(file))
 
-		const primary = `${asset.name}.webp`
+		const primary = asset.files.includes(`${asset.name}.webp`) ? `${asset.name}.webp` : asset.files[0]!
 		const id = ids.get(primary) ?? null
-		const alt = ALT[asset.name]
+		const alt = ALT[asset.name] ?? shareAlt(asset.name)
 		if (!alt) throw new Error(`ALT has no entry for ${asset.name}`)
 
 		const has = (file: string) => asset.files.includes(file)
@@ -504,6 +578,8 @@ async function importGlobals(): Promise<void> {
 			toggleMenuLabel: nav.toggleMenuLabel,
 			closeMenuLabel: nav.closeMenuLabel,
 			currentLabel: nav.currentLabel,
+			lightThemeLabel: nav.lightThemeLabel,
+			darkThemeLabel: nav.darkThemeLabel,
 			languageNames: mobile.languages,
 			mobileMenu: { extraItems: mobile.extraItems, primaryCta: mobile.primaryCta, email: mobile.email }
 		}
@@ -555,16 +631,24 @@ async function importGlobals(): Promise<void> {
 				availability: { detail: hero.availability },
 				portrait: image('portrait'),
 				portraitCaption: hero.portraitCaption,
-				now: { label: now.label, items: now.items },
+				now: {
+					label: now.label,
+					moreLabel: now.moreLabel,
+					updated: now.updated,
+					items: (now.items as Json[]).map(item => ({ key: item.key, value: item.value, href: item.href ?? null, detail: item.detail ?? null }))
+				},
 				work: { heading: work.heading, sub: work.sub },
 				readCaseStudyLabel: work.readCaseStudyLabel,
 				more: {
 					heading: more.heading,
 					sub: more.sub,
+					clientLabel: more.clientLabel,
+					openLabel: more.openLabel,
 					items: (more.items as Json[]).map(item => ({
 						meta: item.meta,
 						title: item.title,
 						description: item.description,
+						kind: item.kind ?? 'client',
 						linkLabel: item.linkLabel,
 						href: item.href ?? null,
 						external: item.external === true
@@ -588,6 +672,7 @@ async function importGlobals(): Promise<void> {
 	})
 
 	const cv = await uploadFile(CV_FILE)
+	const cvCs = await uploadFile(CV_FILE_CS)
 	await writeGlobal(
 		'resume',
 		locale => {
@@ -603,6 +688,9 @@ async function importGlobals(): Promise<void> {
 				bio: resume.bio,
 				portrait: image('portrait-resume'),
 				...(cv ? { cv } : {}),
+				...(cvCs && locale === 'cs' ? { cvLocal: cvCs } : {}),
+				showMoreLabel: resume.showMoreLabel,
+				showLessLabel: resume.showLessLabel,
 				downloadLabel: resume.downloadLabel,
 				hireCta: resume.hireCta,
 				impact: resume.impact,
@@ -635,7 +723,7 @@ async function importGlobals(): Promise<void> {
 		return {
 			fullName: form.fullName,
 			email: form.email,
-			message: { label: message.label, placeholder: message.placeholder, placeholderShort: message.placeholderShort },
+			message: { label: message.label, placeholder: message.placeholder, placeholderShort: message.placeholderShort, hint: message.hint },
 			budget: { label: budget.label, hint: budget.hint, options: budget.options },
 			advancedLabel: form.advancedLabel,
 			advancedHint: form.advancedHint,
@@ -644,6 +732,8 @@ async function importGlobals(): Promise<void> {
 			sendingLabel: form.sendingLabel,
 			success: form.success,
 			errorMessage: form.errorMessage,
+			errorRateLimited: form.errorRateLimited,
+			errorForbidden: form.errorForbidden,
 			validation: {
 				summaryOne: validation.summaryOne,
 				summaryMany: validation.summaryMany,
@@ -744,6 +834,9 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 		`- [Résumé](${siteUrl}/resume): ${resume.bio}`,
 		`- [Contact](${siteUrl}/contact): ${contact.intro}`,
 		`- [Blog](${siteUrl}/blog): ${blog.lead}`,
+		...pick<CopyPage[]>('en', 'collections.pages')
+			.filter(page => page.language !== 'cs')
+			.map(page => `- [${name(page.title)}](${siteUrl}/${page.slug}): ${page.lede}`),
 		'',
 		'## Case studies',
 		'',
@@ -809,6 +902,8 @@ async function importServices(): Promise<void> {
 				title: row.title,
 				description: row.description,
 				chips: row.chips,
+				topic: row.topic,
+				ctaLabel: row.ctaLabel,
 				_status: 'published'
 			}
 		})
@@ -819,6 +914,7 @@ async function importTestimonials(): Promise<void> {
 	const stored = await payload.find({ collection: 'testimonials', limit: 100, depth: 0, draft: false })
 	const rows = pick<Json[]>('en', 'collections.testimonials')
 	for (const [index, row] of rows.entries()) {
+		const project = row.project ? await findProject(String(row.project)) : null
 		const id = stored.docs.find(doc => doc.name === row.name)?.id ?? null
 		await writeDocument('testimonials', String(row.name), id ? Number(id) : null, locale => {
 			const localized = pick<Json[]>(locale, 'collections.testimonials')[index]!
@@ -831,6 +927,7 @@ async function importTestimonials(): Promise<void> {
 				linkedinUrl: pick<string>(locale, 'globals.home.testimonials.allRecommendationsUrl'),
 				show: true,
 				quoteLanguage: 'en',
+				project: project?.id ?? null,
 				_status: 'published'
 			}
 		})
@@ -860,6 +957,7 @@ async function importExperience(): Promise<void> {
 					duration: entry.duration ?? null,
 					role: entry.role,
 					organization: entry.organization,
+					href: entry.href ?? null,
 					description: entry.description ?? null,
 					highlights: ((entry.highlights as string[] | undefined) ?? []).map(text => ({ text })),
 					chips: ((entry.chips as string[] | undefined) ?? []).map(label => ({ label, accent: false })),
@@ -876,6 +974,11 @@ async function importExperience(): Promise<void> {
 	}
 }
 
+interface CopyPost {
+	title: string
+	project?: string
+}
+
 interface CopyProject {
 	slug: string
 	redirectFrom?: string[]
@@ -889,11 +992,15 @@ interface CopyProject {
 	sector: string
 	impact: Json[]
 	challenge: string[]
-	contributions: Json[]
+	contributions: (Json & { image?: string; imageCs?: string })[]
 	stack: string[]
 	architecture?: Json
-	hero: { path: string; image?: string; placeholder?: { label: string; spec: string } }
-	gallery: { path: string; image?: string; crop?: 'default' | 'strip'; placeholder?: { label: string; spec: string } }[]
+	accent?: string
+	links?: { label: string; href: string }[]
+	learned?: string
+	video?: string
+	hero: { path: string; image?: string; imageCs?: string; placeholder?: { label: string; spec: string } }
+	gallery: { path: string; image?: string; imageCs?: string; caption?: string; crop?: 'default' | 'strip'; placeholder?: { label: string; spec: string } }[]
 }
 
 /**
@@ -902,22 +1009,26 @@ interface CopyProject {
  */
 const CLIENT_DOMAINS: Record<string, { domain: string; live: boolean }> = { kmk_family: { domain: 'kmkbusiness.cz', live: false } }
 
-const CLIENT_COPY: Record<Locale, { moving: string; status: string; sentence: string }> = {
-	en: { moving: 'Moving to', status: 'Live', sentence: 'The site is live at' },
-	cs: { moving: 'Stěhuje se na', status: 'Živě', sentence: 'Web běží na' }
+const CLIENT_COPY: Record<Locale, { moving: string; status: string; sentence: string; visit: string }> = {
+	en: { moving: 'Moving to', status: 'Live', sentence: 'The site is live at', visit: 'Visit' },
+	cs: { moving: 'Stěhuje se na', status: 'Živě', sentence: 'Web běží na', visit: 'Otevřít' }
 }
 
 function withClientDomain(project: CopyProject, locale: Locale): Json {
 	const client = CLIENT_DOMAINS[project.slug]
-	if (!client) return projectData(project)
+	if (!client) return projectData(project, locale)
 	const { domain, live } = client
-	const { moving, status, sentence } = CLIENT_COPY[locale]
+	const { moving, status, sentence, visit } = CLIENT_COPY[locale]
 	const tile = live ? { value: status, sub: domain } : { sub: `${moving} ${domain}` }
-	const data = projectData({
-		...project,
-		hero: { ...project.hero, path: domain },
-		impact: project.impact.map((row, index) => (index === project.impact.length - 1 ? { ...row, ...tile } : row))
-	})
+	const data = projectData(
+		{
+			...project,
+			hero: { ...project.hero, path: domain },
+			impact: project.impact.map((row, index) => (index === project.impact.length - 1 ? { ...row, ...tile } : row)),
+			links: live ? [{ label: `${visit} ${domain}`, href: `https://${domain}` }] : project.links
+		},
+		locale
+	)
 	if (!live) return data
 	const markdown = [...project.challenge, `${sentence} [${domain}](https://${domain}).`].join('\n\n')
 	return { ...data, content: convertMarkdownToLexical({ editorConfig, markdown }) }
@@ -926,7 +1037,9 @@ function withClientDomain(project: CopyProject, locale: Locale): Json {
 const NEW_PROJECT_DATES: Record<string, string> = {
 	kmk_family: '2026-12-23T00:00:00.000Z',
 	intedat: '2024-09-01T00:00:00.000Z',
-	ohlidame: '2026-08-26T00:00:00.000Z'
+	ohlidame: '2026-08-26T00:00:00.000Z',
+	insis_mcp: '2026-12-14T00:00:00.000Z',
+	proofstone: '2026-11-01T00:00:00.000Z'
 }
 
 async function findProject(slug: string): Promise<{ id: number; slug: string } | null> {
@@ -934,7 +1047,10 @@ async function findProject(slug: string): Promise<{ id: number; slug: string } |
 	return found.docs[0] ? { id: Number(found.docs[0].id), slug: found.docs[0].slug } : null
 }
 
-function projectData(project: CopyProject): Json {
+function projectData(project: CopyProject, locale: Locale): Json {
+	// Localized upload fields fall back to English, so the Czech screenshot is only ever written in Czech.
+	const local = (row: { imageCs?: string }) => (locale === 'cs' ? { imageLocal: image(row.imageCs) } : {})
+	const share = shareImage(project.slug, locale)
 	const card = project.card.show
 		? {
 				show: true,
@@ -980,15 +1096,31 @@ function projectData(project: CopyProject): Json {
 		timeline: project.timeline,
 		sector: project.sector,
 		thumbnail: image(project.hero.image),
+		...(locale === 'cs' ? { thumbnailLocal: image(project.hero.imageCs) } : {}),
+		accent: project.accent ?? null,
+		links: (project.links ?? []).map(link => ({ label: link.label, href: link.href })),
+		learned: project.learned ?? null,
+		video: image(project.video),
+		videoLabel: project.video ? ALT[project.video]?.[locale] : null,
+		...(share ? { meta: { image: share } } : {}),
 		heroPath: project.hero.path,
 		heroPlaceholderLabel: project.hero.placeholder?.label ?? null,
 		heroPlaceholderSpec: project.hero.placeholder?.spec ?? null,
-		impact: project.impact.map(row => ({ label: row.label, value: row.value, sub: row.sub ?? null })),
+		impact: project.impact.map(row => ({
+			label: row.label,
+			value: row.value,
+			sub: row.sub ?? null,
+			live: row.live ?? 'none',
+			liveSource: row.liveSource ?? null,
+			liveSub: row.liveSub ?? null
+		})),
 		content: paragraphs(project.challenge),
-		contributions: project.contributions.map(row => ({ title: row.title, body: row.body })),
+		contributions: project.contributions.map(row => ({ title: row.title, body: row.body, image: image(row.image), path: row.path ?? null, ...local(row) })),
 		stack: project.stack,
 		screens: project.gallery.map(row => ({
 			image: image(row.image),
+			...local(row),
+			caption: row.caption ?? null,
 			path: row.path,
 			crop: row.crop ?? 'default',
 			placeholderLabel: row.placeholder?.label ?? null,
@@ -1036,11 +1168,70 @@ async function importPostImageAlts(): Promise<void> {
 }
 
 async function importPostCover(): Promise<void> {
-	const cover = image('post-traefik-cover')
+	const cover = image('post-traefik-diagram-hd')
 	const found = await payload.find({ collection: 'posts', where: { slug: { like: 'traefik' } }, limit: 1, depth: 0, draft: false })
 	const post = found.docs[0]
 	if (!post || !cover) return
-	await writeDocument('posts', post.slug, Number(post.id), () => ({ thumbnail: cover, _status: 'published' }))
+	const related = await relatedProject(post.slug)
+	await writeDocument('posts', post.slug, Number(post.id), locale => ({
+		thumbnail: cover,
+		tags: (post.tags ?? []).filter((tag: string) => tag !== 'EN'),
+		relatedProject: related,
+		...postMeta(post.slug, locale),
+		_status: 'published'
+	}))
+}
+
+async function relatedProject(slug: string): Promise<number | null> {
+	const project = pick<Record<string, CopyPost>>('en', 'collections.posts')[slug]?.project
+	return project ? ((await findProject(project))?.id ?? null) : null
+}
+
+function postMeta(slug: string, locale: Locale): Json {
+	const share = shareImage(slug, locale)
+	return share ? { meta: { image: share } } : {}
+}
+
+interface Translation {
+	title: string
+	description: string
+	/** Czech text per English text node. */
+	text: Record<string, string>
+	/** Czech comment per English comment line inside code. */
+	code: Record<string, string>
+}
+
+/** The Czech Traefik post is the English one with its text nodes swapped, so both share the same code, images and structure. */
+async function importTraefikCzech(): Promise<void> {
+	const slug = 'traefik_with_cloudflare_inside_docker_simplified'
+	const found = await payload.find({ collection: 'posts', where: { slug: { equals: slug } }, limit: 1, depth: 0, draft: false, locale: 'en' })
+	const post = found.docs[0]
+	if (!post) return
+	const translation = JSON.parse(await fs.readFile(path.join(COPY_DIR, 'posts', `${slug}.cs.json`), 'utf8')) as Translation
+	const missing: string[] = []
+	const walk = (node: unknown): unknown => {
+		if (Array.isArray(node)) return node.map(walk)
+		if (!isObject(node)) return node
+		if (node.type === 'text' && typeof node.text === 'string') {
+			const czech = translation.text[node.text]
+			if (czech === undefined) missing.push(node.text)
+			return { ...node, text: czech ?? node.text }
+		}
+		if (node.type === 'block' && isObject(node.fields) && typeof node.fields.code === 'string') {
+			const code = node.fields.code
+				.split('\n')
+				.map(row => translation.code[row] ?? row)
+				.join('\n')
+			return { ...node, fields: { ...node.fields, code } }
+		}
+		return Array.isArray(node.children) ? { ...node, children: node.children.map(walk) } : node
+	}
+	const content = isObject(post.content) ? { ...post.content, root: walk((post.content as Json).root) } : null
+	if (missing.length > 0) throw new Error(`Traefik post: no Czech text for ${missing.map(value => JSON.stringify(value.slice(0, 60))).join(', ')}`)
+	const stored = await payload.findByID({ collection: 'posts', id: post.id, locale: 'cs', depth: 0, draft: false, fallbackLocale: false as never })
+	const data = { title: translation.title, description: translation.description, content }
+	if (!report(`posts/${slug} text [cs]`, differences(stored, data)) || DRY_RUN) return
+	await payload.update({ collection: 'posts', id: post.id, locale: 'cs', data: { ...data, _status: 'published' } as never, depth: 0 })
 }
 
 /** Em dashes in the Traefik post, replaced by the punctuation an editor would pick. Exact fragments, so a second run finds nothing to change. */
@@ -1222,7 +1413,6 @@ async function importPostText(): Promise<void> {
 		...(description === (post.description ?? '') ? [] : ['description (em dash)'])
 	]
 	if (!report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
-	// Only English is written: the post has no Czech copy and the site falls back to English for it.
 	await payload.update({ collection: 'posts', id: post.id, locale: 'en', data: { content: content as never, description, _status: 'published' }, depth: 0 })
 }
 
@@ -1278,17 +1468,108 @@ async function importV7Posts(): Promise<void> {
 			en: await fs.readFile(path.join(COPY_DIR, 'posts', `${post.slug}.en.md`), 'utf8'),
 			cs: czechSpaces(await fs.readFile(path.join(COPY_DIR, 'posts', `${post.slug}.cs.md`), 'utf8'))
 		}
+		const related = await relatedProject(post.slug)
 		await writeDocument('posts', post.slug, found.docs[0] ? Number(found.docs[0].id) : null, locale => ({
 			slug: post.slug,
 			date: post.date,
 			readingTime: post.readingTime,
 			tags: post.tags,
 			thumbnail: image(post.thumbnail),
+			relatedProject: related,
+			...postMeta(post.slug, locale),
 			title: locale === 'cs' ? czechSpaces(post.title.cs) : post.title.en,
 			description: locale === 'cs' ? czechSpaces(post.description.cs) : post.description.en,
 			content: convertMarkdownToLexical({ editorConfig, markdown: bodies[locale].trim() }),
 			_status: 'published'
 		}))
+	}
+}
+
+interface CopyPage {
+	slug: string
+	language: 'both' | Locale
+	label: string
+	title: string
+	lede?: string
+	ctaLabel?: string
+	ctaHref?: string
+	showNow?: boolean
+	showServices?: boolean
+	content?: string[]
+	projectsHeading?: string
+	projects?: string[]
+	faqHeading?: string
+	faq?: { question: string; answer: string }[]
+	metaDescription?: string
+}
+
+async function importPages(): Promise<void> {
+	for (const [index, page] of pick<CopyPage[]>('en', 'collections.pages').entries()) {
+		const found = await payload.find({ collection: 'pages', where: { slug: { equals: page.slug } }, limit: 1, depth: 0, draft: false })
+		// Shared fields come from the language the page exists in.
+		const shared = page.language === 'cs' ? pick<CopyPage[]>('cs', 'collections.pages')[index]! : page
+		const projects = await Promise.all((shared.projects ?? []).map(async slug => (await findProject(slug))?.id ?? null))
+		await writeDocument('pages', page.slug, found.docs[0] ? Number(found.docs[0].id) : null, locale => {
+			const copy = pick<CopyPage[]>(locale, 'collections.pages')[index]!
+			return {
+				slug: copy.slug,
+				language: copy.language,
+				label: copy.label,
+				title: copy.title,
+				lede: copy.lede ?? null,
+				ctaLabel: copy.ctaLabel ?? null,
+				ctaHref: shared.ctaHref ?? null,
+				showNow: shared.showNow === true,
+				showServices: shared.showServices === true,
+				...(copy.content ? { content: paragraphs(copy.content) } : {}),
+				projectsHeading: copy.projectsHeading ?? null,
+				projects: projects.filter(id => id !== null),
+				faqHeading: copy.faqHeading ?? null,
+				...(copy.faq || locale === 'en' ? { faq: copy.faq ?? shared.faq ?? [] } : {}),
+				meta: { title: copy.title.replace(/\.$/, ''), description: copy.metaDescription ?? null },
+				_status: 'published'
+			}
+		})
+	}
+}
+
+/**
+ * Corrections to the privacy policy: what is really kept in the browser, and that Cal.com is only linked. The paragraph or list item that starts
+ * with `from` becomes the markdown. Once the first `to` is stored, nothing is left to do.
+ */
+async function importPrivacyFixes(): Promise<void> {
+	for (const locale of LOCALES) {
+		const fixes = pick<{ from: string; to: string }[]>(locale, 'globals.privacy.corrections')
+		const stored = await payload.findGlobal({ slug: 'privacy', locale, depth: 0 })
+		const plain = (markdown: string) => lexicalText(convertMarkdownToLexical({ editorConfig, markdown }))
+		const text = lexicalText(stored.content)
+		if (fixes.every(fix => text.includes(plain(fix.to)))) {
+			report(`privacy text [${locale}]`, [])
+			continue
+		}
+		const pending = new Set(fixes.map(fix => fix.from))
+		const walk = (node: unknown): unknown[] => {
+			if (!isObject(node)) return [node]
+			if (node.type === 'paragraph' || node.type === 'listitem') {
+				const fix = fixes.find(entry => lexicalText({ root: { ...node, type: 'inline' } }).startsWith(entry.from))
+				if (!fix) return [node]
+				pending.delete(fix.from)
+				const next = convertMarkdownToLexical({ editorConfig, markdown: fix.to }).root.children as unknown as Json[]
+				return node.type === 'listitem' ? [{ ...node, children: next[0]!.children }] : next
+			}
+			return Array.isArray(node.children) ? [{ ...node, children: node.children.flatMap(walk) }] : [node]
+		}
+		const content = { ...(stored.content as unknown as Json), root: walk((stored.content as unknown as Json).root)[0] }
+		if (pending.size > 0) throw new Error(`Privacy policy [${locale}]: no match for ${[...pending].join(' / ')}`)
+		if (
+			!report(
+				`privacy text [${locale}]`,
+				fixes.map(fix => fix.to.slice(0, 90))
+			) ||
+			DRY_RUN
+		)
+			continue
+		await payload.updateGlobal({ slug: 'privacy', locale, data: { content: content as never, _status: 'published' }, depth: 0 })
 	}
 }
 
@@ -1316,12 +1597,15 @@ log(`${DRY_RUN ? 'dry run, nothing is written' : 'writing'} · copy ${COPY_DIR} 
 await importMedia()
 await importGlobals()
 await importServices()
-await importTestimonials()
 await importExperience()
 await importProjects()
-await importPostCover()
+await importTestimonials()
+await importPages()
+await importPrivacyFixes()
 await importPostImageAlts()
 await importPostText()
+await importTraefikCzech()
+await importPostCover()
 await importV7Posts()
 await renderPosts()
 await importRedirects()
