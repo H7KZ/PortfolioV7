@@ -38,7 +38,7 @@ Copy the plaintext to the VPS, then restore. On a fresh host, deploy production 
 
 **VPS as deploy user:**
 
-- **`cms-postgres`**: [restore the dump into a new database and swap the names](rollback-and-recovery.md#restore-a-dump-into-the-cms-database), with `cms.pgdump` as the file. The CMS applies pending Payload migrations on start.
+- **`cms-postgres`**: [restore the dump into a new database and swap the names](rollback-and-recovery.md#restore-a-dump-into-the-cms-database), with `cms.pgdump` in place of the dump path. The CMS applies pending Payload migrations on start.
 
 - **`cms-uploads`**: `docker exec -i portfolio-cms-1 tar -C /data/media -xf - < cms-uploads.tar`. Files are written alongside existing ones; no restart needed.
 
