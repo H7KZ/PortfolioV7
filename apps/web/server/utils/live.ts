@@ -44,21 +44,26 @@ async function umamiVisitors(source: string): Promise<number> {
 	return typeof stats.visitors === 'number' ? stats.visitors : stats.visitors.value
 }
 
+/** The source holds an Umami share id, which opens the site's whole statistics, so it stays on the server. */
+function publicRow<T extends LiveRow>({ live: _live, liveSource: _source, liveSub: _sub, ...row }: T): Omit<T, 'live' | 'liveSource' | 'liveSub'> {
+	return row
+}
+
 /** Replaces the value of rows that read a live number. The content cache holds the result for a day, so each source is asked about once a day. */
-export async function withLiveValues<T extends LiveRow>(rows: T[] | null | undefined, locale: Locale): Promise<T[]> {
+export async function withLiveValues<T extends LiveRow>(rows: T[] | null | undefined, locale: Locale): Promise<ReturnType<typeof publicRow<T>>[]> {
 	const number = new Intl.NumberFormat(locale)
 	return Promise.all(
 		(rows ?? []).map(async row => {
-			if (!row.live || row.live === 'none' || !row.liveSource) return row
+			if (!row.live || row.live === 'none' || !row.liveSource) return publicRow(row)
 			try {
 				const plugin = row.live === 'pluginDownloads'
 				const count = plugin ? await pluginDownloads(row.liveSource) : await umamiVisitors(row.liveSource)
-				if (!Number.isFinite(count) || count <= 0) return row
+				if (!Number.isFinite(count) || count <= 0) return publicRow(row)
 				const value = plugin && count >= 1000 ? `${number.format(Math.floor(count / 1000) * 1000)}+` : number.format(count)
-				return { ...row, value, sub: row.liveSub || row.sub }
+				return { ...publicRow(row), value, sub: row.liveSub || row.sub }
 			} catch (error) {
 				console.warn(`live.unavailable kind=${row.live} error=${(error as Error).message}`)
-				return row
+				return publicRow(row)
 			}
 		})
 	)
