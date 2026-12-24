@@ -6,9 +6,9 @@ This is what made that work, and what did not.
 
 ## The problem
 
-Czech e-shops answer to a long list of consumer, data and product rules. The inspection authority fines the ones that get it wrong, and a review by a lawyer costs around 30,000 CZK, which most small shops will not pay until something goes wrong.
+Czech e-shops answer to a long list of consumer, data and product rules. The inspection authority fines the ones that get it wrong, and a review by a lawyer costs more than most small shops will pay until something goes wrong.
 
-Much of that list can be checked from public pages. Is there a complaints policy? Does the discount show the lowest price from the last 30 days? Does the order button say what the law wants it to say? That is a crawler and a rule engine, not a legal opinion, so the scan can be free and the deeper check can cost 490 CZK.
+Much of that list can be checked from public pages. Is there a complaints policy? Does the discount show the lowest price from the last 30 days? Does the order button say what the law wants it to say? That is a crawler and a rule engine, not a legal opinion, so the scan can be free and a deeper check can cost a fraction of that review.
 
 The hard part is not finding problems. The hard part is never inventing one. One false accusation and an owner stops trusting everything else on the page.
 
@@ -17,7 +17,7 @@ The hard part is not finding problems. The hard part is never inventing one. One
 Left alone, agents fail the way a new team fails: everyone is productive and nothing fits together. The fix is not a better prompt. It is writing things down.
 
 - **A glossary.** `CONTEXT.md` defines every term: Scan, Finding, Claim, Evidence, each with the words to avoid. An agent that says "report" when it means "Scan" writes a bug into the next file.
-- **Decision records.** There are 33 of them. When I settle a question, it stops being a question. An agent reads why the crawler has a ladder, and it does not propose removing it next week.
+- **Decision records.** There were 33 of them at launch. When I settle a question, it stops being a question. An agent reads why the crawler has a ladder, and it does not propose removing it next week.
 - **Rules next to the code.** Every package has its own `AGENTS.md` with local invariants and nothing else. Dashboard steps live in runbooks, because instructions an agent loads on every run cost tokens and go stale.
 - **Handoffs.** A session ends with a written note: what is done, what is not, what to read first. The next agent starts from that, not from a guess.
 
@@ -27,7 +27,7 @@ None of this is about AI. It is how you would run a good engineering team, and a
 
 Written rules drift. So the most important rule in the repository is a build failure.
 
-Ohlídáme has one crawler and ten regulation modules. A module is a set of pure functions: it receives acquired page content and returns Findings. It may depend only on the shared types, never on the crawler, the API or an HTTP library. Dependency-cruiser checks that in CI, and a violation fails the build.
+Ohlídáme launched with one crawler and ten regulation modules. A module is a set of pure functions: it receives acquired page content and returns Findings. It may depend only on the shared types, never on the crawler, the API or an HTTP library. Dependency-cruiser checks that in CI, and a violation fails the build.
 
 That one seam did more for agent quality than anything else. An agent working on a pricing rule cannot break the crawler, because it cannot reach it. It needs no context about queues or browsers. The task fits in its head, and the review fits in mine.
 
@@ -54,13 +54,13 @@ Releases are immutable snapshots with `current` and `previous`, so a rollback is
 
 ## Tests are the contract
 
-If agents write the code, tests are how I know what the code does. There is more test code than product code, roughly 52,000 lines against 47,000.
+If agents write the code, tests are how I know what the code does. There is more test code than product code, roughly 52,000 lines against 47,000 at launch.
 
-The best investment was a fictional Test shop with 64 variants, each one hosting a specific failure or an edge case. It sells nothing, and it holds no real shop’s identity. A conformance suite checks every rule against it, and Playwright drives the full journey against the production images: scan, claim, payment, refund.
+The best investment was a fictional Test shop, 64 variants at launch, each one hosting a specific failure or an edge case. It sells nothing, and it holds no real shop’s identity. A conformance suite checks every rule against it, and Playwright drives the full journey against the production images: scan, claim, payment, refund.
 
 ## What did not go well
 
-**I sold the wrong thing first.** The paid check originally offered more depth: 70 products instead of 20. Looking at it honestly, more verdicts is not what an owner buys. They want the problem gone. So I rewrote it around the fix, with ready-to-use wording and a signed protocol, and recorded why.
+**I designed the wrong thing first.** The paid check was originally meant to offer more depth: 70 products instead of 20. Looking at it honestly, more verdicts is not what an owner buys. They want the problem gone. So I rewrote it around the fix, with ready-to-use wording and a signed protocol, and recorded why.
 
 **Throughput moves the bottleneck to you.** Agents write faster than I can read. The queue I now manage is review, and the failure mode is approving what I did not understand. I keep changes small and let the machine reject what it can before I see it.
 
@@ -70,6 +70,16 @@ The best investment was a fictional Test shop with 64 variants, each one hosting
 
 Write down the language, the decisions and the boundaries before you scale the output. Make the machine enforce what matters. Treat agents as a very fast team that has no memory.
 
-Owning everything still means answering for everything. The agents wrote the code, but the terms, the price, the production incident and the trust of the first customer are mine. That part has not been automated, and I would not want it to be.
+Owning everything still means answering for everything. The agents wrote the code, but the terms, the price, the production incident and the trust of every owner who runs a scan are mine. That part has not been automated, and I would not want it to be.
+
+## Update, December 2026
+
+Two months after launch, the approach still holds and the numbers have moved:
+
+- **1,888 of 2,148 commits** carry a Claude co-author line.
+- **Eleven modules**, with accessibility as the new one, 61 decision records and 75 Test shop variants.
+- **A new look**, plus a public [sample result](https://ohlidame.cz/ukazka-vysledku), a [30-day price calculator](https://ohlidame.cz/kalkulacka-30-dni) and a [log of rule changes](https://ohlidame.cz/zmeny-pravidel).
+- **The checkout.** For a verified owner the scan puts one product in the cart and walks to the step before payment. It never sends an order.
+- **The paid check is built, but not on sale yet.** The free scan already shows a verified owner every finding.
 
 Ohlídáme is live at [ohlidame.cz](https://ohlidame.cz). The [case study](https://jankominek.com/projects/ohlidame) has the screens and the architecture.

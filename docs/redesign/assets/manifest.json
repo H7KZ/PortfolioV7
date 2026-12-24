@@ -34,21 +34,6 @@
       "files": ["post-traefik-cover-800.avif", "post-traefik-cover-800.webp", "post-traefik-cover.avif", "post-traefik-cover.webp"]
     },
     {
-      "name": "disenchantment-repo-hd",
-      "source": "github.com/H7KZ/Disenchantment at 2x",
-      "width": 2400,
-      "height": 1425,
-      "description": "disenchantment-repo",
-      "files": [
-        "disenchantment-repo-hd.avif",
-        "disenchantment-repo-hd.webp",
-        "disenchantment-repo-hd-1600.avif",
-        "disenchantment-repo-hd-1600.webp",
-        "disenchantment-repo-hd-800.avif",
-        "disenchantment-repo-hd-800.webp"
-      ]
-    },
-    {
       "name": "iont-admin-hd",
       "source": "IONT Admin.png, backdrop replaced",
       "width": 2400,
@@ -147,66 +132,6 @@
       ]
     },
     {
-      "name": "kreditozrouti-dark-hd",
-      "source": "kreditozrouti.cz capture at 2x, dark",
-      "width": 2400,
-      "height": 1363,
-      "description": "kreditozrouti-dark",
-      "files": [
-        "kreditozrouti-dark-hd.avif",
-        "kreditozrouti-dark-hd.webp",
-        "kreditozrouti-dark-hd-1600.avif",
-        "kreditozrouti-dark-hd-1600.webp",
-        "kreditozrouti-dark-hd-800.avif",
-        "kreditozrouti-dark-hd-800.webp"
-      ]
-    },
-    {
-      "name": "kreditozrouti-desktop-hd",
-      "source": "kreditozrouti.cz capture at 2x, light",
-      "width": 2400,
-      "height": 1282,
-      "description": "kreditozrouti-desktop",
-      "files": [
-        "kreditozrouti-desktop-hd.avif",
-        "kreditozrouti-desktop-hd.webp",
-        "kreditozrouti-desktop-hd-1600.avif",
-        "kreditozrouti-desktop-hd-1600.webp",
-        "kreditozrouti-desktop-hd-800.avif",
-        "kreditozrouti-desktop-hd-800.webp"
-      ]
-    },
-    {
-      "name": "kreditozrouti-search-hd",
-      "source": "kreditozrouti_courses.png",
-      "width": 2247,
-      "height": 1200,
-      "description": "kreditozrouti-search",
-      "files": [
-        "kreditozrouti-search-hd.avif",
-        "kreditozrouti-search-hd.webp",
-        "kreditozrouti-search-hd-1600.avif",
-        "kreditozrouti-search-hd-1600.webp",
-        "kreditozrouti-search-hd-800.avif",
-        "kreditozrouti-search-hd-800.webp"
-      ]
-    },
-    {
-      "name": "kreditozrouti-timetable-hd",
-      "source": "kreditozrouti_courses_timetable.png, lecturer names painted over",
-      "width": 2247,
-      "height": 1200,
-      "description": "kreditozrouti-timetable",
-      "files": [
-        "kreditozrouti-timetable-hd.avif",
-        "kreditozrouti-timetable-hd.webp",
-        "kreditozrouti-timetable-hd-1600.avif",
-        "kreditozrouti-timetable-hd-1600.webp",
-        "kreditozrouti-timetable-hd-800.avif",
-        "kreditozrouti-timetable-hd-800.webp"
-      ]
-    },
-    {
       "name": "scorecard-main-hd",
       "source": "Running app at 2x, demo rows",
       "width": 2400,
@@ -267,12 +192,19 @@
       ]
     },
     {
-      "name": "kreditozrouti-usage-hd",
-      "source": "Owner umami dashboard screenshot, 1277 px",
-      "width": 1277,
-      "height": 692,
+      "name": "kreditozrouti-usage-hd2",
+      "source": "Umami overview at 2.5x, 2026-12-24",
+      "width": 2400,
+      "height": 1471,
       "description": "kreditozrouti-usage",
-      "files": ["kreditozrouti-usage-hd.avif", "kreditozrouti-usage-hd.webp", "kreditozrouti-usage-hd-800.avif", "kreditozrouti-usage-hd-800.webp"]
+      "files": [
+        "kreditozrouti-usage-hd2.avif",
+        "kreditozrouti-usage-hd2.webp",
+        "kreditozrouti-usage-hd2-1600.avif",
+        "kreditozrouti-usage-hd2-1600.webp",
+        "kreditozrouti-usage-hd2-800.avif",
+        "kreditozrouti-usage-hd2-800.webp"
+      ]
     },
     {
       "name": "deeptrace-hero-hd",
@@ -440,96 +372,6 @@
       ]
     },
     {
-      "name": "ohlidame-hero-hd",
-      "source": "Local build of ohlidame.cz at 2x, same page as live",
-      "width": 2400,
-      "height": 1457,
-      "description": "Ohlídáme home page",
-      "files": [
-        "ohlidame-hero-hd.avif",
-        "ohlidame-hero-hd.webp",
-        "ohlidame-hero-hd-1600.avif",
-        "ohlidame-hero-hd-1600.webp",
-        "ohlidame-hero-hd-800.avif",
-        "ohlidame-hero-hd-800.webp"
-      ]
-    },
-    {
-      "name": "ohlidame-report-hd",
-      "source": "Owner report of the fictional Test shop at 2x, local stack",
-      "width": 2400,
-      "height": 1457,
-      "description": "Report summary and profile questions",
-      "files": [
-        "ohlidame-report-hd.avif",
-        "ohlidame-report-hd.webp",
-        "ohlidame-report-hd-1600.avif",
-        "ohlidame-report-hd-1600.webp",
-        "ohlidame-report-hd-800.avif",
-        "ohlidame-report-hd-800.webp"
-      ]
-    },
-    {
-      "name": "ohlidame-scope-hd",
-      "source": "Owner report of the fictional Test shop at 2x, local stack",
-      "width": 2400,
-      "height": 1071,
-      "description": "What the scan reached",
-      "files": [
-        "ohlidame-scope-hd.avif",
-        "ohlidame-scope-hd.webp",
-        "ohlidame-scope-hd-1600.avif",
-        "ohlidame-scope-hd-1600.webp",
-        "ohlidame-scope-hd-800.avif",
-        "ohlidame-scope-hd-800.webp"
-      ]
-    },
-    {
-      "name": "ohlidame-deep-hd",
-      "source": "Owner report of the fictional Test shop at 2x, local stack",
-      "width": 2400,
-      "height": 1406,
-      "description": "Deep check offer",
-      "files": [
-        "ohlidame-deep-hd.avif",
-        "ohlidame-deep-hd.webp",
-        "ohlidame-deep-hd-1600.avif",
-        "ohlidame-deep-hd-1600.webp",
-        "ohlidame-deep-hd-800.avif",
-        "ohlidame-deep-hd-800.webp"
-      ]
-    },
-    {
-      "name": "ohlidame-progress-hd",
-      "source": "Scan of the fictional Test shop at 2x, local stack",
-      "width": 2400,
-      "height": 1200,
-      "description": "Scan progress",
-      "files": [
-        "ohlidame-progress-hd.avif",
-        "ohlidame-progress-hd.webp",
-        "ohlidame-progress-hd-1600.avif",
-        "ohlidame-progress-hd-1600.webp",
-        "ohlidame-progress-hd-800.avif",
-        "ohlidame-progress-hd-800.webp"
-      ]
-    },
-    {
-      "name": "ohlidame-guides-hd",
-      "source": "Local build of ohlidame.cz at 2x",
-      "width": 2400,
-      "height": 1457,
-      "description": "Public guides",
-      "files": [
-        "ohlidame-guides-hd.avif",
-        "ohlidame-guides-hd.webp",
-        "ohlidame-guides-hd-1600.avif",
-        "ohlidame-guides-hd-1600.webp",
-        "ohlidame-guides-hd-800.avif",
-        "ohlidame-guides-hd-800.webp"
-      ]
-    },
-    {
       "name": "ohlidame-shop-hd",
       "source": "Fictional Test shop at 2x",
       "width": 2400,
@@ -542,6 +384,254 @@
         "ohlidame-shop-hd-1600.webp",
         "ohlidame-shop-hd-800.avif",
         "ohlidame-shop-hd-800.webp"
+      ]
+    },
+    {
+      "name": "ohlidame-hero-dark-hd",
+      "source": "ohlidame.cz at 2x, dark, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Ohlídáme home page",
+      "files": [
+        "ohlidame-hero-dark-hd.avif",
+        "ohlidame-hero-dark-hd.webp",
+        "ohlidame-hero-dark-hd-1600.avif",
+        "ohlidame-hero-dark-hd-1600.webp",
+        "ohlidame-hero-dark-hd-800.avif",
+        "ohlidame-hero-dark-hd-800.webp"
+      ]
+    },
+    {
+      "name": "ohlidame-report-hd2",
+      "source": "ohlidame.cz sample result (fictional Test shop) at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Repair plan",
+      "files": [
+        "ohlidame-report-hd2.avif",
+        "ohlidame-report-hd2.webp",
+        "ohlidame-report-hd2-1600.avif",
+        "ohlidame-report-hd2-1600.webp",
+        "ohlidame-report-hd2-800.avif",
+        "ohlidame-report-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "ohlidame-finding-hd2",
+      "source": "ohlidame.cz sample result (fictional Test shop) at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "One finding",
+      "files": [
+        "ohlidame-finding-hd2.avif",
+        "ohlidame-finding-hd2.webp",
+        "ohlidame-finding-hd2-1600.avif",
+        "ohlidame-finding-hd2-1600.webp",
+        "ohlidame-finding-hd2-800.avif",
+        "ohlidame-finding-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "ohlidame-calculator-hd2",
+      "source": "ohlidame.cz at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "30-day price calculator",
+      "files": [
+        "ohlidame-calculator-hd2.avif",
+        "ohlidame-calculator-hd2.webp",
+        "ohlidame-calculator-hd2-1600.avif",
+        "ohlidame-calculator-hd2-1600.webp",
+        "ohlidame-calculator-hd2-800.avif",
+        "ohlidame-calculator-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "ohlidame-changes-hd2",
+      "source": "ohlidame.cz at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Rule changes",
+      "files": [
+        "ohlidame-changes-hd2.avif",
+        "ohlidame-changes-hd2.webp",
+        "ohlidame-changes-hd2-1600.avif",
+        "ohlidame-changes-hd2-1600.webp",
+        "ohlidame-changes-hd2-800.avif",
+        "ohlidame-changes-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "ohlidame-guides-hd2",
+      "source": "ohlidame.cz at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Public guides",
+      "files": [
+        "ohlidame-guides-hd2.avif",
+        "ohlidame-guides-hd2.webp",
+        "ohlidame-guides-hd2-1600.avif",
+        "ohlidame-guides-hd2-1600.webp",
+        "ohlidame-guides-hd2-800.avif",
+        "ohlidame-guides-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-dark-hd2",
+      "source": "kreditozrouti.cz at 2x, dark, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Setup wizard, dark",
+      "files": [
+        "kreditozrouti-dark-hd2.avif",
+        "kreditozrouti-dark-hd2.webp",
+        "kreditozrouti-dark-hd2-1600.avif",
+        "kreditozrouti-dark-hd2-1600.webp",
+        "kreditozrouti-dark-hd2-800.avif",
+        "kreditozrouti-dark-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-desktop-hd2",
+      "source": "kreditozrouti.cz at 2x, light, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Setup wizard, light",
+      "files": [
+        "kreditozrouti-desktop-hd2.avif",
+        "kreditozrouti-desktop-hd2.webp",
+        "kreditozrouti-desktop-hd2-1600.avif",
+        "kreditozrouti-desktop-hd2-1600.webp",
+        "kreditozrouti-desktop-hd2-800.avif",
+        "kreditozrouti-desktop-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-timetable-hd2",
+      "source": "kreditozrouti.cz, 2026-12-24, no lecturer names",
+      "width": 2400,
+      "height": 1240,
+      "description": "Timetable",
+      "files": [
+        "kreditozrouti-timetable-hd2.avif",
+        "kreditozrouti-timetable-hd2.webp",
+        "kreditozrouti-timetable-hd2-1600.avif",
+        "kreditozrouti-timetable-hd2-1600.webp",
+        "kreditozrouti-timetable-hd2-800.avif",
+        "kreditozrouti-timetable-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-search-hd2",
+      "source": "kreditozrouti.cz at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Course list",
+      "files": [
+        "kreditozrouti-search-hd2.avif",
+        "kreditozrouti-search-hd2.webp",
+        "kreditozrouti-search-hd2-1600.avif",
+        "kreditozrouti-search-hd2-1600.webp",
+        "kreditozrouti-search-hd2-800.avif",
+        "kreditozrouti-search-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "kreditozrouti-optimizer-hd2",
+      "source": "kreditozrouti.cz, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Timetable optimizer",
+      "files": [
+        "kreditozrouti-optimizer-hd2.avif",
+        "kreditozrouti-optimizer-hd2.webp",
+        "kreditozrouti-optimizer-hd2-1600.avif",
+        "kreditozrouti-optimizer-hd2-1600.webp",
+        "kreditozrouti-optimizer-hd2-800.avif",
+        "kreditozrouti-optimizer-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "disenchantment-repo-hd2",
+      "source": "github.com/H7KZ/Disenchantment at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1456,
+      "description": "Repository",
+      "files": [
+        "disenchantment-repo-hd2.avif",
+        "disenchantment-repo-hd2.webp",
+        "disenchantment-repo-hd2-1600.avif",
+        "disenchantment-repo-hd2-1600.webp",
+        "disenchantment-repo-hd2-800.avif",
+        "disenchantment-repo-hd2-800.webp"
+      ]
+    },
+    {
+      "name": "kmk-hero-hd",
+      "source": "Local copy of the KMK site (Infrastructure repo) at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Home page",
+      "files": ["kmk-hero-hd.avif", "kmk-hero-hd.webp", "kmk-hero-hd-1600.avif", "kmk-hero-hd-1600.webp", "kmk-hero-hd-800.avif", "kmk-hero-hd-800.webp"]
+    },
+    {
+      "name": "kmk-trades-hd",
+      "source": "Local copy of the KMK site (Infrastructure repo) at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 982,
+      "description": "Trades section",
+      "files": [
+        "kmk-trades-hd.avif",
+        "kmk-trades-hd.webp",
+        "kmk-trades-hd-1600.avif",
+        "kmk-trades-hd-1600.webp",
+        "kmk-trades-hd-800.avif",
+        "kmk-trades-hd-800.webp"
+      ]
+    },
+    {
+      "name": "kmk-services-hd",
+      "source": "Local copy of the KMK site (Infrastructure repo) at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Services section",
+      "files": [
+        "kmk-services-hd.avif",
+        "kmk-services-hd.webp",
+        "kmk-services-hd-1600.avif",
+        "kmk-services-hd-1600.webp",
+        "kmk-services-hd-800.avif",
+        "kmk-services-hd-800.webp"
+      ]
+    },
+    {
+      "name": "kmk-phones-hd",
+      "source": "Local copy of the KMK site (Infrastructure repo) at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1300,
+      "description": "Three phone screens",
+      "files": [
+        "kmk-phones-hd.avif",
+        "kmk-phones-hd.webp",
+        "kmk-phones-hd-1600.avif",
+        "kmk-phones-hd-1600.webp",
+        "kmk-phones-hd-800.avif",
+        "kmk-phones-hd-800.webp"
+      ]
+    },
+    {
+      "name": "kmk-editor-hd",
+      "source": "Local copy of the KMK site (Infrastructure repo) at 2x, 2026-12-24",
+      "width": 2400,
+      "height": 1455,
+      "description": "Client's page editor",
+      "files": [
+        "kmk-editor-hd.avif",
+        "kmk-editor-hd.webp",
+        "kmk-editor-hd-1600.avif",
+        "kmk-editor-hd-1600.webp",
+        "kmk-editor-hd-800.avif",
+        "kmk-editor-hd-800.webp"
       ]
     }
   ]

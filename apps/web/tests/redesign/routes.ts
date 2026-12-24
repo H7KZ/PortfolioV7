@@ -10,6 +10,7 @@ export const ROUTES = [
 	'/projects/kreditozrouti',
 	'/projects/deeptrace',
 	'/projects/iont_platform',
+	'/projects/kmk_family',
 	'/projects/intedat',
 	'/projects/corac_scorecard',
 	'/projects/disenchantment',

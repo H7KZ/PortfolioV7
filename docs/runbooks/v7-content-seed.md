@@ -37,6 +37,10 @@ ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms:/data/media && docke
 
 Home, a case study, the résumé and contact render the V7 copy in English and under `/cs`. `/projects/corac_sith`, `/projects/iont_info`, `/projects/iont_charge` and `/projects/iont_admin` answer 301 to their new pages, also under `/cs`. The images show on the home cards and case studies, and the CMS admin shows their alt text in both languages.
 
+## Publish the KMK family domain
+
+The case study names the client's domain but shows the site as staging, without a link, until it answers there. At launch set `live: true` (and the domain, if it changed) in `CLIENT_DOMAINS` in `apps/cms/scripts/seed-v7.ts` and run the seed again. It turns the status to live and adds a link to the site, in both languages.
+
 ## Reset an admin password
 
 The CMS has no email adapter, so "Forgot password" sends nothing. Five wrong passwords lock the user for 15 minutes. With the tunnel open, generate a password and set it through Payload, which also clears the lockout:

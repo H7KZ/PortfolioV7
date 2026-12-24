@@ -2,7 +2,7 @@
   "$meta": {
     "source": "Figma file jDa51GQCd58Qv9YBteYeQZ (Portfolio-Copied), page 1060:30, desktop frames. Copy is identical across breakpoints unless listed under responsiveOverrides.",
     "locale": "en",
-    "updated": "2026-10-29",
+    "updated": "2026-12-24",
     "shape": "Grouped by the Payload global or collection that will hold it. Keys marked NEW in docs/redesign/SPEC.md section 6 need a schema change first.",
     "rules": "No em dashes. En dashes only in number and date ranges. List bullets carry no leading dash: the list style draws the marker."
   },
@@ -68,13 +68,13 @@
         "items": [
           { "key": "Fullstack", "value": "VEROC Group: uzo.com, upcomers.com" },
           { "key": "Building", "value": "Ohlídáme, e-shop compliance checks" },
-          { "key": "Running", "value": "Kreditožrouti, 200+ VŠE students" },
+          { "key": "Running", "value": "Kreditožrouti, 250+ VŠE students" },
           { "key": "Teaching", "value": "C# for first-years at Smíchovská" }
         ]
       },
       "work": {
         "heading": "Built end-to-end.\nDeployed in production.",
-        "sub": "Four case studies, each built end to end: infrastructure, backend and UI.",
+        "sub": "Four case studies: what was needed, what I owned and how it works.",
         "readCaseStudyLabel": "Read case study"
       },
       "more": {
@@ -90,11 +90,26 @@
             "external": true
           },
           {
+            "meta": "KMK family · 2026",
+            "title": "KMK family",
+            "description": "Website of a family accounting firm: research, design, a custom WordPress theme and hosting.",
+            "linkLabel": "Read case study",
+            "href": "/projects/kmk_family"
+          },
+          {
             "meta": "Intedat · 2024–2026",
             "title": "Intedat",
             "description": "Almost two years of features shipped end to end on a data platform, plus a search rebuild and the delivery pipeline behind it.",
             "linkLabel": "Read case study",
             "href": "/projects/intedat"
+          },
+          {
+            "meta": "Bachelor thesis · 2026",
+            "title": "InSIS MCP",
+            "description": "A public server that lets AI assistants answer questions about VŠE courses, timetables and study plans. No sign-in needed.",
+            "linkLabel": "bpmcp.vse.cz ↗",
+            "href": "https://bpmcp.vse.cz",
+            "external": true
           },
           {
             "meta": "CORAC Engineering · 2025–2026",
@@ -104,14 +119,22 @@
             "href": "/projects/corac_scorecard"
           },
           {
-            "meta": "VŠE · Team of four · 2025–2026",
+            "meta": "VŠE · Team of five · 2025–2026",
             "title": "Diář FISáka",
-            "description": "Led four developers on a university platform and set its workflow, review standards and infrastructure.",
+            "description": "Tech lead of four developers on a university platform and set its workflow, review standards and infrastructure.",
             "linkLabel": "See résumé",
             "href": "/resume#leadership"
           },
           {
-            "meta": "Open source · 2020–2024",
+            "meta": "Open source · 2026",
+            "title": "Proofstone",
+            "description": "End-to-end tests for Minecraft plugins on real servers with real clients. An early release, published on Maven Central.",
+            "linkLabel": "GitHub ↗",
+            "href": "https://github.com/H7KZ/Proofstone",
+            "external": true
+          },
+          {
+            "meta": "Open source · since 2023",
             "title": "Disenchantment",
             "description": "Minecraft plugin that lets players remove and recover enchantments, on versions 1.18 to 26.x.",
             "linkLabel": "Read case study",
@@ -146,10 +169,10 @@
       "placeholderSuffix": "placeholder"
     },
     "resume": {
-      "label": "cat ./resume.md  # updated Oct 2026",
+      "label": "cat ./resume.md  # updated Dec 2026",
       "name": "Jan Komínek.",
       "subtitle": "Freelance Fullstack Engineer · Prague, CZ",
-      "bio": "I take products from an empty repository to production. Seven companies since 2022, two products built from scratch and shipped live, and one I still run myself. TypeScript everywhere: Vue and React on the front, Node behind it, PostgreSQL, Redis and Elasticsearch for data, Docker and CI/CD underneath.",
+      "bio": "I take products from an empty repository to production. Seven companies since 2022, products built from scratch and shipped live, and two I run myself. TypeScript everywhere: Vue and React on the front, Node behind it, PostgreSQL, Redis and Elasticsearch for data, Docker and CI/CD underneath.",
       "downloadLabel": "Download résumé ↓",
       "hireCta": { "label": "Hire me", "href": "/contact" },
       "impact": [
@@ -166,14 +189,30 @@
       "skillGroups": [
         {
           "title": "Languages & frameworks",
-          "skills": ["TypeScript*", "Vue.js*", "Node.js*", "React.js", "Nuxt.js", "SvelteKit", "AdonisJS", "Fastify", "C#", "Tailwind CSS"]
+          "skills": [
+            "TypeScript*",
+            "Vue.js*",
+            "Node.js*",
+            "React.js",
+            "Nuxt.js",
+            "Next.js",
+            "SvelteKit",
+            "AdonisJS",
+            "Express",
+            "Fastify",
+            "C#",
+            "Tailwind CSS"
+          ]
         },
         { "title": "Data & storage", "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL", "Elasticsearch", "BullMQ", "REST APIs"] },
         {
           "title": "Infra & DevOps",
           "skills": ["Docker*", "CI/CD*", "Linux*", "Docker Swarm", "Traefik", "Cloudflare", "DigitalOcean", "AWS (Cognito)", "Bash"]
         },
-        { "title": "Craft & tools", "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "System architecture", "Mentoring", "Playwright E2E"] }
+        {
+          "title": "Craft & tools",
+          "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "System architecture", "Mentoring", "Playwright E2E", "Claude Code"]
+        }
       ],
       "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding."
     },
@@ -190,7 +229,7 @@
       "includeLabel": "What to include",
       "includeText": "Briefly: the problem, expected scale, current team and stack, timeline, and budget range. The more concrete, the faster I can say “yes, and here’s how” or “not the right fit, try X”.",
       "briefTitle": "Project brief",
-      "briefStep": "step 1 of 2",
+      "briefStep": "3 required fields",
       "briefSentLabel": "sent",
       "skipFormLabel": "Prefer to skip the form?",
       "skipFormText": "Grab 30 minutes. We'll chat through your project and see if it's a fit.",
@@ -260,13 +299,14 @@
     "blog": {
       "label": "ls -lt ./blog",
       "heading": "Blog.",
-      "lead": "Write-ups on DevOps, SvelteKit and TypeScript, from setups I run in production.",
+      "lead": "Write-ups on DevOps, infrastructure and building with AI agents, from systems I run in production.",
+      "feedDescription": "DevOps, infrastructure and building with AI agents, by Jan Komínek, Fullstack Engineer based in Prague.",
       "minutesLong": "min read",
       "backLabel": "← All posts",
       "tocLabel": "On this page",
       "shareLabel": "Found this useful?",
       "shareText": "Share it with someone who'd benefit, or follow new posts via RSS.",
-      "readLabel": "Read the guide",
+      "readLabel": "Read the post",
       "copyLabel": "copy",
       "copiedLabel": "copied",
       "draftingLabel": "Drafting",
@@ -364,40 +404,40 @@
           },
           {
             "label": "AI agents",
-            "value": "706 commits",
-            "sub": "Of 872, co-authored with Claude"
+            "value": "1,888 commits",
+            "sub": "Of 2,148 by Dec 2026, with Claude"
           },
           {
             "label": "Coverage",
-            "value": "10 modules",
+            "value": "11 modules",
             "sub": "Regulations on one crawler"
           }
         ],
         "challenge": [
-          "Every Czech e-shop answers to a long list of consumer, data and product rules, and the Czech Trade Inspection fines the shops that miss them. A lawyer’s review costs around 30,000 CZK, so a small shop often finds out what it got wrong only when an inspector does.",
-          "Ohlídáme reads a shop’s public pages, checks them against selected obligations and says what is missing, which paragraph it comes from and how to fix it. The scan is free. A deeper check for 490 CZK covers 70 products instead of 20 and adds ready-to-use fixes and a signed protocol.",
+          "Every Czech e-shop answers to a long list of consumer, data and product rules, and the Czech Trade Inspection fines the shops that miss them. A lawyer’s review costs more than most small shops will pay up front, so they often find out what they got wrong only when an inspector does.",
+          "[Ohlídáme](https://ohlidame.cz) reads a shop’s public pages, checks them against selected obligations and says what is missing, which paragraph it comes from and how to fix it. The scan is free, and a verified owner sees every finding. A paid check with steps for the shop’s own platform, paste-in legal wording and a signed protocol is built, but not on sale yet.",
           "There is no client and no team. I chose the market, set the price, wrote the terms and the privacy records, designed the system and run production. In a company these would be separate chief roles; here they are one person working with AI agents, who wrote most of the code while the decisions stayed with me."
         ],
         "contributions": [
           {
             "title": "Product, business and brand",
-            "body": "Set the free-scan funnel, the 490 CZK deep check, refunds and Stripe billing, the plain-speaking brand and the public guides that bring shops in."
+            "body": "Set the free-scan funnel, designed the paid check with Stripe billing and refunds, and built the brand, the public guides, the 30-day price calculator and the log of rule changes that bring shops in."
           },
           {
             "title": "Architecture",
-            "body": "One crawler and ten regulation modules. A module is a set of pure functions that never fetch anything, and CI fails the build if that boundary is crossed."
+            "body": "One crawler and eleven regulation modules. A module is a set of pure functions that never fetch anything, and CI fails the build if that boundary is crossed."
           },
           {
             "title": "Findings owners can trust",
-            "body": "A FAIL needs certainty: the right page confirmed and the required element clearly absent. Anything less is advice or an honest “could not tell”, and every finding links to its legal source."
+            "body": "A FAIL needs certainty: the right page confirmed and the required element clearly absent. Anything less is advice or an honest “could not tell”, and every finding links to its legal source. For a verified owner the scan also walks the checkout up to the step before payment and never sends an order."
           },
           {
             "title": "Engineering with AI agents",
-            "body": "Ran Claude Code and OpenAI Codex as the engineering team. A domain glossary, 33 decision records and per-package rules keep them consistent; I set the direction, review and answer for the result."
+            "body": "Ran Claude Code and OpenAI Codex as the engineering team. A domain glossary, 61 decision records and per-package rules keep them consistent; I set the direction, review and answer for the result."
           },
           {
             "title": "Test strategy",
-            "body": "A fictional Test shop with 64 variants, a conformance suite and Playwright journeys against the production images. There is more test code than product code."
+            "body": "A fictional Test shop with 75 variants, a conformance suite and Playwright journeys against the production images. There is more test code than product code."
           },
           {
             "title": "Privacy and operations",
@@ -430,7 +470,7 @@
             {
               "key": "ai",
               "name": "Stripe",
-              "tech": "Checkout · webhooks",
+              "tech": "Built, not live yet",
               "external": true
             },
             {
@@ -524,39 +564,39 @@
           },
           "observability": "Observability: Alloy → Prometheus and Loki → Grafana. Alertmanager → Discord. Umami for analytics.",
           "caption": "A pnpm and Turborepo monorepo on one VPS. The API creates a scan and returns at once. A scraper worker walks a finite plan and hands the evidence back through an authenticated ingest, and pure regulation modules turn it into findings, so no rule ever touches the network.",
-          "textAlternative": "Browsers reach the Next.js web app and Stripe sends webhooks, both through Traefik to the Express API. The API calls pure regulation modules, reads and writes MySQL and enqueues scans in Redis. Scraper workers take jobs from Redis, read public e-shops and return evidence."
+          "textAlternative": "Browsers reach the Next.js web app and Stripe webhooks are ready for the paid check, both through Traefik to the Express API. The API calls pure regulation modules, reads and writes MySQL and enqueues scans in Redis. Scraper workers take jobs from Redis, read public e-shops and return evidence."
         },
         "hero": {
           "path": "~/projects/ohlidame",
-          "image": "ohlidame-hero-hd"
+          "image": "ohlidame-hero-dark-hd"
         },
         "gallery": [
           {
             "path": "~/projects/ohlidame/report",
-            "image": "ohlidame-report-hd"
+            "image": "ohlidame-report-hd2"
           },
           {
-            "path": "~/projects/ohlidame/scope",
-            "image": "ohlidame-scope-hd"
+            "path": "~/projects/ohlidame/finding",
+            "image": "ohlidame-finding-hd2"
           },
           {
-            "path": "~/projects/ohlidame/progress",
-            "image": "ohlidame-progress-hd"
+            "path": "~/projects/ohlidame/price-calculator",
+            "image": "ohlidame-calculator-hd2"
           },
           {
-            "path": "~/projects/ohlidame/deep-check",
-            "image": "ohlidame-deep-hd"
+            "path": "~/projects/ohlidame/rule-changes",
+            "image": "ohlidame-changes-hd2"
           },
           {
             "path": "~/projects/ohlidame/guides",
-            "image": "ohlidame-guides-hd"
+            "image": "ohlidame-guides-hd2"
           },
           {
             "path": "~/projects/ohlidame/test-shop",
             "image": "ohlidame-shop-hd"
           }
         ],
-        "factsToConfirm": ["61 days to production", "30,000 CZK lawyer review", "Trade Inspection fines wording"]
+        "factsToConfirm": ["61 days to production", "Trade Inspection fines wording"]
       },
       {
         "slug": "iont_platform",
@@ -645,7 +685,8 @@
         "impact": [],
         "challenge": [
           "Earth Observation data is sensitive and massive. Providers and consumers need to verify that nothing was tampered with between collection, processing and delivery, but the files themselves often can’t move across networks.",
-          "DeepTrace solves this by doing the verification client-side: the browser fetches a cryptographic hash chain, reconstructs the lineage graph, and validates each step against trusted sources, without the operator ever holding the raw data."
+          "DeepTrace solves this by doing the verification client-side: the browser fetches a cryptographic hash chain, reconstructs the lineage graph, and validates each step against trusted sources, without the operator ever holding the raw data.",
+          "The technology grew out of SITH, a demonstration project in the European Space Agency’s Business Applications programme with CORAC Engineering as prime contractor."
         ],
         "contributions": [
           {
@@ -689,7 +730,7 @@
           "badge": "Live",
           "year": "2025",
           "meta": "Own product / Creator & maintainer",
-          "description": "A course scheduler for VŠE students, live at kreditozrouti.cz. I created it and run it alone, with monitoring, alerting and automatic deployments.",
+          "description": "A course scheduler for VŠE students, live at kreditozrouti.cz. I created it and run it alone, with monitoring, alerting and one-click deployments.",
           "chips": ["Vue.js", "Node.js", "Redis", "BullMQ"]
         },
         "kicker": "Own product · 2025",
@@ -699,18 +740,18 @@
         "timeline": "Sep 2025 – present",
         "sector": "EdTech · Higher Education",
         "impact": [
-          { "label": "Students", "value": "200+", "sub": "Finished the setup wizard" },
-          { "label": "Onboarding", "value": "35%", "sub": "Of 589 visitors finish setup" },
-          { "label": "Status", "value": "Live", "sub": "Monitored, auto-deployed" }
+          { "label": "Students", "value": "250+", "sub": "Finished the setup wizard" },
+          { "label": "Onboarding", "value": "37%", "sub": "Of 742 visitors, Jun to Dec 2026" },
+          { "label": "Status", "value": "Live", "sub": "Monitored, one-click deploys" }
         ],
         "challenge": [
-          "Kreditožrouti is a course scheduler for students at the Prague University of Economics and Business. It scrapes public InSIS course data and puts a faster, clearer layer of search and scheduling on top, so a student can close a gap in their timetable in seconds instead of clicking through the university system.",
-          "It was never a startup, and the metrics are modest on purpose: a few hundred students, a handful of them every day, found mostly through Discord, Facebook and word of mouth. Alongside my client work, it is the one product I own end to end: live, maintained and still gaining users."
+          "[Kreditožrouti](https://kreditozrouti.cz) is a course scheduler for students at the Prague University of Economics and Business. It scrapes public InSIS course data and puts a faster, clearer layer of search and scheduling on top, so a student can close a gap in their timetable in seconds instead of clicking through the university system.",
+          "It was never a startup, and the metrics are modest on purpose: a few hundred students, a handful of them every day, found mostly through Discord, Facebook and word of mouth. Alongside my client work I run it end to end: live, maintained and reworked page by page in December 2026."
         ],
         "contributions": [
           {
             "title": "InSIS scraping and scheduling",
-            "body": "Scrapes public InSIS course data and puts better search and scheduling on top of it than the university system offers, so a student can fill a gap in their timetable in seconds. The name is a joke that means something: when a timetable is set badly, courses eat your ECTS credits. Credit-gobblers."
+            "body": "Scrapes public InSIS course data and puts better search and scheduling on top of it than the university system offers, so a student can fill a gap in their timetable in seconds. It also shows Studolog course ratings, filters by campus and generates whole timetables with an optimizer. The name is a joke that means something: when a timetable is set badly, courses eat your ECTS credits. Credit-gobblers."
           },
           {
             "title": "From hackathon to product",
@@ -718,11 +759,11 @@
           },
           {
             "title": "Production infrastructure",
-            "body": "Runs today with monitoring, alerting and automatic deployments. Vue on the front, Node with Redis and BullMQ workers behind it, containerized with Docker and Traefik."
+            "body": "Runs today with monitoring, alerting and verified one-click deployments. Vue on the front, Node with Redis and BullMQ workers behind it, containerized with Docker and Traefik."
           },
           {
             "title": "Bachelor thesis",
-            "body": "The InSIS work led directly to my bachelor thesis: an MCP server over InSIS data, hosted on university servers under an official domain."
+            "body": "The InSIS work led directly to my bachelor thesis, InSIS MCP: a separate public server that lets AI assistants answer questions from InSIS data. It has been live at bpmcp.vse.cz since December 2026, needs no sign-in and is not an official part of InSIS."
           }
         ],
         "architecture": {
@@ -750,30 +791,117 @@
           ],
           "legend": { "request": "Search request", "sync": "Sync call", "async": "Async refresh over BullMQ" },
           "observability": "Observability: Alloy → Prometheus and Loki → Grafana. Alertmanager → Discord. Umami for analytics.",
-          "caption": "A pnpm and Turborepo monorepo. The API owns every database write. The scraper only fetches and parses InSIS, then hands results back over a queue, so a slow university server never blocks a student's search. The MCP server reads the same MySQL data for AI clients and my bachelor thesis.",
+          "caption": "A pnpm and Turborepo monorepo. The API owns every database write. The scraper only fetches and parses InSIS, then hands results back over a queue, so a slow university server never blocks a student's search. The MCP server reads the same MySQL data for AI clients.",
           "textAlternative": "The browser loads the Vue app and calls the API through Traefik. The API reads and writes MySQL and queues scrape jobs in Redis. A scraper worker takes jobs from Redis, fetches InSIS course pages and returns results through Redis. AI clients reach a separate MCP server through Traefik; it only reads MySQL."
         },
         "stack": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker", "Traefik", "CI/CD", "Git"],
-        "hero": { "path": "~/projects/kreditozrouti", "image": "kreditozrouti-dark-hd" },
+        "hero": { "path": "~/projects/kreditozrouti", "image": "kreditozrouti-dark-hd2" },
         "gallery": [
-          { "path": "kreditozrouti.cz · light mode", "image": "kreditozrouti-desktop-hd" },
+          { "path": "~/projects/kreditozrouti/light-mode", "image": "kreditozrouti-desktop-hd2" },
           {
             "path": "~/projects/kreditozrouti/timetable",
-            "image": "kreditozrouti-timetable-hd"
+            "image": "kreditozrouti-timetable-hd2"
           },
           {
             "path": "~/projects/kreditozrouti/search",
-            "image": "kreditozrouti-search-hd"
+            "image": "kreditozrouti-search-hd2"
+          },
+          {
+            "path": "~/projects/kreditozrouti/optimizer",
+            "image": "kreditozrouti-optimizer-hd2"
           },
           {
             "path": "~/projects/kreditozrouti/usage",
-            "image": "kreditozrouti-usage-hd"
+            "image": "kreditozrouti-usage-hd2"
+          }
+        ]
+      },
+      {
+        "slug": "kmk_family",
+        "order": 5,
+        "card": {
+          "show": false
+        },
+        "kicker": "KMK family · 2026",
+        "title": "KMK family.",
+        "lede": "A one-page website for a family accounting firm in Rudná near Prague. I did the research, the wording, the design, the WordPress theme and the hosting, and the client edits every text without me.",
+        "role": "Design, development and hosting",
+        "timeline": "Dec 2026 – present",
+        "sector": "Accounting · Small business",
+        "impact": [
+          {
+            "label": "Theme",
+            "value": "Custom",
+            "sub": "WordPress blocks, no page builder"
+          },
+          {
+            "label": "Editing",
+            "value": "By the client",
+            "sub": "Click a text and type"
+          },
+          {
+            "label": "Status",
+            "value": "Staging",
+            "sub": "Moving to the client’s domain"
+          }
+        ],
+        "challenge": [
+          "KMK family business has kept the books of small and medium firms since 2013. It needed a page that says what the firm does, for whom and how the work starts, and that the client can change without calling a developer.",
+          "An accountant sees a business through its documents, so the page does too. The hero is a bakery receipt, a delivery note, a carpenter’s invoice and a tour ticket, and each one links to its trade."
+        ],
+        "contributions": [
+          {
+            "title": "Research and wording",
+            "body": "Went through public registers, the rules of the trade and the domain options before designing, so the page says plainly what the firm does and leaves out what it does not."
+          },
+          {
+            "title": "Design",
+            "body": "Pink, carbon blue and yellow come from Czech carbon-copy invoice books. The fonts are served by the site itself, so no visitor data goes to a font service."
+          },
+          {
+            "title": "Block theme",
+            "body": "A small custom WordPress theme with locked sections. The client clicks a text and types, duplicates a service or a trade, and the layout stays in place."
+          },
+          {
+            "title": "Contact form",
+            "body": "A three-field form that stores each message before it sends it by mail, so a mail outage loses nothing. Messages are deleted after 12 months."
+          },
+          {
+            "title": "Hosting",
+            "body": "Runs in its own containers with its own database and networks, apart from everything else on the server, with a backup every four hours."
+          },
+          {
+            "title": "Social kit",
+            "body": "Posts, stories, covers and profile images for LinkedIn, Facebook and Instagram in the same style as the page."
+          }
+        ],
+        "stack": ["WordPress", "PHP", "Block theme", "CSS", "MariaDB", "Docker", "Traefik", "Cloudflare"],
+        "hero": {
+          "path": "~/projects/kmk_family",
+          "image": "kmk-hero-hd"
+        },
+        "gallery": [
+          {
+            "path": "~/projects/kmk_family/trades",
+            "image": "kmk-trades-hd"
+          },
+          {
+            "path": "~/projects/kmk_family/services",
+            "image": "kmk-services-hd"
+          },
+          {
+            "path": "~/projects/kmk_family/mobile",
+            "image": "kmk-phones-hd"
+          },
+          {
+            "path": "~/projects/kmk_family/editor",
+            "image": "kmk-editor-hd"
           }
         ]
       },
       {
         "slug": "intedat",
-        "order": 5,
+        "order": 6,
         "isNew": true,
         "card": {
           "show": false,
@@ -788,10 +916,11 @@
         "lede": "Almost two years of features shipped end to end on a data platform, from the Nuxt frontend through the AdonisJS backend to PostgreSQL and Redis.",
         "role": "Fullstack Engineer",
         "timeline": "Sep 2024 – Jun 2026",
-        "sector": "Data platform",
+        "sector": "B2B sales · Data platform",
         "impact": [],
         "challenge": [
-          "I joined Intedat as a junior while starting university and grew into the engineer the product team relied on end to end. I delivered features from the Nuxt frontend through the AdonisJS backend to PostgreSQL and Redis, and was the single point of contact for product stakeholders."
+          "I joined Intedat as a junior while starting university and grew into the engineer the product team relied on end to end. I delivered features from the Nuxt frontend through the AdonisJS backend to PostgreSQL and Redis, and was the single point of contact for product stakeholders.",
+          "Intedat helps companies find new business customers and reach out to them. In January 2026, during my time on the team, all customers moved to a new version of the app."
         ],
         "contributions": [
           {
@@ -803,7 +932,7 @@
           { "title": "Product stakeholders", "body": "The single point of contact for product stakeholders on the platform." }
         ],
         "stack": ["Nuxt", "AdonisJS", "TypeScript", "Node.js", "PostgreSQL", "Redis", "Elasticsearch", "DigitalOcean"],
-        "hero": { "path": "~/projects/intedat/main", "image": "intedat-tasks-hd" },
+        "hero": { "path": "~/projects/intedat", "image": "intedat-tasks-hd" },
         "gallery": [
           { "path": "~/projects/intedat/search", "image": "intedat-global-search-hd" },
           { "path": "~/projects/intedat/detail", "image": "intedat-company-hd" }
@@ -811,7 +940,7 @@
       },
       {
         "slug": "corac_scorecard",
-        "order": 6,
+        "order": 7,
         "card": { "show": false },
         "kicker": "CORAC Engineering · 2025–2026",
         "title": "Scorecard.",
@@ -844,7 +973,7 @@
         "stack": ["Vue.js", "Shadcn UI", "Vite", "pnpm", "Node.js", "ESLint", "Prettier"],
         "hero": { "path": "~/projects/corac_scorecard", "image": "scorecard-main-hd" },
         "gallery": [
-          { "path": "~/projects/corac_scorecard/report", "image": "scorecard-thumbnail-hd" },
+          { "path": "~/projects/corac_scorecard/treatments", "image": "scorecard-thumbnail-hd" },
           {
             "path": "~/projects/corac_scorecard/report",
             "image": "scorecard-report-hd"
@@ -853,41 +982,41 @@
       },
       {
         "slug": "disenchantment",
-        "order": 7,
+        "order": 8,
         "card": { "show": false },
-        "kicker": "Personal project · 2024",
+        "kicker": "Open source · since 2023",
         "title": "Disenchantment.",
         "lede": "A Minecraft plugin that reimagines the anvil, letting players remove and recover enchantments from items for deeper inventory strategy across versions 1.18 to 26.x.",
-        "role": "Solo Developer",
-        "timeline": "2020 – 2024",
+        "role": "Creator and maintainer",
+        "timeline": "Jun 2023 – present",
         "sector": "Gaming · Minecraft Plugin",
         "impact": [
           { "label": "Versions", "value": "1.18–26.x", "sub": "Multi-version" },
-          { "label": "Source", "value": "Open source", "sub": "GitHub" },
-          { "label": "Dependencies", "value": "Zero", "sub": "Drop-in plugin" }
+          { "label": "Downloads", "value": "23,000+", "sub": "SpigotMC and Modrinth, Dec 2026" },
+          { "label": "Source", "value": "MIT", "sub": "Open source on GitHub" }
         ],
         "challenge": [
-          "Disenchantment is a Java-based Minecraft plugin built with the Spigot API that solves a longstanding vanilla limitation: once you apply an enchantment, it’s permanent. The plugin introduces a new mechanic allowing players to remove and recover enchantments from items via a redesigned anvil interaction, adding real strategic depth to item management. Built with a focus on compatibility and performance, it runs across Minecraft versions 1.18–26.x with zero dependencies and is open source on GitHub."
+          "Disenchantment is a Java-based Minecraft plugin built with the Spigot API that solves a longstanding vanilla limitation: you can wipe an enchantment off an item, but you never get it back. The plugin introduces a new mechanic allowing players to remove and recover enchantments from items via a redesigned anvil interaction, adding real strategic depth to item management. Built with a focus on compatibility and performance, it runs across Minecraft versions 1.18–26.x on Spigot, Paper and Folia, requires no other plugin and is open source on [GitHub](https://github.com/H7KZ/Disenchantment). Servers get it from [SpigotMC](https://www.spigotmc.org/resources/110741/) and [Modrinth](https://modrinth.com/plugin/disenchantment)."
         ],
         "contributions": [
           {
             "title": "Enhanced Anvil Mechanics",
-            "body": "Redesigned the vanilla anvil system to support enchantment removal and recovery, giving players fine-grained control over item management and enchantment strategy."
+            "body": "Redesigned the vanilla anvil system to support enchantment removal and recovery, giving players fine-grained control over item management and enchantment strategy. Version 6.6 added an erase mode, extraction at the grindstone and a menu for Bedrock players."
           },
           {
             "title": "Multi-Version Compatibility",
-            "body": "Ensured seamless compatibility across Minecraft 1.18 through 26.x with no additional dependencies, enabling wide adoption on both legacy and current servers."
+            "body": "Ensured seamless compatibility across Minecraft 1.18 through 26.x with no other plugin required, enabling wide adoption on both legacy and current servers."
           },
           {
             "title": "Custom GUI & Command System",
             "body": "Implemented user-friendly inventory interfaces and in-game commands with permission-based controls and detailed player feedback for smooth interaction."
           },
           {
-            "title": "Performance & Thread Safety",
-            "body": "Applied best practices for thread safety and performance including asynchronous processing for item validation and enchantment data handling within the Spigot event system."
+            "title": "Tests on Real Servers",
+            "body": "A nightly suite starts real Paper and Folia servers in seven Minecraft versions, from 1.18.2 to 26.3, connects a real client and checks what the plugin did. It runs on Proofstone, the open source testing library I wrote."
           }
         ],
-        "stack": ["Java", "Spigot API", "Maven", "IntelliJ IDEA", "Git", "YAML"],
+        "stack": ["Java", "Spigot API", "Paper", "Folia", "Maven", "JUnit 5", "Proofstone", "GitHub Actions"],
         "hero": { "path": "~/projects/disenchantment", "image": "disenchantment-world-hd" },
         "gallery": [
           { "path": "~/projects/disenchantment/compare", "image": "disenchantment-compare-hd" },
@@ -895,12 +1024,12 @@
           { "path": "~/projects/disenchantment/admin-gui", "image": "disenchantment-gui-hd" },
           {
             "path": "~/projects/disenchantment/repo",
-            "image": "disenchantment-repo-hd"
+            "image": "disenchantment-repo-hd2"
           }
         ]
       }
     ],
-    "projectsNote": "Next-case-study order follows 'order' and wraps: Ohlídáme → IONT platform → DeepTrace → Kreditožrouti → Intedat → Scorecard → Disenchantment → Ohlídáme. Archived (published, card.show false, never linked): pangolin, noteful. 'iont_charge' and 'iont_admin' redirect to iont_platform.",
+    "projectsNote": "Next-case-study order follows 'order' and wraps: Ohlídáme → IONT platform → DeepTrace → Kreditožrouti → KMK family → Intedat → Scorecard → Disenchantment → Ohlídáme. Archived (published, card.show false, never linked): pangolin, noteful. 'iont_charge' and 'iont_admin' redirect to iont_platform.",
     "experience": {
       "work": [
         {
@@ -987,32 +1116,32 @@
         {
           "order": 1,
           "current": true,
-          "dates": "Sep 2025 – present",
-          "duration": "live",
-          "role": "Kreditožrouti · creator & sole maintainer",
-          "organization": "kreditozrouti.cz · 200+ students",
-          "description": "Course scheduler for VŠE students. Creator and sole maintainer.",
-          "highlights": [
-            "Scrapes public InSIS course data and adds better search and scheduling than the university system offers",
-            "Started as a first-place hackathon prototype with two teammates; I carried it alone to production with monitoring, alerting and automatic deployments",
-            "Led directly to my bachelor thesis: an MCP server over the same data, hosted on university servers"
-          ],
-          "chips": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker"]
-        },
-        {
-          "order": 2,
-          "current": true,
           "dates": "Aug 2026 – present",
           "duration": "live",
           "role": "Ohlídáme · founder & sole owner",
           "organization": "ohlidame.cz · Czech e-commerce",
           "description": "Self-serve SaaS that checks an e-shop’s public pages against selected obligations, clearly and without legalese. I own the product, the business, the architecture and operations. Not affiliated with ČOI.",
           "highlights": [
-            "First commit to production in 61 days, built with AI agents: 706 of 872 commits co-authored with Claude",
-            "One crawler and ten regulation modules, with the boundary enforced in CI",
+            "First commit to production in 61 days, built with AI agents: 1,888 of 2,148 commits co-authored with Claude by December 2026",
+            "One crawler and eleven regulation modules, with the boundary enforced in CI",
             "Pricing, billing, terms, privacy records, infrastructure and operations, all owned by one person"
           ],
           "chips": ["System architecture", "Claude Code", "OpenAI Codex"]
+        },
+        {
+          "order": 2,
+          "current": true,
+          "dates": "Sep 2025 – present",
+          "duration": "live",
+          "role": "Kreditožrouti · creator & sole maintainer",
+          "organization": "kreditozrouti.cz · 250+ students",
+          "description": "Course scheduler for VŠE students. Creator and sole maintainer.",
+          "highlights": [
+            "Scrapes public InSIS course data and adds better search and scheduling than the university system offers",
+            "Started as a first-place hackathon prototype with two teammates; I carried it alone to production with monitoring, alerting and one-click deployments",
+            "Led directly to my bachelor thesis: InSIS MCP, a public server over InSIS data, live at bpmcp.vse.cz"
+          ],
+          "chips": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker"]
         }
       ],
       "leadership": [
@@ -1035,8 +1164,8 @@
           "dates": "Oct 2025 – Feb 2026",
           "duration": "5 mos",
           "role": "Lead Backend Engineer & DevOps Architect",
-          "organization": "Diář FISáka · VŠE · Team of 4",
-          "description": "Led a team of 4 developers. Set the Agile workflow, Git branching strategy and code review standards, and wrote the technical documentation the team works from.",
+          "organization": "Diář FISáka · VŠE · Team of 5",
+          "description": "Tech lead of 4 developers. Set the Agile workflow, Git branching strategy and code review standards, and wrote the technical documentation the team works from.",
           "highlights": [
             "Designed containerized infrastructure on a Hetzner VPS with Docker, Traefik and Cloudflare",
             "Built a Node.js REST API with BullMQ and Redis async workers",
@@ -1070,7 +1199,7 @@
           "description": "B.Sc. bridging software engineering and business strategy.",
           "highlights": [
             "Coursework in system design, machine learning, cloud computing, quantitative research and data analytics, alongside marketing, finance and corporate law",
-            "Bachelor thesis: an MCP server over InSIS course data, hosted on university servers, grown out of Kreditožrouti",
+            "Bachelor thesis: InSIS MCP, a public server that gives AI assistants InSIS data, live at bpmcp.vse.cz since December 2026",
             "Certifications: Building AI, Elements of AI, Introduction to Data Science in Python, Joining Data in SQL, Supervised Learning with scikit-learn, Unsupervised Learning in Python"
           ]
         },
