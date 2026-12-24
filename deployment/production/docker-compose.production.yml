@@ -41,8 +41,11 @@ services:
       - NUXT_PUBLIC_SITE_URL=https://${DOMAIN}
       - NUXT_PUBLIC_I18N_BASE_URL=https://${DOMAIN}
       - NUXT_PUBLIC_UMAMI_WEBSITE_ID=${UMAMI_WEBSITE_ID:-}
+      # Visitor numbers on case studies, read on the server from Umami share links. The public address is behind Access.
+      - NUXT_UMAMI_URL=http://umami:3000
     networks:
       public-network:
+      observability-network:
       portfolio-cms-network:
         aliases: [portfolio-web]
     labels:
