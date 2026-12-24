@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { ContactSubmissions } from './collections/contact-submissions'
 import { Experience } from './collections/experience'
 import { Media } from './collections/media'
+import { Pages } from './collections/pages'
 import { Posts } from './collections/posts'
 import { Projects } from './collections/projects'
 import { Redirects } from './collections/redirects'
@@ -48,7 +49,7 @@ export default buildConfig({
 		defaultLocale: 'en',
 		fallback: true
 	},
-	collections: [Projects, Posts, Experience, Testimonials, Services, Media, ContactSubmissions, Redirects, Users],
+	collections: [Projects, Posts, Pages, Experience, Testimonials, Services, Media, ContactSubmissions, Redirects, Users],
 	globals: [Home, Resume, Blog, Contact, ProjectPage, Privacy, Terms, Errors, Navigation, Footer, Site, ContactForm],
 	editor,
 	graphQL: { disable: true },
@@ -75,7 +76,7 @@ export default buildConfig({
 	},
 	plugins: [
 		seoPlugin({
-			collections: ['projects', 'posts'],
+			collections: ['projects', 'posts', 'pages'],
 			globals: ['home', 'resume', 'blog', 'contact', 'privacy', 'terms'],
 			uploadsCollection: 'media',
 			tabbedUI: false,

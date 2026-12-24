@@ -24,6 +24,13 @@ export const Resume = defineGlobal({
 							relationTo: 'media',
 							admin: { description: 'The PDF served at /cv.pdf. Upload a new file here to replace it everywhere.' }
 						},
+						{
+							name: 'cvLocal',
+							type: 'upload',
+							relationTo: 'media',
+							localized: true,
+							admin: { description: 'CV in this language, served at /cs/cv.pdf for Czech. Empty offers the main one.' }
+						},
 						text('downloadLabel', { required: true }),
 						link('hireCta', 'Hire button')
 					]
@@ -61,6 +68,13 @@ export const Resume = defineGlobal({
 						sectionHeader('leadership', 'Leadership & teaching'),
 						sectionHeader('education', 'Education', false),
 						sectionHeader('skills', 'Skills'),
+						{
+							type: 'row',
+							fields: [
+								text('showMoreLabel', { admin: { description: 'Button that opens the details of an older role on phones.' } }),
+								text('showLessLabel')
+							]
+						},
 						text('primarySkillLabel', { admin: { description: 'Read by screen readers after a skill with the accent dot, e.g. (daily).' } })
 					]
 				},

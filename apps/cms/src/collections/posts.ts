@@ -60,6 +60,12 @@ export const Posts: CollectionConfig = {
 		textarea('description'),
 		{ name: 'tags', type: 'text', hasMany: true },
 		{ name: 'thumbnail', type: 'upload', relationTo: 'media' },
+		{
+			name: 'relatedProject',
+			type: 'relationship',
+			relationTo: 'projects',
+			admin: { description: 'Case study linked at the end of the post. The case study links back.' }
+		},
 		...richTextWithHtml('content'),
 		{
 			name: 'legacyMarkdown',

@@ -8,6 +8,7 @@ import type {
 	Home,
 	Media,
 	Navigation,
+	Page,
 	Post,
 	Privacy,
 	Project,
@@ -51,9 +52,17 @@ export interface LayoutData {
 	site: Omit<Resolved<Site>, 'humansTxt' | 'llmsTxt' | 'llmsFullTxt'>
 	navigation: Resolved<Navigation>
 	footer: Resolved<Footer>
+	/** Pages without a version in the other language. */
+	singleLanguagePaths: string[]
 }
 
-export type ProjectCard = Pick<Resolved<Project>, 'id' | 'slug' | 'title' | 'date' | 'thumbnail' | 'heroPlaceholderLabel' | 'heroPlaceholderSpec' | 'card'>
+export type ProjectCard = Pick<
+	Resolved<Project>,
+	'id' | 'slug' | 'title' | 'date' | 'accent' | 'thumbnail' | 'heroPlaceholderLabel' | 'heroPlaceholderSpec' | 'card'
+>
+
+/** What a visitor may see of a testimonial; the document also holds the linked project. */
+export type PublicQuote = Pick<Resolved<Testimonial>, 'id' | 'name' | 'initials' | 'role' | 'quote' | 'quoteLanguage'>
 
 export interface HomeData {
 	page: Omit<Resolved<Home>, 'geoSummary'>
@@ -62,7 +71,7 @@ export interface HomeData {
 	/** Every published testimonial, including those the home page hides. */
 	testimonialCount: number
 	services: Resolved<Service>[]
-	testimonials: Resolved<Testimonial>[]
+	testimonials: PublicQuote[]
 }
 
 export interface ResumeData {
@@ -84,14 +93,27 @@ export interface TocItem {
 
 export interface PostData {
 	page: Resolved<Blog>
-	post: Resolved<Post>
+	post: Omit<Resolved<Post>, 'relatedProject'>
 	toc: TocItem[]
+	next: { slug: string; title: string } | null
+	project: { slug: string; title: string; lede: string | null } | null
 }
 
 export interface ProjectData {
 	labels: Resolved<ProjectPage>
 	project: Resolved<Project>
 	next: { slug: string; title: string } | null
+	quote: Omit<PublicQuote, 'id'> | null
+	post: { slug: string; title: string } | null
+}
+
+export interface PageData {
+	/** Null when the page exists only in the other language. */
+	page: Omit<Resolved<Page>, 'projects'> | null
+	now: Resolved<Home>['now'] | null
+	servicesHeader: Resolved<Home>['services'] | null
+	services: Resolved<Service>[]
+	projects: { slug: string; title: string; kicker: string | null; lede: string | null }[]
 }
 
 export interface ContactData {

@@ -29,6 +29,12 @@ export const Testimonials: CollectionConfig = {
 		},
 		text('role', { required: true }),
 		textarea('quote', { required: true }),
+		{
+			name: 'project',
+			type: 'relationship',
+			relationTo: 'projects',
+			admin: { description: 'The quote also appears in this case study.' }
+		},
 		{ name: 'linkedinUrl', type: 'text', admin: { description: 'Where "Read more" points for long quotes.' } },
 		{
 			type: 'row',

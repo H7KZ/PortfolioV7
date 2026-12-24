@@ -69,6 +69,11 @@ watch(
 						>{{ languageLabels[index] ?? code }}<span v-if="languageNames?.[code]" class="sr-only"> ({{ languageNames[code] }})</span></NuxtLink
 					>
 				</div>
+				<ThemeToggle
+					:light-label="navigation.lightThemeLabel"
+					:dark-label="navigation.darkThemeLabel"
+					class="tap-target size-control-sm shrink-0 max-md:hidden"
+				/>
 				<button
 					ref="menuButton"
 					type="button"

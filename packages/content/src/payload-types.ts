@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     projects: Project;
     posts: Post;
+    pages: Page;
     experience: Experience;
     testimonials: Testimonial;
     services: Service;
@@ -86,6 +87,7 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -182,6 +184,10 @@ export interface Project {
    * Lower numbers come first.
    */
   order?: number | null;
+  /**
+   * Color of this case study, e.g. #ffc94d. Must be readable on the dark background. Empty keeps the green.
+   */
+  accent?: string | null;
   title: string;
   layout: 'caseStudy' | 'simple';
   tags?: string[] | null;
@@ -193,6 +199,18 @@ export interface Project {
    * Hero image of the case study and image of the home card.
    */
   thumbnail?: (number | null) | Media;
+  /**
+   * Set it in Czech to show another hero there, e.g. a screenshot of the Czech interface.
+   */
+  thumbnailLocal?: (number | null) | Media;
+  /**
+   * Short silent MP4 that plays in the hero window when the visitor starts it.
+   */
+  video?: (number | null) | Media;
+  /**
+   * What the video shows, read by screen readers.
+   */
+  videoLabel?: string | null;
   /**
    * Path shown in the window title bar of the hero.
    */
@@ -206,6 +224,16 @@ export interface Project {
    * Intro under the title. Also used as the meta description when no SEO description is set.
    */
   lede?: string | null;
+  /**
+   * Buttons under the intro. The first one is the main button.
+   */
+  links?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
   client?: string | null;
   role?: string | null;
   team?: string | null;
@@ -216,6 +244,18 @@ export interface Project {
         label: string;
         value: string;
         sub?: string | null;
+        /**
+         * Reads the number once a day. The value above is shown while the source does not answer.
+         */
+        live?: ('none' | 'pluginDownloads' | 'umamiVisitors') | null;
+        /**
+         * Downloads: modrinth:<slug>, spigot:<id>. Umami: the ID at the end of the share link.
+         */
+        liveSource?: string | null;
+        /**
+         * Replaces the small text while the number is live, e.g. "Updated daily".
+         */
+        liveSub?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -240,9 +280,25 @@ export interface Project {
         num?: string | null;
         title: string;
         body?: string | null;
+        /**
+         * Screenshot that proves this point, shown beside the text.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Set it in Czech to show another screenshot there.
+         */
+        imageLocal?: (number | null) | Media;
+        /**
+         * Path in the window title bar.
+         */
+        path?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Shown under its own heading. Leave empty to hide it.
+   */
+  learned?: string | null;
   stack?: string[] | null;
   /**
    * Window frames under the stack. A row without an image shows its placeholder label and spec until one is uploaded.
@@ -250,7 +306,15 @@ export interface Project {
   screens?:
     | {
         image?: (number | null) | Media;
+        /**
+         * Set it in Czech to show another image there.
+         */
+        imageLocal?: (number | null) | Media;
         path?: string | null;
+        /**
+         * One line under the window that says what to look at.
+         */
+        caption?: string | null;
         /**
          * How the image is framed in its window. Strip suits wide, short crops of phone or admin screens.
          */
@@ -396,6 +460,10 @@ export interface Post {
   description?: string | null;
   tags?: string[] | null;
   thumbnail?: (number | null) | Media;
+  /**
+   * Case study linked at the end of the post. The case study links back.
+   */
+  relatedProject?: (number | null) | Project;
   content?: {
     root: {
       type: string;
@@ -429,6 +497,76 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Single pages at /<slug>, such as Now. Slugs of built-in pages (resume, blog, contact, privacy, terms) are taken.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  /**
+   * URL segment. Changing it breaks existing links unless you add a redirect.
+   */
+  slug: string;
+  /**
+   * A page in one language sends visitors of the other one to the home page.
+   */
+  language: 'both' | 'en' | 'cs';
+  /**
+   * Small line above the title.
+   */
+  label?: string | null;
+  title: string;
+  /**
+   * Intro under the title.
+   */
+  lede?: string | null;
+  /**
+   * Button under the intro. Leave empty to hide it.
+   */
+  ctaLabel?: string | null;
+  ctaHref?: string | null;
+  showNow?: boolean | null;
+  showServices?: boolean | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  contentHtml?: string | null;
+  projectsHeading?: string | null;
+  projects?: (number | Project)[] | null;
+  faqHeading?: string | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Resume timeline entries.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -449,6 +587,10 @@ export interface Experience {
   duration?: string | null;
   role: string;
   organization: string;
+  /**
+   * Links the organization line to a case study (/projects/...) or a site (https://...).
+   */
+  href?: string | null;
   description?: string | null;
   highlights?:
     | {
@@ -482,6 +624,10 @@ export interface Testimonial {
   role: string;
   quote: string;
   /**
+   * The quote also appears in this case study.
+   */
+  project?: (number | null) | Project;
+  /**
    * Where "Read more" points for long quotes.
    */
   linkedinUrl?: string | null;
@@ -514,6 +660,18 @@ export interface Service {
   number: string;
   title: string;
   description: string;
+  /**
+   * e.g. "From 30,000 CZK a week". Leave empty to hide it.
+   */
+  price?: string | null;
+  /**
+   * Link at the bottom of the card. Leave empty to hide it.
+   */
+  ctaLabel?: string | null;
+  /**
+   * Key of a project type in the contact form. The link opens the form with it selected.
+   */
+  topic?: string | null;
   chips?: string[] | null;
   updatedAt: string;
   createdAt: string;
@@ -737,6 +895,10 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'experience';
         value: number | Experience;
       } | null)
@@ -814,15 +976,26 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   date?: T;
   order?: T;
+  accent?: T;
   title?: T;
   layout?: T;
   tags?: T;
   kicker?: T;
   thumbnail?: T;
+  thumbnailLocal?: T;
+  video?: T;
+  videoLabel?: T;
   heroPath?: T;
   heroPlaceholderLabel?: T;
   heroPlaceholderSpec?: T;
   lede?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
   client?: T;
   role?: T;
   team?: T;
@@ -834,6 +1007,9 @@ export interface ProjectsSelect<T extends boolean = true> {
         label?: T;
         value?: T;
         sub?: T;
+        live?: T;
+        liveSource?: T;
+        liveSub?: T;
         id?: T;
       };
   content?: T;
@@ -844,14 +1020,20 @@ export interface ProjectsSelect<T extends boolean = true> {
         num?: T;
         title?: T;
         body?: T;
+        image?: T;
+        imageLocal?: T;
+        path?: T;
         id?: T;
       };
+  learned?: T;
   stack?: T;
   screens?:
     | T
     | {
         image?: T;
+        imageLocal?: T;
         path?: T;
+        caption?: T;
         crop?: T;
         placeholderLabel?: T;
         placeholderSpec?: T;
@@ -930,9 +1112,47 @@ export interface PostsSelect<T extends boolean = true> {
   description?: T;
   tags?: T;
   thumbnail?: T;
+  relatedProject?: T;
   content?: T;
   contentHtml?: T;
   legacyMarkdown?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  slug?: T;
+  language?: T;
+  label?: T;
+  title?: T;
+  lede?: T;
+  ctaLabel?: T;
+  ctaHref?: T;
+  showNow?: T;
+  showServices?: T;
+  content?: T;
+  contentHtml?: T;
+  projectsHeading?: T;
+  projects?: T;
+  faqHeading?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   meta?:
     | T
     | {
@@ -956,6 +1176,7 @@ export interface ExperienceSelect<T extends boolean = true> {
   duration?: T;
   role?: T;
   organization?: T;
+  href?: T;
   description?: T;
   highlights?:
     | T
@@ -984,6 +1205,7 @@ export interface TestimonialsSelect<T extends boolean = true> {
   initials?: T;
   role?: T;
   quote?: T;
+  project?: T;
   linkedinUrl?: T;
   show?: T;
   quoteLanguage?: T;
@@ -1001,6 +1223,9 @@ export interface ServicesSelect<T extends boolean = true> {
   number?: T;
   title?: T;
   description?: T;
+  price?: T;
+  ctaLabel?: T;
+  topic?: T;
   chips?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1231,9 +1456,25 @@ export interface Home {
       | {
           key: string;
           value: string;
+          /**
+           * Optional link, e.g. /projects/ohlidame.
+           */
+          href?: string | null;
+          /**
+           * One or two sentences, shown only on the Now page.
+           */
+          detail?: string | null;
           id?: string | null;
         }[]
       | null;
+    /**
+     * Link from the block to the Now page.
+     */
+    moreLabel?: string | null;
+    /**
+     * Shown on the Now page, e.g. "Updated 24 December 2026".
+     */
+    updated?: string | null;
     /**
      * V6 only, not shown since V7.
      */
@@ -1253,6 +1494,14 @@ export interface Home {
     heading: string;
     sub?: string | null;
     /**
+     * Heading above the client rows.
+     */
+    clientLabel?: string | null;
+    /**
+     * Heading above the open source and study rows.
+     */
+    openLabel?: string | null;
+    /**
      * Rows without a link render as plain text.
      */
     items?:
@@ -1260,6 +1509,7 @@ export interface Home {
           meta: string;
           title: string;
           description?: string | null;
+          kind?: ('client' | 'open') | null;
           linkLabel?: string | null;
           href?: string | null;
           /**
@@ -1280,6 +1530,9 @@ export interface Home {
     heading: string;
     sub?: string | null;
   };
+  /**
+   * Not shown since quotes appear in full.
+   */
   readMoreLabel: string;
   /**
    * Link under the quotes to all LinkedIn recommendations. {count} becomes the number of testimonials, e.g. "See all {count} recommendations on LinkedIn ↗".
@@ -1290,7 +1543,7 @@ export interface Home {
    */
   allRecommendationsUrl?: string | null;
   /**
-   * Longer quotes are cut and link to LinkedIn.
+   * Not used since quotes appear in full.
    */
   quoteLimit?: number | null;
   meta?: {
@@ -1320,6 +1573,10 @@ export interface Resume {
    * The PDF served at /cv.pdf. Upload a new file here to replace it everywhere.
    */
   cv?: (number | null) | Media;
+  /**
+   * CV in this language, served at /cs/cv.pdf for Czech. Empty offers the main one.
+   */
+  cvLocal?: (number | null) | Media;
   downloadLabel: string;
   hireCta: {
     label: string;
@@ -1358,6 +1615,11 @@ export interface Resume {
     heading: string;
     sub?: string | null;
   };
+  /**
+   * Button that opens the details of an older role on phones.
+   */
+  showMoreLabel?: string | null;
+  showLessLabel?: string | null;
   /**
    * Read by screen readers after a skill with the accent dot, e.g. (daily).
    */
@@ -1424,7 +1686,16 @@ export interface Blog {
   shareLabel: string;
   shareText: string;
   shareOnXLabel: string;
+  shareOnLinkedInLabel?: string | null;
   rssLabel: string;
+  /**
+   * Above the link to another post.
+   */
+  nextPostLabel?: string | null;
+  /**
+   * Above the link to the case study.
+   */
+  relatedProjectLabel?: string | null;
   /**
    * Button in the header of each code block, e.g. copy.
    */
@@ -1504,6 +1775,28 @@ export interface ProjectPage {
   nextLabel?: string | null;
   placeholderLabel?: string | null;
   placeholderSuffix?: string | null;
+  /**
+   * Heading above "What I would do differently".
+   */
+  learnedLabel?: string | null;
+  /**
+   * Heading above the client quote.
+   */
+  quoteLabel?: string | null;
+  /**
+   * Above the link to a post about this project.
+   */
+  relatedPostLabel?: string | null;
+  /**
+   * Accessible name of the button that opens a screenshot, e.g. Open full size.
+   */
+  zoomLabel?: string | null;
+  closeLabel?: string | null;
+  /**
+   * Button that starts the product video.
+   */
+  playLabel?: string | null;
+  pauseLabel?: string | null;
   /**
    * Appended to meta descriptions, e.g. "A project by Jan Komínek, Fullstack Engineer."
    */
@@ -1683,6 +1976,14 @@ export interface Navigation {
   toggleMenuLabel: string;
   closeMenuLabel?: string | null;
   /**
+   * Accessible name of the theme button on the dark theme.
+   */
+  lightThemeLabel?: string | null;
+  /**
+   * Accessible name of the theme button on the light theme.
+   */
+  darkThemeLabel?: string | null;
+  /**
    * Marker next to the current page in the mobile menu.
    */
   currentLabel?: string | null;
@@ -1743,7 +2044,7 @@ export interface Footer {
      */
     secondaryCtaLabel?: string | null;
     /**
-     * Command shown at the top of the terminal card.
+     * Not shown since December 2026.
      */
     terminalPrompt?: string | null;
     terminalRows?:
@@ -1890,6 +2191,10 @@ export interface ContactForm {
      * Placeholder on tablets and phones.
      */
     placeholderShort?: string | null;
+    /**
+     * Help under the message field: what is worth including.
+     */
+    hint?: string | null;
   };
   budget: {
     label: string;
@@ -2104,6 +2409,14 @@ export interface ContactForm {
     sendAnotherLabel?: string | null;
   };
   errorMessage: string;
+  /**
+   * Too many messages in a short time.
+   */
+  errorRateLimited?: string | null;
+  /**
+   * The server refused the request.
+   */
+  errorForbidden?: string | null;
   validation: {
     /**
      * {fields} becomes the field name.
@@ -2208,8 +2521,12 @@ export interface HomeSelect<T extends boolean = true> {
           | {
               key?: T;
               value?: T;
+              href?: T;
+              detail?: T;
               id?: T;
             };
+        moreLabel?: T;
+        updated?: T;
         title?: T;
         description?: T;
         date?: T;
@@ -2229,12 +2546,15 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         heading?: T;
         sub?: T;
+        clientLabel?: T;
+        openLabel?: T;
         items?:
           | T
           | {
               meta?: T;
               title?: T;
               description?: T;
+              kind?: T;
               linkLabel?: T;
               href?: T;
               external?: T;
@@ -2282,6 +2602,7 @@ export interface ResumeSelect<T extends boolean = true> {
   bio?: T;
   portrait?: T;
   cv?: T;
+  cvLocal?: T;
   downloadLabel?: T;
   hireCta?:
     | T
@@ -2332,6 +2653,8 @@ export interface ResumeSelect<T extends boolean = true> {
         heading?: T;
         sub?: T;
       };
+  showMoreLabel?: T;
+  showLessLabel?: T;
   primarySkillLabel?: T;
   skillGroups?:
     | T
@@ -2376,7 +2699,10 @@ export interface BlogSelect<T extends boolean = true> {
   shareLabel?: T;
   shareText?: T;
   shareOnXLabel?: T;
+  shareOnLinkedInLabel?: T;
   rssLabel?: T;
+  nextPostLabel?: T;
+  relatedProjectLabel?: T;
   copyLabel?: T;
   copiedLabel?: T;
   feedTitle?: T;
@@ -2443,6 +2769,13 @@ export interface ProjectPageSelect<T extends boolean = true> {
   nextLabel?: T;
   placeholderLabel?: T;
   placeholderSuffix?: T;
+  learnedLabel?: T;
+  quoteLabel?: T;
+  relatedPostLabel?: T;
+  zoomLabel?: T;
+  closeLabel?: T;
+  playLabel?: T;
+  pauseLabel?: T;
   metaSuffix?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2557,6 +2890,8 @@ export interface NavigationSelect<T extends boolean = true> {
   toggleLanguageLabel?: T;
   toggleMenuLabel?: T;
   closeMenuLabel?: T;
+  lightThemeLabel?: T;
+  darkThemeLabel?: T;
   currentLabel?: T;
   languageNames?:
     | T
@@ -2708,6 +3043,7 @@ export interface ContactFormSelect<T extends boolean = true> {
         label?: T;
         placeholder?: T;
         placeholderShort?: T;
+        hint?: T;
       };
   budget?:
     | T
@@ -2870,6 +3206,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         sendAnotherLabel?: T;
       };
   errorMessage?: T;
+  errorRateLimited?: T;
+  errorForbidden?: T;
   validation?:
     | T
     | {

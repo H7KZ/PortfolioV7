@@ -15,7 +15,7 @@ export const Footer = defineGlobal({
 				textarea('body'),
 				link('primaryCta', 'Primary button', false),
 				text('secondaryCtaLabel', { admin: { description: 'Label of the button that opens the Cal.com booking page.' } }),
-				{ name: 'terminalPrompt', type: 'text', admin: { description: 'Command shown at the top of the terminal card.' } },
+				{ name: 'terminalPrompt', type: 'text', admin: { description: 'Not shown since December 2026.' } },
 				{
 					name: 'terminalRows',
 					type: 'array',

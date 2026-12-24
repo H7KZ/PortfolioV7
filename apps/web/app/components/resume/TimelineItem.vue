@@ -2,9 +2,26 @@
 import type { Resolved } from '#shared/types/content'
 import type { Experience } from '@portfolio/content'
 
-const { entry, showTags = true } = defineProps<{ entry: Resolved<Experience>; showTags?: boolean }>()
+const {
+	entry,
+	showTags = true,
+	moreLabel,
+	lessLabel
+} = defineProps<{
+	entry: Resolved<Experience>
+	showTags?: boolean
+	moreLabel?: string | null
+	lessLabel?: string | null
+}>()
+
+const localize = useHref()
+const { newTabLabel } = useSiteText()
+const detailsId = useId()
+const open = ref(false)
 
 const highlights = computed(() => (entry.highlights ?? []).slice(0, 3))
+/** On a phone a finished role shows its dates, title and company; the rest opens on tap. */
+const collapsible = computed(() => !entry.current && entry.kind !== 'education' && Boolean(moreLabel && lessLabel))
 </script>
 
 <template>
@@ -22,14 +39,36 @@ const highlights = computed(() => (entry.highlights ?? []).slice(0, 3))
 				}}<template v-if="entry.duration"><span aria-hidden="true"> · </span><span class="sr-only">, </span>{{ entry.duration }}</template>
 			</p>
 			<h3 class="type-h3 text-ink">{{ entry.role }}</h3>
-			<p class="type-mono-label text-ink-soft">{{ entry.organization }}</p>
-			<p v-if="entry.description" class="max-w-[680px] type-body text-ink-soft md:text-[17px] lg:text-[16px]">{{ entry.description }}</p>
-			<ul v-if="highlights.length" class="m-0 flex w-full list-none flex-col gap-1.5 p-0">
-				<li v-for="highlight in highlights" :key="highlight.id ?? highlight.text" class="max-w-[680px] type-body text-ink-soft">
-					<span aria-hidden="true">– </span>{{ highlight.text }}
-				</li>
-			</ul>
-			<UiTags v-if="showTags" :tags="(entry.chips ?? []).map(chip => chip.label)" />
+			<p class="type-mono-label text-ink-soft">
+				<NuxtLink
+					v-if="entry.href"
+					:to="localize(entry.href)"
+					:target="isExternal(entry.href) ? '_blank' : undefined"
+					:rel="isExternal(entry.href) ? 'noopener' : undefined"
+					class="tap-target text-ink-soft underline decoration-control underline-offset-4 transition-colors duration-150 ease-(--ease) hover:text-ink hover:decoration-accent"
+					>{{ entry.organization }}<span v-if="isExternal(entry.href) && newTabLabel" class="sr-only"> {{ newTabLabel }}</span></NuxtLink
+				>
+				<template v-else>{{ entry.organization }}</template>
+			</p>
+			<button
+				v-if="collapsible"
+				type="button"
+				class="js-only -my-1.5 inline-flex min-h-target items-center gap-2 type-mono-s text-accent md:hidden"
+				:aria-expanded="open"
+				:aria-controls="detailsId"
+				@click="open = !open"
+			>
+				<span aria-hidden="true">{{ open ? '−' : '+' }}</span>{{ open ? lessLabel : moreLabel }}<span class="sr-only">: {{ entry.role }}</span>
+			</button>
+			<div :id="detailsId" class="flex w-full flex-col items-start gap-2.5" :class="collapsible && !open ? 'phone-collapsed' : ''">
+				<p v-if="entry.description" class="max-w-[680px] type-body text-ink-soft md:text-[17px] lg:text-[16px]">{{ entry.description }}</p>
+				<ul v-if="highlights.length" class="m-0 flex w-full list-none flex-col gap-1.5 p-0">
+					<li v-for="highlight in highlights" :key="highlight.id ?? highlight.text" class="max-w-[680px] type-body text-ink-soft">
+						<span aria-hidden="true">– </span>{{ highlight.text }}
+					</li>
+				</ul>
+				<UiTags v-if="showTags" :tags="(entry.chips ?? []).map(chip => chip.label)" />
+			</div>
 		</div>
 	</li>
 </template>
