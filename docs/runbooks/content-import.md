@@ -21,7 +21,7 @@ From the repo root, with the tunnel open:
 DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433/<db> PAYLOAD_SECRET=<prod secret> MEDIA_DIR=$PWD/.scratch/media REVALIDATE_URLS=" " PAYLOAD_DISABLE_JOBS=1 CMS_READ_API_KEY=<prod key> CMS_CONTACT_API_KEY=<prod key> pnpm migrate:v6
 ```
 
-Transfer the generated media to the CMS volume, then restart the production web so it drops cached content:
+Transfer the generated media to the CMS volume, then restart the production web so it drops cached content. Each web container keeps its own cache, so when `portfolio-web-1` is healthy again, restart `portfolio-web-2` too:
 
 ```bash
 scp -r .scratch/media <vps>:~/portfolio/seed-media

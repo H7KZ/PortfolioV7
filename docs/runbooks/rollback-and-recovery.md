@@ -42,14 +42,35 @@ Use these commands for a specific `--release-id`. The toolkit takes its locks it
 
 ## Restore a CMS migration dump
 
-Every production deploy dumps the CMS database first. An image rollback does not undo schema migrations; if a migration damaged data, restore a dump after the rollback (**VPS as deploy user**):
+Every production deploy dumps the CMS database first. An image rollback does not undo schema migrations. If a migration damaged data, roll the release back first, because the CMS applies its pending migrations when it starts, then restore the dump that the bad deploy itself took just before it migrated, as described next. The file name holds its UTC time; list them with `ls -1t ~/portfolio/dumps/*.dump | head`.
+
+### Restore a dump into the CMS database
+
+Restore into a new database and swap the names. Do not use `pg_restore --clean` on the live database: tables that a newer migration added reference the older ones, so its drops fail and leave a mix of both states.
+
+**VPS as deploy user.** Load the dump next to the live database. The site stays up, and a damaged dump stops here:
 
 ```bash
-ls -1t ~/portfolio/dumps | head
+docker exec portfolio-postgres-1 sh -c 'createdb -U "$POSTGRES_USER" cms_restore'
+docker exec -i portfolio-postgres-1 sh -c 'pg_restore -U "$POSTGRES_USER" -d cms_restore --no-owner --exit-on-error' < ~/portfolio/dumps/<file>.dump
+```
+
+Only when that printed no error, swap the two. Contact messages and CMS edits made after the dump stay behind in `cms_before_restore`:
+
+```bash
 docker stop portfolio-cms-1
-docker exec -i portfolio-postgres-1 sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < ~/portfolio/dumps/<file>.dump
+docker exec -i portfolio-postgres-1 sh -c 'psql -v ON_ERROR_STOP=1 -v db="$POSTGRES_DB" -U "$POSTGRES_USER" -d postgres' <<'SQL'
+BEGIN;
+ALTER DATABASE :"db" RENAME TO cms_before_restore;
+ALTER DATABASE cms_restore RENAME TO :"db";
+COMMIT;
+SQL
 docker start portfolio-cms-1
 ```
+
+`is being accessed by other users` means Adminer or a backup is connected; close it and repeat the swap. `already exists` means an earlier restore left `cms_before_restore` behind: check whether you still need it, remove it and repeat. After any error nothing was swapped, and the CMS still runs on the old data. When the CMS is healthy, restart the web containers one at a time so they drop cached content: `docker restart portfolio-web-1`, wait until it is healthy, then `portfolio-web-2`.
+
+Check the site and the CMS, and copy the newer messages and edits you need out of `cms_before_restore`. Then remove it; this cannot be undone: `docker exec portfolio-postgres-1 sh -c 'dropdb -U "$POSTGRES_USER" cms_before_restore'`. After a failed load, remove `cms_restore` the same way.
 
 These dumps protect against a bad migration on the same host, not against host loss; use [Backups](backups.md) for that. Delete a dump only after checking that no retained snapshot or recovery plan needs it.
 
