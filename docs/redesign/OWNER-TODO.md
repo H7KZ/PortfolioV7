@@ -42,7 +42,7 @@ The hash in the DeepTrace copy and alt text was corrected from SHA-256 to SHA-51
 | Scorecard shown as a case study, not linked on LinkedIn                     | Projects > Scorecard; Home page > More work                                              |
 | "Seven companies", "12+ shipped projects"                                   | Home page > Hero > `valueProp`; Résumé > `bio`, Impact                                   |
 | "500+ connections · 6 recommendations"                                      | Globals > Contact > `linkedinSub`. Typed text, update it by hand when the numbers change |
-| "Right now" rows: VEROC Group, Ohlídáme, 200+ students, teaching C#         | Home page > Now > `items`                                                                |
+| "Right now" rows: VEROC Group, Ohlídáme, 250+ students, teaching C#         | Home page > Now > `items`                                                                |
 | Kreditožrouti: "742 visitors", "250+ finished setup", "37%"                 | Projects > Kreditožrouti > Case study > `impact`                                         |
 
 ## 4. Home
@@ -86,8 +86,8 @@ Row 5 is the Umami overview for 16 June to 24 December 2026, captured on the las
 
 The hero and all four rows come from a local copy of the client's WordPress on 2026-12-24.
 
-- **Set the domain:** when the client picks it, follow [Publish the KMK family domain](../runbooks/v7-content-seed.md#publish-the-kmk-family-domain).
-- **Decide:** the captures show wording the client has not confirmed yet. Retake them under new filenames if it changes.
+- **Domain:** the page names `kmkbusiness.cz` without a link. It was not registered on 2026-12-24. Once it is registered and serves the site, follow [Publish the KMK family domain](../runbooks/v7-content-seed.md#publish-the-kmk-family-domain).
+- **Wording:** the owner confirmed on 2026-12-24 that the client approved the wording in the captures. Retake them under new filenames if it changes.
 
 ### Intedat
 
