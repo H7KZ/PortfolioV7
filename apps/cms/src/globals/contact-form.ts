@@ -49,7 +49,8 @@ export const ContactForm = defineGlobal({
 							'message',
 							[
 								{ type: 'row', fields: [text('label', { required: true }), text('placeholder')] },
-								text('placeholderShort', { admin: { description: 'Placeholder on tablets and phones.' } })
+								text('placeholderShort', { admin: { description: 'Placeholder on tablets and phones.' } }),
+								textarea('hint', { admin: { description: 'Help under the message field: what is worth including.' } })
 							],
 							{ label: 'Message' }
 						),
@@ -133,6 +134,13 @@ export const ContactForm = defineGlobal({
 							{ label: 'Sent' }
 						),
 						text('errorMessage', { required: true }),
+						{
+							type: 'row',
+							fields: [
+								text('errorRateLimited', { admin: { description: 'Too many messages in a short time.' } }),
+								text('errorForbidden', { admin: { description: 'The server refused the request.' } })
+							]
+						},
 						group(
 							'validation',
 							[
