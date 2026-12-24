@@ -61,6 +61,9 @@ export type ProjectCard = Pick<
 	'id' | 'slug' | 'title' | 'date' | 'accent' | 'thumbnail' | 'heroPlaceholderLabel' | 'heroPlaceholderSpec' | 'card'
 >
 
+/** What a visitor may see of a testimonial; the document also holds the linked project. */
+export type PublicQuote = Pick<Resolved<Testimonial>, 'id' | 'name' | 'initials' | 'role' | 'quote' | 'quoteLanguage'>
+
 export interface HomeData {
 	page: Omit<Resolved<Home>, 'geoSummary'>
 	projects: ProjectCard[]
@@ -68,7 +71,7 @@ export interface HomeData {
 	/** Every published testimonial, including those the home page hides. */
 	testimonialCount: number
 	services: Resolved<Service>[]
-	testimonials: Resolved<Testimonial>[]
+	testimonials: PublicQuote[]
 }
 
 export interface ResumeData {
@@ -100,7 +103,7 @@ export interface ProjectData {
 	labels: Resolved<ProjectPage>
 	project: Resolved<Project>
 	next: { slug: string; title: string } | null
-	quote: Pick<Resolved<Testimonial>, 'name' | 'initials' | 'role' | 'quote' | 'quoteLanguage'> | null
+	quote: Omit<PublicQuote, 'id'> | null
 	post: { slug: string; title: string } | null
 }
 

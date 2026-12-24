@@ -11,6 +11,7 @@ import type {
 	PostSummary,
 	ProjectCard,
 	ProjectData,
+	PublicQuote,
 	Resolved,
 	ResumeData,
 	TocItem
@@ -133,6 +134,17 @@ function withLocalImages<T extends Partial<Pick<Resolved<Project>, 'thumbnail' |
 	}
 }
 
+/** The query filter covers only the document itself: a relation is filled in even when it points at an unpublished one. */
+function visibleProjects(relations: unknown[], draft: boolean): Resolved<Project>[] {
+	return (relations as (Resolved<Project> | number | null | undefined)[]).filter(
+		(project): project is Resolved<Project> => typeof project === 'object' && project !== null && (draft || project._status === 'published')
+	)
+}
+
+function publicQuote({ id, name, initials, role, quote, quoteLanguage }: Resolved<Testimonial>): PublicQuote {
+	return { id, name, initials, role, quote, quoteLanguage }
+}
+
 const plainTitle = (title: string) => title.replace(/\.$/, '')
 
 async function fetchRedirects(): Promise<Record<string, { to: string; permanent: boolean }>> {
@@ -188,7 +200,7 @@ const loaders = {
 			projectCount: projects.totalDocs,
 			testimonialCount: testimonials.totalDocs,
 			services: services.docs,
-			testimonials: testimonials.docs.filter(testimonial => testimonial.show !== false)
+			testimonials: testimonials.docs.filter(testimonial => testimonial.show !== false).map(publicQuote)
 		}
 	},
 
@@ -225,7 +237,7 @@ const loaders = {
 		const { relatedProject, ...post } = posts.docs[0]
 		const index = all.docs.findIndex(doc => doc.slug === slug)
 		const next = all.docs.length > 1 ? all.docs[(index + 1) % all.docs.length] : undefined
-		const project = typeof relatedProject === 'object' && relatedProject ? (relatedProject as unknown as Resolved<Project>) : null
+		const project = visibleProjects([relatedProject], draft)[0]
 		const { html, toc } = withHeadingIds(post.contentHtml)
 		return {
 			page,
@@ -279,9 +291,12 @@ const loaders = {
 			now: page.showNow ? (home?.now ?? null) : null,
 			servicesHeader: page.showServices ? (home?.services ?? null) : null,
 			services: services?.docs ?? [],
-			projects: ((related ?? []) as unknown as Resolved<Project>[])
-				.filter(project => typeof project === 'object')
-				.map(({ slug, title, kicker, lede }) => ({ slug, title: plainTitle(title), kicker: kicker ?? null, lede: lede ?? null }))
+			projects: visibleProjects(related ?? [], draft).map(({ slug, title, kicker, lede }) => ({
+				slug,
+				title: plainTitle(title),
+				kicker: kicker ?? null,
+				lede: lede ?? null
+			}))
 		}
 	},
 
