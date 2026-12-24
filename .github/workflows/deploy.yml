@@ -127,6 +127,9 @@ jobs:
           [[ "$tag" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || { echo 'Invalid image_tag' >&2; exit 1; }
           [[ "$MODE" != build ]] || exit 0
           prefix="$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          # Private to this job: self-hosted runners share one home directory, so another job's logout would drop this login.
+          DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/docker-config.XXXXXXXX")"
+          export DOCKER_CONFIG
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin >/dev/null
           trap 'docker logout ghcr.io >/dev/null' EXIT
           while IFS= read -r service; do
