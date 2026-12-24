@@ -10,7 +10,7 @@ The host runs one Traefik (Infrastructure) and, from this change, one shared obs
 
 - Delete `deployment/ingress`, `deployment/monitoring`, the Deploy Ingress and Deploy Monitoring workflows, the `ingress` and `monitoring` release targets, the Umami retention job and the `umami-postgres` backup component (Infrastructure backs the Umami database up).
 - `jankominek.com/stats/stats.js` and `/stats/api/send` stay same-origin routes (only those two paths), declared as labels on the web service, pointing at the shared Umami (`umami@docker`, reached by Traefik over `observability-network`). The Umami website id is unchanged.
-- This repository exposes no Prometheus metrics, so it ships no observability bundle. Changed 2026-12-24: the web container joins `observability-network` to read visitor numbers for case studies from Umami share links (`NUXT_UMAMI_URL=http://umami:3000`), because `umami.jankominek.com` is behind Cloudflare Access.
+- This repository exposes no Prometheus metrics, so it ships no observability bundle and does not join `observability-network`.
 - A database UI (Adminer, pinned by digest, memory-limited) runs inside the production Compose project at `jankominek.com/ops/db`, on `portfolio-ops-network` (created by Infrastructure) plus the project's internal network, never `public-network`, behind a Cloudflare Access application for `/ops/*`, Traefik basic auth (`OPS_BASIC_AUTH`) and a single-server `login-servers` plugin. There is no deployed development environment, so there is no development UI.
 
 ## Consequences
