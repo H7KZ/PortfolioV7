@@ -34,19 +34,11 @@ deployment/toolkit backup fetch cms-postgres -o cms.pgdump --identity ~/age.key
 # older: --tier weekly --at 2026-10-18T03:00:00Z, or --version-at TIME; a migration capture: --tier pinned
 ```
 
-Copy the plaintext to the VPS, then restore. Stop the dependent application first and start it afterwards. On a fresh host, deploy production first so the containers and volumes exist.
+Copy the plaintext to the VPS, then restore. On a fresh host, deploy production first so the containers and volumes exist.
 
 **VPS as deploy user:**
 
-- **`cms-postgres`**:
-
-  ```bash
-  docker stop portfolio-cms-1
-  docker exec -i portfolio-postgres-1 sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < cms.pgdump
-  docker start portfolio-cms-1
-  ```
-
-  The CMS applies pending Payload migrations on start.
+- **`cms-postgres`**: [restore the dump into a new database and swap the names](rollback-and-recovery.md#restore-a-dump-into-the-cms-database), with `cms.pgdump` in place of the dump path. The CMS applies pending Payload migrations on start.
 
 - **`cms-uploads`**: `docker exec -i portfolio-cms-1 tar -C /data/media -xf - < cms-uploads.tar`. Files are written alongside existing ones; no restart needed.
 
