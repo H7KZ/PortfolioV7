@@ -366,7 +366,7 @@
             "TypeScript*",
             "Vue.js*",
             "Node.js*",
-            "React.js",
+            "React.js*",
             "Nuxt.js",
             "Next.js",
             "SvelteKit",
@@ -379,7 +379,7 @@
         },
         {
           "title": "Data a úložiště",
-          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL", "Elasticsearch", "BullMQ", "REST APIs"]
+          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL*", "Elasticsearch", "BullMQ", "REST APIs"]
         },
         {
           "title": "Infra & DevOps",
@@ -579,6 +579,7 @@
         "description": "Od nápadu do produkce. Převezmu stack, dodám MVP a nasadím ho. Platformu pro nabíjení elektroaut jsem dostal od prázdného repozitáře ke spuštění za pět měsíců.",
         "chips": ["Architecture", "Full-stack", "DevOps"],
         "topic": "saas",
+        "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Začít nový produkt"
       },
       {
@@ -588,6 +589,7 @@
         "description": "Najdu příčinu, stabilizuju a nastavím pipeline, aby se váš tým zase pohnul.",
         "chips": ["Refactor", "CI / CD", "Docker"],
         "topic": "webApp",
+        "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Nechat opravit aplikaci"
       },
       {
@@ -597,6 +599,7 @@
         "description": "Dlouhodobě jako senior engineer na částečný úvazek: code review, architektura a mentoring. Tak jsem pracoval s CORAC Engineering a Intedatem.",
         "chips": ["Mentoring", "Code review", "System design"],
         "topic": "other",
+        "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Přidat seniora do týmu"
       }
     ],
@@ -976,7 +979,11 @@
         "role": "Senior Frontend Engineer",
         "timeline": "duben 2025 – srpen 2026",
         "sector": "GovTech · Aerospace",
-        "impact": [],
+        "impact": [
+          { "label": "Frontend", "value": "Sám", "sub": "Jediný frontend engineer" },
+          { "label": "Integrita", "value": "SHA-512", "sub": "Ověřuje se v prohlížeči" },
+          { "label": "Citlivé soubory", "value": "Neposílají se", "sub": "Kontrolují se jen jejich hashe" }
+        ],
         "challenge": [
           "Data z pozorování Země jsou citlivá a obrovská. Poskytovatelé i odběratelé potřebují ověřit, že s nimi mezi sběrem, zpracováním a doručením nikdo nemanipuloval, jenže samotné soubory často nesmí opustit svou síť.",
           "DeepTrace to řeší ověřováním na straně klienta: prohlížeč stáhne kryptografický hash chain, sestaví z něj graf původu a každý krok ověří proti důvěryhodným zdrojům, aniž by provozovatel kdy držel surová data.",
@@ -985,7 +992,7 @@
         "contributions": [
           {
             "title": "Vizualizace původu v D3.js",
-            "body": "Interaktivní silově řízený graf původu dat. Každý uzel je krok zpracování, hrany jsou transformace ověřené hashem. Zvládne přes 1000 uzlů se zoomem, posunem a zvýrazněním podle dotazu."
+            "body": "Interaktivní silově řízený graf původu dat. Každý uzel je krok zpracování, hrany jsou transformace ověřené hashem. Umí zoom, posun a zvýraznění podle dotazu."
           },
           {
             "title": "Ověřovač hash chainu v prohlížeči",
@@ -1019,7 +1026,6 @@
             "caption": "Důvěra se nastavuje pro každou organizaci."
           }
         ],
-        "factsToConfirm": ["1000+ nodes"],
         "accent": "#b3a1ff"
       },
       {
@@ -1337,7 +1343,11 @@
         "role": "Fullstack Engineer",
         "timeline": "září 2024 – červen 2026",
         "sector": "B2B prodej · Datová platforma",
-        "impact": [],
+        "impact": [
+          { "label": "V týmu", "value": "22 měsíců", "sub": "září 2024 – červen 2026" },
+          { "label": "Vyhledávání", "value": "Přestavěné", "sub": "Na Elasticsearchi" },
+          { "label": "Milník týmu", "value": "Všichni zákazníci", "sub": "Na nové verzi, leden 2026" }
+        ],
         "challenge": [
           "Do Intedatu jsem nastoupil jako junior na začátku vysoké a vyrostl v engineera, na kterého se produktový tým spoléhal od začátku do konce. Dodával jsem funkce od frontendu v Nuxtu přes backend v AdonisJS po PostgreSQL a Redis a byl jediným kontaktním bodem pro produktové stakeholdery.",
           "Intedat pomáhá firmám najít nové firemní zákazníky a oslovit je. V lednu 2026, v době mého působení v týmu, přešli všichni zákazníci na novou verzi aplikace."
@@ -1388,7 +1398,11 @@
         "role": "Frontend Engineer",
         "timeline": "listopad 2025 – srpen 2026",
         "sector": "GovTech · Reporting",
-        "impact": [],
+        "impact": [
+          { "label": "Výstup", "value": "PDF ve značce", "sub": "S logem klienta" },
+          { "label": "Databáze", "value": "Žádná", "sub": "Audity se přenášejí v JSON" },
+          { "label": "Compliance", "value": "NIS2", "sub": "Podpora v postupu auditu" }
+        ],
         "challenge": [
           "Scorecard je webová aplikace pro CORAC Engineering, která kyberbezpečnostním auditorům slouží jako interaktivní tabulka pro zadávání dat analýzy rizik a generování reportů. Výzvou bylo vytvořit nástroj, který nahradí provizorní tabulky a přidá profesionální výstupy, a to bez backendové databáze. Výsledkem je přenosná aplikace, která funguje i offline, exportuje výsledky auditu rovnou do PDF ve značce klienta a podporuje postupy podle NIS2."
         ],
