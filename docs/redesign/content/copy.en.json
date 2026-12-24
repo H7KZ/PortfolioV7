@@ -10,46 +10,130 @@
     "navigation": {
       "wordmark": "jankominek.com",
       "items": [
-        { "label": "Work", "href": "/#work", "match": "exact" },
-        { "label": "Résumé", "href": "/resume", "match": "exact" },
-        { "label": "Blog", "href": "/blog", "match": "prefix" }
+        {
+          "label": "Work",
+          "href": "/#work",
+          "match": "exact"
+        },
+        {
+          "label": "Résumé",
+          "href": "/resume",
+          "match": "exact"
+        },
+        {
+          "label": "Blog",
+          "href": "/blog",
+          "match": "prefix"
+        }
       ],
-      "hire": { "label": "Hire me", "href": "/contact" },
+      "hire": {
+        "label": "Hire me",
+        "href": "/contact"
+      },
       "toggleLanguageLabel": "EN / CS",
       "toggleMenuLabel": "Open menu",
       "closeMenuLabel": "Close menu",
       "currentLabel": "current",
       "mobileMenu": {
-        "extraItems": [{ "label": "Contact", "href": "/contact" }],
-        "languages": { "en": "English", "cs": "Čeština" },
-        "primaryCta": { "label": "Start a project", "href": "/contact" },
+        "extraItems": [
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
+        ],
+        "languages": {
+          "en": "English",
+          "cs": "Čeština"
+        },
+        "primaryCta": {
+          "label": "Start a project",
+          "href": "/contact"
+        },
         "email": "contact@jankominek.com"
-      }
+      },
+      "lightThemeLabel": "Switch to the light theme",
+      "darkThemeLabel": "Switch to the dark theme"
     },
     "footer": {
       "cta": {
         "title": "Let's take yours\nto production.",
         "titleAccent": "production.",
         "body": "Part-time B2B, around 10 hours a week. Hybrid in Prague or fully remote. I reply within 24 hours on weekdays.",
-        "primaryCta": { "label": "Start a project", "href": "/contact" },
-        "secondaryCta": { "label": "Book a 30-min call", "action": "cal" },
+        "primaryCta": {
+          "label": "Start a project",
+          "href": "/contact"
+        },
+        "secondaryCta": {
+          "label": "Book a 30-min call",
+          "action": "cal"
+        },
         "terminal": {
           "prompt": "contact --jan",
           "rows": [
-            { "key": "email", "value": "contact@jankominek.com", "href": "mailto:contact@jankominek.com" },
-            { "key": "linkedin", "value": "/in/jan-kominek", "href": "https://www.linkedin.com/in/jan-kominek" },
-            { "key": "call", "value": "30 min, free" },
-            { "key": "reply", "value": "< 24 h on weekdays" },
-            { "key": "status", "value": "open to part-time B2B", "live": true }
+            {
+              "key": "email",
+              "value": "contact@jankominek.com",
+              "href": "mailto:contact@jankominek.com"
+            },
+            {
+              "key": "linkedin",
+              "value": "/in/jan-kominek",
+              "href": "https://www.linkedin.com/in/jan-kominek"
+            },
+            {
+              "key": "call",
+              "value": "30 min, free"
+            },
+            {
+              "key": "reply",
+              "value": "< 24 h on weekdays"
+            },
+            {
+              "key": "status",
+              "value": "open to part-time B2B",
+              "live": true
+            }
           ]
         }
       },
       "copyright": "© 2026 Jan Komínek · Prague, CZ",
       "links": [
-        { "label": "Privacy", "href": "/privacy" },
-        { "label": "Terms", "href": "/terms" },
-        { "label": "RSS", "href": "/feed.xml" },
-        { "label": "LinkedIn", "href": "https://www.linkedin.com/in/jan-kominek", "external": true, "arrow": true }
+        {
+          "label": "Privacy",
+          "href": "/privacy"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms"
+        },
+        {
+          "label": "Now",
+          "href": "/now"
+        },
+        {
+          "label": "How I use AI",
+          "href": "/ai-workflow"
+        },
+        {
+          "label": "For Czech companies",
+          "href": "/vyvoj-aplikaci"
+        },
+        {
+          "label": "RSS",
+          "href": "/feed.xml"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/H7KZ",
+          "external": true,
+          "arrow": true
+        },
+        {
+          "label": "LinkedIn",
+          "href": "https://www.linkedin.com/in/jan-kominek",
+          "external": true,
+          "arrow": true
+        }
       ]
     },
     "home": {
@@ -57,20 +141,52 @@
         "eyebrowCommand": "whoami  # Jan Komínek · freelance fullstack engineer · Prague, CZ",
         "eyebrowCommandShort": "whoami  # Prague, CZ",
         "headline": "From empty repo\nto production.",
-        "valueProp": "A compliance SaaS I own end to end, an EV charging network with live payments, and a course scheduler I still run today. Built end to end, from infrastructure to UI. Seven companies and 12+ shipped projects since 2022.",
-        "primaryCta": { "label": "Start a project", "href": "/contact" },
-        "secondaryCta": { "label": "View résumé", "href": "/resume" },
+        "valueProp": "I build web products for founders and small teams, and repair the ones that got stuck. One person answers for all of it: the design, the code, the launch and the servers after it. Seven companies and 12+ shipped projects since 2022.",
+        "primaryCta": {
+          "label": "Start a project",
+          "href": "/contact"
+        },
+        "secondaryCta": {
+          "label": "View résumé",
+          "href": "/resume"
+        },
         "availability": "Available for part-time B2B work, about 10 hours a week, hybrid in Prague or remote.",
-        "portraitCaption": { "user": "jan@prague", "path": "~", "note": "shipping since 2022" }
+        "portraitCaption": {
+          "user": "jan@prague",
+          "path": "~",
+          "note": "shipping since 2022"
+        }
       },
       "now": {
         "label": "Right now",
         "items": [
-          { "key": "Fullstack", "value": "VEROC Group: uzo.com, upcomers.com" },
-          { "key": "Building", "value": "Ohlídáme, e-shop compliance checks" },
-          { "key": "Running", "value": "Kreditožrouti, 250+ VŠE students" },
-          { "key": "Teaching", "value": "C# for first-years at Smíchovská" }
-        ]
+          {
+            "key": "Client work",
+            "value": "VEROC Group: uzo.com, upcomers.com",
+            "href": "/resume#experience",
+            "detail": "Fullstack engineer on two products of the group, since September 2026."
+          },
+          {
+            "key": "Building",
+            "value": "Ohlídáme, e-shop compliance checks",
+            "href": "/projects/ohlidame",
+            "detail": "The free scan is live and a verified owner sees every finding. The paid check is built, but not on sale yet."
+          },
+          {
+            "key": "Running",
+            "value": "Kreditožrouti, 250+ VŠE students",
+            "href": "/projects/kreditozrouti",
+            "detail": "Reworked page by page in December 2026, with a timetable optimizer and Studolog ratings."
+          },
+          {
+            "key": "Teaching",
+            "value": "C# for first-years at Smíchovská",
+            "href": "/resume#leadership",
+            "detail": "Introductory programming at a technical secondary school, part-time, since September 2026."
+          }
+        ],
+        "moreLabel": "What I do now",
+        "updated": "Updated December 2026"
       },
       "work": {
         "heading": "Built end-to-end.\nDeployed in production.",
@@ -79,14 +195,22 @@
       },
       "more": {
         "heading": "More work.",
-        "sub": "Current client work, a longer engagement and smaller projects.",
+        "sub": "Current client work, a longer engagement, open source and my thesis.",
         "items": [
           {
             "meta": "VEROC Group · Now",
-            "title": "uzo.com and upcomers.com",
-            "description": "Fullstack engineer on two VEROC Group products.",
+            "title": "uzo.com",
+            "description": "Fullstack engineer on a VEROC Group product.",
             "linkLabel": "uzo.com ↗",
             "href": "https://uzo.com",
+            "external": true
+          },
+          {
+            "meta": "VEROC Group · Now",
+            "title": "upcomers.com",
+            "description": "Fullstack engineer on the group's trader funding product.",
+            "linkLabel": "upcomers.com ↗",
+            "href": "https://upcomers.com",
             "external": true
           },
           {
@@ -104,14 +228,6 @@
             "href": "/projects/intedat"
           },
           {
-            "meta": "Bachelor thesis · 2026",
-            "title": "InSIS MCP",
-            "description": "A public server that lets AI assistants answer questions about VŠE courses, timetables and study plans. No sign-in needed.",
-            "linkLabel": "bpmcp.vse.cz ↗",
-            "href": "https://bpmcp.vse.cz",
-            "external": true
-          },
-          {
             "meta": "CORAC Engineering · 2025–2026",
             "title": "Scorecard",
             "description": "Cyber-audit reporting tool with NIS2 workflows and white-label PDF export.",
@@ -119,28 +235,40 @@
             "href": "/projects/corac_scorecard"
           },
           {
-            "meta": "VŠE · Team of five · 2025–2026",
-            "title": "Diář FISáka",
-            "description": "Tech lead of four developers on a university platform and set its workflow, review standards and infrastructure.",
-            "linkLabel": "See résumé",
-            "href": "/resume#leadership"
+            "meta": "Bachelor thesis · 2026",
+            "title": "InSIS MCP",
+            "description": "A public server that lets AI assistants answer questions about VŠE courses, timetables and study plans. No sign-in needed.",
+            "linkLabel": "Read case study",
+            "href": "/projects/insis_mcp",
+            "kind": "open"
           },
           {
             "meta": "Open source · 2026",
             "title": "Proofstone",
             "description": "End-to-end tests for Minecraft plugins on real servers with real clients. An early release, published on Maven Central.",
-            "linkLabel": "GitHub ↗",
-            "href": "https://github.com/H7KZ/Proofstone",
-            "external": true
+            "linkLabel": "Read case study",
+            "href": "/projects/proofstone",
+            "kind": "open"
           },
           {
             "meta": "Open source · since 2023",
             "title": "Disenchantment",
             "description": "Minecraft plugin that lets players remove and recover enchantments, on versions 1.18 to 26.x.",
             "linkLabel": "Read case study",
-            "href": "/projects/disenchantment"
+            "href": "/projects/disenchantment",
+            "kind": "open"
+          },
+          {
+            "meta": "VŠE · Team of five · 2025–2026",
+            "title": "Diář FISáka",
+            "description": "Tech lead of four developers on a university platform and set its workflow, review standards and infrastructure.",
+            "linkLabel": "See résumé",
+            "href": "/resume#leadership",
+            "kind": "open"
           }
-        ]
+        ],
+        "clientLabel": "Client work",
+        "openLabel": "Open source and study"
       },
       "services": {
         "heading": "Three ways to work together.",
@@ -148,7 +276,7 @@
       },
       "testimonials": {
         "heading": "Real feedback from\nteammates and managers.",
-        "sub": "Pulled directly from LinkedIn recommendations, unedited.",
+        "sub": "LinkedIn recommendations in full, unedited.",
         "readMoreLabel": "Read more ↗",
         "allRecommendationsLabel": "See all {count} recommendations on LinkedIn ↗",
         "allRecommendationsUrl": "https://www.linkedin.com/in/jan-kominek/details/recommendations/",
@@ -166,26 +294,70 @@
       "stackLabel": "Stack",
       "nextLabel": "Next case study",
       "placeholderLabel": "Screenshot placeholder",
-      "placeholderSuffix": "placeholder"
+      "placeholderSuffix": "placeholder",
+      "learnedLabel": "What I would do differently",
+      "quoteLabel": "In their words",
+      "relatedPostLabel": "From the blog",
+      "zoomLabel": "Open full size",
+      "closeLabel": "Close",
+      "playLabel": "Play the tour",
+      "pauseLabel": "Pause"
     },
     "resume": {
-      "label": "cat ./resume.md  # updated Dec 2026",
+      "label": "Updated December 2026",
       "name": "Jan Komínek.",
       "subtitle": "Freelance Fullstack Engineer · Prague, CZ",
       "bio": "I take products from an empty repository to production. Seven companies since 2022, products built from scratch and shipped live, and two I run myself. TypeScript everywhere: Vue and React on the front, Node behind it, PostgreSQL, Redis and Elasticsearch for data, Docker and CI/CD underneath.",
       "downloadLabel": "Download résumé ↓",
-      "hireCta": { "label": "Hire me", "href": "/contact" },
+      "hireCta": {
+        "label": "Hire me",
+        "href": "/contact"
+      },
       "impact": [
-        { "label": "Since", "value": "2022", "sub": "Shipping in production", "style": "number" },
-        { "label": "Companies", "value": "7", "sub": "Since 2022", "style": "number" },
-        { "label": "Primary stack", "value": "TS · Vue · Node", "sub": "Also React, Svelte, Nuxt", "style": "text" },
-        { "label": "Status", "value": "Available", "sub": "Part-time B2B · ~10 h/week", "style": "accent" }
+        {
+          "label": "Since",
+          "value": "2022",
+          "sub": "Shipping in production",
+          "style": "number"
+        },
+        {
+          "label": "Companies",
+          "value": "7",
+          "sub": "Since 2022",
+          "style": "number"
+        },
+        {
+          "label": "Primary stack",
+          "value": "TS · Vue · Node",
+          "sub": "Also React, Svelte, Nuxt",
+          "style": "text"
+        },
+        {
+          "label": "Status",
+          "value": "Available",
+          "sub": "Part-time B2B · ~10 h/week",
+          "style": "accent"
+        }
       ],
-      "experience": { "heading": "Where I've been shipping.", "sub": "Newest first." },
-      "ownProduct": { "heading": "Products I run myself.", "sub": "Live, maintained, and still growing between contracts." },
-      "leadership": { "heading": "Leading and teaching.", "sub": "Where I set the direction for a team or a classroom." },
-      "education": { "heading": "Formal training." },
-      "skills": { "heading": "Stack.", "sub": "A green dot marks the tools I use daily." },
+      "experience": {
+        "heading": "Where I've been shipping.",
+        "sub": "Newest first."
+      },
+      "ownProduct": {
+        "heading": "Products I run myself.",
+        "sub": "Live, maintained, and still growing between contracts."
+      },
+      "leadership": {
+        "heading": "Leading and teaching.",
+        "sub": "Where I set the direction for a team or a classroom."
+      },
+      "education": {
+        "heading": "Formal training."
+      },
+      "skills": {
+        "heading": "Stack.",
+        "sub": "A green dot marks the tools I use daily."
+      },
       "skillGroups": [
         {
           "title": "Languages & frameworks",
@@ -204,7 +376,10 @@
             "Tailwind CSS"
           ]
         },
-        { "title": "Data & storage", "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL", "Elasticsearch", "BullMQ", "REST APIs"] },
+        {
+          "title": "Data & storage",
+          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL", "Elasticsearch", "BullMQ", "REST APIs"]
+        },
         {
           "title": "Infra & DevOps",
           "skills": ["Docker*", "CI/CD*", "Linux*", "Docker Swarm", "Traefik", "Cloudflare", "DigitalOcean", "AWS (Cognito)", "Bash"]
@@ -214,10 +389,12 @@
           "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "System architecture", "Mentoring", "Playwright E2E", "Claude Code"]
         }
       ],
-      "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding."
+      "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding.",
+      "showMoreLabel": "Show details",
+      "showLessLabel": "Hide details"
     },
     "contact": {
-      "label": "./hire --part-time",
+      "label": "Part-time B2B",
       "heading": "Let's work\ntogether.",
       "intro": "Available for part-time B2B work, around 10 hours a week, hybrid in Prague (on-site Thursdays and Fridays) or fully remote. I reply within 24 hours on weekdays.",
       "emailLabel": "Email direct",
@@ -236,23 +413,48 @@
       "skipFormCta": "Book a 30-min call"
     },
     "contact-form": {
-      "fullName": { "label": "Your full name *", "placeholder": "Jana Nováková" },
-      "email": { "label": "Email address *", "placeholder": "jana@company.cz" },
+      "fullName": {
+        "label": "Your full name *",
+        "placeholder": "Jana Nováková"
+      },
+      "email": {
+        "label": "Email address *",
+        "placeholder": "jana@company.cz"
+      },
       "message": {
         "label": "Message *",
         "placeholder": "Describe your project: the problem, the stack, the timeline…",
-        "placeholderShort": "The problem, the stack, the timeline…"
+        "placeholderShort": "The problem, the stack, the timeline…",
+        "hint": "Worth mentioning: the problem, the expected scale, your team and stack, and the timeline."
       },
       "budget": {
         "label": "Expected budget",
         "hint": "optional",
         "options": [
-          { "key": "lt2k", "label": "Under €2k" },
-          { "key": "2-5k", "label": "€2–5k" },
-          { "key": "5-10k", "label": "€5–10k" },
-          { "key": "10-25k", "label": "€10–25k" },
-          { "key": "gt25k", "label": "€25k+" },
-          { "key": "unsure", "label": "Not sure yet" }
+          {
+            "key": "lt2k",
+            "label": "Under €2k"
+          },
+          {
+            "key": "2-5k",
+            "label": "€2–5k"
+          },
+          {
+            "key": "5-10k",
+            "label": "€5–10k"
+          },
+          {
+            "key": "10-25k",
+            "label": "€10–25k"
+          },
+          {
+            "key": "gt25k",
+            "label": "€25k+"
+          },
+          {
+            "key": "unsure",
+            "label": "Not sure yet"
+          }
         ]
       },
       "advancedLabel": "More information (optional)",
@@ -277,7 +479,9 @@
         "invalidOption": "Pick one of the options.",
         "invalidDate": "Enter a valid date."
       },
-      "note": "The design shows 'Two fields need a fix before this can send: email address and message.' Build the summary from the live error list; number words are optional."
+      "note": "The design shows 'Two fields need a fix before this can send: email address and message.' Build the summary from the live error list; number words are optional.",
+      "errorRateLimited": "That was a lot of messages in a short time. Try again in a few minutes, or email contact@jankominek.com.",
+      "errorForbidden": "The server refused this message. Reload the page and try again, or email contact@jankominek.com."
     },
     "errors": {
       "backLabel": "Back to home",
@@ -290,14 +494,29 @@
         }
       ],
       "suggestions": [
-        { "icon": "~/", "label": "Selected work", "sub": "Case studies from EV charging to Earth Observation", "href": "/#work" },
-        { "icon": "cv", "label": "Résumé", "sub": "Seven companies since 2022", "href": "/resume" },
-        { "icon": "@", "label": "Contact", "sub": "Part-time B2B, around 10 hours a week", "href": "/contact" }
+        {
+          "icon": "~/",
+          "label": "Selected work",
+          "sub": "Case studies from EV charging to Earth Observation",
+          "href": "/#work"
+        },
+        {
+          "icon": "cv",
+          "label": "Résumé",
+          "sub": "Seven companies since 2022",
+          "href": "/resume"
+        },
+        {
+          "icon": "@",
+          "label": "Contact",
+          "sub": "Part-time B2B, around 10 hours a week",
+          "href": "/contact"
+        }
       ],
       "codeLabel": "HTTP {status}"
     },
     "blog": {
-      "label": "ls -lt ./blog",
+      "label": "Writing",
       "heading": "Blog.",
       "lead": "Write-ups on DevOps, infrastructure and building with AI agents, from systems I run in production.",
       "feedDescription": "DevOps, infrastructure and building with AI agents, by Jan Komínek, Fullstack Engineer based in Prague.",
@@ -309,19 +528,40 @@
       "readLabel": "Read the post",
       "copyLabel": "copy",
       "copiedLabel": "copied",
-      "draftingLabel": "Drafting",
-      "nextUpText": "More posts in progress. Follow via RSS: jankominek.com/feed.xml."
+      "draftingLabel": "",
+      "nextUpText": "",
+      "shareOnLinkedInLabel": "Share on LinkedIn",
+      "nextPostLabel": "Another post",
+      "relatedProjectLabel": "Case study"
     },
     "privacy": {
-      "label": "cat ./privacy.md",
+      "label": "Legal",
       "title": "Privacy policy.",
       "updatedLabel": "Updated",
       "bindingNote": "Also available in Czech. If the versions differ, the Czech one prevails.",
       "tocLabel": "On this page",
-      "metaDescription": "Who is responsible for your data on jankominek.com, what the contact form and website statistics keep, and what rights you have."
+      "metaDescription": "Who is responsible for your data on jankominek.com, what the contact form and website statistics keep, and what rights you have.",
+      "corrections": [
+        {
+          "from": "This website sets no cookies",
+          "to": "This website uses no advertising or tracking services. It remembers your language and, if you change it, the light theme."
+        },
+        {
+          "from": "I run Umami",
+          "to": "I run Umami, an open-source analytics tool, on my own server. It sets no cookies and stores nothing on your device, unless you switch it off below. It records which pages are viewed, the referring website, browser, operating system, device type and country, plus a few actions such as opening the booking calendar or downloading my CV. Your IP address is used only at the moment of the visit to derive the country and an anonymous visitor identifier, and is not stored. Query strings and URL fragments are not recorded."
+        },
+        {
+          "from": "Legal basis: my legitimate interest in knowing",
+          "to": "Legal basis: my legitimate interest in knowing which content is useful (Art. 6(1)(f) GDPR). Because the statistics store nothing on your device and read nothing from it, no consent is needed. Statistics are kept for 13 months and then deleted. You can exclude this browser with the switch below.\n\n## What stays in your browser\n\nThe site stores only what it needs to do what you asked for, so no consent is needed:\n\n- **Language.** The cookie `locale` remembers whether you read the site in English or Czech. It lasts one year.\n- **Theme.** If you choose the light theme, the browser stores `theme`. Switching back to the dark one deletes it.\n- **Statistics off.** If you turn statistics off, the browser stores `umami.disabled`. Turning them on again deletes it.\n\nYou can delete all of it in your browser at any time."
+        },
+        {
+          "from": "The booking calendar on the contact page",
+          "to": "Calls are booked on the website of Cal.com, Inc. (USA). This site only links to it, so Cal.com learns nothing about you until you open the link. It then receives your IP address and may set its own cookies. If you book a call, Cal.com processes the name, email and notes you enter as an independent controller under [its privacy policy](https://cal.com/privacy). Your data may be transferred to the USA."
+        }
+      ]
     },
     "terms": {
-      "label": "cat ./terms.md",
+      "label": "Legal",
       "title": "Terms of use.",
       "updatedLabel": "Updated",
       "bindingNote": "Also available in Czech. If the versions differ, the Czech one prevails.",
@@ -336,37 +576,45 @@
         "label": "From scratch",
         "title": "Ship a new product from scratch",
         "description": "Idea to production. I own the stack, ship the MVP, and deploy it. I took an EV charging platform from an empty repository to public launch in five months.",
-        "chips": ["Architecture", "Full-stack", "DevOps"]
+        "chips": ["Architecture", "Full-stack", "DevOps"],
+        "topic": "saas",
+        "ctaLabel": "Start a new product"
       },
       {
         "order": 2,
         "label": "Rescue",
         "title": "Fix what's broken, fast",
         "description": "Diagnose, stabilize, and set up the pipelines so your team can move again.",
-        "chips": ["Refactor", "CI / CD", "Docker"]
+        "chips": ["Refactor", "CI / CD", "Docker"],
+        "topic": "webApp",
+        "ctaLabel": "Get it repaired"
       },
       {
         "order": 3,
         "label": "Scale",
         "title": "Grow the platform alongside the team",
         "description": "Ongoing fractional senior engineer: code review, architecture, and mentoring. The way I worked with CORAC Engineering and Intedat.",
-        "chips": ["Mentoring", "Code review", "System design"]
+        "chips": ["Mentoring", "Code review", "System design"],
+        "topic": "other",
+        "ctaLabel": "Add a senior engineer"
       }
     ],
     "testimonials": [
       {
         "order": 1,
-        "name": "Adam Motvička",
-        "initials": "AM",
-        "role": "Intedat · Direct manager",
-        "quote": "Jan joined our team as a junior, just starting university. Even back then, it was clear to me that he was a talented programmer. He understands very well that as a programmer, he needs to have a broader perspective beyond just coding. He handled a great deal of work at our company, and it was always evident that he could research the context himself and ask the right questions to fill in any missing product context."
-      },
-      {
-        "order": 2,
         "name": "Petr Hric",
         "initials": "PH",
         "role": "IONT tech · Same team",
-        "quote": "We worked with Jan for several months on a complete system for electric vehicle charging stations. Jan is a skilled and thoughtful full-stack developer with an innovative approach to problem-solving and a strong team spirit."
+        "quote": "We worked with Jan for several months on a complete system for electric vehicle charging stations. Jan is a skilled and thoughtful full-stack developer with an innovative approach to problem-solving and a strong team spirit.",
+        "project": "iont_platform"
+      },
+      {
+        "order": 2,
+        "name": "Adam Motvička",
+        "initials": "AM",
+        "role": "Intedat · Direct manager",
+        "quote": "Jan joined our team as a junior, just starting university. Even back then, it was clear to me that he was a talented programmer. He understands very well that as a programmer, he needs to have a broader perspective beyond just coding. He handled a great deal of work at our company, and it was always evident that he could research the context himself and ask the right questions to fill in any missing product context.",
+        "project": "intedat"
       },
       {
         "order": 3,
@@ -421,7 +669,9 @@
         "contributions": [
           {
             "title": "Product, business and brand",
-            "body": "Set the free-scan funnel, designed the paid check with Stripe billing and refunds, and built the brand, the public guides, the 30-day price calculator and the log of rule changes that bring shops in."
+            "body": "Set the free-scan funnel, designed the paid check with Stripe billing and refunds, and built the brand, the public guides, the 30-day price calculator and the log of rule changes that bring shops in.",
+            "image": "ohlidame-calculator-hd2",
+            "path": "~/projects/ohlidame/price-calculator"
           },
           {
             "title": "Architecture",
@@ -429,7 +679,9 @@
           },
           {
             "title": "Findings owners can trust",
-            "body": "A FAIL needs certainty: the right page confirmed and the required element clearly absent. Anything less is advice or an honest “could not tell”, and every finding links to its legal source. For a verified owner the scan also walks the checkout up to the step before payment and never sends an order."
+            "body": "A FAIL needs certainty: the right page confirmed and the required element clearly absent. Anything less is advice or an honest “could not tell”, and every finding links to its legal source. For a verified owner the scan also walks the checkout up to the step before payment and never sends an order.",
+            "image": "ohlidame-finding-hd2",
+            "path": "~/projects/ohlidame/finding"
           },
           {
             "title": "Engineering with AI agents",
@@ -437,7 +689,9 @@
           },
           {
             "title": "Test strategy",
-            "body": "A fictional Test shop with 75 variants, a conformance suite and Playwright journeys against the production images. There is more test code than product code."
+            "body": "A fictional Test shop with 75 variants, a conformance suite and Playwright journeys against the production images. There is more test code than product code.",
+            "image": "ohlidame-shop-hd",
+            "path": "~/projects/ohlidame/test-shop"
           },
           {
             "title": "Privacy and operations",
@@ -573,30 +827,34 @@
         "gallery": [
           {
             "path": "~/projects/ohlidame/report",
-            "image": "ohlidame-report-hd2"
-          },
-          {
-            "path": "~/projects/ohlidame/finding",
-            "image": "ohlidame-finding-hd2"
-          },
-          {
-            "path": "~/projects/ohlidame/price-calculator",
-            "image": "ohlidame-calculator-hd2"
+            "image": "ohlidame-report-hd2",
+            "caption": "The repair plan starts with what to fix first."
           },
           {
             "path": "~/projects/ohlidame/rule-changes",
-            "image": "ohlidame-changes-hd2"
+            "image": "ohlidame-changes-hd2",
+            "caption": "The public log of rule changes, each with its source."
           },
           {
             "path": "~/projects/ohlidame/guides",
-            "image": "ohlidame-guides-hd2"
-          },
-          {
-            "path": "~/projects/ohlidame/test-shop",
-            "image": "ohlidame-shop-hd"
+            "image": "ohlidame-guides-hd2",
+            "caption": "Guides bring in shops that are not looking for a scan yet."
           }
         ],
-        "factsToConfirm": ["61 days to production", "Trade Inspection fines wording"]
+        "factsToConfirm": ["61 days to production", "Trade Inspection fines wording"],
+        "accent": "#ffc94d",
+        "links": [
+          {
+            "label": "Visit ohlidame.cz",
+            "href": "https://ohlidame.cz"
+          },
+          {
+            "label": "Sample report (Czech)",
+            "href": "https://ohlidame.cz/ukazka-vysledku"
+          }
+        ],
+        "video": "ohlidame-tour",
+        "learned": "I designed the wrong paid check first. It offered more depth, 70 products instead of 20, but an owner does not buy more verdicts. They want the problem gone, so I rewrote it around the fix. Next time I would settle what the customer pays for before I design how much of it they get."
       },
       {
         "slug": "iont_platform",
@@ -617,9 +875,21 @@
         "timeline": "Aug 2023 – Sep 2024",
         "sector": "Clean Energy · Payments",
         "impact": [
-          { "label": "Launch", "value": "5 months", "sub": "Empty repo to public launch" },
-          { "label": "Payments", "value": "ČSOB", "sub": "Certified bank gateway" },
-          { "label": "Hardware", "value": "Raspberry Pi", "sub": "Admin panel on the charger" }
+          {
+            "label": "Launch",
+            "value": "5 months",
+            "sub": "Empty repo to public launch"
+          },
+          {
+            "label": "Payments",
+            "value": "ČSOB",
+            "sub": "Certified bank gateway"
+          },
+          {
+            "label": "Hardware",
+            "value": "Raspberry Pi",
+            "sub": "Admin panel on the charger"
+          }
         ],
         "challenge": [
           "IONT tech needed three products that work as one: a public app where drivers find a charger and pay, a payment gateway certified by ČSOB that talks to the charger in real time, and an admin panel that runs offline inside each unit. As the only fullstack engineer, working with the firmware team, I took it from an empty repository to public launch."
@@ -627,7 +897,9 @@
         "contributions": [
           {
             "title": "Public charging app",
-            "body": "SvelteKit app where drivers find a charger, authorise it and follow the session live, designed mobile-first."
+            "body": "SvelteKit app where drivers find a charger, authorise it and follow the session live, designed mobile-first.",
+            "image": "iont-phones-hd",
+            "path": "~/projects/iont_info/mobile"
           },
           {
             "title": "Payment gateway",
@@ -635,7 +907,9 @@
           },
           {
             "title": "On-device admin panel",
-            "body": "Offline-first panel on the charger’s Raspberry Pi for configuration and diagnostics, with a signed auto-update system for the fleet."
+            "body": "Offline-first panel on the charger’s Raspberry Pi for configuration and diagnostics, with a signed auto-update system for the fleet.",
+            "image": "iont-panel-hd",
+            "path": "~/projects/iont_platform/admin-panel"
           },
           {
             "title": "Infrastructure and delivery",
@@ -643,26 +917,45 @@
           }
         ],
         "stack": ["SvelteKit", "Svelte", "Fastify", "Node.js", "MongoDB", "Docker Swarm", "Raspberry Pi", "CI/CD", "Linux"],
-        "hero": { "path": "~/projects/iont_info", "image": "iont-hero-hd" },
+        "hero": {
+          "path": "~/projects/iont_info",
+          "image": "iont-hero-hd"
+        },
         "gallery": [
-          { "path": "~/projects/iont_info/landing", "image": "iont-landing-hd" },
-          { "path": "~/projects/iont_info/mobile", "image": "iont-phones-hd" },
-          { "path": "~/projects/iont_charge", "image": "iont-charge-hd" },
-          { "path": "~/projects/iont_admin", "image": "iont-admin-hd" },
           {
-            "path": "~/projects/iont_platform/driver-app",
-            "image": "iont-driver-hd"
+            "path": "~/projects/iont_info/landing",
+            "image": "iont-landing-hd",
+            "caption": "The public landing page of the network."
           },
           {
-            "path": "~/projects/iont_platform/admin-panel",
-            "image": "iont-panel-hd"
+            "path": "~/projects/iont_charge",
+            "image": "iont-charge-hd",
+            "caption": "A running session: energy, time and price."
+          },
+          {
+            "path": "~/projects/iont_admin",
+            "image": "iont-admin-hd",
+            "caption": "The panel runs on the charger, without internet access."
+          },
+          {
+            "path": "~/projects/iont_platform/driver-app",
+            "image": "iont-driver-hd",
+            "caption": "Sessions, connectors, RFID cards and timers in the app."
           },
           {
             "path": "~/projects/iont_platform/hardware",
-            "image": "iont-photos-hd"
+            "image": "iont-photos-hd",
+            "caption": "The hardware the software runs on."
           }
         ],
-        "factsToConfirm": ["ČSOB certification wording", "five months to launch"]
+        "factsToConfirm": ["ČSOB certification wording", "five months to launch"],
+        "accent": "#4fd1e8",
+        "links": [
+          {
+            "label": "Visit iont.info",
+            "href": "https://iont.info"
+          }
+        ]
       },
       {
         "slug": "deeptrace",
@@ -695,7 +988,9 @@
           },
           {
             "title": "Client-side hash-chain verifier",
-            "body": "Pure-browser cryptographic integrity check. Walks the chain from leaf to root, validates each SHA-512 hash against a trusted anchor, flags any tampered link with precise diagnostics."
+            "body": "Pure-browser cryptographic integrity check. Walks the chain from leaf to root, validates each SHA-512 hash against a trusted anchor, flags any tampered link with precise diagnostics.",
+            "image": "deeptrace-verify-hd",
+            "path": "~/projects/deeptrace/verification"
           },
           {
             "title": "Zero-trust auth with Cognito",
@@ -707,19 +1002,24 @@
           }
         ],
         "stack": ["Vue 3", "TypeScript", "D3.js", "Vite", "pnpm", "Shadcn UI", "AWS Cognito", "OAuth", "REST API", "SubtleCrypto", "Node.js v22+"],
-        "hero": { "path": "~/projects/deeptrace", "image": "deeptrace-hero-hd" },
+        "hero": {
+          "path": "~/projects/deeptrace",
+          "image": "deeptrace-hero-hd"
+        },
         "gallery": [
-          { "path": "~/projects/deeptrace/hashchain", "image": "deeptrace-hashchain-hd" },
           {
-            "path": "~/projects/deeptrace/trusted-sources",
-            "image": "deeptrace-sources-hd"
+            "path": "~/projects/deeptrace/hashchain",
+            "image": "deeptrace-hashchain-hd",
+            "caption": "The trace of one file, block by block."
           },
           {
-            "path": "~/projects/deeptrace/verification",
-            "image": "deeptrace-verify-hd"
+            "path": "~/projects/deeptrace/trusted-sources",
+            "image": "deeptrace-sources-hd",
+            "caption": "Trust is set per organization."
           }
         ],
-        "factsToConfirm": ["1000+ nodes"]
+        "factsToConfirm": ["1000+ nodes"],
+        "accent": "#b3a1ff"
       },
       {
         "slug": "kreditozrouti",
@@ -740,9 +1040,21 @@
         "timeline": "Sep 2025 – present",
         "sector": "EdTech · Higher Education",
         "impact": [
-          { "label": "Students", "value": "250+", "sub": "Finished the setup wizard" },
-          { "label": "Onboarding", "value": "37%", "sub": "Of 742 visitors, Jun to Dec 2026" },
-          { "label": "Status", "value": "Live", "sub": "Monitored, one-click deploys" }
+          {
+            "label": "Students",
+            "value": "250+",
+            "sub": "Finished the setup wizard"
+          },
+          {
+            "label": "Onboarding",
+            "value": "37%",
+            "sub": "Of 742 visitors, Jun to Dec 2026"
+          },
+          {
+            "label": "Status",
+            "value": "Live",
+            "sub": "Monitored, one-click deploys"
+          }
         ],
         "challenge": [
           "[Kreditožrouti](https://kreditozrouti.cz) is a course scheduler for students at the Prague University of Economics and Business. It scrapes public InSIS course data and puts a faster, clearer layer of search and scheduling on top, so a student can close a gap in their timetable in seconds instead of clicking through the university system.",
@@ -751,7 +1063,10 @@
         "contributions": [
           {
             "title": "InSIS scraping and scheduling",
-            "body": "Scrapes public InSIS course data and puts better search and scheduling on top of it than the university system offers, so a student can fill a gap in their timetable in seconds. It also shows Studolog course ratings, filters by campus and generates whole timetables with an optimizer. The name is a joke that means something: when a timetable is set badly, courses eat your ECTS credits. Credit-gobblers."
+            "body": "Scrapes public InSIS course data and puts better search and scheduling on top of it than the university system offers, so a student can fill a gap in their timetable in seconds. It also shows Studolog course ratings, filters by campus and generates whole timetables with an optimizer. The name is a joke that means something: when a timetable is set badly, courses eat your ECTS credits. Credit-gobblers.",
+            "image": "kreditozrouti-optimizer-en-hd",
+            "path": "~/projects/kreditozrouti/optimizer",
+            "imageCs": "kreditozrouti-optimizer-hd2"
           },
           {
             "title": "From hackathon to product",
@@ -768,53 +1083,158 @@
         ],
         "architecture": {
           "nodes": [
-            { "key": "web", "name": "Web app", "tech": "Vue 3 · Pinia · Tailwind 4 · served by Nginx" },
-            { "key": "ai", "name": "AI clients", "tech": "Any MCP client" },
-            { "key": "traefik", "name": "Traefik", "tech": "TLS · routes /, /api and /mcp" },
-            { "key": "api", "name": "API", "tech": "Express 5 · Kysely · Zod" },
-            { "key": "mcp", "name": "MCP server", "tech": "MCP SDK · tools over course data" },
-            { "key": "redis", "name": "Redis", "tech": "BullMQ queues · cache · sessions" },
-            { "key": "mysql", "name": "MySQL", "tech": "Courses · study plans" },
-            { "key": "scraper", "name": "Scraper worker", "tech": "BullMQ · Axios · Cheerio" },
-            { "key": "insis", "name": "InSIS", "tech": "VŠE's public course pages", "external": true }
+            {
+              "key": "web",
+              "name": "Web app",
+              "tech": "Vue 3 · Pinia · Tailwind 4 · served by Nginx"
+            },
+            {
+              "key": "ai",
+              "name": "AI clients",
+              "tech": "Any MCP client"
+            },
+            {
+              "key": "traefik",
+              "name": "Traefik",
+              "tech": "TLS · routes /, /api and /mcp"
+            },
+            {
+              "key": "api",
+              "name": "API",
+              "tech": "Express 5 · Kysely · Zod"
+            },
+            {
+              "key": "mcp",
+              "name": "MCP server",
+              "tech": "MCP SDK · tools over course data"
+            },
+            {
+              "key": "redis",
+              "name": "Redis",
+              "tech": "BullMQ queues · cache · sessions"
+            },
+            {
+              "key": "mysql",
+              "name": "MySQL",
+              "tech": "Courses · study plans"
+            },
+            {
+              "key": "scraper",
+              "name": "Scraper worker",
+              "tech": "BullMQ · Axios · Cheerio"
+            },
+            {
+              "key": "insis",
+              "name": "InSIS",
+              "tech": "VŠE's public course pages",
+              "external": true
+            }
           ],
           "edges": [
-            { "from": "web", "to": "traefik", "kind": "request" },
-            { "from": "ai", "to": "traefik", "kind": "sync" },
-            { "from": "traefik", "to": "api", "kind": "request" },
-            { "from": "traefik", "to": "mcp", "kind": "sync" },
-            { "from": "api", "to": "redis", "kind": "async", "label": "enqueue" },
-            { "from": "api", "to": "mysql", "kind": "request", "label": "reads + writes", "labelShort": "writes" },
-            { "from": "mcp", "to": "mysql", "kind": "sync", "label": "read-only" },
-            { "from": "redis", "to": "scraper", "kind": "async", "label": "jobs · results", "bidirectional": true },
-            { "from": "scraper", "to": "insis", "kind": "async" }
+            {
+              "from": "web",
+              "to": "traefik",
+              "kind": "request"
+            },
+            {
+              "from": "ai",
+              "to": "traefik",
+              "kind": "sync"
+            },
+            {
+              "from": "traefik",
+              "to": "api",
+              "kind": "request"
+            },
+            {
+              "from": "traefik",
+              "to": "mcp",
+              "kind": "sync"
+            },
+            {
+              "from": "api",
+              "to": "redis",
+              "kind": "async",
+              "label": "enqueue"
+            },
+            {
+              "from": "api",
+              "to": "mysql",
+              "kind": "request",
+              "label": "reads + writes",
+              "labelShort": "writes"
+            },
+            {
+              "from": "mcp",
+              "to": "mysql",
+              "kind": "sync",
+              "label": "read-only"
+            },
+            {
+              "from": "redis",
+              "to": "scraper",
+              "kind": "async",
+              "label": "jobs · results",
+              "bidirectional": true
+            },
+            {
+              "from": "scraper",
+              "to": "insis",
+              "kind": "async"
+            }
           ],
-          "legend": { "request": "Search request", "sync": "Sync call", "async": "Async refresh over BullMQ" },
+          "legend": {
+            "request": "Search request",
+            "sync": "Sync call",
+            "async": "Async refresh over BullMQ"
+          },
           "observability": "Observability: Alloy → Prometheus and Loki → Grafana. Alertmanager → Discord. Umami for analytics.",
           "caption": "A pnpm and Turborepo monorepo. The API owns every database write. The scraper only fetches and parses InSIS, then hands results back over a queue, so a slow university server never blocks a student's search. The MCP server reads the same MySQL data for AI clients.",
           "textAlternative": "The browser loads the Vue app and calls the API through Traefik. The API reads and writes MySQL and queues scrape jobs in Redis. A scraper worker takes jobs from Redis, fetches InSIS course pages and returns results through Redis. AI clients reach a separate MCP server through Traefik; it only reads MySQL."
         },
         "stack": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker", "Traefik", "CI/CD", "Git"],
-        "hero": { "path": "~/projects/kreditozrouti", "image": "kreditozrouti-dark-hd2" },
+        "hero": {
+          "path": "~/projects/kreditozrouti",
+          "image": "kreditozrouti-dark-en-hd",
+          "imageCs": "kreditozrouti-dark-hd2"
+        },
         "gallery": [
-          { "path": "~/projects/kreditozrouti/light-mode", "image": "kreditozrouti-desktop-hd2" },
+          {
+            "path": "~/projects/kreditozrouti/light-mode",
+            "image": "kreditozrouti-desktop-en-hd",
+            "caption": "Setup takes four steps, starting with the faculty.",
+            "imageCs": "kreditozrouti-desktop-hd2"
+          },
           {
             "path": "~/projects/kreditozrouti/timetable",
-            "image": "kreditozrouti-timetable-hd2"
+            "image": "kreditozrouti-timetable-en-hd",
+            "caption": "A week with six courses, lectures and seminars told apart by color.",
+            "imageCs": "kreditozrouti-timetable-hd2"
           },
           {
             "path": "~/projects/kreditozrouti/search",
-            "image": "kreditozrouti-search-hd2"
-          },
-          {
-            "path": "~/projects/kreditozrouti/optimizer",
-            "image": "kreditozrouti-optimizer-hd2"
+            "image": "kreditozrouti-search-en-hd",
+            "caption": "Filters for semester, time, rating and campus.",
+            "imageCs": "kreditozrouti-search-hd2"
           },
           {
             "path": "~/projects/kreditozrouti/usage",
-            "image": "kreditozrouti-usage-hd2"
+            "image": "kreditozrouti-usage-hd2",
+            "caption": "Half a year of visits in Umami, June to December 2026."
           }
-        ]
+        ],
+        "accent": "#5be38f",
+        "links": [
+          {
+            "label": "Visit kreditozrouti.cz",
+            "href": "https://kreditozrouti.cz"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/H7KZ/Kreditozrouti"
+          }
+        ],
+        "video": "kreditozrouti-tour"
       },
       {
         "slug": "kmk_family",
@@ -856,11 +1276,15 @@
           },
           {
             "title": "Design",
-            "body": "Pink, carbon blue and yellow come from Czech carbon-copy invoice books. The fonts are served by the site itself, so no visitor data goes to a font service."
+            "body": "Pink, carbon blue and yellow come from Czech carbon-copy invoice books. The fonts are served by the site itself, so no visitor data goes to a font service.",
+            "image": "kmk-trades-hd",
+            "path": "~/projects/kmk_family/trades"
           },
           {
             "title": "Block theme",
-            "body": "A small custom WordPress theme with locked sections. The client clicks a text and types, duplicates a service or a trade, and the layout stays in place."
+            "body": "A small custom WordPress theme with locked sections. The client clicks a text and types, duplicates a service or a trade, and the layout stays in place.",
+            "image": "kmk-editor-hd",
+            "path": "~/projects/kmk_family/editor"
           },
           {
             "title": "Contact form",
@@ -882,22 +1306,17 @@
         },
         "gallery": [
           {
-            "path": "~/projects/kmk_family/trades",
-            "image": "kmk-trades-hd"
-          },
-          {
             "path": "~/projects/kmk_family/services",
-            "image": "kmk-services-hd"
+            "image": "kmk-services-hd",
+            "caption": "Services in plain words, with how the price is set."
           },
           {
             "path": "~/projects/kmk_family/mobile",
-            "image": "kmk-phones-hd"
-          },
-          {
-            "path": "~/projects/kmk_family/editor",
-            "image": "kmk-editor-hd"
+            "image": "kmk-phones-hd",
+            "caption": "The same page on a phone."
           }
-        ]
+        ],
+        "accent": "#ff9ab8"
       },
       {
         "slug": "intedat",
@@ -927,21 +1346,41 @@
             "title": "End-to-end features",
             "body": "Shipped features across the whole stack: Nuxt on the frontend, AdonisJS on the backend, PostgreSQL and Redis for data."
           },
-          { "title": "Search rebuild", "body": "Rebuilt search on Elasticsearch across large datasets, tuning relevance and latency." },
-          { "title": "CI/CD and infrastructure", "body": "Owned the CI/CD pipelines and the DigitalOcean Linux infrastructure behind production deployments." },
-          { "title": "Product stakeholders", "body": "The single point of contact for product stakeholders on the platform." }
+          {
+            "title": "Search rebuild",
+            "body": "Rebuilt search on Elasticsearch across large datasets, tuning relevance and latency.",
+            "image": "intedat-global-search-hd",
+            "path": "~/projects/intedat/search"
+          },
+          {
+            "title": "CI/CD and infrastructure",
+            "body": "Owned the CI/CD pipelines and the DigitalOcean Linux infrastructure behind production deployments."
+          },
+          {
+            "title": "Product stakeholders",
+            "body": "The single point of contact for product stakeholders on the platform."
+          }
         ],
         "stack": ["Nuxt", "AdonisJS", "TypeScript", "Node.js", "PostgreSQL", "Redis", "Elasticsearch", "DigitalOcean"],
-        "hero": { "path": "~/projects/intedat", "image": "intedat-tasks-hd" },
+        "hero": {
+          "path": "~/projects/intedat",
+          "image": "intedat-tasks-hd"
+        },
         "gallery": [
-          { "path": "~/projects/intedat/search", "image": "intedat-global-search-hd" },
-          { "path": "~/projects/intedat/detail", "image": "intedat-company-hd" }
-        ]
+          {
+            "path": "~/projects/intedat/detail",
+            "image": "intedat-company-hd",
+            "caption": "One company: people, the next meeting and the history."
+          }
+        ],
+        "accent": "#7db7ff"
       },
       {
         "slug": "corac_scorecard",
         "order": 7,
-        "card": { "show": false },
+        "card": {
+          "show": false
+        },
         "kicker": "CORAC Engineering · 2025–2026",
         "title": "Scorecard.",
         "lede": "A security audit reporting tool built for cyber professionals. It turns risk analysis data into fully branded PDF reports in minutes.",
@@ -954,36 +1393,40 @@
         ],
         "contributions": [
           {
-            "title": "PDF Report Export",
-            "body": "Automated export to fully configurable PDF reports with white-label options (client logo, company name and metadata) for faster audit delivery."
+            "title": "PDF report export",
+            "body": "Automated export to fully configurable PDF reports with white-label options (client logo, company name and metadata) for faster audit delivery.",
+            "image": "scorecard-report-hd",
+            "path": "~/projects/corac_scorecard/report"
           },
           {
-            "title": "JSON Data Portability",
+            "title": "JSON data portability",
             "body": "Full table state can be exported and reimported as JSON, enabling backups, cross-device work transfer, and sharing among colleagues without a server database."
           },
           {
-            "title": "Auditor-Focused UI",
-            "body": "Built with Shadcn components and Vue.js reactivity to give auditors a fast, low-noise interface for working with large risk analysis datasets."
+            "title": "An interface for auditors",
+            "body": "Built with Shadcn components and Vue.js reactivity to give auditors a fast, low-noise interface for working with large risk analysis datasets.",
+            "image": "scorecard-thumbnail-hd",
+            "path": "~/projects/corac_scorecard/treatments"
           },
           {
-            "title": "Development Standardization",
+            "title": "One code standard",
             "body": "Enforced strict ESLint and Prettier configuration alongside pnpm and Vite for a consistent, maintainable codebase that scales easily."
           }
         ],
         "stack": ["Vue.js", "Shadcn UI", "Vite", "pnpm", "Node.js", "ESLint", "Prettier"],
-        "hero": { "path": "~/projects/corac_scorecard", "image": "scorecard-main-hd" },
-        "gallery": [
-          { "path": "~/projects/corac_scorecard/treatments", "image": "scorecard-thumbnail-hd" },
-          {
-            "path": "~/projects/corac_scorecard/report",
-            "image": "scorecard-report-hd"
-          }
-        ]
+        "hero": {
+          "path": "~/projects/corac_scorecard",
+          "image": "scorecard-main-hd"
+        },
+        "gallery": [],
+        "accent": "#6fdcc4"
       },
       {
         "slug": "disenchantment",
         "order": 8,
-        "card": { "show": false },
+        "card": {
+          "show": false
+        },
         "kicker": "Open source · since 2023",
         "title": "Disenchantment.",
         "lede": "A Minecraft plugin that reimagines the anvil, letting players remove and recover enchantments from items for deeper inventory strategy across versions 1.18 to 26.x.",
@@ -991,42 +1434,436 @@
         "timeline": "Jun 2023 – present",
         "sector": "Gaming · Minecraft Plugin",
         "impact": [
-          { "label": "Versions", "value": "1.18–26.x", "sub": "Multi-version" },
-          { "label": "Downloads", "value": "23,000+", "sub": "SpigotMC and Modrinth, Dec 2026" },
-          { "label": "Source", "value": "MIT", "sub": "Open source on GitHub" }
+          {
+            "label": "Versions",
+            "value": "1.18–26.x",
+            "sub": "Multi-version"
+          },
+          {
+            "label": "Downloads",
+            "value": "23,000+",
+            "sub": "SpigotMC and Modrinth, Dec 2026",
+            "live": "pluginDownloads",
+            "liveSource": "modrinth:disenchantment,spigot:110741",
+            "liveSub": "SpigotMC and Modrinth, updated daily"
+          },
+          {
+            "label": "Source",
+            "value": "MIT",
+            "sub": "Open source on GitHub"
+          }
         ],
         "challenge": [
           "Disenchantment is a Java-based Minecraft plugin built with the Spigot API that solves a longstanding vanilla limitation: you can wipe an enchantment off an item, but you never get it back. The plugin introduces a new mechanic allowing players to remove and recover enchantments from items via a redesigned anvil interaction, adding real strategic depth to item management. Built with a focus on compatibility and performance, it runs across Minecraft versions 1.18–26.x on Spigot, Paper and Folia, requires no other plugin and is open source on [GitHub](https://github.com/H7KZ/Disenchantment). Servers get it from [SpigotMC](https://www.spigotmc.org/resources/110741/) and [Modrinth](https://modrinth.com/plugin/disenchantment)."
         ],
         "contributions": [
           {
-            "title": "Enhanced Anvil Mechanics",
-            "body": "Redesigned the vanilla anvil system to support enchantment removal and recovery, giving players fine-grained control over item management and enchantment strategy. Version 6.6 added an erase mode, extraction at the grindstone and a menu for Bedrock players."
+            "title": "Enhanced anvil",
+            "body": "Redesigned the vanilla anvil system to support enchantment removal and recovery, giving players fine-grained control over item management and enchantment strategy. Version 6.6 added an erase mode, extraction at the grindstone and a menu for Bedrock players.",
+            "image": "disenchantment-compare-hd",
+            "path": "~/projects/disenchantment/compare"
           },
           {
-            "title": "Multi-Version Compatibility",
+            "title": "Many Minecraft versions",
             "body": "Ensured seamless compatibility across Minecraft 1.18 through 26.x with no other plugin required, enabling wide adoption on both legacy and current servers."
           },
           {
-            "title": "Custom GUI & Command System",
-            "body": "Implemented user-friendly inventory interfaces and in-game commands with permission-based controls and detailed player feedback for smooth interaction."
+            "title": "Menus and commands",
+            "body": "Implemented user-friendly inventory interfaces and in-game commands with permission-based controls and detailed player feedback for smooth interaction.",
+            "image": "disenchantment-gui-hd",
+            "path": "~/projects/disenchantment/admin-gui"
           },
           {
-            "title": "Tests on Real Servers",
+            "title": "Tests on real servers",
             "body": "A nightly suite starts real Paper and Folia servers in seven Minecraft versions, from 1.18.2 to 26.3, connects a real client and checks what the plugin did. It runs on Proofstone, the open source testing library I wrote."
           }
         ],
         "stack": ["Java", "Spigot API", "Paper", "Folia", "Maven", "JUnit 5", "Proofstone", "GitHub Actions"],
-        "hero": { "path": "~/projects/disenchantment", "image": "disenchantment-world-hd" },
+        "hero": {
+          "path": "~/projects/disenchantment",
+          "image": "disenchantment-world-hd"
+        },
         "gallery": [
-          { "path": "~/projects/disenchantment/compare", "image": "disenchantment-compare-hd" },
-          { "path": "~/projects/disenchantment/anvil", "image": "disenchantment-anvil-hd" },
-          { "path": "~/projects/disenchantment/admin-gui", "image": "disenchantment-gui-hd" },
+          {
+            "path": "~/projects/disenchantment/anvil",
+            "image": "disenchantment-anvil-hd",
+            "caption": "Recovered enchantments go back into a book."
+          },
           {
             "path": "~/projects/disenchantment/repo",
-            "image": "disenchantment-repo-hd2"
+            "image": "disenchantment-repo-hd2",
+            "caption": "The code and all releases are public."
+          }
+        ],
+        "accent": "#d896ff",
+        "links": [
+          {
+            "label": "Modrinth",
+            "href": "https://modrinth.com/plugin/disenchantment"
+          },
+          {
+            "label": "SpigotMC",
+            "href": "https://www.spigotmc.org/resources/110741/"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/H7KZ/Disenchantment"
           }
         ]
+      },
+      {
+        "slug": "insis_mcp",
+        "order": 9,
+        "card": {
+          "show": false
+        },
+        "kicker": "Bachelor thesis · 2026",
+        "title": "InSIS MCP.",
+        "lede": "A public server that lets AI assistants answer questions about studying at VŠE: courses, timetables, study plans and study offices. It needs no sign-in, cannot see anyone's grades or enrolment, and has been live since December 2026.",
+        "role": "Author and maintainer",
+        "timeline": "Aug 2026 – present",
+        "sector": "EdTech · Higher education",
+        "impact": [
+          {
+            "label": "Tools",
+            "value": "6",
+            "sub": "Courses, timetables, plans, offices"
+          },
+          {
+            "label": "Setup guides",
+            "value": "11",
+            "sub": "AI apps, in Czech and English"
+          },
+          {
+            "label": "Status",
+            "value": "Live",
+            "sub": "First public version 14 Dec 2026"
+          }
+        ],
+        "challenge": [
+          "InSIS is the study information system of the Prague University of Economics and Business. What students need to know is in it, but one question can take them through the course catalogue, the timetable and the study plan. [InSIS MCP](https://bpmcp.vse.cz) gives an AI assistant the same public data through the Model Context Protocol, so a student can simply ask.",
+          "A language model can state a guess as if it were a fact. Much of the work was therefore in what the server sends and in what it says it does not know. Every answer carries the date of the data, and the website lists what the service cannot do. It is my bachelor thesis at FIS VŠE, not an official part of InSIS."
+        ],
+        "contributions": [
+          {
+            "title": "Six tools",
+            "body": "Course search, course detail, timetables, study programmes, study plans and study offices. One tool for each kind of question, and all of them only read. The server returns structured data together with a text the assistant can work with."
+          },
+          {
+            "title": "Gaps said out loud",
+            "body": "Every result ends with the date and time of the data. When a timetable is missing, the server says whether it may not be out yet or whether the service does not have it at all, so the assistant does not take a gap for free time."
+          },
+          {
+            "title": "Nightly copy of the data",
+            "body": "The server never queries InSIS itself. A separate job copies the study data into PostgreSQL, builds a complete new snapshot next to the current one and swaps them at the end. If a run fails, the previous data stays in place."
+          },
+          {
+            "title": "Privacy",
+            "body": "The service does not say who teaches a course and gives no contacts of teachers. It stores no IP addresses and the website uses no cookies. What is logged, why and for how long is described on the page."
+          },
+          {
+            "title": "Setup guides",
+            "body": "Steps for 11 apps, from Claude and ChatGPT to VS Code and Open WebUI. They also say where a free account is not enough or where an administrator has to add the server."
+          },
+          {
+            "title": "Operations",
+            "body": "Runs in Docker on a server at VŠE behind Traefik, with metrics, logs and alerts."
+          }
+        ],
+        "stack": ["TypeScript", "Node.js", "MCP SDK", "PostgreSQL", "Zod", "Vitest", "Docker", "Traefik", "Prometheus", "Grafana", "GitHub Actions"],
+        "architecture": {
+          "nodes": [
+            {
+              "key": "browser",
+              "name": "Browser",
+              "tech": "Website with setup guides"
+            },
+            {
+              "key": "assistant",
+              "name": "AI assistant",
+              "tech": "Claude · ChatGPT · any MCP client"
+            },
+            {
+              "key": "traefik",
+              "name": "Traefik",
+              "tech": "TLS · routing"
+            },
+            {
+              "key": "source",
+              "name": "InSIS",
+              "tech": "Copy of VŠE's study data",
+              "external": true
+            },
+            {
+              "key": "server",
+              "name": "MCP server",
+              "tech": "Node.js · MCP SDK · 6 tools"
+            },
+            {
+              "key": "etl",
+              "name": "Nightly job",
+              "tech": "TypeScript · copies and checks"
+            },
+            {
+              "key": "postgres",
+              "name": "PostgreSQL",
+              "tech": "Current and previous snapshot"
+            }
+          ],
+          "edges": [
+            {
+              "from": "assistant",
+              "to": "traefik",
+              "kind": "request"
+            },
+            {
+              "from": "browser",
+              "to": "traefik",
+              "kind": "sync"
+            },
+            {
+              "from": "traefik",
+              "to": "server",
+              "kind": "request"
+            },
+            {
+              "from": "server",
+              "to": "postgres",
+              "kind": "request",
+              "label": "read-only"
+            },
+            {
+              "from": "source",
+              "to": "etl",
+              "kind": "async"
+            },
+            {
+              "from": "etl",
+              "to": "postgres",
+              "kind": "async"
+            }
+          ],
+          "legend": {
+            "request": "Student's question",
+            "sync": "Website visit",
+            "async": "Nightly data copy"
+          },
+          "observability": "Observability: Alloy → Prometheus and Loki → Grafana. Alertmanager → Discord.",
+          "caption": "The public server and the nightly job share only the database. The job puts a finished snapshot into PostgreSQL and the server just reads it, so a question from a student never reaches InSIS.",
+          "textAlternative": "An AI assistant sends a student's question through Traefik to the MCP server, which reads PostgreSQL. A browser opens the website with setup guides through the same Traefik and server. Separately, a nightly job takes a copy of VŠE's study data from InSIS and stores a new snapshot in PostgreSQL."
+        },
+        "hero": {
+          "path": "~/projects/insis_mcp",
+          "image": "insis-mcp-home-hd"
+        },
+        "gallery": [
+          {
+            "path": "~/projects/insis_mcp/questions",
+            "image": "insis-mcp-questions-hd",
+            "caption": "The site lists what to ask, and what the service cannot do."
+          },
+          {
+            "path": "~/projects/insis_mcp/tool-call",
+            "image": "insis-mcp-tool-call-hd",
+            "caption": "A real call: every reply ends with the date of the data."
+          }
+        ],
+        "learned": "I released a search for clashes across whole study plans and removed it the next day. Some overlaps in the timetable are there on purpose, and the data does not say which, so the tool could not tell a mistake from an intention. Next time I would first find out what the data can prove, and only then build a tool on it.",
+        "links": [
+          {
+            "label": "Visit bpmcp.vse.cz",
+            "href": "https://bpmcp.vse.cz"
+          }
+        ],
+        "accent": "#9db4ff"
+      },
+      {
+        "slug": "proofstone",
+        "order": 10,
+        "card": {
+          "show": false
+        },
+        "kicker": "Open source · 2026",
+        "title": "Proofstone.",
+        "lede": "An open source framework for testing Minecraft plugins on real servers. It starts the server in Docker, connects a client that acts as a player, and compares what the server knows with what the client received.",
+        "role": "Creator and maintainer",
+        "timeline": "Nov 2026 – present",
+        "sector": "Developer tools · Testing",
+        "impact": [
+          {
+            "label": "Versions",
+            "value": "1.8.8–26.3",
+            "sub": "13 Paper versions"
+          },
+          {
+            "label": "Platforms",
+            "value": "6",
+            "sub": "4 servers and 2 proxies"
+          },
+          {
+            "label": "Release",
+            "value": "0.2.1",
+            "sub": "On Maven Central, Nov 2026"
+          }
+        ],
+        "challenge": [
+          "My plugin [Disenchantment](https://github.com/H7KZ/Disenchantment) changes how the anvil works in many versions of Minecraft. Tools that imitate a server do not see the server's internal code, real inventories, network packets or what the player gets in the end. Trying every version by hand does not scale.",
+          "I started with a prototype that ran the plugin on Paper and Folia. It showed that the remote console is a poor way to check results: long replies get cut off, the syntax changes between versions, and Folia does not answer some commands at all. [Proofstone](https://github.com/H7KZ/Proofstone) grew out of that. It is still before version 1.0, and my own plugin was the first to use it."
+        ],
+        "contributions": [
+          {
+            "title": "One test, many servers",
+            "body": "A test is a JUnit 5 class with a list of versions to run on. Supported versions are kept in one file, each with a pinned server build and its checksum, so a new version is mostly a new row of data."
+          },
+          {
+            "title": "Two independent views",
+            "body": "An agent inside the server reports its state and the client reports what it received. If the two disagree, the test does not pass, and I treat it as a bug in the framework."
+          },
+          {
+            "title": "The framework is tested first",
+            "body": "Before the plugin tests, each server goes through a short check of the framework itself. The repository also holds tests that are bad on purpose, and each one has to end with the verdict it was written for."
+          },
+          {
+            "title": "No sleeps, no retries",
+            "body": "Tests wait for a condition, not for a number of seconds, and a red test is not repeated until it turns green. That led me to a stall in about 1 of 100 joins to older servers. The cause was a data race in ViaProxy. I found a setting that avoids it, saw no stall in the next 1,000 joins and reported the bug to its authors."
+          },
+          {
+            "title": "Every night on Disenchantment",
+            "body": "The plugin's suite has 177 tests and runs every night on eight servers, from Paper 1.18.2 to Paper and Folia 26.3. Depending on the version, one to three tests are skipped."
+          },
+          {
+            "title": "Set up for AI agents",
+            "body": "AI agents do most of the work on the code, from task cards with acceptance criteria. Automatic checks run on every pull request, and 21 decision records say what is settled and why."
+          }
+        ],
+        "stack": ["Java", "JUnit 5", "Testcontainers", "Docker", "Gradle", "MCProtocolLib", "ViaProxy", "Maven Central", "GitHub Actions"],
+        "architecture": {
+          "nodes": [
+            {
+              "key": "test",
+              "name": "Test",
+              "tech": "JUnit 5 · proofstone-api"
+            },
+            {
+              "key": "versions",
+              "name": "versions.yml",
+              "tech": "Server builds · checksums"
+            },
+            {
+              "key": "core",
+              "name": "Core",
+              "tech": "Starts servers · gives the verdict"
+            },
+            {
+              "key": "driver",
+              "name": "Client",
+              "tech": "MCProtocolLib · newest protocol"
+            },
+            {
+              "key": "agent",
+              "name": "Agent",
+              "tech": "Plugin in the server · JSON over HTTP"
+            },
+            {
+              "key": "viaproxy",
+              "name": "ViaProxy",
+              "tech": "Only for older versions"
+            },
+            {
+              "key": "plugin",
+              "name": "Tested plugin",
+              "tech": "The author's jar",
+              "external": true
+            },
+            {
+              "key": "server",
+              "name": "Minecraft server",
+              "tech": "Paper · Folia · Spigot · Purpur"
+            }
+          ],
+          "edges": [
+            {
+              "from": "test",
+              "to": "core",
+              "kind": "request"
+            },
+            {
+              "from": "versions",
+              "to": "core",
+              "kind": "async"
+            },
+            {
+              "from": "core",
+              "to": "driver",
+              "kind": "request"
+            },
+            {
+              "from": "core",
+              "to": "agent",
+              "kind": "sync"
+            },
+            {
+              "from": "driver",
+              "to": "viaproxy",
+              "kind": "request"
+            },
+            {
+              "from": "agent",
+              "to": "server",
+              "kind": "sync"
+            },
+            {
+              "from": "viaproxy",
+              "to": "server",
+              "kind": "request"
+            },
+            {
+              "from": "plugin",
+              "to": "server",
+              "kind": "async"
+            }
+          ],
+          "legend": {
+            "request": "What the player does",
+            "sync": "Server state",
+            "async": "Prepared before the test"
+          },
+          "observability": "Every result other than a pass leaves a bundle: logs, transcripts of the agent and the client, exact versions and the command to run it again.",
+          "caption": "The client plays, the agent watches from inside the server, and the core puts the two together. The client speaks only the newest protocol, so older versions go through ViaProxy and the newest one is connected directly. Fabric, NeoForge and Bedrock through Geyser work too, but only as experimental.",
+          "textAlternative": "A JUnit test runs through the core, which reads server versions from versions.yml. The core controls a client and an agent. The client connects to the Minecraft server, through ViaProxy when the server is older. The agent runs inside the server and reports its state. The tested plugin is copied into the server before the test."
+        },
+        "hero": {
+          "path": "~/projects/proofstone",
+          "image": "proofstone-test-hd"
+        },
+        "gallery": [
+          {
+            "path": "~/projects/proofstone/nightly",
+            "image": "proofstone-nightly-hd",
+            "caption": "The nightly run of the Disenchantment tests on eight servers."
+          },
+          {
+            "path": "~/projects/proofstone/decisions",
+            "image": "proofstone-decisions-hd",
+            "caption": "Decisions are written down, so nobody argues them twice."
+          }
+        ],
+        "learned": "I released 0.1.0 before a larger real plugin had been tested with it. The Disenchantment tests then showed what was missing: reading the server log, seeing which window a player has open, placing and breaking blocks. I added these in 0.2.0 a few days later. Next time I would put a real project through it before the first release.",
+        "links": [
+          {
+            "label": "GitHub",
+            "href": "https://github.com/H7KZ/Proofstone"
+          },
+          {
+            "label": "Documentation",
+            "href": "https://h7kz.github.io/Proofstone/README.html"
+          },
+          {
+            "label": "Maven Central",
+            "href": "https://central.sonatype.com/artifact/io.github.h7kz.proofstone/proofstone-api"
+          }
+        ],
+        "accent": "#ffae70"
       }
     ],
     "projectsNote": "Next-case-study order follows 'order' and wraps: Ohlídáme → IONT platform → DeepTrace → Kreditožrouti → KMK family → Intedat → Scorecard → Disenchantment → Ohlídáme. Archived (published, card.show false, never linked): pangolin, noteful. 'iont_charge' and 'iont_admin' redirect to iont_platform.",
@@ -1053,7 +1890,8 @@
             "Implemented client-side hash-chain verification, so the browser validates data with no server trust required",
             "Integrated AWS Cognito (OAuth) for client-side-only authentication on Vue 3, Vite and Shadcn UI"
           ],
-          "chips": ["Vue 3", "TypeScript", "D3.js", "AWS Cognito", "Vite", "pnpm"]
+          "chips": ["Vue 3", "TypeScript", "D3.js", "AWS Cognito", "Vite", "pnpm"],
+          "href": "/projects/deeptrace"
         },
         {
           "order": 3,
@@ -1067,7 +1905,8 @@
             "Rebuilt search on Elasticsearch across large datasets, tuning relevance and query latency",
             "Owned the CI/CD pipelines and DigitalOcean Linux infrastructure behind production"
           ],
-          "chips": ["Node.js", "TypeScript", "Nuxt", "AdonisJS", "PostgreSQL", "Elasticsearch"]
+          "chips": ["Node.js", "TypeScript", "Nuxt", "AdonisJS", "PostgreSQL", "Elasticsearch"],
+          "href": "/projects/intedat"
         },
         {
           "order": 4,
@@ -1081,7 +1920,8 @@
             "Designed and deployed the whole environment from scratch as Docker Swarm microservices on IaaS",
             "Built an auto-updating firmware delivery system with the hardware and firmware team"
           ],
-          "chips": ["SvelteKit", "Fastify", "TypeScript", "Docker Swarm", "MongoDB", "Redis"]
+          "chips": ["SvelteKit", "Fastify", "TypeScript", "Docker Swarm", "MongoDB", "Redis"],
+          "href": "/projects/iont_platform"
         },
         {
           "order": 5,
@@ -1126,7 +1966,8 @@
             "One crawler and eleven regulation modules, with the boundary enforced in CI",
             "Pricing, billing, terms, privacy records, infrastructure and operations, all owned by one person"
           ],
-          "chips": ["System architecture", "Claude Code", "OpenAI Codex"]
+          "chips": ["System architecture", "Claude Code", "OpenAI Codex"],
+          "href": "/projects/ohlidame"
         },
         {
           "order": 2,
@@ -1141,7 +1982,8 @@
             "Started as a first-place hackathon prototype with two teammates; I carried it alone to production with monitoring, alerting and one-click deployments",
             "Led directly to my bachelor thesis: InSIS MCP, a public server over InSIS data, live at bpmcp.vse.cz"
           ],
-          "chips": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker"]
+          "chips": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker"],
+          "href": "/projects/kreditozrouti"
         }
       ],
       "leadership": [
@@ -1217,7 +2059,61 @@
           ]
         }
       ]
-    }
+    },
+    "posts": {
+      "ohlidame_61_days_with_ai_agents": {
+        "kicker": "Blog · 2026",
+        "image": "ohlidame-hero-dark-hd",
+        "project": "ohlidame",
+        "title": "61 days to production: building a compliance SaaS with AI agents"
+      },
+      "traefik_with_cloudflare_inside_docker_simplified": {
+        "kicker": "Blog · DevOps",
+        "image": "post-traefik-diagram-hd",
+        "project": "kreditozrouti",
+        "title": "Traefik with Cloudflare inside Docker, simplified"
+      }
+    },
+    "pages": [
+      {
+        "slug": "now",
+        "language": "both",
+        "label": "Now",
+        "title": "What I am working on.",
+        "lede": "Client work, two products of my own and a classroom. This page changes when the work does.",
+        "ctaLabel": "Start a project",
+        "ctaHref": "/contact",
+        "showNow": true,
+        "metaDescription": "What Jan Komínek is working on right now: client work, Ohlídáme, Kreditožrouti and teaching."
+      },
+      {
+        "slug": "ai-workflow",
+        "language": "both",
+        "label": "How I work",
+        "title": "AI agents write code. I answer for it.",
+        "lede": "I use Claude Code and OpenAI Codex the way a lead uses a team. They write much of the code, and I decide, review and run the result.",
+        "content": [
+          "## What agents do and what stays with me",
+          "Agents write code and tests, look for causes of bugs and review each other's changes. The decisions stay with me: what gets built, how the system is split, what is good enough to ship. I read the changes before they go out, and I am the one who fixes production.",
+          "## What keeps the quality up",
+          "- **A shared vocabulary.** Terms are written down in a glossary, so the same thing has one name in the code, the docs and the conversation.\n- **Decision records.** A settled question is written down with its reason. Agents read it and do not reopen it.\n- **Rules the build enforces.** The important boundaries are checked in CI, not only described. A change that crosses them does not pass.\n- **Tests as the contract.** In Ohlídáme there is more test code than product code, and the main journeys run against the production images.",
+          "## What it looked like in practice",
+          "I took [Ohlídáme](/projects/ohlidame) from the first commit to production in 61 days, alone. By December 2026, 1,888 of its 2,148 commits carry a Claude co-author line. I wrote down [what worked and what did not](/blog/ohlidame_61_days_with_ai_agents).",
+          "## Where it does not help",
+          "Agents write faster than I can read, so review is the bottleneck and I keep changes small. They also fix symptoms if nobody asks what the cause is. That part is still my job."
+        ],
+        "projectsHeading": "Built this way",
+        "projects": ["ohlidame", "kreditozrouti", "proofstone"],
+        "metaDescription": "How Jan Komínek builds software with AI agents: what they do, what stays with him, and the rules that keep the quality up."
+      },
+      {
+        "slug": "vyvoj-aplikaci",
+        "language": "cs",
+        "label": "Custom development",
+        "title": "A web application that gets launched.",
+        "lede": "For Czech companies. This page is available in Czech."
+      }
+    ]
   },
   "unchanged": {
     "posts": "Post 'Traefik with Cloudflare inside Docker, simplified.' keeps its CMS body. Only the template is re-skinned (Figma 1084:1511).",
