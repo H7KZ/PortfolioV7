@@ -33,17 +33,17 @@ These stay exactly as written until you confirm them.
 
 The hash in the DeepTrace copy and alt text was corrected from SHA-256 to SHA-512, which is what the app computes (`crypto.subtle.digest`). Nothing needed from you.
 
-| Claim                                                                                              | Field                                                                                    |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Ohlídáme: "61 days", "706 commits", "around 30,000 CZK" for a lawyer, the Trade Inspection wording | Projects > Ohlídáme > Case study; Blog > `ohlidame_61_days_with_ai_agents`; Résumé       |
-| IONT: "ČSOB-certified", "five months" to launch                                                    | Projects > IONT platform > Case study > `lede`, `impact`, and Home card > `description`  |
-| DeepTrace: "Supports 1000+ nodes"                                                                  | Projects > DeepTrace > Case study > `contributions`                                      |
-| Contact: "on-site Thursdays and Fridays"                                                           | Globals > Contact > `intro`                                                              |
-| Scorecard shown as a case study, not linked on LinkedIn                                            | Projects > Scorecard; Home page > More work                                              |
-| "Seven companies", "12+ shipped projects"                                                          | Home page > Hero > `valueProp`; Résumé > `bio`, Impact                                   |
-| "500+ connections · 6 recommendations"                                                             | Globals > Contact > `linkedinSub`. Typed text, update it by hand when the numbers change |
-| "Right now" rows: VEROC Group, Ohlídáme, 200+ students, teaching C#                                | Home page > Now > `items`                                                                |
-| Kreditožrouti: "589 visitors", "204 finished setup", "35%"                                         | Projects > Kreditožrouti > Case study > `impact`                                         |
+| Claim                                                                       | Field                                                                                    |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Ohlídáme: "61 days", "1,888 of 2,148 commits", the Trade Inspection wording | Projects > Ohlídáme > Case study; Blog > `ohlidame_61_days_with_ai_agents`; Résumé       |
+| IONT: "ČSOB-certified", "five months" to launch                             | Projects > IONT platform > Case study > `lede`, `impact`, and Home card > `description`  |
+| DeepTrace: "Supports 1000+ nodes"                                           | Projects > DeepTrace > Case study > `contributions`                                      |
+| Contact: "on-site Thursdays and Fridays"                                    | Globals > Contact > `intro`                                                              |
+| Scorecard shown as a case study, not linked on LinkedIn                     | Projects > Scorecard; Home page > More work                                              |
+| "Seven companies", "12+ shipped projects"                                   | Home page > Hero > `valueProp`; Résumé > `bio`, Impact                                   |
+| "500+ connections · 6 recommendations"                                      | Globals > Contact > `linkedinSub`. Typed text, update it by hand when the numbers change |
+| "Right now" rows: VEROC Group, Ohlídáme, 200+ students, teaching C#         | Home page > Now > `items`                                                                |
+| Kreditožrouti: "742 visitors", "250+ finished setup", "37%"                 | Projects > Kreditožrouti > Case study > `impact`                                         |
 
 ## 4. Home
 
@@ -61,7 +61,9 @@ Every image was rebuilt at 2400 px where a sharp source exists, so it stays cris
 
 ### Ohlídáme (flagship)
 
-The hero and the guides are the current site at 2×. Rows 1 to 4 are a real scan on a local stack, run against the fictional Test shop, so no real shop appears. Row 6 is that Test shop. Before launch, confirm the figures below. Numbers come from the repository on 2026-10-31: 872 commits, 706 with a Claude co-author, first commit 2026-08-26, first production release 2026-10-26.
+The hero (dark theme) and rows 1 to 5 are the live site at 2× on 2026-12-24. Rows 1 and 2 are its public sample result for the fictional Test shop, so no real shop appears. Row 6 is that Test shop. Numbers come from the repository on 2026-12-24: 2,148 commits, 1,888 with a Claude co-author, 11 modules, 61 decision records. The launch figures in the blog post (872 commits, 706 with Claude) are marked as launch figures.
+
+- **Update when it goes on sale:** the case study and the post say the paid check is built but not on sale yet, because billing is off in production.
 
 - **Read:** the blog post `ohlidame_61_days_with_ai_agents` is written in your voice from the repository's decision records and handoffs. Check the opinions, not only the facts. Its Czech version sits in the same post with the locale set to Czech.
 - **Refresh:** the numbers in the post, the case study and the résumé are fixed text. They do not update as the repository grows.
@@ -76,9 +78,16 @@ The hero and all three rows are fresh 2× captures of the running app on a mock 
 
 ### Kreditožrouti
 
-The hero, light mode, timetable and course list are sharp. The hero and light mode are fresh 2× captures of the live site, showing the wizard. Lecturer names on the timetable are painted over, so they cannot be recovered.
+The hero and rows 1 to 4 (light mode, timetable, course list, optimizer) are the live site on 2026-12-24. No lecturer names appear.
 
-Row 4 is your umami screenshot, 1277 px wide, so it is the softest image on this page. A 2× screenshot under a new filename would fix it. The figures follow your numbers for Jun 16 to Oct 31, 2026: 35% is 204 of 589 visitors. Umami's 40% counts from `wizard_start`, a different definition. The 204 appears in the case study text, not in the image.
+Row 5 is the Umami overview for 16 June to 24 December 2026, captured on the last day. 37% is 272 of 742 visitors: unique visitors with a `wizard_complete` event, not the 329 events. Umami's own funnel counts from `wizard_start`, a different definition.
+
+### KMK family
+
+The hero and all four rows come from a local copy of the client's WordPress on 2026-12-24.
+
+- **Set the domain:** when the client picks it, follow [Publish the KMK family domain](../runbooks/v7-content-seed.md#publish-the-kmk-family-domain).
+- **Decide:** the captures show wording the client has not confirmed yet. Retake them under new filenames if it changes.
 
 ### Intedat
 
@@ -93,7 +102,7 @@ The hero and row 1 are fresh 2× captures of the running app, filled with made-u
 
 ### Disenchantment
 
-The hero and rows 1 to 3 come from the plugin repository's `assets/`, recorded on Paper 26.3. The hero is the 1920 px library shot, row 1 a still from `before-after.gif`, row 2 the anvil result, row 3 the enchantments GUI. Rows 1 to 3 are enlarged 2× or 3× without smoothing, so the game's pixels stay crisp. Row 4 is a fresh 2× capture of the GitHub repository. The GIFs are not used, because the site shows still images.
+The hero and rows 1 to 3 come from the plugin repository's `assets/`, recorded on Paper 26.3. The hero is the 1920 px library shot, row 1 a still from `before-after.gif`, row 2 the anvil result, row 3 the enchantments GUI. Rows 1 to 3 are enlarged 2× or 3× without smoothing, so the game's pixels stay crisp. Row 4 is a 2× capture of the GitHub repository on 2026-12-24. The download count (23,000+) is SpigotMC plus Modrinth on the same day. The GIFs are not used, because the site shows still images.
 
 ## 6. Blog
 
@@ -103,14 +112,14 @@ The hero and rows 1 to 3 come from the plugin repository's `assets/`, recorded o
 
 ## 7. Résumé, legal, site
 
-| #   | What                                                                                                                                                                                           | Field                                             |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 7.1 | `/cv.pdf` still serves the PDF uploaded for V6. Export a current one that matches the V7 résumé (seven companies, roles, dates).                                                               | Résumé > `cv`                                     |
-| 7.2 | Read Privacy and Terms again. They keep their V6 text. Check that Umami is named as the only analytics and that the contact form's new budget presets are covered. Set the date when you edit. | Privacy, Terms                                    |
-| 7.3 | Check the social share image. It is still the V6 upload.                                                                                                                                       | Site settings > Default SEO > `image`, `imageAlt` |
-| 7.4 | Confirm `twitterHandle` is `@jankominek` and `calLink` is `jankominek/30min`.                                                                                                                  | Site settings                                     |
-| 7.5 | Have a native Czech reader skim `/cs` once.                                                                                                                                                    | `copy.cs.json`                                    |
-| 7.6 | Accept or reject the Lighthouse result: performance 88 to 93 on mobile against a budget of 95, see `STATE.md`.                                                                                 | Decision                                          |
+| #   | What                                                                                                                                                                                                                          | Field                                             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 7.1 | `/cv.pdf` is built from `docs/redesign/cv/cv.html` with `node docs/redesign/cv/build.mjs` and uploaded by the seed. Change the text there when the résumé changes, and give the file a new name in `build.mjs` and `CV_FILE`. | Résumé > `cv`                                     |
+| 7.2 | Read Privacy and Terms again. They keep their V6 text. Check that Umami is named as the only analytics and that the contact form's new budget presets are covered. Set the date when you edit.                                | Privacy, Terms                                    |
+| 7.3 | Check the social share image. It is still the V6 upload.                                                                                                                                                                      | Site settings > Default SEO > `image`, `imageAlt` |
+| 7.4 | Confirm `twitterHandle` is `@jankominek` and `calLink` is `jankominek/30min`.                                                                                                                                                 | Site settings                                     |
+| 7.5 | Have a native Czech reader skim `/cs` once.                                                                                                                                                                                   | `copy.cs.json`                                    |
+| 7.6 | Accept or reject the Lighthouse result: performance 88 to 93 on mobile against a budget of 95, see `STATE.md`.                                                                                                                | Decision                                          |
 
 ## 8. Production launch
 
@@ -136,7 +145,7 @@ Found by [FULL-CHECK-REPORT.md](FULL-CHECK-REPORT.md) (2026-11-01). None blocks 
 | 9.4  | Privacy policy wording: it says no cookies (the `locale` cookie exists, one year), says the Cal.com calendar loads on scroll (V7 only links to it), and says nothing is stored in the browser (the opt-out stores `umami.disabled`).                                                                                                                          | Privacy                                         |
 | 9.5  | The "Updated" date on Privacy and Terms is `updatedAt`, which every save and every seed run overwrites. A separate date field needs a schema change and migration. Say if you want it.                                                                                                                                                                        | Decision                                        |
 | 9.6  | Archived projects stay live at `/projects/noteful`, `pangolin`, `portfolio_v5`, `portfolio_v4` with V6 text (em dashes included). Not linked, not in the sitemap. Redirect, 404 or keep?                                                                                                                                                                      | Decision                                        |
-| 9.7  | `cv.pdf` is the V6 file: untagged, no language, title has an em dash, "~20 h a week" (site says 10), "around 350 students" (site 589 visitors), 4 editions (site 5). Export a new tagged PDF with title and language.                                                                                                                                         | Résumé > `cv`                                   |
+| 9.7  | Done 2026-12-24: `cv.pdf` is a new tagged PDF with a title and language, and its numbers match the résumé.                                                                                                                                                                                                                                                    | Résumé > `cv`                                   |
 | 9.8  | Dependency bump: undici 7.30.1, payload 3.92.1, next 16.4.3. `pnpm audit --prod` lists 2 critical and 13 high, mostly transitive in dev tooling and the admin editor. The web image itself carries `@intlify/*` 11.4.12, `undici` 6.28.0 and `brace-expansion` 5.0.9 (high advisories, low exposure). Add vue-i18n 11.4.14 to the bump. Dependabot can do it. | Decision                                        |
 | 9.9  | The contact form has a rate limit and an Origin check but no honeypot or captcha. Turnstile needs a site key from your Cloudflare.                                                                                                                                                                                                                            | Cloudflare Turnstile, then ask                  |
 | 9.10 | CSP keeps `'unsafe-inline'` for scripts (the `js` class script and `window.__NUXT__`). Hashes or a nonce remove it, at the cost of a build step. Accept or ask.                                                                                                                                                                                               | Decision                                        |
