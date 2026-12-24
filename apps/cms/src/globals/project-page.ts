@@ -26,6 +26,23 @@ export const ProjectPage = defineGlobal({
 			type: 'row',
 			fields: [text('architectureLabel'), text('nextLabel'), text('placeholderLabel'), text('placeholderSuffix')]
 		},
+		{
+			type: 'row',
+			fields: [
+				text('learnedLabel', { admin: { description: 'Heading above "What I would do differently".' } }),
+				text('quoteLabel', { admin: { description: 'Heading above the client quote.' } }),
+				text('relatedPostLabel', { admin: { description: 'Above the link to a post about this project.' } })
+			]
+		},
+		{
+			type: 'row',
+			fields: [
+				text('zoomLabel', { admin: { description: 'Accessible name of the button that opens a screenshot, e.g. Open full size.' } }),
+				text('closeLabel'),
+				text('playLabel', { admin: { description: 'Button that starts the product video.' } }),
+				text('pauseLabel')
+			]
+		},
 		text('metaSuffix', { admin: { description: 'Appended to meta descriptions, e.g. "A project by Jan Komínek, Fullstack Engineer."' } })
 	]
 })

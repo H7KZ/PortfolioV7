@@ -57,8 +57,20 @@ export const Home = defineGlobal({
 									name: 'items',
 									type: 'array',
 									admin: { description: 'Key and value rows, e.g. "Running" and "Kreditožrouti, 200+ VŠE students".' },
-									fields: [{ type: 'row', fields: [text('key', { required: true }), text('value', { required: true })] }]
+									fields: [
+										{
+											type: 'row',
+											fields: [
+												text('key', { required: true }),
+												text('value', { required: true }),
+												{ name: 'href', type: 'text', admin: { description: 'Optional link, e.g. /projects/ohlidame.' } }
+											]
+										},
+										textarea('detail', { admin: { description: 'One or two sentences, shown only on the Now page.' } })
+									]
 								},
+								text('moreLabel', { admin: { description: 'Link from the block to the Now page.' } }),
+								text('updated', { admin: { description: 'Shown on the Now page, e.g. "Updated 24 December 2026".' } }),
 								text('title', { required: true, admin: { description: 'V6 only, not shown since V7.' } }),
 								textarea('description'),
 								text('date'),
@@ -81,6 +93,13 @@ export const Home = defineGlobal({
 								text('heading', { required: true }),
 								textarea('sub'),
 								{
+									type: 'row',
+									fields: [
+										text('clientLabel', { admin: { description: 'Heading above the client rows.' } }),
+										text('openLabel', { admin: { description: 'Heading above the open source and study rows.' } })
+									]
+								},
+								{
 									name: 'items',
 									type: 'array',
 									admin: { description: 'Rows without a link render as plain text.' },
@@ -90,6 +109,15 @@ export const Home = defineGlobal({
 										{
 											type: 'row',
 											fields: [
+												{
+													name: 'kind',
+													type: 'select',
+													defaultValue: 'client',
+													options: [
+														{ label: 'Client work', value: 'client' },
+														{ label: 'Open source and study', value: 'open' }
+													]
+												},
 												text('linkLabel'),
 												{ name: 'href', type: 'text' },
 												{ name: 'external', type: 'checkbox', admin: { description: 'Opens in a new tab.' } }
@@ -105,7 +133,7 @@ export const Home = defineGlobal({
 						{
 							type: 'row',
 							fields: [
-								text('readMoreLabel', { required: true }),
+								text('readMoreLabel', { required: true, admin: { description: 'Not shown since quotes appear in full.' } }),
 								text('allRecommendationsLabel', {
 									admin: {
 										description:
@@ -121,7 +149,7 @@ export const Home = defineGlobal({
 									name: 'quoteLimit',
 									type: 'number',
 									defaultValue: 450,
-									admin: { description: 'Longer quotes are cut and link to LinkedIn.' }
+									admin: { description: 'Not used since quotes appear in full.' }
 								}
 							]
 						}

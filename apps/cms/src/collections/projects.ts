@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { chips, group, order, slug, text, textarea } from '../fields'
+import { accent, chips, group, order, slug, text, textarea } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
@@ -29,6 +29,7 @@ export const Projects: CollectionConfig = {
 		slug,
 		{ name: 'date', type: 'date', required: true, admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } } },
 		order,
+		accent,
 		{
 			type: 'tabs',
 			tabs: [
@@ -55,6 +56,26 @@ export const Projects: CollectionConfig = {
 							admin: { description: 'Hero image of the case study and image of the home card.' }
 						},
 						{
+							name: 'thumbnailLocal',
+							type: 'upload',
+							relationTo: 'media',
+							localized: true,
+							admin: { description: 'Set it in Czech to show another hero there, e.g. a screenshot of the Czech interface.' }
+						},
+						{
+							type: 'row',
+							fields: [
+								{
+									name: 'video',
+									type: 'upload',
+									relationTo: 'media',
+									filterOptions: { mimeType: { contains: 'video' } },
+									admin: { description: 'Short silent MP4 that plays in the hero window when the visitor starts it.' }
+								},
+								text('videoLabel', { admin: { description: 'What the video shows, read by screen readers.' } })
+							]
+						},
+						{
 							type: 'row',
 							fields: [
 								{ name: 'heroPath', type: 'text', admin: { description: 'Path shown in the window title bar of the hero.' } },
@@ -66,20 +87,84 @@ export const Projects: CollectionConfig = {
 							admin: { description: 'Intro under the title. Also used as the meta description when no SEO description is set.' }
 						}),
 						{
+							name: 'links',
+							type: 'array',
+							admin: { description: 'Buttons under the intro. The first one is the main button.' },
+							fields: [
+								{
+									type: 'row',
+									fields: [text('label', { required: true }), { name: 'href', type: 'text', required: true }]
+								}
+							]
+						},
+						{
 							type: 'row',
 							fields: [text('client'), text('role'), text('team'), text('timeline'), text('sector')]
 						},
 						{
 							name: 'impact',
 							type: 'array',
-							fields: [text('label', { required: true }), text('value', { required: true }), text('sub')]
+							fields: [
+								text('label', { required: true }),
+								text('value', { required: true }),
+								text('sub'),
+								{
+									type: 'row',
+									fields: [
+										{
+											name: 'live',
+											type: 'select',
+											defaultValue: 'none',
+											options: [
+												{ label: 'No, show the value above', value: 'none' },
+												{ label: 'Plugin downloads (Modrinth and SpigotMC)', value: 'pluginDownloads' },
+												{ label: 'Umami visitors (share link)', value: 'umamiVisitors' }
+											],
+											admin: { description: 'Reads the number once a day. The value above is shown while the source does not answer.' }
+										},
+										{
+											name: 'liveSource',
+											type: 'text',
+											admin: { description: 'Downloads: modrinth:<slug>, spigot:<id>. Umami: the ID at the end of the share link.' }
+										},
+										text('liveSub', { admin: { description: 'Replaces the small text while the number is live, e.g. "Updated daily".' } })
+									]
+								}
+							]
 						},
 						...richTextWithHtml('content', { label: 'The challenge' }),
 						{
 							name: 'contributions',
 							type: 'array',
-							fields: [text('num', { localized: false }), text('title', { required: true }), textarea('body')]
+							fields: [
+								text('num', { localized: false }),
+								text('title', { required: true }),
+								textarea('body'),
+								{
+									type: 'row',
+									fields: [
+										{
+											name: 'image',
+											type: 'upload',
+											relationTo: 'media',
+											admin: { description: 'Screenshot that proves this point, shown beside the text.' }
+										},
+										{
+											name: 'imageLocal',
+											type: 'upload',
+											relationTo: 'media',
+											localized: true,
+											admin: { description: 'Set it in Czech to show another screenshot there.' }
+										},
+										{ name: 'path', type: 'text', admin: { description: 'Path in the window title bar.' } }
+									]
+								}
+							]
 						},
+						textarea('learned', {
+							label: 'What I would do differently',
+							admin: { description: 'Shown under its own heading. Leave empty to hide it.' }
+						}),
 						{ name: 'stack', type: 'text', hasMany: true },
 						{
 							name: 'screens',
@@ -93,9 +178,17 @@ export const Projects: CollectionConfig = {
 									type: 'row',
 									fields: [
 										{ name: 'image', type: 'upload', relationTo: 'media' },
+										{
+											name: 'imageLocal',
+											type: 'upload',
+											relationTo: 'media',
+											localized: true,
+											admin: { description: 'Set it in Czech to show another image there.' }
+										},
 										{ name: 'path', type: 'text' }
 									]
 								},
+								text('caption', { admin: { description: 'One line under the window that says what to look at.' } }),
 								{
 									name: 'crop',
 									type: 'select',

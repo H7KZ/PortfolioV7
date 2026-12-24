@@ -39,10 +39,7 @@ const title = computed(() => {
 				</div>
 			</div>
 
-			<div class="flex w-full flex-col gap-2.5 border-t border-line pt-5 type-mono-s lg:w-[400px] lg:shrink-0">
-				<p v-if="cta.terminalPrompt" class="flex min-h-5 gap-2 text-ink">
-					<span class="text-accent" aria-hidden="true">$</span>{{ cta.terminalPrompt }}
-				</p>
+			<div class="flex w-full flex-col gap-2.5 border-t border-line pt-5 type-mono-s lg:w-[400px] lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
 				<dl class="m-0 flex flex-col gap-2.5">
 					<div v-for="row in cta.terminalRows ?? []" :key="row.id ?? row.key" class="flex items-start">
 						<dt class="h-5 w-20 shrink-0 text-faint lg:w-22">{{ row.key }}</dt>

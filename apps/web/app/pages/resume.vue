@@ -4,8 +4,10 @@ import type { ResumeData } from '#shared/types/content'
 const data = await useContent<ResumeData>('resume')
 const href = useHref()
 const { track } = useAnalytics()
+const locale = useLocaleCode()
 
 const page = computed(() => data.value.page)
+const cvHref = computed(() => (locale.value === 'cs' && page.value.cvLocal ? '/cs/cv.pdf' : '/cv.pdf'))
 const portrait = computed(() => asMedia(page.value.portrait))
 const name = computed(() => page.value.name.replace(/\.$/, ''))
 const namePeriod = computed(() => page.value.name.endsWith('.'))
@@ -41,12 +43,12 @@ useSeo(() => ({
 				<ResponsiveImage :image="portrait" priority sizes="(min-width: 1024px) 300px, 160px" img-class="object-top" />
 			</div>
 			<div class="flex min-w-0 flex-1 flex-col items-start gap-4 md:gap-5">
-				<p class="type-mono-s text-mute"><span class="whitespace-pre text-accent" aria-hidden="true">$ </span>{{ page.label }}</p>
+				<p class="type-mono-label text-mute">{{ page.label }}</p>
 				<h1 class="type-display-l text-ink">{{ name }}<span v-if="namePeriod" class="text-accent">.</span></h1>
 				<p class="type-mono-s text-mute lg:type-mono-m">{{ page.subtitle }}</p>
 				<p class="max-w-[680px] type-body-l text-ink-soft">{{ page.bio }}</p>
 				<div class="flex w-full flex-col gap-3 md:w-auto md:flex-row">
-					<UiButton v-if="page.cv" href="/cv.pdf" download @click="track('cv-download')"><GlyphLabel :text="page.downloadLabel" /></UiButton>
+					<UiButton v-if="page.cv" :href="cvHref" download @click="track('cv-download')"><GlyphLabel :text="page.downloadLabel" /></UiButton>
 					<UiButton kind="secondary" :to="href(page.hireCta.href)">{{ page.hireCta.label }}</UiButton>
 				</div>
 			</div>
@@ -75,7 +77,14 @@ useSeo(() => ({
 		>
 			<SectionHeader :id="`${section.id}-heading`" :heading="page[section.header].heading" :sub="sub(section.header)" />
 			<ol class="m-0 list-none p-0 pt-7 md:pt-9 lg:pt-12 lg:pl-[30%]">
-				<TimelineItem v-for="entry in entries(section.kind)" :key="entry.id" :entry="entry" :show-tags="section.kind !== 'education'" />
+				<TimelineItem
+					v-for="entry in entries(section.kind)"
+					:key="entry.id"
+					:entry="entry"
+					:show-tags="section.kind !== 'education'"
+					:more-label="page.showMoreLabel"
+					:less-label="page.showLessLabel"
+				/>
 			</ol>
 		</section>
 

@@ -24,7 +24,13 @@ export default defineNuxtConfig({
 				{ name: 'google', content: 'notranslate' },
 				{ name: 'format-detection', content: 'telephone=no' }
 			],
-			script: [{ innerHTML: "document.documentElement.classList.add('js')" }],
+			// The theme is set before the first paint, so a visitor who chose the light one never sees a dark flash.
+			script: [
+				{
+					innerHTML:
+						"document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}"
+				}
+			],
 			link: [
 				{ rel: 'icon', href: '/favicon.png' },
 				{ rel: 'icon', type: 'image/png', href: '/favicon/favicon-96x96.png', sizes: '96x96' },
@@ -68,6 +74,8 @@ export default defineNuxtConfig({
 		cmsInternalUrl: 'http://localhost:43000',
 		cmsReadApiKey: '',
 		cmsContactApiKey: '',
+		/** Origin of Umami, only needed for impact numbers read from a share link. */
+		umamiUrl: '',
 		previewSecret: 'local-preview-secret',
 		revalidateSecret: 'local-revalidate-secret',
 		public: {

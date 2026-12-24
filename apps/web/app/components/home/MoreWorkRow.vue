@@ -5,7 +5,8 @@ const {
 	description,
 	linkLabel,
 	href,
-	external = false
+	external = false,
+	level = 'h3'
 } = defineProps<{
 	meta: string
 	title: string
@@ -13,6 +14,7 @@ const {
 	linkLabel?: string | null
 	href?: string | null
 	external?: boolean | null
+	level?: 'h3' | 'h4'
 }>()
 
 const localize = useHref()
@@ -32,9 +34,12 @@ const target = computed(() => (href ? (external ? href : localize(href)) : null)
 	>
 		<p class="type-mono-label text-mute md:col-start-1 md:row-start-1 lg:self-center">{{ meta }}</p>
 		<div class="flex flex-col gap-1.5 md:col-start-1 md:row-start-2 lg:col-start-2 lg:row-start-1 lg:gap-1">
-			<h3 class="font-sans text-[20px] leading-[25px] font-medium tracking-[-0.3px] text-ink md:text-[18px] md:leading-6 md:tracking-[-0.2px]">
+			<component
+				:is="level"
+				class="font-sans text-[20px] leading-[25px] font-medium tracking-[-0.3px] text-ink md:text-[18px] md:leading-6 md:tracking-[-0.2px]"
+			>
 				{{ title }}
-			</h3>
+			</component>
 			<p v-if="description" class="type-body-s text-ink-soft">{{ description }}</p>
 		</div>
 		<NuxtLink
