@@ -2,15 +2,21 @@
 # Networks: Production (portfolio)
 #   public-network:              shared Traefik network (Infrastructure's Traefik, or this
 #                                repository's deployment/ingress on a standalone host).
+#   observability-network:       web -> shared Umami (visitor numbers); owned by Infrastructure.
 #   portfolio-cms-network:       web <-> cms.
 #   portfolio-internal-network:  cms <-> postgres only (adminer joins it too).
 #   portfolio-ops-network:       Traefik and the ops UIs (adminer) only; created by Infrastructure.
-# Toolkit creates portfolio-* networks; Infrastructure must provision public-network.
+# Toolkit creates portfolio-* networks; Infrastructure must provision public-network
+# and observability-network.
 # ==============================================================================
 
 networks:
   public-network:
     name: public-network
+    external: true
+
+  observability-network:
+    name: observability-network
     external: true
 
   portfolio-cms-network:
