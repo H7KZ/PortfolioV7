@@ -903,6 +903,7 @@ async function importServices(): Promise<void> {
 				description: row.description,
 				chips: row.chips,
 				topic: row.topic,
+				price: row.price ?? null,
 				ctaLabel: row.ctaLabel,
 				_status: 'published'
 			}

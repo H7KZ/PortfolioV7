@@ -365,7 +365,7 @@
             "TypeScript*",
             "Vue.js*",
             "Node.js*",
-            "React.js",
+            "React.js*",
             "Nuxt.js",
             "Next.js",
             "SvelteKit",
@@ -378,7 +378,7 @@
         },
         {
           "title": "Data & storage",
-          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL", "Elasticsearch", "BullMQ", "REST APIs"]
+          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL*", "Elasticsearch", "BullMQ", "REST APIs"]
         },
         {
           "title": "Infra & DevOps",
@@ -578,6 +578,7 @@
         "description": "Idea to production. I own the stack, ship the MVP, and deploy it. I took an EV charging platform from an empty repository to public launch in five months.",
         "chips": ["Architecture", "Full-stack", "DevOps"],
         "topic": "saas",
+        "price": "Price set after a free 30-min call",
         "ctaLabel": "Start a new product"
       },
       {
@@ -587,6 +588,7 @@
         "description": "Diagnose, stabilize, and set up the pipelines so your team can move again.",
         "chips": ["Refactor", "CI / CD", "Docker"],
         "topic": "webApp",
+        "price": "Price set after a free 30-min call",
         "ctaLabel": "Get it repaired"
       },
       {
@@ -596,6 +598,7 @@
         "description": "Ongoing fractional senior engineer: code review, architecture, and mentoring. The way I worked with CORAC Engineering and Intedat.",
         "chips": ["Mentoring", "Code review", "System design"],
         "topic": "other",
+        "price": "Price set after a free 30-min call",
         "ctaLabel": "Add a senior engineer"
       }
     ],
@@ -975,7 +978,11 @@
         "role": "Senior Frontend Engineer",
         "timeline": "Apr 2025 – Aug 2026",
         "sector": "GovTech · Aerospace",
-        "impact": [],
+        "impact": [
+          { "label": "Frontend", "value": "Solo", "sub": "Sole frontend engineer" },
+          { "label": "Integrity", "value": "SHA-512", "sub": "Checked in the browser" },
+          { "label": "Sensitive files", "value": "Not sent", "sub": "Only their hashes are checked" }
+        ],
         "challenge": [
           "Earth Observation data is sensitive and massive. Providers and consumers need to verify that nothing was tampered with between collection, processing and delivery, but the files themselves often can’t move across networks.",
           "DeepTrace solves this by doing the verification client-side: the browser fetches a cryptographic hash chain, reconstructs the lineage graph, and validates each step against trusted sources, without the operator ever holding the raw data.",
@@ -984,7 +991,7 @@
         "contributions": [
           {
             "title": "Lineage visualization in D3.js",
-            "body": "Interactive force-directed graph of provenance. Each node is a processing step; edges are hash-verified transforms. Supports 1000+ nodes with zoom, pan, and query-based highlighting."
+            "body": "Interactive force-directed graph of provenance. Each node is a processing step; edges are hash-verified transforms. Supports zoom, pan and query-based highlighting."
           },
           {
             "title": "Client-side hash-chain verifier",
@@ -1018,7 +1025,6 @@
             "caption": "Trust is set per organization."
           }
         ],
-        "factsToConfirm": ["1000+ nodes"],
         "accent": "#b3a1ff"
       },
       {
@@ -1336,7 +1342,11 @@
         "role": "Fullstack Engineer",
         "timeline": "Sep 2024 – Jun 2026",
         "sector": "B2B sales · Data platform",
-        "impact": [],
+        "impact": [
+          { "label": "On the team", "value": "22 months", "sub": "Sep 2024 – Jun 2026" },
+          { "label": "Search", "value": "Rebuilt", "sub": "On Elasticsearch" },
+          { "label": "Team milestone", "value": "All customers", "sub": "On the new version, Jan 2026" }
+        ],
         "challenge": [
           "I joined Intedat as a junior while starting university and grew into the engineer the product team relied on end to end. I delivered features from the Nuxt frontend through the AdonisJS backend to PostgreSQL and Redis, and was the single point of contact for product stakeholders.",
           "Intedat helps companies find new business customers and reach out to them. In January 2026, during my time on the team, all customers moved to a new version of the app."
@@ -1387,7 +1397,11 @@
         "role": "Frontend Engineer",
         "timeline": "Nov 2025 – Aug 2026",
         "sector": "GovTech · Reporting",
-        "impact": [],
+        "impact": [
+          { "label": "Output", "value": "Branded PDF", "sub": "With the client’s logo" },
+          { "label": "Database", "value": "None", "sub": "Audits move as JSON files" },
+          { "label": "Compliance", "value": "NIS2", "sub": "Supported in the workflow" }
+        ],
         "challenge": [
           "Scorecard is a web application built for CORAC Engineering that functions as an interactive spreadsheet for cyber auditors, built for risk analysis data entry and report generation. The challenge was creating a tool that could replace ad-hoc spreadsheets while adding professional output capabilities without requiring a backend database. The result is a portable, offline-capable application that exports audit results directly to white-labeled PDFs and supports NIS2 compliance workflows."
         ],
