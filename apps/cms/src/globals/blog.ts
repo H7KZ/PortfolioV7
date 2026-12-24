@@ -29,7 +29,15 @@ export const Blog = defineGlobal({
 						text('shareLabel', { required: true }),
 						textarea('shareText', { required: true }),
 						text('shareOnXLabel', { required: true }),
+						text('shareOnLinkedInLabel'),
 						text('rssLabel', { required: true }),
+						{
+							type: 'row',
+							fields: [
+								text('nextPostLabel', { admin: { description: 'Above the link to another post.' } }),
+								text('relatedProjectLabel', { admin: { description: 'Above the link to the case study.' } })
+							]
+						},
 						{
 							type: 'row',
 							fields: [

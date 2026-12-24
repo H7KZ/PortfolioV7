@@ -45,6 +45,13 @@ export const Navigation = defineGlobal({
 				text('closeMenuLabel')
 			]
 		},
+		{
+			type: 'row',
+			fields: [
+				text('lightThemeLabel', { admin: { description: 'Accessible name of the theme button on the dark theme.' } }),
+				text('darkThemeLabel', { admin: { description: 'Accessible name of the theme button on the light theme.' } })
+			]
+		},
 		text('currentLabel', { admin: { description: 'Marker next to the current page in the mobile menu.' } }),
 		group('languageNames', [{ type: 'row', fields: [text('en'), text('cs')] }], {
 			admin: { description: 'Names in the language switcher, each written in its own language.' }

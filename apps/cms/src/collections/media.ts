@@ -22,7 +22,7 @@ export const Media: CollectionConfig = {
 	},
 	upload: {
 		staticDir: config.mediaDir || path.resolve(dirname, '../../media'),
-		mimeTypes: ['image/*', 'application/pdf']
+		mimeTypes: ['image/*', 'application/pdf', 'video/mp4']
 	},
 	hooks: {
 		afterChange: [revalidateCollectionAfterChange],

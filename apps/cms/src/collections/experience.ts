@@ -43,6 +43,11 @@ export const Experience: CollectionConfig = {
 		{ type: 'row', fields: [text('dates', { required: true }), text('duration')] },
 		text('role', { required: true }),
 		text('organization', { required: true }),
+		{
+			name: 'href',
+			type: 'text',
+			admin: { description: 'Links the organization line to a case study (/projects/...) or a site (https://...).' }
+		},
 		textarea('description'),
 		{ name: 'highlights', type: 'array', fields: [text('text', { required: true })] },
 		{

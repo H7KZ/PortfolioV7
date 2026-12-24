@@ -20,6 +20,14 @@ export function link(name: string, label?: string, required = true): GroupField 
 	return group(name, [text('label', { required }), text('href', { required, localized: false })], { label })
 }
 
+/** Accepts only #rrggbb, because the value goes into a style attribute. */
+export const accent: Field = {
+	name: 'accent',
+	type: 'text',
+	validate: (value: unknown) => !value || /^#[0-9a-f]{6}$/i.test(String(value)) || 'Use a six-digit hex color, e.g. #5be38f',
+	admin: { position: 'sidebar', description: 'Color of this case study, e.g. #ffc94d. Must be readable on the dark background. Empty keeps the green.' }
+}
+
 export const chips: Field = {
 	name: 'chips',
 	type: 'text',
