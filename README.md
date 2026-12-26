@@ -34,14 +34,14 @@ docs/             runbooks and ADRs
 ```bash
 pnpm install
 docker compose -f docker-compose.local.yml up -d
-pnpm --filter @portfolio/cms run migrate
-PAYLOAD_DISABLE_JOBS=1 CMS_READ_API_KEY=local-reader-key-0000000000000000 CMS_CONTACT_API_KEY=local-contact-key-000000000000000 pnpm migrate:v6
+pnpm setup:local
 cp apps/web/.env.example apps/web/.env
 pnpm dev
 ```
 
-- Site: http://localhost:45173, CMS: http://localhost:43000/admin (create the first admin user there).
-- `migrate:v6` imports content from `../PortfolioV6` and is safe to rerun (it replaces what it imported).
+- Site: http://localhost:45173, CMS: http://localhost:43000/admin. `setup:local` prints the sign-in.
+- `setup:local` turns an empty database into the full site: tables, the admin and the two API-key users, starting content (`docs/redesign/content/base`), then the V7 copy and images. Run it again after a pull to get new migrations and copy. It refuses a database it did not create, so it can never write to production through a tunnel.
+- A second copy next to the first: set `LOCAL_POSTGRES_NAME`, `LOCAL_POSTGRES_PORT`, `LOCAL_POSTGRES_DIR` and `COMPOSE_PROJECT_NAME` for the database, `DATABASE_URI`, `MEDIA_DIR`, `CMS_URL`, `SITE_URL` and `REVALIDATE_URLS` for the CMS, and give both apps their own ports.
 - Schema change: edit a collection or global, then `pnpm --filter @portfolio/cms run generate:types` and `pnpm --filter @portfolio/cms run migrate:create <name>`. Production applies pending migrations when the cms starts.
 - Checks: `pnpm verify` (type-check + lint) and `pnpm format:check`.
 

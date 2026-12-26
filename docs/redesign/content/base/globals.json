@@ -1,0 +1,5328 @@
+{
+  "site": {
+    "en": {
+      "name": "Jan Komínek",
+      "alternateName": "Jan Kominek",
+      "siteUrl": "https://jankominek.com",
+      "email": "contact@jankominek.com",
+      "linkedinUrl": "https://www.linkedin.com/in/jan-kominek",
+      "calLink": "jankominek/30min",
+      "skipToContent": "Skip to main content",
+      "newTabLabel": "(opens in a new tab)",
+      "title": "Jan Komínek · Fullstack Engineer, Prague",
+      "description": "Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.",
+      "keywords": "Jan Komínek, Fullstack Engineer, SvelteKit, Vue.js, React, TypeScript, Node.js, PostgreSQL, Docker, part-time B2B developer Prague",
+      "image": {
+        "$media": "resume_profile-1.webp"
+      },
+      "imageAlt": "Jan Komínek, Fullstack Engineer",
+      "twitterHandle": "@jankominek",
+      "jobTitle": "Fullstack Engineer",
+      "personDescription": "Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.",
+      "profileDescription": "Portfolio of Jan Komínek, Fullstack Engineer based in Prague, Czech Republic. Not the Czech actor of the same name.",
+      "portrait": {
+        "$media": "resume_profile-1.webp"
+      },
+      "locality": "Prague",
+      "country": "CZ",
+      "sameAs": ["https://www.linkedin.com/in/jan-kominek", "https://github.com/H7KZ"],
+      "knowsAbout": ["TypeScript", "Vue.js", "Node.js", "React.js", "PostgreSQL", "MongoDB", "Redis", "MySQL", "Docker", "CI/CD", "Linux", "Git", "Figma"],
+      "occupationSkills": "Vue.js, React.js, SvelteKit, TypeScript, Node.js, AdonisJS, PostgreSQL, Docker, Kubernetes, DevOps",
+      "alumniOf": [
+        {
+          "name": "Prague University of Economics and Business",
+          "alternateName": "VŠE"
+        },
+        {
+          "name": "Smíchov Secondary Technical School and Gymnasium",
+          "alternateName": "SSPŠ"
+        }
+      ],
+      "offerCatalogName": "Freelance Engineering Services",
+      "services": [
+        {
+          "name": "Product development from scratch, idea to production"
+        },
+        {
+          "name": "Legacy rescue and stabilisation"
+        },
+        {
+          "name": "Fractional senior engineer: architecture, code review, mentoring"
+        }
+      ],
+      "humansTxt": "/* TEAM */\r\nDeveloper: Jan Komínek\r\nRole: Fullstack Engineer\r\nSite: https://jankominek.com\r\nLinkedIn: https://www.linkedin.com/in/jan-kominek\r\nLocation: Prague, Czech Republic\r\n\r\n/* SITE */\r\nLast update: 2026-09-22\r\nLanguage: English, Czech\r\nStandards: HTML5, CSS3, ES2022\r\nFramework: Nuxt 4, Vue 3\r\nStyling: Tailwind CSS 4\r\nDeployment: Docker on a VPS, behind Traefik and Cloudflare\r\nContent: Payload CMS\r\n"
+    },
+    "cs": {
+      "name": "Jan Komínek",
+      "alternateName": "Jan Kominek",
+      "siteUrl": "https://jankominek.com",
+      "email": "contact@jankominek.com",
+      "linkedinUrl": "https://www.linkedin.com/in/jan-kominek",
+      "calLink": "jankominek/30min",
+      "skipToContent": "Přejít na hlavní obsah",
+      "newTabLabel": "(otevře se v nové kartě)",
+      "title": "Jan Komínek · Fullstack Engineer, Prague",
+      "description": "Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
+      "keywords": "Jan Komínek, Fullstack Engineer, SvelteKit, Vue.js, React, TypeScript, Node.js, PostgreSQL, Docker, part-time B2B developer Prague",
+      "image": {
+        "$media": "resume_profile-1.webp"
+      },
+      "imageAlt": "Jan Komínek, Fullstack Engineer",
+      "twitterHandle": "@jankominek",
+      "jobTitle": "Fullstack Engineer",
+      "personDescription": "Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
+      "profileDescription": "Portfolio of Jan Komínek, Fullstack Engineer based in Prague, Czech Republic. Not the Czech actor of the same name.",
+      "portrait": {
+        "$media": "resume_profile-1.webp"
+      },
+      "locality": "Prague",
+      "country": "CZ",
+      "sameAs": ["https://www.linkedin.com/in/jan-kominek", "https://github.com/H7KZ"],
+      "knowsAbout": ["TypeScript", "Vue.js", "Node.js", "React.js", "PostgreSQL", "MongoDB", "Redis", "MySQL", "Docker", "CI/CD", "Linux", "Git", "Figma"],
+      "occupationSkills": "Vue.js, React.js, SvelteKit, TypeScript, Node.js, AdonisJS, PostgreSQL, Docker, Kubernetes, DevOps",
+      "alumniOf": [
+        {
+          "name": "Prague University of Economics and Business",
+          "alternateName": "VŠE"
+        },
+        {
+          "name": "Smíchov Secondary Technical School and Gymnasium",
+          "alternateName": "SSPŠ"
+        }
+      ],
+      "offerCatalogName": "Freelance Engineering Services",
+      "services": [
+        {
+          "name": "Product development from scratch, idea to production"
+        },
+        {
+          "name": "Legacy rescue and stabilisation"
+        },
+        {
+          "name": "Fractional senior engineer: architecture, code review, mentoring"
+        }
+      ],
+      "humansTxt": "/* TEAM */\r\nDeveloper: Jan Komínek\r\nRole: Fullstack Engineer\r\nSite: https://jankominek.com\r\nLinkedIn: https://www.linkedin.com/in/jan-kominek\r\nLocation: Prague, Czech Republic\r\n\r\n/* SITE */\r\nLast update: 2026-09-22\r\nLanguage: English, Czech\r\nStandards: HTML5, CSS3, ES2022\r\nFramework: Nuxt 4, Vue 3\r\nStyling: Tailwind CSS 4\r\nDeployment: Docker on a VPS, behind Traefik and Cloudflare\r\nContent: Payload CMS\r\n"
+    }
+  },
+  "navigation": {
+    "en": {
+      "monogram": "J",
+      "wordmark": "jankominek.com",
+      "navLabel": "Main navigation",
+      "homeLabel": "Jan Komínek, Home",
+      "items": [
+        {
+          "href": "/#work",
+          "match": "exact",
+          "visible": true,
+          "label": "Work"
+        },
+        {
+          "href": "/resume",
+          "match": "exact",
+          "visible": true,
+          "label": "Résumé"
+        },
+        {
+          "href": "/blog",
+          "match": "prefix",
+          "visible": true,
+          "label": "Blog"
+        }
+      ],
+      "hire": {
+        "label": "Hire me",
+        "href": "/contact"
+      },
+      "toggleLanguageLabel": "EN / CS",
+      "toggleMenuLabel": "Open menu",
+      "closeMenuLabel": "Close menu",
+      "lightThemeLabel": "Switch to the light theme",
+      "darkThemeLabel": "Switch to the dark theme",
+      "currentLabel": "current",
+      "languageNames": {
+        "en": "English",
+        "cs": "Čeština"
+      },
+      "mobileMenu": {
+        "extraItems": [
+          {
+            "href": "/contact",
+            "label": "Contact"
+          }
+        ],
+        "primaryCta": {
+          "label": "Start a project",
+          "href": "/contact"
+        },
+        "email": "contact@jankominek.com"
+      }
+    },
+    "cs": {
+      "monogram": "J",
+      "wordmark": "jankominek.com",
+      "navLabel": "Hlavní navigace",
+      "homeLabel": "Jan Komínek, Domů",
+      "items": [
+        {
+          "href": "/#work",
+          "match": "exact",
+          "visible": true,
+          "label": "Práce"
+        },
+        {
+          "href": "/resume",
+          "match": "exact",
+          "visible": true,
+          "label": "Životopis"
+        },
+        {
+          "href": "/blog",
+          "match": "prefix",
+          "visible": true,
+          "label": "Blog"
+        }
+      ],
+      "hire": {
+        "label": "Najmout",
+        "href": "/contact"
+      },
+      "toggleLanguageLabel": "EN / CS",
+      "toggleMenuLabel": "Otevřít menu",
+      "closeMenuLabel": "Zavřít menu",
+      "lightThemeLabel": "Přepnout na světlý vzhled",
+      "darkThemeLabel": "Přepnout na tmavý vzhled",
+      "currentLabel": "právě tady",
+      "languageNames": {
+        "en": "English",
+        "cs": "Čeština"
+      },
+      "mobileMenu": {
+        "extraItems": [
+          {
+            "href": "/contact",
+            "label": "Kontakt"
+          }
+        ],
+        "primaryCta": {
+          "label": "Začít projekt",
+          "href": "/contact"
+        },
+        "email": "contact@jankominek.com"
+      }
+    }
+  },
+  "footer": {
+    "en": {
+      "cta": {
+        "title": "Let's take yours\nto production.",
+        "titleAccent": "production.",
+        "body": "Part-time B2B, around 10 hours a week. Hybrid in Prague or fully remote. I reply within 24 hours on weekdays.",
+        "primaryCta": {
+          "label": "Start a project",
+          "href": "/contact"
+        },
+        "secondaryCtaLabel": "Book a 30-min call",
+        "terminalPrompt": "contact --jan",
+        "terminalRows": [
+          {
+            "key": "email",
+            "href": "mailto:contact@jankominek.com",
+            "live": false,
+            "value": "contact@jankominek.com"
+          },
+          {
+            "key": "linkedin",
+            "href": "https://www.linkedin.com/in/jan-kominek",
+            "live": false,
+            "value": "/in/jan-kominek"
+          },
+          {
+            "key": "call",
+            "live": false,
+            "value": "30 min, free"
+          },
+          {
+            "key": "reply",
+            "live": false,
+            "value": "< 24 h on weekdays"
+          },
+          {
+            "key": "status",
+            "live": true,
+            "value": "open to part-time B2B"
+          }
+        ]
+      },
+      "copyright": "© 2026 Jan Komínek · Prague, CZ",
+      "label": "Contact me",
+      "headingBefore": "Let's discuss your\nvision",
+      "ctaLabel": "Let's talk →",
+      "ctaHref": "/contact",
+      "headingAfter": "with me.",
+      "links": [
+        {
+          "href": "/privacy",
+          "external": false,
+          "arrow": false,
+          "label": "Privacy"
+        },
+        {
+          "href": "/terms",
+          "external": false,
+          "arrow": false,
+          "label": "Terms"
+        },
+        {
+          "href": "/now",
+          "external": false,
+          "arrow": false,
+          "label": "Now"
+        },
+        {
+          "href": "/ai-workflow",
+          "external": false,
+          "arrow": false,
+          "label": "How I use AI"
+        },
+        {
+          "href": "/vyvoj-aplikaci",
+          "external": false,
+          "arrow": false,
+          "label": "For Czech companies"
+        },
+        {
+          "href": "/feed.xml",
+          "external": false,
+          "arrow": false,
+          "label": "RSS"
+        },
+        {
+          "href": "https://github.com/H7KZ",
+          "external": true,
+          "arrow": true,
+          "label": "GitHub"
+        },
+        {
+          "href": "https://www.linkedin.com/in/jan-kominek",
+          "external": true,
+          "arrow": true,
+          "label": "LinkedIn"
+        }
+      ],
+      "privacyLabel": "Privacy",
+      "termsLabel": "Terms"
+    },
+    "cs": {
+      "cta": {
+        "title": "Dostaňme ten váš\ndo produkce.",
+        "titleAccent": "do produkce.",
+        "body": "Part-time na IČO, zhruba 10 hodin týdně. Hybridně v Praze, nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
+        "primaryCta": {
+          "label": "Začít projekt",
+          "href": "/contact"
+        },
+        "secondaryCtaLabel": "Domluvit 30min hovor",
+        "terminalPrompt": "contact --jan",
+        "terminalRows": [
+          {
+            "key": "email",
+            "href": "mailto:contact@jankominek.com",
+            "live": false,
+            "value": "contact@jankominek.com"
+          },
+          {
+            "key": "linkedin",
+            "href": "https://www.linkedin.com/in/jan-kominek",
+            "live": false,
+            "value": "/in/jan-kominek"
+          },
+          {
+            "key": "call",
+            "live": false,
+            "value": "30 min, zdarma"
+          },
+          {
+            "key": "reply",
+            "live": false,
+            "value": "< 24 h ve všední dny"
+          },
+          {
+            "key": "status",
+            "live": true,
+            "value": "volný pro part-time B2B"
+          }
+        ]
+      },
+      "copyright": "© 2026 Jan Komínek · Praha, CZ",
+      "label": "Kontaktujte mě",
+      "headingBefore": "Probereme",
+      "ctaLabel": "Napišme si →",
+      "ctaHref": "/contact",
+      "headingAfter": "vaši vizi.",
+      "links": [
+        {
+          "href": "/privacy",
+          "external": false,
+          "arrow": false,
+          "label": "Soukromí"
+        },
+        {
+          "href": "/terms",
+          "external": false,
+          "arrow": false,
+          "label": "Podmínky"
+        },
+        {
+          "href": "/now",
+          "external": false,
+          "arrow": false,
+          "label": "Právě teď"
+        },
+        {
+          "href": "/ai-workflow",
+          "external": false,
+          "arrow": false,
+          "label": "Jak pracuju s AI"
+        },
+        {
+          "href": "/vyvoj-aplikaci",
+          "external": false,
+          "arrow": false,
+          "label": "Vývoj na míru"
+        },
+        {
+          "href": "/feed.xml",
+          "external": false,
+          "arrow": false,
+          "label": "RSS"
+        },
+        {
+          "href": "https://github.com/H7KZ",
+          "external": true,
+          "arrow": true,
+          "label": "GitHub"
+        },
+        {
+          "href": "https://www.linkedin.com/in/jan-kominek",
+          "external": true,
+          "arrow": true,
+          "label": "LinkedIn"
+        }
+      ],
+      "privacyLabel": "Soukromí",
+      "termsLabel": "Podmínky"
+    }
+  },
+  "home": {
+    "en": {
+      "eyebrowCommand": "whoami  # Jan Komínek · freelance fullstack engineer · Prague, CZ",
+      "eyebrowCommandShort": "whoami  # Prague, CZ",
+      "headline": "From empty repo\nto production.",
+      "taglines": [
+        {
+          "text": "Fullstack Engineer"
+        },
+        {
+          "text": "B2B"
+        },
+        {
+          "text": "Prague, CZ"
+        }
+      ],
+      "firstName": "Jan",
+      "lastName": "Komínek.",
+      "valueProp": "I build web products for founders and small teams, and repair the ones that got stuck. One person answers for all of it: the design, the code, the launch and the servers after it. Seven companies and 12+ shipped projects since 2022.",
+      "primaryCta": {
+        "label": "Start a project",
+        "href": "/contact"
+      },
+      "secondaryCta": {
+        "label": "View résumé",
+        "href": "/resume"
+      },
+      "stats": [
+        {
+          "value": "2022",
+          "label": "Working since"
+        },
+        {
+          "value": "12",
+          "label": "Shipped projects"
+        },
+        {
+          "value": "6",
+          "label": "Companies"
+        }
+      ],
+      "portraitCaption": {
+        "user": "jan@prague",
+        "path": "~",
+        "note": "shipping since 2022"
+      },
+      "availability": {
+        "status": "Open to Part-Time B2B",
+        "detail": "Available for part-time B2B work, about 10 hours a week, hybrid in Prague or remote."
+      },
+      "geoSummary": "Jan Komínek is a fullstack engineer based in Prague, Czech Republic, working with TypeScript, Vue.js, React, Node.js and PostgreSQL. Since 2022 he has taken products from an empty repository to production, most recently as sole frontend engineer on a zero-trust data provenance platform and as technical lead on an EV charging platform. He also creates and runs Kreditožrouti, a live course scheduler used by 300+ students, and mentors junior engineers with an eye on technical leadership. He is available for part-time B2B work, around 20 hours a week, hybrid in Prague or fully remote.",
+      "now": {
+        "label": "Right now",
+        "items": [
+          {
+            "href": "/resume#experience",
+            "key": "Client work",
+            "value": "VEROC Group: uzo.com, upcomers.com",
+            "detail": "Fullstack engineer on two products of the group, since September 2026."
+          },
+          {
+            "href": "/projects/ohlidame",
+            "key": "Building",
+            "value": "Ohlídáme, e-shop compliance checks",
+            "detail": "The free scan is live and a verified owner sees every finding. The paid check is built, but not on sale yet."
+          },
+          {
+            "href": "/projects/kreditozrouti",
+            "key": "Running",
+            "value": "Kreditožrouti, 250+ VŠE students",
+            "detail": "Reworked page by page in December 2026, with a timetable optimizer and Studolog ratings."
+          },
+          {
+            "href": "/resume#leadership",
+            "key": "Teaching",
+            "value": "C# for first-years at Smíchovská",
+            "detail": "Introductory programming at a technical secondary school, part-time, since September 2026."
+          }
+        ],
+        "moreLabel": "What I do now",
+        "updated": "Updated December 2026",
+        "title": "Running Kreditožrouti, live at kreditozrouti.cz",
+        "description": "A course scheduler for VŠE students that I created and maintain alone. It scrapes InSIS, offers better search and scheduling than the university system, and runs with monitoring, alerting and automatic deployments.",
+        "date": "Since Sep 2025",
+        "meta": "Solo · Live in production"
+      },
+      "work": {
+        "label": "Selected Work",
+        "heading": "Built end-to-end.\nDeployed in production.",
+        "sub": "Four case studies: what was needed, what I owned and how it works."
+      },
+      "viewProjectLabel": "View project",
+      "readCaseStudyLabel": "Read case study",
+      "more": {
+        "heading": "More work.",
+        "sub": "Current client work, a longer engagement, open source and my thesis.",
+        "clientLabel": "Client work",
+        "openLabel": "Open source and study",
+        "items": [
+          {
+            "kind": "client",
+            "href": "https://uzo.com",
+            "external": true,
+            "meta": "VEROC Group · Now",
+            "title": "uzo.com",
+            "description": "Fullstack engineer on a VEROC Group product.",
+            "linkLabel": "uzo.com ↗"
+          },
+          {
+            "kind": "client",
+            "href": "https://upcomers.com",
+            "external": true,
+            "meta": "VEROC Group · Now",
+            "title": "upcomers.com",
+            "description": "Fullstack engineer on the group's trader funding product.",
+            "linkLabel": "upcomers.com ↗"
+          },
+          {
+            "kind": "client",
+            "href": "/projects/kmk_family",
+            "external": false,
+            "meta": "KMK family · 2026",
+            "title": "KMK family",
+            "description": "Website of a family accounting firm: research, design, a custom WordPress theme and hosting.",
+            "linkLabel": "Read case study"
+          },
+          {
+            "kind": "client",
+            "href": "/projects/intedat",
+            "external": false,
+            "meta": "Intedat · 2024–2026",
+            "title": "Intedat",
+            "description": "Almost two years of features shipped end to end on a data platform, plus a search rebuild and the delivery pipeline behind it.",
+            "linkLabel": "Read case study"
+          },
+          {
+            "kind": "client",
+            "href": "/projects/corac_scorecard",
+            "external": false,
+            "meta": "CORAC Engineering · 2025–2026",
+            "title": "Scorecard",
+            "description": "Cyber-audit reporting tool with NIS2 workflows and white-label PDF export.",
+            "linkLabel": "Read case study"
+          },
+          {
+            "kind": "open",
+            "href": "/projects/insis_mcp",
+            "external": false,
+            "meta": "Bachelor thesis · 2026",
+            "title": "InSIS MCP",
+            "description": "A public server that lets AI assistants answer questions about VŠE courses, timetables and study plans. No sign-in needed.",
+            "linkLabel": "Read case study"
+          },
+          {
+            "kind": "open",
+            "href": "/projects/proofstone",
+            "external": false,
+            "meta": "Open source · 2026",
+            "title": "Proofstone",
+            "description": "End-to-end tests for Minecraft plugins on real servers with real clients. An early release, published on Maven Central.",
+            "linkLabel": "Read case study"
+          },
+          {
+            "kind": "open",
+            "href": "/projects/disenchantment",
+            "external": false,
+            "meta": "Open source · since 2023",
+            "title": "Disenchantment",
+            "description": "Minecraft plugin that lets players remove and recover enchantments, on versions 1.18 to 26.x.",
+            "linkLabel": "Read case study"
+          },
+          {
+            "kind": "open",
+            "href": "/resume#leadership",
+            "external": false,
+            "meta": "VŠE · Team of five · 2025–2026",
+            "title": "Diář FISáka",
+            "description": "Tech lead of four developers on a university platform and set its workflow, review standards and infrastructure.",
+            "linkLabel": "See résumé"
+          }
+        ]
+      },
+      "services": {
+        "label": "How I work with clients",
+        "heading": "Three ways to work together.",
+        "sub": "Part-time B2B engagements. I take full responsibility for the area I own: architecture, code, delivery, deployment."
+      },
+      "testimonials": {
+        "label": "What clients say",
+        "heading": "Real feedback from\nteammates and managers.",
+        "sub": "LinkedIn recommendations in full, unedited."
+      },
+      "readMoreLabel": "Read more ↗",
+      "allRecommendationsLabel": "See all {count} recommendations on LinkedIn ↗",
+      "allRecommendationsUrl": "https://www.linkedin.com/in/jan-kominek/details/recommendations/",
+      "quoteLimit": 152
+    },
+    "cs": {
+      "eyebrowCommand": "whoami  # Jan Komínek · fullstack engineer na volné noze · Praha, CZ",
+      "eyebrowCommandShort": "whoami  # Praha, CZ",
+      "headline": "Od prázdného repa\naž do produkce.",
+      "taglines": [
+        {
+          "text": "Fullstack Engineer"
+        },
+        {
+          "text": "B2B"
+        },
+        {
+          "text": "Praha, CZ"
+        }
+      ],
+      "firstName": "Jan",
+      "lastName": "Komínek.",
+      "valueProp": "Stavím webové produkty pro firmy a zakladatele a opravuju ty, které se zasekly. Za všechno odpovídá jeden člověk: za návrh, kód, spuštění i servery po něm. Od roku 2022 sedm firem a přes 12 dodaných projektů.",
+      "primaryCta": {
+        "label": "Začít projekt",
+        "href": "/contact"
+      },
+      "secondaryCta": {
+        "label": "Zobrazit životopis",
+        "href": "/resume"
+      },
+      "stats": [
+        {
+          "value": "2022",
+          "label": "Pracuji od"
+        },
+        {
+          "value": "12",
+          "label": "Realizovaných projektů"
+        },
+        {
+          "value": "6",
+          "label": "Firem"
+        }
+      ],
+      "portraitCaption": {
+        "user": "jan@prague",
+        "path": "~",
+        "note": "shipping since 2022"
+      },
+      "availability": {
+        "status": "Pro Part-Time B2B",
+        "detail": "Mám volno na part-time spolupráci na IČO, zhruba 10 hodin týdně, hybridně v Praze nebo na dálku."
+      },
+      "geoSummary": "Jan Komínek is a fullstack engineer based in Prague, Czech Republic, working with TypeScript, Vue.js, React, Node.js and PostgreSQL. Since 2022 he has taken products from an empty repository to production, most recently as sole frontend engineer on a zero-trust data provenance platform and as technical lead on an EV charging platform. He also creates and runs Kreditožrouti, a live course scheduler used by 300+ students, and mentors junior engineers with an eye on technical leadership. He is available for part-time B2B work, around 20 hours a week, hybrid in Prague or fully remote.",
+      "now": {
+        "label": "Právě teď",
+        "items": [
+          {
+            "href": "/resume#experience",
+            "key": "Pro klienty",
+            "value": "VEROC Group: uzo.com, upcomers.com",
+            "detail": "Fullstack engineer na dvou produktech skupiny, od září 2026."
+          },
+          {
+            "href": "/projects/ohlidame",
+            "key": "Stavím",
+            "value": "Ohlídáme, kontrola povinností e-shopů",
+            "detail": "Bezplatná kontrola běží a ověřený majitel vidí každé zjištění. Placená kontrola je hotová, ale ještě se neprodává."
+          },
+          {
+            "href": "/projects/kreditozrouti",
+            "key": "Provozuju",
+            "value": "Kreditožrouti, přes 250 studentů VŠE",
+            "detail": "V prosinci 2026 přepracované stránku po stránce, s optimalizátorem rozvrhu a hodnocením ze Studologu."
+          },
+          {
+            "href": "/resume#leadership",
+            "key": "Učím",
+            "value": "C# pro prváky na Smíchovské",
+            "detail": "Úvod do programování na střední průmyslové škole, na částečný úvazek, od září 2026."
+          }
+        ],
+        "moreLabel": "Co teď dělám",
+        "updated": "Aktualizováno v prosinci 2026",
+        "title": "Provozuji Kreditožrouti, živě na kreditozrouti.cz",
+        "description": "Plánovač rozvrhů pro studenty VŠE, který jsem vytvořil a sám udržuji. Stahuje data z InSIS, nabízí lepší vyhledávání a plánování než univerzitní systém a běží s monitoringem, alertingem a automatickým nasazováním.",
+        "date": "Od září 2025",
+        "meta": "Sólo · Živě v produkci"
+      },
+      "work": {
+        "label": "Vybrané projekty",
+        "heading": "Postavené celé.\nNasazené v produkci.",
+        "sub": "Čtyři případové studie: co bylo potřeba, za co jsem odpovídal a jak to funguje."
+      },
+      "viewProjectLabel": "Zobrazit projekt",
+      "readCaseStudyLabel": "Číst případovou studii",
+      "more": {
+        "heading": "Další práce.",
+        "sub": "Aktuální práce pro klienty, delší spolupráce, open source a bakalářka.",
+        "clientLabel": "Práce pro klienty",
+        "openLabel": "Open source a studium",
+        "items": [
+          {
+            "kind": "client",
+            "href": "https://uzo.com",
+            "external": true,
+            "meta": "VEROC Group · Teď",
+            "title": "uzo.com",
+            "description": "Fullstack engineer na produktu VEROC Group.",
+            "linkLabel": "uzo.com ↗"
+          },
+          {
+            "kind": "client",
+            "href": "https://upcomers.com",
+            "external": true,
+            "meta": "VEROC Group · Teď",
+            "title": "upcomers.com",
+            "description": "Fullstack engineer na produktu skupiny pro financování traderů.",
+            "linkLabel": "upcomers.com ↗"
+          },
+          {
+            "kind": "client",
+            "href": "/projects/kmk_family",
+            "external": false,
+            "meta": "KMK family · 2026",
+            "title": "KMK family",
+            "description": "Web rodinné účetní firmy: rešerše, design, vlastní šablona pro WordPress a hosting.",
+            "linkLabel": "Číst případovou studii"
+          },
+          {
+            "kind": "client",
+            "href": "/projects/intedat",
+            "external": false,
+            "meta": "Intedat · 2024–2026",
+            "title": "Intedat",
+            "description": "Skoro dva roky funkcí dodaných celých na datové platformě, k tomu přestavba vyhledávání a pipeline, která to všechno dodává.",
+            "linkLabel": "Číst případovou studii"
+          },
+          {
+            "kind": "client",
+            "href": "/projects/corac_scorecard",
+            "external": false,
+            "meta": "CORAC Engineering · 2025–2026",
+            "title": "Scorecard",
+            "description": "Nástroj na reporty z kyberauditů s postupy podle NIS2 a exportem do PDF ve značce klienta.",
+            "linkLabel": "Číst případovou studii"
+          },
+          {
+            "kind": "open",
+            "href": "/projects/insis_mcp",
+            "external": false,
+            "meta": "Bakalářská práce · 2026",
+            "title": "InSIS MCP",
+            "description": "Veřejný server, díky kterému AI asistenti odpovídají na otázky o předmětech, rozvrzích a studijních plánech VŠE. Bez přihlášení.",
+            "linkLabel": "Číst případovou studii"
+          },
+          {
+            "kind": "open",
+            "href": "/projects/proofstone",
+            "external": false,
+            "meta": "Open source · 2026",
+            "title": "Proofstone",
+            "description": "End-to-end testy pluginů do Minecraftu na skutečných serverech se skutečnými klienty. Raná verze, vydaná na Maven Central.",
+            "linkLabel": "Číst případovou studii"
+          },
+          {
+            "kind": "open",
+            "href": "/projects/disenchantment",
+            "external": false,
+            "meta": "Open source · od roku 2023",
+            "title": "Disenchantment",
+            "description": "Plugin do Minecraftu, který hráčům umožní odebrat a získat zpět enchanty, pro verze 1.18 až 26.x.",
+            "linkLabel": "Číst případovou studii"
+          },
+          {
+            "kind": "open",
+            "href": "/resume#leadership",
+            "external": false,
+            "meta": "VŠE · Tým pěti · 2025–2026",
+            "title": "Diář FISáka",
+            "description": "Jako tech lead jsem vedl čtyři vývojáře na univerzitní platformě a nastavil jim workflow, pravidla code review i infrastrukturu.",
+            "linkLabel": "Viz životopis"
+          }
+        ]
+      },
+      "services": {
+        "label": "Jak pracuji s klienty",
+        "heading": "Tři způsoby spolupráce.",
+        "sub": "Part-time spolupráce na IČO. Za svou oblast nesu plnou odpovědnost: architekturu, kód, dodání i nasazení."
+      },
+      "testimonials": {
+        "label": "Co říkají klienti",
+        "heading": "Skutečná zpětná vazba\nod kolegů a vedoucích.",
+        "sub": "Celá doporučení z LinkedInu, bez úprav. Citace jsou v původní angličtině."
+      },
+      "readMoreLabel": "Číst dál ↗",
+      "allRecommendationsLabel": "Zobrazit všech {count} doporučení na LinkedInu ↗",
+      "allRecommendationsUrl": "https://www.linkedin.com/in/jan-kominek/details/recommendations/",
+      "quoteLimit": 152
+    }
+  },
+  "project-page": {
+    "en": {
+      "backLabel": "← All work",
+      "caseStudyLabel": "Case Study",
+      "roleLabel": "Role",
+      "teamLabel": "Team",
+      "timelineLabel": "Timeline",
+      "sectorLabel": "Sector",
+      "challengeLabel": "The challenge",
+      "contributionsLabel": "What I owned",
+      "stackLabel": "Stack",
+      "architectureLabel": "Architecture",
+      "nextLabel": "Next case study",
+      "placeholderLabel": "Screenshot placeholder",
+      "placeholderSuffix": "placeholder",
+      "learnedLabel": "What I would do differently",
+      "quoteLabel": "In their words",
+      "relatedPostLabel": "From the blog",
+      "zoomLabel": "Open full size",
+      "closeLabel": "Close",
+      "playLabel": "Play the tour",
+      "pauseLabel": "Pause",
+      "metaSuffix": "A project by Jan Komínek, Fullstack Engineer."
+    },
+    "cs": {
+      "backLabel": "← Všechna práce",
+      "caseStudyLabel": "Případová studie",
+      "roleLabel": "Role",
+      "teamLabel": "Tým",
+      "timelineLabel": "Období",
+      "sectorLabel": "Obor",
+      "challengeLabel": "Výzva",
+      "contributionsLabel": "Za co jsem odpovídal",
+      "stackLabel": "Technologie",
+      "architectureLabel": "Architektura",
+      "nextLabel": "Další případová studie",
+      "placeholderLabel": "Místo pro snímek obrazovky",
+      "placeholderSuffix": "ukázka",
+      "learnedLabel": "Co bych udělal jinak",
+      "quoteLabel": "Jejich slovy",
+      "relatedPostLabel": "Z blogu",
+      "zoomLabel": "Otevřít v plné velikosti",
+      "closeLabel": "Zavřít",
+      "playLabel": "Přehrát ukázku",
+      "pauseLabel": "Pozastavit",
+      "metaSuffix": "Projekt Jana Komínka, Fullstack Engineera."
+    }
+  },
+  "resume": {
+    "en": {
+      "label": "Updated December 2026",
+      "name": "Jan Komínek.",
+      "subtitle": "Freelance Fullstack Engineer · Prague, CZ",
+      "bio": "I take products from an empty repository to production. Seven companies since 2022, products built from scratch and shipped live, and two I run myself. TypeScript everywhere: Vue and React on the front, Node behind it, PostgreSQL, Redis and Elasticsearch for data, Docker and CI/CD underneath.",
+      "downloadLabel": "Download résumé ↓",
+      "hireCta": {
+        "label": "Hire me",
+        "href": "/contact"
+      },
+      "impact": [
+        {
+          "style": "number",
+          "label": "Since",
+          "value": "2022",
+          "sub": "Shipping in production"
+        },
+        {
+          "style": "number",
+          "label": "Companies",
+          "value": "7",
+          "sub": "Since 2022"
+        },
+        {
+          "style": "text",
+          "label": "Primary stack",
+          "value": "TS · Vue · Node",
+          "sub": "Also React, Svelte, Nuxt"
+        },
+        {
+          "style": "accent",
+          "label": "Status",
+          "value": "Available",
+          "sub": "Part-time B2B · ~10 h/week"
+        }
+      ],
+      "experience": {
+        "label": "Experience",
+        "heading": "Where I've been shipping.",
+        "sub": "Newest first."
+      },
+      "ownProduct": {
+        "label": "Own product",
+        "heading": "Products I run myself.",
+        "sub": "Live, maintained, and still growing between contracts."
+      },
+      "leadership": {
+        "label": "Leadership & teaching",
+        "heading": "Leading and teaching.",
+        "sub": "Where I set the direction for a team or a classroom."
+      },
+      "education": {
+        "label": "Education",
+        "heading": "Formal training."
+      },
+      "skills": {
+        "label": "Tools & Technologies",
+        "heading": "Stack.",
+        "sub": "A green dot marks the tools I use daily."
+      },
+      "showMoreLabel": "Show details",
+      "showLessLabel": "Hide details",
+      "primarySkillLabel": "(daily)",
+      "skillGroups": [
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "TypeScript"
+            },
+            {
+              "primary": true,
+              "name": "Vue.js"
+            },
+            {
+              "primary": true,
+              "name": "Node.js"
+            },
+            {
+              "primary": true,
+              "name": "React.js"
+            },
+            {
+              "primary": false,
+              "name": "Nuxt.js"
+            },
+            {
+              "primary": false,
+              "name": "Next.js"
+            },
+            {
+              "primary": false,
+              "name": "SvelteKit"
+            },
+            {
+              "primary": false,
+              "name": "AdonisJS"
+            },
+            {
+              "primary": false,
+              "name": "Express"
+            },
+            {
+              "primary": false,
+              "name": "Fastify"
+            },
+            {
+              "primary": false,
+              "name": "C#"
+            },
+            {
+              "primary": false,
+              "name": "Tailwind CSS"
+            }
+          ],
+          "title": "Languages & frameworks"
+        },
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "PostgreSQL"
+            },
+            {
+              "primary": true,
+              "name": "MongoDB"
+            },
+            {
+              "primary": true,
+              "name": "Redis"
+            },
+            {
+              "primary": true,
+              "name": "MySQL"
+            },
+            {
+              "primary": false,
+              "name": "Elasticsearch"
+            },
+            {
+              "primary": false,
+              "name": "BullMQ"
+            },
+            {
+              "primary": false,
+              "name": "REST APIs"
+            }
+          ],
+          "title": "Data & storage"
+        },
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "Docker"
+            },
+            {
+              "primary": true,
+              "name": "CI/CD"
+            },
+            {
+              "primary": true,
+              "name": "Linux"
+            },
+            {
+              "primary": false,
+              "name": "Docker Swarm"
+            },
+            {
+              "primary": false,
+              "name": "Traefik"
+            },
+            {
+              "primary": false,
+              "name": "Cloudflare"
+            },
+            {
+              "primary": false,
+              "name": "DigitalOcean"
+            },
+            {
+              "primary": false,
+              "name": "AWS (Cognito)"
+            },
+            {
+              "primary": false,
+              "name": "Bash"
+            }
+          ],
+          "title": "Infra & DevOps"
+        },
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "Git"
+            },
+            {
+              "primary": true,
+              "name": "Figma"
+            },
+            {
+              "primary": false,
+              "name": "Agile / Scrum"
+            },
+            {
+              "primary": false,
+              "name": "Code review"
+            },
+            {
+              "primary": false,
+              "name": "System architecture"
+            },
+            {
+              "primary": false,
+              "name": "Mentoring"
+            },
+            {
+              "primary": false,
+              "name": "Playwright E2E"
+            },
+            {
+              "primary": false,
+              "name": "Claude Code"
+            }
+          ],
+          "title": "Craft & tools"
+        }
+      ]
+    },
+    "cs": {
+      "label": "Aktualizováno v prosinci 2026",
+      "name": "Jan Komínek.",
+      "subtitle": "Fullstack Engineer na volné noze · Praha, CZ",
+      "bio": "Dostávám produkty od prázdného repozitáře až do produkce. Od roku 2022 sedm firem, produkty postavené od nuly a spuštěné naostro a dva, které provozuju sám. Všude TypeScript: Vue a React na frontendu, za nimi Node, na data PostgreSQL, Redis a Elasticsearch, pod tím Docker a CI/CD.",
+      "downloadLabel": "Stáhnout životopis ↓",
+      "hireCta": {
+        "label": "Najmout",
+        "href": "/contact"
+      },
+      "impact": [
+        {
+          "style": "number",
+          "label": "Od roku",
+          "value": "2022",
+          "sub": "Dodávám do produkce"
+        },
+        {
+          "style": "number",
+          "label": "Firmy",
+          "value": "7",
+          "sub": "Od roku 2022"
+        },
+        {
+          "style": "text",
+          "label": "Hlavní stack",
+          "value": "TS · Vue · Node",
+          "sub": "Taky React, Svelte, Nuxt"
+        },
+        {
+          "style": "accent",
+          "label": "Stav",
+          "value": "Volný",
+          "sub": "Part-time B2B · ~10 h/týden"
+        }
+      ],
+      "experience": {
+        "label": "Zkušenosti",
+        "heading": "Kde jsem dodával.",
+        "sub": "Od nejnovějšího."
+      },
+      "ownProduct": {
+        "label": "Vlastní produkt",
+        "heading": "Produkty, které provozuju sám.",
+        "sub": "Běží, jsou udržované a mezi zakázkami dál rostou."
+      },
+      "leadership": {
+        "label": "Vedení & výuka",
+        "heading": "Vedení a výuka.",
+        "sub": "Kde jsem udával směr týmu nebo třídě."
+      },
+      "education": {
+        "label": "Vzdělávání",
+        "heading": "Vzdělání."
+      },
+      "skills": {
+        "label": "Nástroje a technologie",
+        "heading": "Technologie.",
+        "sub": "Zelená tečka označuje nástroje, které používám denně."
+      },
+      "showMoreLabel": "Zobrazit podrobnosti",
+      "showLessLabel": "Skrýt podrobnosti",
+      "primarySkillLabel": "(denně)",
+      "skillGroups": [
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "TypeScript"
+            },
+            {
+              "primary": true,
+              "name": "Vue.js"
+            },
+            {
+              "primary": true,
+              "name": "Node.js"
+            },
+            {
+              "primary": true,
+              "name": "React.js"
+            },
+            {
+              "primary": false,
+              "name": "Nuxt.js"
+            },
+            {
+              "primary": false,
+              "name": "Next.js"
+            },
+            {
+              "primary": false,
+              "name": "SvelteKit"
+            },
+            {
+              "primary": false,
+              "name": "AdonisJS"
+            },
+            {
+              "primary": false,
+              "name": "Express"
+            },
+            {
+              "primary": false,
+              "name": "Fastify"
+            },
+            {
+              "primary": false,
+              "name": "C#"
+            },
+            {
+              "primary": false,
+              "name": "Tailwind CSS"
+            }
+          ],
+          "title": "Jazyky a frameworky"
+        },
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "PostgreSQL"
+            },
+            {
+              "primary": true,
+              "name": "MongoDB"
+            },
+            {
+              "primary": true,
+              "name": "Redis"
+            },
+            {
+              "primary": true,
+              "name": "MySQL"
+            },
+            {
+              "primary": false,
+              "name": "Elasticsearch"
+            },
+            {
+              "primary": false,
+              "name": "BullMQ"
+            },
+            {
+              "primary": false,
+              "name": "REST APIs"
+            }
+          ],
+          "title": "Data a úložiště"
+        },
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "Docker"
+            },
+            {
+              "primary": true,
+              "name": "CI/CD"
+            },
+            {
+              "primary": true,
+              "name": "Linux"
+            },
+            {
+              "primary": false,
+              "name": "Docker Swarm"
+            },
+            {
+              "primary": false,
+              "name": "Traefik"
+            },
+            {
+              "primary": false,
+              "name": "Cloudflare"
+            },
+            {
+              "primary": false,
+              "name": "DigitalOcean"
+            },
+            {
+              "primary": false,
+              "name": "AWS (Cognito)"
+            },
+            {
+              "primary": false,
+              "name": "Bash"
+            }
+          ],
+          "title": "Infra & DevOps"
+        },
+        {
+          "skills": [
+            {
+              "primary": true,
+              "name": "Git"
+            },
+            {
+              "primary": true,
+              "name": "Figma"
+            },
+            {
+              "primary": false,
+              "name": "Agile / Scrum"
+            },
+            {
+              "primary": false,
+              "name": "Code review"
+            },
+            {
+              "primary": false,
+              "name": "Systémová architektura"
+            },
+            {
+              "primary": false,
+              "name": "Mentoring"
+            },
+            {
+              "primary": false,
+              "name": "Playwright E2E"
+            },
+            {
+              "primary": false,
+              "name": "Claude Code"
+            }
+          ],
+          "title": "Řemeslo a nástroje"
+        }
+      ]
+    }
+  },
+  "contact": {
+    "en": {
+      "label": "Part-time B2B",
+      "heading": "Let's work\ntogether.",
+      "intro": "Available for part-time B2B work, around 10 hours a week, hybrid in Prague (on-site Thursdays and Fridays) or fully remote. I reply within 24 hours on weekdays.",
+      "emailLabel": "Email direct",
+      "emailSub": "contact@jankominek.com",
+      "linkedinLabel": "LinkedIn",
+      "linkedinSub": "500+ connections · 6 recommendations",
+      "bookCallLabel": "Book a 30-min call",
+      "bookCallSub": "Free discovery chat",
+      "includeLabel": "What to include",
+      "includeText": "Briefly: the problem, expected scale, current team and stack, timeline, and budget range. The more concrete, the faster I can say “yes, and here’s how” or “not the right fit, try X”.",
+      "briefTitle": "Project brief",
+      "briefStep": "3 required fields",
+      "briefSentLabel": "sent",
+      "skipFormLabel": "Prefer to skip the form?",
+      "skipFormText": "Grab 30 minutes. We'll chat through your project and see if it's a fit.",
+      "skipFormCta": "Book a 30-min call"
+    },
+    "cs": {
+      "label": "Part-time na IČO",
+      "heading": "Pojďme\nspolupracovat.",
+      "intro": "Mám volno na part-time spolupráci na IČO, zhruba 10 hodin týdně, hybridně v Praze (osobně ve čtvrtek a v pátek) nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
+      "emailLabel": "Napsat e-mail",
+      "emailSub": "contact@jankominek.com",
+      "linkedinLabel": "LinkedIn",
+      "linkedinSub": "500+ kontaktů · 6 doporučení",
+      "bookCallLabel": "Domluvit 30min hovor",
+      "bookCallSub": "Nezávazný úvodní hovor",
+      "includeLabel": "Co napsat",
+      "includeText": "Stručně: problém, očekávaný rozsah, současný tým a technologie, termín a rozpočet. Čím konkrétněji, tím dřív můžu říct „ano, a takhle na to“ nebo „to nebude pro mě, zkuste X“.",
+      "briefTitle": "Zadání projektu",
+      "briefStep": "3 povinná pole",
+      "briefSentLabel": "odesláno",
+      "skipFormLabel": "Radši bez formuláře?",
+      "skipFormText": "Rezervujte si 30 minut. Projdeme váš projekt a zjistíme, jestli si sedneme.",
+      "skipFormCta": "Domluvit 30min hovor"
+    }
+  },
+  "contact-form": {
+    "en": {
+      "fullName": {
+        "label": "Your full name *",
+        "placeholder": "Jana Nováková"
+      },
+      "email": {
+        "label": "Email address *",
+        "placeholder": "jana@company.cz"
+      },
+      "message": {
+        "label": "Message *",
+        "placeholder": "Describe your project: the problem, the stack, the timeline…",
+        "placeholderShort": "The problem, the stack, the timeline…",
+        "hint": "Worth mentioning: the problem, the expected scale, your team and stack, and the timeline."
+      },
+      "budget": {
+        "label": "Expected budget",
+        "hint": "optional",
+        "options": [
+          {
+            "key": "lt2k",
+            "label": "Under €2k"
+          },
+          {
+            "key": "2-5k",
+            "label": "€2–5k"
+          },
+          {
+            "key": "5-10k",
+            "label": "€5–10k"
+          },
+          {
+            "key": "10-25k",
+            "label": "€10–25k"
+          },
+          {
+            "key": "gt25k",
+            "label": "€25k+"
+          },
+          {
+            "key": "unsure",
+            "label": "Not sure yet"
+          }
+        ],
+        "currency": "€",
+        "min": 1000,
+        "max": 25000,
+        "step": 250,
+        "default": 2500
+      },
+      "advancedLabel": "More information (optional)",
+      "advancedHint": "company, deadline, hosting",
+      "privacyNote": "Stored on my own server, deleted after 12 months.",
+      "company": {
+        "label": "Company name",
+        "placeholder": "Mock Company"
+      },
+      "projectType": {
+        "label": "Project type",
+        "emptyOption": "Select or leave blank",
+        "options": [
+          {
+            "key": "website",
+            "label": "Website"
+          },
+          {
+            "key": "webApp",
+            "label": "Web App"
+          },
+          {
+            "key": "ecommerce",
+            "label": "E-commerce"
+          },
+          {
+            "key": "saas",
+            "label": "SaaS"
+          },
+          {
+            "key": "api",
+            "label": "API Development"
+          },
+          {
+            "key": "mobileApp",
+            "label": "Mobile App (Web-based)"
+          },
+          {
+            "key": "desktopApp",
+            "label": "Desktop App (Web-based)"
+          },
+          {
+            "key": "admin",
+            "label": "Dashboard/Admin Panel"
+          },
+          {
+            "key": "landingPage",
+            "label": "Landing Page"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "features": {
+        "label": "Features",
+        "placeholder": "List of features",
+        "options": [
+          {
+            "key": "auth",
+            "label": "User Authentication (Login/Signup, OAuth)"
+          },
+          {
+            "key": "admin",
+            "label": "Admin Panel"
+          },
+          {
+            "key": "payment",
+            "label": "Payment Integration (Stripe, PayPal, etc.)"
+          },
+          {
+            "key": "database",
+            "label": "Database & CRUD Operations"
+          },
+          {
+            "key": "files",
+            "label": "File Uploads & Storage"
+          },
+          {
+            "key": "notifications",
+            "label": "Notifications (Email, SMS, Push)"
+          },
+          {
+            "key": "realtime",
+            "label": "Real-time Features (WebSockets, Live Updates)"
+          },
+          {
+            "key": "i18n",
+            "label": "Multi-language Support"
+          },
+          {
+            "key": "analytics",
+            "label": "Analytics & Reporting"
+          },
+          {
+            "key": "seo",
+            "label": "SEO Optimization"
+          },
+          {
+            "key": "customAPI",
+            "label": "Custom API Development"
+          },
+          {
+            "key": "thirdParty",
+            "label": "Third-party API Integration"
+          },
+          {
+            "key": "responsive",
+            "label": "Responsive Design"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "technologies": {
+        "label": "Technology preferences",
+        "placeholder": "List of technologies",
+        "options": [
+          {
+            "key": "wordpress",
+            "label": "WordPress"
+          },
+          {
+            "key": "vuejs",
+            "label": "Vue.js"
+          },
+          {
+            "key": "reactjs",
+            "label": "React.js"
+          },
+          {
+            "key": "svelte",
+            "label": "Svelte"
+          },
+          {
+            "key": "tailwind",
+            "label": "Tailwind CSS"
+          },
+          {
+            "key": "nodejs",
+            "label": "Node.js"
+          },
+          {
+            "key": "typescript",
+            "label": "TypeScript"
+          },
+          {
+            "key": "sql",
+            "label": "SQL (MySQL, PostgreSQL)"
+          },
+          {
+            "key": "nosql",
+            "label": "NoSQL (MongoDB, Firebase)"
+          },
+          {
+            "key": "graphql",
+            "label": "GraphQL"
+          },
+          {
+            "key": "cache",
+            "label": "Caching (Redis, Memcached)"
+          },
+          {
+            "key": "docker",
+            "label": "Docker"
+          },
+          {
+            "key": "aws",
+            "label": "AWS (S3, EC2, Lambda)"
+          },
+          {
+            "key": "gcp",
+            "label": "Google Cloud Platform"
+          },
+          {
+            "key": "azure",
+            "label": "Microsoft Azure"
+          },
+          {
+            "key": "vps",
+            "label": "VPS (DigitalOcean, Linode)"
+          },
+          {
+            "key": "restAPI",
+            "label": "REST API"
+          },
+          {
+            "key": "websocket",
+            "label": "WebSocket"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "assets": {
+        "label": "Assets",
+        "placeholder": "List of assets",
+        "options": [
+          {
+            "key": "design",
+            "label": "Design/Wireframes"
+          },
+          {
+            "key": "codebase",
+            "label": "Existing Codebase"
+          },
+          {
+            "key": "database",
+            "label": "Existing Database"
+          },
+          {
+            "key": "branding",
+            "label": "Branding/Logos"
+          },
+          {
+            "key": "documentation",
+            "label": "Documentation"
+          },
+          {
+            "key": "domain",
+            "label": "Domain Name"
+          },
+          {
+            "key": "hosting",
+            "label": "Hosting"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "audiences": {
+        "label": "Target audience",
+        "placeholder": "List of target audiences",
+        "options": [
+          {
+            "key": "public",
+            "label": "General Public"
+          },
+          {
+            "key": "b2b",
+            "label": "Business to Business (B2B)"
+          },
+          {
+            "key": "b2c",
+            "label": "Business to Consumer (B2C)"
+          },
+          {
+            "key": "startup",
+            "label": "Startups & Entrepreneurs"
+          },
+          {
+            "key": "internal",
+            "label": "Internal Use (Intranet)"
+          },
+          {
+            "key": "enterprise",
+            "label": "Enterprise Solutions"
+          },
+          {
+            "key": "nonprofit",
+            "label": "Non-profit Organizations"
+          },
+          {
+            "key": "developer",
+            "label": "Developers & Tech Users"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "hosting": {
+        "label": "Hosting",
+        "emptyOption": "Select or leave blank",
+        "options": [
+          {
+            "key": "client",
+            "label": "Client Will Handle Hosting"
+          },
+          {
+            "key": "need",
+            "label": "Need Hosting Setup & Deployment"
+          },
+          {
+            "key": "server",
+            "label": "Help with Server/Cloud Configuration"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "support": {
+        "label": "Support & Maintenance",
+        "emptyOption": "Select or leave blank",
+        "options": [
+          {
+            "key": "onetime",
+            "label": "One-time Development Only"
+          },
+          {
+            "key": "ongoing",
+            "label": "Ongoing Support & Maintenance"
+          },
+          {
+            "key": "training",
+            "label": "Training & Documentation"
+          },
+          {
+            "key": "consultation",
+            "label": "Consultation & Strategy"
+          },
+          {
+            "key": "updates",
+            "label": "Bug Fixes & Updates as Needed"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "legals": {
+        "label": "Legal Considerations",
+        "placeholder": "List of legal considerations",
+        "options": [
+          {
+            "key": "nda",
+            "label": "NDA Required (Non-Disclosure Agreement)"
+          },
+          {
+            "key": "contract",
+            "label": "Custom Contract"
+          },
+          {
+            "key": "standard",
+            "label": "Standard Freelance Agreement"
+          },
+          {
+            "key": "gdpr",
+            "label": "GDPR Compliance"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
+      "deadline": {
+        "label": "Expected deadline"
+      },
+      "priority": {
+        "label": "Priority",
+        "emptyOption": "Select or leave blank",
+        "options": [
+          {
+            "key": "low",
+            "label": "Low (Nice to Have)"
+          },
+          {
+            "key": "medium",
+            "label": "Medium (Standard Timeline)"
+          },
+          {
+            "key": "high",
+            "label": "High (Time-Sensitive)"
+          },
+          {
+            "key": "critical",
+            "label": "Critical (Urgent)"
+          },
+          {
+            "key": "asap",
+            "label": "ASAP (Budget is not a concern)"
+          }
+        ]
+      },
+      "sendLabel": "Send brief",
+      "sendingLabel": "Sending…",
+      "successMessage": "Your message has been sent successfully!",
+      "success": {
+        "title": "Thanks, {name}. Your brief is in.",
+        "titleNoName": "Thanks. Your brief is in.",
+        "body": "I reply within 24 hours on weekdays, from contact@jankominek.com. If it's urgent, book a call and skip the wait.",
+        "sendAnotherLabel": "Send another brief"
+      },
+      "errorMessage": "The brief didn't send. Check your connection and try again, or email contact@jankominek.com.",
+      "errorRateLimited": "That was a lot of messages in a short time. Try again in a few minutes, or email contact@jankominek.com.",
+      "errorForbidden": "The server refused this message. Reload the page and try again, or email contact@jankominek.com.",
+      "validation": {
+        "summaryOne": "One field needs a fix before this can send: {fields}.",
+        "summaryMany": "{count} fields need a fix before this can send: {fields}.",
+        "required": "This field is required.",
+        "invalidEmail": "Enter a full email address, like jana@company.cz",
+        "tooShort": "Add a few sentences about the project, at least 20 characters.",
+        "tooLong": "Keep it under {max} characters.",
+        "invalidOption": "Pick one of the options.",
+        "invalidDate": "Enter a valid date.",
+        "budgetRange": "Choose a budget within the range."
+      }
+    },
+    "cs": {
+      "fullName": {
+        "label": "Jméno a příjmení *",
+        "placeholder": "Jana Nováková"
+      },
+      "email": {
+        "label": "E-mailová adresa *",
+        "placeholder": "jana@company.cz"
+      },
+      "message": {
+        "label": "Zpráva *",
+        "placeholder": "Popište projekt: problém, technologie, termín…",
+        "placeholderShort": "Problém, technologie, termín…",
+        "hint": "Pomůže mi vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie a dokdy to potřebujete."
+      },
+      "budget": {
+        "label": "Předpokládaný rozpočet",
+        "hint": "nepovinné",
+        "options": [
+          {
+            "key": "lt2k",
+            "label": "Do 50 tis. Kč"
+          },
+          {
+            "key": "2-5k",
+            "label": "50–125 tis. Kč"
+          },
+          {
+            "key": "5-10k",
+            "label": "125–250 tis. Kč"
+          },
+          {
+            "key": "10-25k",
+            "label": "250–600 tis. Kč"
+          },
+          {
+            "key": "gt25k",
+            "label": "Nad 600 tis. Kč"
+          },
+          {
+            "key": "unsure",
+            "label": "Zatím nevím"
+          }
+        ],
+        "currency": "€",
+        "min": 1000,
+        "max": 25000,
+        "step": 250,
+        "default": 2500
+      },
+      "advancedLabel": "Další informace (nepovinné)",
+      "advancedHint": "firma, termín, hosting",
+      "privacyNote": "Uloženo na mém vlastním serveru, smazáno po 12 měsících.",
+      "company": {
+        "label": "Název společnosti",
+        "placeholder": "Příkladná společnost"
+      },
+      "projectType": {
+        "label": "Typ projektu",
+        "emptyOption": "Vyberte nebo nechte prázdné",
+        "options": [
+          {
+            "key": "website",
+            "label": "Webová stránka"
+          },
+          {
+            "key": "webApp",
+            "label": "Webová aplikace"
+          },
+          {
+            "key": "ecommerce",
+            "label": "E-commerce"
+          },
+          {
+            "key": "saas",
+            "label": "SaaS"
+          },
+          {
+            "key": "api",
+            "label": "Vývoj API"
+          },
+          {
+            "key": "mobileApp",
+            "label": "Mobilní aplikace (webová)"
+          },
+          {
+            "key": "desktopApp",
+            "label": "Desktopová aplikace (webová)"
+          },
+          {
+            "key": "admin",
+            "label": "Admin panel"
+          },
+          {
+            "key": "landingPage",
+            "label": "Landing page"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "features": {
+        "label": "Funkce",
+        "placeholder": "Seznam funkcí",
+        "options": [
+          {
+            "key": "auth",
+            "label": "Uživatelská autentizace (přihlášení/registrace, OAuth)"
+          },
+          {
+            "key": "admin",
+            "label": "Admin panel"
+          },
+          {
+            "key": "payment",
+            "label": "Integrace plateb (Stripe, PayPal atd.)"
+          },
+          {
+            "key": "database",
+            "label": "Databáze a CRUD operace"
+          },
+          {
+            "key": "files",
+            "label": "Nahrávání a ukládání souborů"
+          },
+          {
+            "key": "notifications",
+            "label": "Oznámení (e-mail, SMS, push)"
+          },
+          {
+            "key": "realtime",
+            "label": "Funkce v reálném čase (WebSockets, živé aktualizace)"
+          },
+          {
+            "key": "i18n",
+            "label": "Vícejazyčná podpora"
+          },
+          {
+            "key": "analytics",
+            "label": "Analytika a reporty"
+          },
+          {
+            "key": "seo",
+            "label": "SEO optimalizace"
+          },
+          {
+            "key": "customAPI",
+            "label": "Vývoj vlastního API"
+          },
+          {
+            "key": "thirdParty",
+            "label": "Integrace třetích stran"
+          },
+          {
+            "key": "responsive",
+            "label": "Responzivní design"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "technologies": {
+        "label": "Technologické preference",
+        "placeholder": "Seznam technologií",
+        "options": [
+          {
+            "key": "wordpress",
+            "label": "WordPress"
+          },
+          {
+            "key": "vuejs",
+            "label": "Vue.js"
+          },
+          {
+            "key": "reactjs",
+            "label": "React.js"
+          },
+          {
+            "key": "svelte",
+            "label": "Svelte"
+          },
+          {
+            "key": "tailwind",
+            "label": "Tailwind CSS"
+          },
+          {
+            "key": "nodejs",
+            "label": "Node.js"
+          },
+          {
+            "key": "typescript",
+            "label": "TypeScript"
+          },
+          {
+            "key": "sql",
+            "label": "SQL (MySQL, PostgreSQL)"
+          },
+          {
+            "key": "nosql",
+            "label": "NoSQL (MongoDB, Firebase)"
+          },
+          {
+            "key": "graphql",
+            "label": "GraphQL"
+          },
+          {
+            "key": "cache",
+            "label": "Caching (Redis, Memcached)"
+          },
+          {
+            "key": "docker",
+            "label": "Docker"
+          },
+          {
+            "key": "aws",
+            "label": "AWS (S3, EC2, Lambda)"
+          },
+          {
+            "key": "gcp",
+            "label": "Google Cloud Platform"
+          },
+          {
+            "key": "azure",
+            "label": "Microsoft Azure"
+          },
+          {
+            "key": "vps",
+            "label": "VPS (DigitalOcean, Linode)"
+          },
+          {
+            "key": "restAPI",
+            "label": "REST API"
+          },
+          {
+            "key": "websocket",
+            "label": "WebSocket"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "assets": {
+        "label": "Projektové zdroje",
+        "placeholder": "Seznam projektových zdrojů",
+        "options": [
+          {
+            "key": "design",
+            "label": "Design/Wireframes"
+          },
+          {
+            "key": "codebase",
+            "label": "Existující kódová základna"
+          },
+          {
+            "key": "database",
+            "label": "Existující databáze"
+          },
+          {
+            "key": "branding",
+            "label": "Branding/Loga"
+          },
+          {
+            "key": "documentation",
+            "label": "Dokumentace"
+          },
+          {
+            "key": "domain",
+            "label": "Doménové jméno"
+          },
+          {
+            "key": "hosting",
+            "label": "Hosting"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "audiences": {
+        "label": "Cílová skupina",
+        "placeholder": "Seznam cílových skupin",
+        "options": [
+          {
+            "key": "public",
+            "label": "Veřejnost"
+          },
+          {
+            "key": "b2b",
+            "label": "Business to Business (B2B)"
+          },
+          {
+            "key": "b2c",
+            "label": "Business to Consumer (B2C)"
+          },
+          {
+            "key": "startup",
+            "label": "Startupy a podnikatelé"
+          },
+          {
+            "key": "internal",
+            "label": "Interní použití (intranet)"
+          },
+          {
+            "key": "enterprise",
+            "label": "Podniková řešení"
+          },
+          {
+            "key": "nonprofit",
+            "label": "Neziskové organizace"
+          },
+          {
+            "key": "developer",
+            "label": "Vývojáři a technické uživatele"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "hosting": {
+        "label": "Hosting",
+        "emptyOption": "Vyberte nebo nechte prázdné",
+        "options": [
+          {
+            "key": "client",
+            "label": "Klient se postará o hosting"
+          },
+          {
+            "key": "need",
+            "label": "Potřebuji nastavit hosting a nasazení"
+          },
+          {
+            "key": "server",
+            "label": "Pomoc s konfigurací serveru/ cloudu"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "support": {
+        "label": "Podpora a údržba",
+        "emptyOption": "Vyberte nebo nechte prázdné",
+        "options": [
+          {
+            "key": "onetime",
+            "label": "Jednorázový vývoj"
+          },
+          {
+            "key": "ongoing",
+            "label": "Průběžná podpora a údržba"
+          },
+          {
+            "key": "training",
+            "label": "Školení a dokumentace"
+          },
+          {
+            "key": "consultation",
+            "label": "Konzultace a strategie"
+          },
+          {
+            "key": "updates",
+            "label": "Opravy chyb a aktualizace podle potřeby"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "legals": {
+        "label": "Právní úvahy",
+        "placeholder": "Seznam právních úvah",
+        "options": [
+          {
+            "key": "nda",
+            "label": "Vyžaduje se NDA (smlouva o mlčenlivosti)"
+          },
+          {
+            "key": "contract",
+            "label": "Vlastní smlouva"
+          },
+          {
+            "key": "standard",
+            "label": "Standardní smlouva pro freelancery"
+          },
+          {
+            "key": "gdpr",
+            "label": "Soulad s GDPR"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
+      "deadline": {
+        "label": "Očekávaný termín"
+      },
+      "priority": {
+        "label": "Priorita",
+        "emptyOption": "Vyberte nebo nechte prázdné",
+        "options": [
+          {
+            "key": "low",
+            "label": "Nízká"
+          },
+          {
+            "key": "medium",
+            "label": "Střední"
+          },
+          {
+            "key": "high",
+            "label": "Vysoká"
+          },
+          {
+            "key": "critical",
+            "label": "Kritická"
+          },
+          {
+            "key": "asap",
+            "label": "Co nejdříve (Rozpočet není problém)"
+          }
+        ]
+      },
+      "sendLabel": "Odeslat zadání",
+      "sendingLabel": "Odesílám…",
+      "successMessage": "Vaše zpráva byla úspěšně odeslána!",
+      "success": {
+        "title": "Díky, {name}. Zadání mám.",
+        "titleNoName": "Díky. Zadání mám.",
+        "body": "Ve všední dny odpovím do 24 hodin z adresy contact@jankominek.com. Pokud spěcháte, domluvte si rovnou hovor.",
+        "sendAnotherLabel": "Poslat další zadání"
+      },
+      "errorMessage": "Zadání se neodeslalo. Zkontrolujte připojení a zkuste to znovu, nebo napište na contact@jankominek.com.",
+      "errorRateLimited": "Přišlo hodně zpráv v krátké době. Zkuste to za pár minut, nebo napište na contact@jankominek.com.",
+      "errorForbidden": "Server zprávu odmítl. Načtěte stránku znovu a zkuste to ještě jednou, nebo napište na contact@jankominek.com.",
+      "validation": {
+        "summaryOne": "Před odesláním je potřeba opravit jedno pole: {fields}.",
+        "summaryMany": "Před odesláním je potřeba opravit pole ({count}): {fields}.",
+        "required": "Toto pole je povinné.",
+        "invalidEmail": "Zadejte celou e-mailovou adresu, třeba jana@firma.cz",
+        "tooShort": "Napište o projektu pár vět, alespoň 20 znaků.",
+        "tooLong": "Maximálně {max} znaků.",
+        "invalidOption": "Vyberte jednu z možností.",
+        "invalidDate": "Zadejte platné datum.",
+        "budgetRange": "Vyberte rozpočet v daném rozsahu."
+      }
+    }
+  },
+  "errors": {
+    "en": {
+      "backLabel": "Back to home",
+      "codeLabel": "HTTP {status}",
+      "fallbackMessage": "Something went wrong on my side. Try again in a minute.",
+      "messages": [
+        {
+          "status": 404,
+          "title": "This page doesn't exist.",
+          "message": "It may have moved when the site was rebuilt, or the link has a typo. These are probably what you were after."
+        },
+        {
+          "status": 300,
+          "title": "Multiple Choices",
+          "message": "The requested resource has multiple options. Please select an appropriate one."
+        },
+        {
+          "status": 301,
+          "title": "Moved Permanently",
+          "message": "The resource has been moved to a new URL. Update your bookmarks."
+        },
+        {
+          "status": 302,
+          "title": "Found",
+          "message": "The resource is temporarily moved. Try again later or follow the redirect."
+        },
+        {
+          "status": 307,
+          "title": "Temporary Redirect",
+          "message": "The resource has been temporarily moved to a different URL."
+        },
+        {
+          "status": 308,
+          "title": "Permanent Redirect",
+          "message": "The resource has been permanently moved to a different URL."
+        },
+        {
+          "status": 400,
+          "title": "Bad Request",
+          "message": "The request was invalid. Check your input and try again."
+        },
+        {
+          "status": 401,
+          "title": "Unauthorized",
+          "message": "You need to log in to access this resource."
+        },
+        {
+          "status": 402,
+          "title": "Payment Required",
+          "message": "Access is restricted to paid users."
+        },
+        {
+          "status": 403,
+          "title": "Forbidden",
+          "message": "You do not have permission to access this resource."
+        },
+        {
+          "status": 405,
+          "title": "Method Not Allowed",
+          "message": "The HTTP method used is not allowed for this resource."
+        },
+        {
+          "status": 406,
+          "title": "Not Acceptable",
+          "message": "The requested resource is not available in a format acceptable to your request."
+        },
+        {
+          "status": 407,
+          "title": "Proxy Authentication Required",
+          "message": "Authentication with a proxy server is required."
+        },
+        {
+          "status": 408,
+          "title": "Request Timeout",
+          "message": "The server took too long to respond. Try again later."
+        },
+        {
+          "status": 409,
+          "title": "Conflict",
+          "message": "There was a conflict with the request. Check for duplicate actions."
+        },
+        {
+          "status": 410,
+          "title": "Gone",
+          "message": "The resource is no longer available and will not be available again."
+        },
+        {
+          "status": 411,
+          "title": "Length Required",
+          "message": "The request must include a valid Content-Length header."
+        },
+        {
+          "status": 412,
+          "title": "Precondition Failed",
+          "message": "One or more conditions given in the request header were not met."
+        },
+        {
+          "status": 413,
+          "title": "Payload Too Large",
+          "message": "The request payload exceeds the allowable limit."
+        },
+        {
+          "status": 414,
+          "title": "URI Too Long",
+          "message": "The requested URL is too long to process."
+        },
+        {
+          "status": 415,
+          "title": "Unsupported Media Type",
+          "message": "The request has a media type that the server does not support."
+        },
+        {
+          "status": 416,
+          "title": "Range Not Satisfiable",
+          "message": "The requested range is invalid or not available."
+        },
+        {
+          "status": 417,
+          "title": "Expectation Failed",
+          "message": "The server cannot meet the expectations in the request."
+        },
+        {
+          "status": 418,
+          "title": "I'm a Teapot",
+          "message": "This is a joke response indicating an invalid request."
+        },
+        {
+          "status": 421,
+          "title": "Misdirected Request",
+          "message": "The request was sent to a server that cannot produce a valid response."
+        },
+        {
+          "status": 422,
+          "title": "Unprocessable Content",
+          "message": "The request was well-formed but could not be processed."
+        },
+        {
+          "status": 423,
+          "title": "Locked",
+          "message": "The resource is locked and cannot be modified."
+        },
+        {
+          "status": 424,
+          "title": "Failed Dependency",
+          "message": "A previous request dependency failed, causing this request to fail."
+        },
+        {
+          "status": 425,
+          "title": "Too Early",
+          "message": "The request was sent too early and may be retried later."
+        },
+        {
+          "status": 426,
+          "title": "Upgrade Required",
+          "message": "The client must upgrade to a different protocol to access this resource."
+        },
+        {
+          "status": 428,
+          "title": "Precondition Required",
+          "message": "The request must include specific preconditions."
+        },
+        {
+          "status": 429,
+          "title": "Too Many Requests",
+          "message": "You have made too many requests in a short period. Try again later."
+        },
+        {
+          "status": 431,
+          "title": "Request Header Fields Too Large",
+          "message": "The request headers are too large to process."
+        },
+        {
+          "status": 451,
+          "title": "Unavailable For Legal Reasons",
+          "message": "The resource is blocked due to legal restrictions."
+        },
+        {
+          "status": 500,
+          "title": "Internal Server Error",
+          "message": "Something went wrong on our end. Try again later."
+        },
+        {
+          "status": 501,
+          "title": "Not Implemented",
+          "message": "The server does not support the requested functionality."
+        },
+        {
+          "status": 502,
+          "title": "Bad Gateway",
+          "message": "Received an invalid response from the upstream server. Try again later."
+        },
+        {
+          "status": 503,
+          "title": "Service Unavailable",
+          "message": "The server is temporarily unavailable. Try again later."
+        },
+        {
+          "status": 504,
+          "title": "Gateway Timeout",
+          "message": "The server took too long to respond. Please try again later."
+        },
+        {
+          "status": 505,
+          "title": "HTTP Version Not Supported",
+          "message": "The server does not support the requested HTTP version."
+        },
+        {
+          "status": 506,
+          "title": "Variant Also Negotiates",
+          "message": "The server encountered a configuration error."
+        },
+        {
+          "status": 507,
+          "title": "Insufficient Storage",
+          "message": "The server is out of storage space."
+        },
+        {
+          "status": 508,
+          "title": "Loop Detected",
+          "message": "The request resulted in an infinite loop."
+        },
+        {
+          "status": 510,
+          "title": "Not Extended",
+          "message": "Further extensions to the request are required."
+        },
+        {
+          "status": 511,
+          "title": "Network Authentication Required",
+          "message": "Authentication is required to access the network."
+        }
+      ],
+      "suggestions": [
+        {
+          "icon": "~/",
+          "href": "/#work",
+          "label": "Selected work",
+          "sub": "Case studies from EV charging to Earth Observation"
+        },
+        {
+          "icon": "cv",
+          "href": "/resume",
+          "label": "Résumé",
+          "sub": "Seven companies since 2022"
+        },
+        {
+          "icon": "@",
+          "href": "/contact",
+          "label": "Contact",
+          "sub": "Part-time B2B, around 10 hours a week"
+        }
+      ]
+    },
+    "cs": {
+      "backLabel": "Zpět na úvod",
+      "codeLabel": "HTTP {status}",
+      "fallbackMessage": "Něco se u mě pokazilo. Zkuste to za minutu znovu.",
+      "messages": [
+        {
+          "status": 404,
+          "title": "Tahle stránka neexistuje.",
+          "message": "Možná se při přestavbě webu přesunula, nebo je v odkazu překlep. Nejspíš jste hledali tohle."
+        },
+        {
+          "status": 300,
+          "title": "Multiple Choices",
+          "message": "Požadovaný zdroj má více možností. Vyberte si vhodnou."
+        },
+        {
+          "status": 301,
+          "title": "Moved Permanently",
+          "message": "Zdroj byl přesunut na novou adresu URL. Aktualizujte si záložky."
+        },
+        {
+          "status": 302,
+          "title": "Found",
+          "message": "Zdroj byl dočasně přesunut. Zkuste to později nebo sledujte přesměrování."
+        },
+        {
+          "status": 307,
+          "title": "Temporary Redirect",
+          "message": "Zdroj byl dočasně přesunut na jinou adresu URL."
+        },
+        {
+          "status": 308,
+          "title": "Permanent Redirect",
+          "message": "Zdroj byl trvale přesunut na jinou adresu URL."
+        },
+        {
+          "status": 400,
+          "title": "Bad Request",
+          "message": "Požadavek byl neplatný. Zkontrolujte vstup a zkuste to znovu."
+        },
+        {
+          "status": 401,
+          "title": "Unauthorized",
+          "message": "Pro přístup k tomuto zdroji se musíte přihlásit."
+        },
+        {
+          "status": 402,
+          "title": "Payment Required",
+          "message": "Přístup je omezen na platící uživatele."
+        },
+        {
+          "status": 403,
+          "title": "Forbidden",
+          "message": "Nemáte oprávnění k přístupu k tomuto zdroji."
+        },
+        {
+          "status": 405,
+          "title": "Method Not Allowed",
+          "message": "Použitá HTTP metoda není pro tento zdroj povolena."
+        },
+        {
+          "status": 406,
+          "title": "Not Acceptable",
+          "message": "Požadovaný zdroj není dostupný v požadovaném formátu."
+        },
+        {
+          "status": 407,
+          "title": "Proxy Authentication Required",
+          "message": "Je vyžadováno ověření u proxy serveru."
+        },
+        {
+          "status": 408,
+          "title": "Request Timeout",
+          "message": "Server trval příliš dlouho na odpověď. Zkuste to později."
+        },
+        {
+          "status": 409,
+          "title": "Conflict",
+          "message": "Došlo ke konfliktu v požadavku. Zkontrolujte duplicitní akce."
+        },
+        {
+          "status": 410,
+          "title": "Gone",
+          "message": "Zdroj již není dostupný a nebude znovu k dispozici."
+        },
+        {
+          "status": 411,
+          "title": "Length Required",
+          "message": "Požadavek musí obsahovat platnou hlavičku Content-Length."
+        },
+        {
+          "status": 412,
+          "title": "Precondition Failed",
+          "message": "Jedna nebo více podmínek v hlavičce požadavku nebyly splněny."
+        },
+        {
+          "status": 413,
+          "title": "Payload Too Large",
+          "message": "Velikost požadavku překračuje povolený limit."
+        },
+        {
+          "status": 414,
+          "title": "URI Too Long",
+          "message": "Požadovaná adresa URL je příliš dlouhá."
+        },
+        {
+          "status": 415,
+          "title": "Unsupported Media Type",
+          "message": "Požadavek obsahuje nepodporovaný typ média."
+        },
+        {
+          "status": 416,
+          "title": "Range Not Satisfiable",
+          "message": "Požadovaný rozsah je neplatný nebo není dostupný."
+        },
+        {
+          "status": 417,
+          "title": "Expectation Failed",
+          "message": "Server nemůže splnit očekávání uvedená v požadavku."
+        },
+        {
+          "status": 418,
+          "title": "I'm a Teapot",
+          "message": "Toto je žertovná odpověď indikující neplatný požadavek."
+        },
+        {
+          "status": 421,
+          "title": "Misdirected Request",
+          "message": "Požadavek byl odeslán na server, který nemůže poskytnout platnou odpověď."
+        },
+        {
+          "status": 422,
+          "title": "Unprocessable Content",
+          "message": "Požadavek byl správně formátován, ale nemohl být zpracován."
+        },
+        {
+          "status": 423,
+          "title": "Locked",
+          "message": "Zdroj je uzamčen a nelze jej upravit."
+        },
+        {
+          "status": 424,
+          "title": "Failed Dependency",
+          "message": "Selhalo závislé volání, což způsobilo neúspěch tohoto požadavku."
+        },
+        {
+          "status": 425,
+          "title": "Too Early",
+          "message": "Požadavek byl odeslán příliš brzy a měl by být zopakován později."
+        },
+        {
+          "status": 426,
+          "title": "Upgrade Required",
+          "message": "Klient musí upgradovat na jiný protokol pro přístup k tomuto zdroji."
+        },
+        {
+          "status": 428,
+          "title": "Precondition Required",
+          "message": "Požadavek musí obsahovat specifické předpoklady."
+        },
+        {
+          "status": 429,
+          "title": "Too Many Requests",
+          "message": "Bylo provedeno příliš mnoho požadavků v krátkém čase. Zkuste to později."
+        },
+        {
+          "status": 431,
+          "title": "Request Header Fields Too Large",
+          "message": "Hlavičky požadavku jsou příliš velké pro zpracování."
+        },
+        {
+          "status": 451,
+          "title": "Unavailable For Legal Reasons",
+          "message": "Zdroj je blokován z právních důvodů."
+        },
+        {
+          "status": 500,
+          "title": "Internal Server Error",
+          "message": "Na naší straně se něco pokazilo. Zkuste to později."
+        },
+        {
+          "status": 501,
+          "title": "Not Implemented",
+          "message": "Server nepodporuje požadovanou funkci."
+        },
+        {
+          "status": 502,
+          "title": "Bad Gateway",
+          "message": "Byla přijata neplatná odpověď od nadřazeného serveru. Zkuste to později."
+        },
+        {
+          "status": 503,
+          "title": "Service Unavailable",
+          "message": "Server je dočasně nedostupný. Zkuste to později."
+        },
+        {
+          "status": 504,
+          "title": "Gateway Timeout",
+          "message": "Server trval příliš dlouho na odpověď. Zkuste to později."
+        },
+        {
+          "status": 505,
+          "title": "HTTP Version Not Supported",
+          "message": "Server nepodporuje požadovanou verzi HTTP."
+        },
+        {
+          "status": 506,
+          "title": "Variant Also Negotiates",
+          "message": "Server narazil na konfigurační chybu."
+        },
+        {
+          "status": 507,
+          "title": "Insufficient Storage",
+          "message": "Server nemá dostatek úložného prostoru."
+        },
+        {
+          "status": 508,
+          "title": "Loop Detected",
+          "message": "Požadavek způsobil nekonečnou smyčku."
+        },
+        {
+          "status": 510,
+          "title": "Not Extended",
+          "message": "Požadavek vyžaduje další rozšíření."
+        },
+        {
+          "status": 511,
+          "title": "Network Authentication Required",
+          "message": "Pro přístup k síti je vyžadováno ověření."
+        }
+      ],
+      "suggestions": [
+        {
+          "icon": "~/",
+          "href": "/#work",
+          "label": "Vybraná práce",
+          "sub": "Případové studie od nabíjení elektroaut po pozorování Země"
+        },
+        {
+          "icon": "cv",
+          "href": "/resume",
+          "label": "Životopis",
+          "sub": "Sedm firem od roku 2022"
+        },
+        {
+          "icon": "@",
+          "href": "/contact",
+          "label": "Kontakt",
+          "sub": "Part-time na IČO, zhruba 10 hodin týdně"
+        }
+      ]
+    }
+  },
+  "blog": {
+    "en": {
+      "label": "Writing",
+      "heading": "Blog.",
+      "lead": "Write-ups on DevOps, infrastructure and building with AI agents, from systems I run in production.",
+      "readLabel": "Read the post",
+      "draftingLabel": "",
+      "nextUpText": "",
+      "minutesShort": "MIN",
+      "backLabel": "← All posts",
+      "tocLabel": "On this page",
+      "minutesLong": "min read",
+      "shareLabel": "Found this useful?",
+      "shareText": "Share it with someone who'd benefit, or follow new posts via RSS.",
+      "shareOnXLabel": "Share on X →",
+      "shareOnLinkedInLabel": "Share on LinkedIn",
+      "rssLabel": "RSS feed →",
+      "nextPostLabel": "Another post",
+      "relatedProjectLabel": "Case study",
+      "copyLabel": "copy",
+      "copiedLabel": "copied",
+      "feedTitle": "Jan Komínek · Engineering Blog",
+      "feedDescription": "DevOps, infrastructure and building with AI agents, by Jan Komínek, Fullstack Engineer based in Prague."
+    },
+    "cs": {
+      "label": "Psaní",
+      "heading": "Blog.",
+      "lead": "Články o DevOps, infrastruktuře a vývoji s AI agenty ze systémů, které provozuju v produkci.",
+      "readLabel": "Číst článek",
+      "draftingLabel": "",
+      "nextUpText": "",
+      "minutesShort": "MIN",
+      "backLabel": "← Všechny články",
+      "tocLabel": "Na této stránce",
+      "minutesLong": "min čtení",
+      "shareLabel": "Bylo to užitečné?",
+      "shareText": "Pošlete to někomu, komu to pomůže, nebo sledujte nové články přes RSS.",
+      "shareOnXLabel": "Sdílet na X →",
+      "shareOnLinkedInLabel": "Sdílet na LinkedInu",
+      "rssLabel": "RSS kanál →",
+      "nextPostLabel": "Další článek",
+      "relatedProjectLabel": "Případová studie",
+      "copyLabel": "kopírovat",
+      "copiedLabel": "zkopírováno",
+      "feedTitle": "Jan Komínek · Engineering Blog",
+      "feedDescription": "DevOps, infrastruktura a vývoj s AI agenty, píše Jan Komínek, fullstack engineer z Prahy."
+    }
+  },
+  "privacy": {
+    "en": {
+      "label": "Legal",
+      "title": "Privacy policy.",
+      "updatedAt": "2026-12-24T13:57:43.003Z",
+      "updatedLabel": "Updated",
+      "bindingNote": "Also available in Czech. If the versions differ, the Czech one prevails.",
+      "tocLabel": "On this page",
+      "content": {
+        "root": {
+          "type": "root",
+          "format": "",
+          "indent": 0,
+          "version": 1,
+          "children": [
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Who is responsible",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "The controller of the personal data described here is ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": "Jan Komínek",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 1,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": ", IČO 19814585, Oblouková 1352/43, 252 19 Rudná, Czech Republic. You can reach me at ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f0032f",
+                  "type": "link",
+                  "fields": {
+                    "url": "mailto:contact@jankominek.com",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "contact@jankominek.com",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": " about anything in this policy.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "In short",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "tag": "ul",
+              "type": "list",
+              "start": 1,
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "listitem",
+                  "value": 1,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "This website uses no advertising or tracking services. It remembers your language and, if you change it, the light theme.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 2,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Visitor statistics are anonymous and run on my own server.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 3,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "If you write to me, your message is used only to reply and is deleted after 12 months.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                }
+              ],
+              "listType": "bullet",
+              "direction": null
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Website statistics",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "I run Umami, an open-source analytics tool, on my own server. It sets no cookies and stores nothing on your device, unless you switch it off below. It records which pages are viewed, the referring website, browser, operating system, device type and country, plus a few actions such as opening the booking calendar or downloading my CV. Your IP address is used only at the moment of the visit to derive the country and an anonymous visitor identifier, and is not stored. Query strings and URL fragments are not recorded.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Legal basis: my legitimate interest in knowing which content is useful (Art. 6(1)(f) GDPR). Because the statistics store nothing on your device and read nothing from it, no consent is needed. Statistics are kept for 13 months and then deleted. You can exclude this browser with the switch below.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "What stays in your browser",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "The site stores only what it needs to do what you asked for, so no consent is needed:",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "ul",
+              "type": "list",
+              "start": 1,
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "listitem",
+                  "value": 1,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Language.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " The cookie ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "locale",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 16,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " remembers whether you read the site in English or Czech. It lasts one year.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 2,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Theme.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " If you choose the light theme, the browser stores ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "theme",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 16,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": ". Switching back to the dark one deletes it.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 3,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Statistics off.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " If you turn statistics off, the browser stores ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "umami.disabled",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 16,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": ". Turning them on again deletes it.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                }
+              ],
+              "listType": "bullet",
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "You can delete all of it in your browser at any time.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Contact form",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "When you send the contact form, I receive your name, email address, message, budget and, if you fill them in, your company and project details. I use them to answer your inquiry and to prepare a possible collaboration.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Legal basis: steps taken at your request before entering into a contract (Art. 6(1)(b) GDPR) and my legitimate interest in replying to messages (Art. 6(1)(f) GDPR). The message is stored on my server. I get a short notification in Discord that contains only your company name or email domain, never the content of your message. Submissions are deleted automatically after 12 months, unless they become part of a contract.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Email and LinkedIn",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "If you email me or message me on LinkedIn, I process what you send in order to reply, and keep it for as long as our communication requires.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Booking a call",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Calls are booked on the website of Cal.com, Inc. (USA). This site only links to it, so Cal.com learns nothing about you until you open the link. It then receives your IP address and may set its own cookies. If you book a call, Cal.com processes the name, email and notes you enter as an independent controller under ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6b2d24d654ef85b2ea7c0ed3",
+                  "type": "link",
+                  "fields": {
+                    "url": "https://cal.com/privacy",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "its privacy policy",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ". Your data may be transferred to the USA.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Hosting and security",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "The website runs on a rented virtual server and is delivered through Cloudflare, Inc., which protects it against attacks. To keep the site secure and working, technical logs (IP address, time, requested address, browser) are kept for a short time, at most 30 days. Legal basis: my legitimate interest in running a secure website (Art. 6(1)(f) GDPR).",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Fonts and all other files are served from my own server. The site does not load Google Fonts or social media plugins.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Your rights",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "You have the right to access your personal data, to have it corrected or deleted, to restrict its processing, to data portability and to object to processing based on legitimate interest. Write to me at ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f00331",
+                  "type": "link",
+                  "fields": {
+                    "url": "mailto:contact@jankominek.com",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "contact@jankominek.com",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ".",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "You can also lodge a complaint with the Czech data protection authority, Úřad pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f00332",
+                  "type": "link",
+                  "fields": {
+                    "url": "https://uoou.gov.cz",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "uoou.gov.cz",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ".",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Changes",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "When this policy changes, the date at the top changes too.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            }
+          ],
+          "direction": null
+        }
+      },
+      "optOutTitle": "Website statistics in this browser",
+      "optOutActive": "This browser is counted in the anonymous statistics.",
+      "optOutInactive": "This browser is excluded from the statistics.",
+      "optOutButton": "Exclude this browser",
+      "optInButton": "Include it again"
+    },
+    "cs": {
+      "label": "Právní informace",
+      "title": "Ochrana osobních údajů.",
+      "updatedAt": "2026-12-24T13:57:43.003Z",
+      "updatedLabel": "Aktualizováno",
+      "bindingNote": "K dispozici i v angličtině. Při rozdílech mezi verzemi platí česká.",
+      "tocLabel": "Na této stránce",
+      "content": {
+        "root": {
+          "type": "root",
+          "format": "",
+          "indent": 0,
+          "version": 1,
+          "children": [
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Kdo odpovídá",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Správcem osobních údajů popsaných v těchto zásadách je ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": "Jan Komínek",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 1,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": ", IČO 19814585, Oblouková 1352/43, 252 19 Rudná. Se vším, co se týká těchto zásad, se na mě můžete obrátit na ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f0032f",
+                  "type": "link",
+                  "fields": {
+                    "url": "mailto:contact@jankominek.com",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "contact@jankominek.com",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ".",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Stručně",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "tag": "ul",
+              "type": "list",
+              "start": 1,
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "listitem",
+                  "value": 1,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Tento web nepoužívá reklamní ani sledovací služby. Pamatuje si jen jazyk, a pokud ho změníte, světlý vzhled.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 2,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Statistiky návštěvnosti jsou anonymní a běží na mém vlastním serveru.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 3,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Pokud mi napíšete, vaši zprávu použiji jen k odpovědi a po 12 měsících ji smažu.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                }
+              ],
+              "listType": "bullet",
+              "direction": null
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Statistiky návštěvnosti",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Na vlastním serveru provozuji Umami, open-source nástroj pro statistiky. Nenastavuje žádné cookies a nic neukládá do vašeho zařízení, pokud ho níže nevypnete. Zaznamenává, které stránky jsou zobrazeny, odkazující web, prohlížeč, operační systém, typ zařízení a zemi, a také několik akcí, například otevření rezervačního kalendáře nebo stažení mého životopisu. Vaši IP adresu použije jen v okamžiku návštěvy k určení země a anonymního identifikátoru návštěvníka a neukládá ji. Parametry v adrese a části adresy za znakem # se nezaznamenávají.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Právní základ: můj oprávněný zájem vědět, který obsah je užitečný (čl. 6 odst. 1 písm. f) GDPR). Protože statistiky do vašeho zařízení nic neukládají ani z něj nic nečtou, souhlas není potřeba. Statistiky uchovávám 13 měsíců, poté se mažou. Tento prohlížeč můžete ze statistik vyřadit přepínačem níže.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Co zůstává ve vašem prohlížeči",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Web ukládá jen to, co potřebuje, aby udělal, o co jste ho požádali, takže souhlas není potřeba:",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "ul",
+              "type": "list",
+              "start": 1,
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "listitem",
+                  "value": 1,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Jazyk.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " Cookie ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "locale",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 16,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " si pamatuje, jestli čtete web česky, nebo anglicky. Platí jeden rok.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 2,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Vzhled.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " Pokud zvolíte světlý vzhled, prohlížeč uloží položku ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "theme",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 16,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": ". Návratem k tmavému se smaže.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 3,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Vypnuté statistiky.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " Pokud statistiky vypnete, prohlížeč uloží položku ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "umami.disabled",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 16,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": ". Zapnutím se smaže.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                }
+              ],
+              "listType": "bullet",
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Všechno můžete v prohlížeči kdykoli smazat.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Kontaktní formulář",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Když odešlete kontaktní formulář, dostanu vaše jméno, e-mail, zprávu, rozpočet a, pokud je vyplníte, název firmy a podrobnosti o projektu. Používám je k odpovědi na vaši poptávku a k přípravě případné spolupráce.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Právní základ: jednání před uzavřením smlouvy na vaši žádost (čl. 6 odst. 1 písm. b) GDPR) a můj oprávněný zájem odpovídat na zprávy (čl. 6 odst. 1 písm. f) GDPR). Zpráva se ukládá na mém serveru. Do Discordu mi přijde jen krátké upozornění s názvem vaší firmy nebo doménou e-mailu, nikdy obsah zprávy. Zprávy se automaticky mažou po 12 měsících, pokud se nestanou součástí smlouvy.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "E-mail a LinkedIn",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Pokud mi napíšete e-mail nebo zprávu na LinkedInu, zpracuji to, co pošlete, abych mohl odpovědět, a uchovám to po dobu, kterou naše komunikace vyžaduje.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Rezervace hovoru",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Hovory se rezervují na webu společnosti Cal.com, Inc. (USA). Tento web na něj jen odkazuje, takže se Cal.com o vás nic nedozví, dokud odkaz neotevřete. Potom získá vaši IP adresu a může nastavit vlastní cookies. Pokud si hovor zarezervujete, Cal.com zpracuje zadané jméno, e-mail a poznámky jako samostatný správce podle ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6b2d24d654ef85b2ea7c0ed4",
+                  "type": "link",
+                  "fields": {
+                    "url": "https://cal.com/privacy",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "svých zásad ochrany soukromí",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ". Vaše údaje mohou být předány do USA.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Hosting a zabezpečení",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Web běží na pronajatém virtuálním serveru a doručuje ho společnost Cloudflare, Inc., která ho chrání před útoky. Kvůli bezpečnosti a provozu webu se krátce, nejdéle 30 dní, uchovávají technické záznamy (IP adresa, čas, požadovaná adresa, prohlížeč). Právní základ: můj oprávněný zájem na provozu bezpečného webu (čl. 6 odst. 1 písm. f) GDPR).",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Písma i všechny ostatní soubory se načítají z mého serveru. Web nenačítá Google Fonts ani pluginy sociálních sítí.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Vaše práva",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Máte právo na přístup ke svým osobním údajům, na jejich opravu nebo výmaz, na omezení zpracování, na přenositelnost údajů a právo vznést námitku proti zpracování na základě oprávněného zájmu. Napište mi na ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f00331",
+                  "type": "link",
+                  "fields": {
+                    "url": "mailto:contact@jankominek.com",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "contact@jankominek.com",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ".",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Stížnost můžete podat také u Úřadu pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f00332",
+                  "type": "link",
+                  "fields": {
+                    "url": "https://uoou.gov.cz",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "uoou.gov.cz",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ".",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Změny",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Když se tyto zásady změní, změní se i datum nahoře.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            }
+          ],
+          "direction": null
+        }
+      },
+      "optOutTitle": "Statistiky návštěvnosti v tomto prohlížeči",
+      "optOutActive": "Tento prohlížeč se započítává do anonymních statistik.",
+      "optOutInactive": "Tento prohlížeč je ze statistik vyřazen.",
+      "optOutButton": "Vyřadit tento prohlížeč",
+      "optInButton": "Znovu započítávat"
+    }
+  },
+  "terms": {
+    "en": {
+      "label": "Legal",
+      "title": "Terms of use.",
+      "updatedAt": "2026-12-24T13:57:40.861Z",
+      "updatedLabel": "Updated",
+      "bindingNote": "Also available in Czech. If the versions differ, the Czech one prevails.",
+      "tocLabel": "On this page",
+      "content": {
+        "root": {
+          "type": "root",
+          "format": "",
+          "indent": 0,
+          "version": 1,
+          "children": [
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "About this website",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "This website is operated by ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": "Jan Komínek",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 1,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": ", IČO 19814585, Oblouková 1352/43, 252 19 Rudná, Czech Republic. By using it you agree to these terms.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Content and intellectual property",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Texts, images, design and code on this website belong to me unless stated otherwise. Project descriptions mention clients and third-party products; their names and trademarks remain the property of their owners. You are welcome to share links and short quotes with attribution. Any other use needs my written permission.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Code samples",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Code snippets published in blog posts may be used in your own projects, free of charge and without any warranty.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "No warranty",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Everything on this website is provided for information only, as it is. Articles reflect my experience at the time of writing and may become outdated. Nothing here is a binding offer; every engagement is agreed in an individual contract.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Limitation of liability",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "To the extent permitted by law, I am not liable for any damage arising from the use of this website or from relying on its content.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Links to other websites",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "This website links to websites I do not control. I am not responsible for their content or their handling of personal data.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Governing law",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "These terms are governed by the laws of the Czech Republic. Disputes will be decided by the competent Czech courts.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Contact",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Questions about these terms: ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f00337",
+                  "type": "link",
+                  "fields": {
+                    "url": "mailto:contact@jankominek.com",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "contact@jankominek.com",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ".",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            }
+          ],
+          "direction": null
+        }
+      }
+    },
+    "cs": {
+      "label": "Právní informace",
+      "title": "Podmínky užívání.",
+      "updatedAt": "2026-12-24T13:57:40.861Z",
+      "updatedLabel": "Aktualizováno",
+      "bindingNote": "K dispozici i v angličtině. Při rozdílech mezi verzemi platí česká.",
+      "tocLabel": "Na této stránce",
+      "content": {
+        "root": {
+          "type": "root",
+          "format": "",
+          "indent": 0,
+          "version": 1,
+          "children": [
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "O tomto webu",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Tento web provozuje ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": "Jan Komínek",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 1,
+                  "version": 1
+                },
+                {
+                  "mode": "normal",
+                  "text": ", IČO 19814585, Oblouková 1352/43, 252 19 Rudná. Používáním webu souhlasíte s těmito podmínkami.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Obsah a duševní vlastnictví",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Texty, obrázky, design a kód na tomto webu patří mně, pokud není uvedeno jinak. Popisy projektů zmiňují klienty a produkty třetích stran; jejich názvy a ochranné známky zůstávají majetkem jejich vlastníků. Odkazy a krátké citace s uvedením zdroje sdílejte klidně. Jakékoli jiné použití vyžaduje můj písemný souhlas.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Ukázky kódu",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Ukázky kódu zveřejněné v článcích blogu můžete použít ve vlastních projektech, zdarma a bez jakékoli záruky.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Bez záruky",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Vše na tomto webu slouží jen pro informaci a je poskytováno tak, jak je. Články odrážejí mou zkušenost v době psaní a mohou zastarat. Nic zde není závaznou nabídkou; každá spolupráce se sjednává individuální smlouvou.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Omezení odpovědnosti",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "V rozsahu, který připouští zákon, neodpovídám za škodu vzniklou použitím tohoto webu nebo spoléháním na jeho obsah.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Odkazy na jiné weby",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Tento web odkazuje na weby, které nespravuji. Neodpovídám za jejich obsah ani za to, jak nakládají s osobními údaji.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Rozhodné právo",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Tyto podmínky se řídí právem České republiky. Spory rozhodují příslušné české soudy.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "tag": "h2",
+              "type": "heading",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Kontakt",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Dotazy k těmto podmínkám: ",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                },
+                {
+                  "id": "6ab2f4f97a9a299cf4f00337",
+                  "type": "link",
+                  "fields": {
+                    "url": "mailto:contact@jankominek.com",
+                    "newTab": false,
+                    "linkType": "custom"
+                  },
+                  "format": "",
+                  "indent": 0,
+                  "version": 3,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "contact@jankominek.com",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "mode": "normal",
+                  "text": ".",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            }
+          ],
+          "direction": null
+        }
+      }
+    }
+  }
+}
