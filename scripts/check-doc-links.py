@@ -10,10 +10,11 @@ Exit codes: 0 all links resolve, 1 broken links found, 2 usage error.
 """
 
 from pathlib import Path
+import os
 import re
 import sys
 
-SKIP_DIRS = {".git", "node_modules", ".nuxt", ".output", ".next", ".turbo", "vendor"}
+SKIP_DIRS = {".git", "node_modules", ".nuxt", ".output", ".next", ".turbo", ".scratch", "vendor"}
 LINK = re.compile(r"(?<!\!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)|!\[[^\]]*\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 DOC_PATH = re.compile(r"(?<![\w/.-])docs/[A-Za-z0-9_./-]+\.md\b")
@@ -53,9 +54,12 @@ def anchors(path, cache={}):
 
 
 def files(root, suffixes):
-    for path in sorted(root.rglob("*")):
-        if path.is_file() and path.suffix in suffixes and not any(part in SKIP_DIRS for part in path.relative_to(root).parts):
-            yield path
+    found = []
+    for folder, names, filenames in os.walk(root):
+        # Pruned while walking: node_modules alone holds more files than everything else together.
+        names[:] = [name for name in names if name not in SKIP_DIRS]
+        found += [Path(folder, name) for name in filenames if Path(name).suffix in suffixes]
+    return sorted(found)
 
 
 def main():
