@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify": "turbo run type-check lint",
+    "setup:local": "pnpm --filter @portfolio/cms run setup:local",
     "migrate:v6": "pnpm --filter @portfolio/cms run migrate:v6"
   },
   "devDependencies": {
