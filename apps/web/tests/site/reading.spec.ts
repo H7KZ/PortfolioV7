@@ -183,7 +183,24 @@ test.describe('sharing', () => {
 			await expect(share(page).getByRole('button', { name: labels.copyLinkLabel! })).toBeVisible()
 		})
 
-	test('offers the address for copying by hand when the browser refuses', async ({ page }) => {
+	for (const locale of LOCALES)
+		test(`keeps its title on one line and its buttons inside at every width, ${locale}`, async ({ page }) => {
+			await open(page, localized(STORY, locale))
+			// At 1024 the contents stand beside the text, so the box is narrower there than at 768.
+			for (const width of [320, 768, 1024, 1280]) {
+				await page.setViewportSize({ width, height: 800 })
+				const title = await share(page).getByRole('heading').boundingBox()
+				expect(title!.height, `title at ${width}`).toBeLessThan(30)
+				const box = (await share(page).boundingBox())!
+				for (const button of await share(page).locator('a, button').all()) {
+					const { x, width: wide } = (await button.boundingBox())!
+					expect(x, `button at ${width}`).toBeGreaterThan(box.x)
+					expect(x + wide, `button at ${width}`).toBeLessThan(box.x + box.width)
+				}
+			}
+		})
+
+	test('offers the address for copying by hand when the browser refuses',async ({ page }) => {
 		await fakeClipboard(page, false)
 		await open(page, STORY)
 		const { page: labels } = await guide(page)
