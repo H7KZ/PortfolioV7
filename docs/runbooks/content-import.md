@@ -1,6 +1,6 @@
 # V6 content import
 
-Use this once, on a brand-new empty CMS, to bring the V6 site content over. Never on a restored or live CMS: the import replaces what it imported. It is a one-time production migration from the sibling `PortfolioV6` checkout. [`apps/cms/scripts/migrate-v6.ts`](../../apps/cms/scripts/migrate-v6.ts) defines what is imported. Run it again only when intentionally replacing imported content.
+Use this once, on a brand-new empty CMS, to bring the V6 site content over. The script stops when the database already has any project, post, page, service, job, quote, file or redirect. It is a one-time production migration from the sibling `PortfolioV6` checkout. [`apps/cms/scripts/migrate-v6.ts`](../../apps/cms/scripts/migrate-v6.ts) defines what is imported. After a failed run, start again with an empty database and an empty media folder.
 
 ## Prepare
 
@@ -25,7 +25,7 @@ Transfer the generated media to the CMS volume, then restart the production web 
 
 ```bash
 scp -r .scratch/media <vps>:~/portfolio/seed-media
-ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && docker restart portfolio-web-1'
+ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && rm -r ~/portfolio/seed-media && docker restart portfolio-web-1'
 ```
 
 Confirm that the records and media appear in Payload. After deploying production, check representative English and Czech pages, projects, posts, media, old URL redirects, and the CV there. Save an edit in the CMS and confirm the site refreshes its cache. Repeat the public checks after the apex cutover, following the [fresh-server sequence](fresh-server.md#5-deploy-in-this-order-github).
