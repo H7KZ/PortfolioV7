@@ -4,6 +4,7 @@ import { Media } from '../../src/collections/media'
 import { Redirects } from '../../src/collections/redirects'
 import { Users } from '../../src/collections/users'
 import { Resume } from '../../src/globals/resume'
+import config from '../../src/payload.config'
 import { richTextWithHtml } from '../../src/rich-text/fields'
 
 const field = (fields: Field[], name: string) => (fields as { name?: string; defaultValue?: unknown }[]).find(other => other.name === name)!
@@ -54,6 +55,13 @@ describe('media', () => {
 	it('takes only what browsers show', () => {
 		const { mimeTypes } = Media.upload as { mimeTypes: string[] }
 		expect(mimeTypes).toEqual(['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', 'application/pdf', 'video/mp4'])
+	})
+
+	it('says how large a file may be when one is too large', async () => {
+		const { upload } = await config
+		const limit = upload.limits!.fileSize!
+		expect(limit).toBe(20 * 1024 * 1024)
+		expect(upload.responseOnLimit).toContain(`${limit / 1024 / 1024} MB`)
 	})
 
 	it('says that a file is public at once', () => expect(Media.admin!.description).toMatch(/public .* as soon as it is uploaded/))

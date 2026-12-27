@@ -77,6 +77,10 @@ export default buildConfig({
 		push: false
 	}),
 	sharp,
+	upload: {
+		limits: { fileSize: 20 * 1024 * 1024 },
+		responseOnLimit: 'This file is larger than 20 MB. Make it smaller and upload it again.'
+	},
 	typescript: {
 		outputFile: path.resolve(dirname, '../../../packages/content/src/payload-types.ts'),
 		declare: false
