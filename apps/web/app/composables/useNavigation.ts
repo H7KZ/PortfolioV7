@@ -9,7 +9,8 @@ interface NavItem {
 
 /** The language the visitor picked with the switch, kept for a year. */
 export function useLanguageChoice() {
-	return useCookie<Locale | null>('locale', { maxAge: 365 * 24 * 60 * 60, sameSite: 'lax' })
+	const secure = useRuntimeConfig().public.siteUrl.startsWith('https:')
+	return useCookie<Locale | null>('locale', { maxAge: 365 * 24 * 60 * 60, sameSite: 'lax', secure })
 }
 
 /** The address without its language prefix. */
