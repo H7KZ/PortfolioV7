@@ -112,8 +112,8 @@ onBeforeUnmount(() => {
 				:href="`mailto:${navigation.mobileMenu.email}`"
 				class="relative max-w-full type-mono-s wrap-anywhere text-mute no-underline after:absolute after:inset-x-0 after:-inset-y-3 hover:text-ink"
 				@click="trackLink('mailto:')"
-				><MailAddress :address="navigation.mobileMenu.email" /></a
-			>
+				><MailAddress :address="navigation.mobileMenu.email"
+			/></a>
 		</div>
 	</div>
 </template>
