@@ -63,7 +63,10 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			class="site-container grid grid-cols-1 gap-y-[22px] pt-12 pb-10 md:grid-cols-[minmax(0,1fr)_300px] md:grid-rows-[auto_auto_auto_auto_auto_1fr] md:gap-x-8 md:gap-y-0 md:pt-18 md:pb-14 lg:pt-24 lg:pb-16 roomy:grid-cols-[minmax(0,1fr)_380px] roomy:grid-rows-none roomy:items-center roomy:gap-x-12"
 		>
 			<div class="contents roomy:flex roomy:flex-col roomy:items-start roomy:gap-7">
-				<p v-if="page.eyebrowCommand" class="type-mono-s break-words whitespace-pre-wrap text-mute md:col-span-2 md:mb-[26px] roomy:col-auto roomy:mb-0">
+				<p
+					v-if="page.eyebrowCommand"
+					class="type-mono-s break-words whitespace-pre-wrap text-mute md:col-span-2 md:mb-[26px] roomy:col-auto roomy:mb-0"
+				>
 					<span class="text-accent" aria-hidden="true">$ </span
 					><template v-if="page.eyebrowCommandShort"
 						><span class="md:hidden">{{ page.eyebrowCommandShort }}</span
@@ -84,7 +87,9 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			<figure
 				class="relative m-0 h-[340px] w-full overflow-hidden rounded-lg border border-line bg-surface md:col-start-2 md:row-span-4 md:row-start-3 md:h-[400px] md:self-start roomy:row-span-1 roomy:row-start-auto roomy:h-[520px] roomy:self-auto"
 			>
-				<div class="absolute top-[-64px] left-1/2 aspect-[380/603] w-[330px] -translate-x-1/2 md:top-[-34px] md:w-[300px] roomy:top-[-43px] roomy:w-[380px]">
+				<div
+					class="absolute top-[-64px] left-1/2 aspect-[380/603] w-[330px] -translate-x-1/2 md:top-[-34px] md:w-[300px] roomy:top-[-43px] roomy:w-[380px]"
+				>
 					<ResponsiveImage v-if="portrait" :image="portrait" priority :sizes="PORTRAIT_SIZES" img-class="object-top" />
 				</div>
 				<figcaption
@@ -176,8 +181,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 						:aria-controls="`${group.id}-list`"
 						@click="unfolded = !unfolded"
 					>
-						<span aria-hidden="true">{{ unfolded ? '−' : '+' }}</span
-						>{{ group.label }} ({{ group.items.length }})
+						<span aria-hidden="true">{{ unfolded ? '−' : '+' }}</span>{{ group.label }} ({{ group.items.length }})
 					</button>
 					<!-- Takes the place of the button wherever that is hidden: on a wide screen, on paper and without JavaScript. -->
 					<span :class="group.folds ? 'phone-collapsed' : ''">{{ group.label }}</span>

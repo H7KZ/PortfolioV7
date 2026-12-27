@@ -27,9 +27,7 @@ const COLUMNS = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8rem,40%)),
 
 const sections = computed(() => SECTIONS.filter(({ kind }) => entries(kind).length))
 /** The last group gets a row of its own when it would stand alone in it. */
-const skillGroups = computed(() =>
-	(page.value.skillGroups ?? []).map((group, index, all) => ({ ...group, wide: index % 4 === 0 && index === all.length - 1 }))
-)
+const skillGroups = computed(() => (page.value.skillGroups ?? []).map((group, index, all) => ({ ...group, wide: index % 4 === 0 && index === all.length - 1 })))
 
 function sub(header: (typeof SECTIONS)[number]['header']): string | null | undefined {
 	const section = page.value[header]
