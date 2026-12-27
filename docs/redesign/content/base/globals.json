@@ -10,15 +10,15 @@
       "skipToContent": "Skip to main content",
       "newTabLabel": "(opens in a new tab)",
       "title": "Jan Komínek · Fullstack Engineer, Prague",
-      "description": "Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.",
-      "keywords": "Jan Komínek, Fullstack Engineer, SvelteKit, Vue.js, React, TypeScript, Node.js, PostgreSQL, Docker, part-time B2B developer Prague",
+      "description": "Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for freelance work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.",
+      "keywords": "Jan Komínek, Fullstack Engineer, SvelteKit, Vue.js, React, TypeScript, Node.js, PostgreSQL, Docker, freelance developer Prague",
       "image": {
         "$media": "resume_profile-1.webp"
       },
       "imageAlt": "Jan Komínek, Fullstack Engineer",
       "twitterHandle": "@jankominek",
       "jobTitle": "Fullstack Engineer",
-      "personDescription": "Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.",
+      "personDescription": "Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for freelance work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.",
       "profileDescription": "Portfolio of Jan Komínek, Fullstack Engineer based in Prague, Czech Republic. Not the Czech actor of the same name.",
       "portrait": {
         "$media": "resume_profile-1.webp"
@@ -27,7 +27,7 @@
       "country": "CZ",
       "sameAs": ["https://www.linkedin.com/in/jan-kominek", "https://github.com/H7KZ"],
       "knowsAbout": ["TypeScript", "Vue.js", "Node.js", "React.js", "PostgreSQL", "MongoDB", "Redis", "MySQL", "Docker", "CI/CD", "Linux", "Git", "Figma"],
-      "occupationSkills": "Vue.js, React.js, SvelteKit, TypeScript, Node.js, AdonisJS, PostgreSQL, Docker, Kubernetes, DevOps",
+      "occupationSkills": "Vue.js, React.js, SvelteKit, TypeScript, Node.js, AdonisJS, PostgreSQL, Docker, DevOps",
       "alumniOf": [
         {
           "name": "Prague University of Economics and Business",
@@ -61,17 +61,17 @@
       "calLink": "jankominek/30min",
       "skipToContent": "Přejít na hlavní obsah",
       "newTabLabel": "(otevře se v nové kartě)",
-      "title": "Jan Komínek · Fullstack Engineer, Prague",
-      "description": "Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
-      "keywords": "Jan Komínek, Fullstack Engineer, SvelteKit, Vue.js, React, TypeScript, Node.js, PostgreSQL, Docker, part-time B2B developer Prague",
+      "title": "Jan Komínek · Fullstack vývojář, Praha",
+      "description": "Fullstack vývojář na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, fungující plánovač rozvrhu. Bere zakázky na IČO, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
+      "keywords": "Jan Komínek, Fullstack Engineer, SvelteKit, Vue.js, React, TypeScript, Node.js, PostgreSQL, Docker, freelance developer Prague",
       "image": {
         "$media": "resume_profile-1.webp"
       },
-      "imageAlt": "Jan Komínek, Fullstack Engineer",
+      "imageAlt": "Jan Komínek, fullstack vývojář",
       "twitterHandle": "@jankominek",
       "jobTitle": "Fullstack Engineer",
-      "personDescription": "Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
-      "profileDescription": "Portfolio of Jan Komínek, Fullstack Engineer based in Prague, Czech Republic. Not the Czech actor of the same name.",
+      "personDescription": "Fullstack vývojář na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, fungující plánovač rozvrhu. Bere zakázky na IČO, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
+      "profileDescription": "Portfolio Jana Komínka, fullstack vývojáře z Prahy. Nejde o stejnojmenného českého herce.",
       "portrait": {
         "$media": "resume_profile-1.webp"
       },
@@ -79,7 +79,7 @@
       "country": "CZ",
       "sameAs": ["https://www.linkedin.com/in/jan-kominek", "https://github.com/H7KZ"],
       "knowsAbout": ["TypeScript", "Vue.js", "Node.js", "React.js", "PostgreSQL", "MongoDB", "Redis", "MySQL", "Docker", "CI/CD", "Linux", "Git", "Figma"],
-      "occupationSkills": "Vue.js, React.js, SvelteKit, TypeScript, Node.js, AdonisJS, PostgreSQL, Docker, Kubernetes, DevOps",
+      "occupationSkills": "Vue.js, React.js, SvelteKit, TypeScript, Node.js, AdonisJS, PostgreSQL, Docker, DevOps",
       "alumniOf": [
         {
           "name": "Prague University of Economics and Business",
@@ -148,8 +148,12 @@
       "mobileMenu": {
         "extraItems": [
           {
-            "href": "/contact",
-            "label": "Contact"
+            "label": "Services",
+            "href": "/#services"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
           }
         ],
         "primaryCta": {
@@ -169,7 +173,7 @@
           "href": "/#work",
           "match": "exact",
           "visible": true,
-          "label": "Práce"
+          "label": "Projekty"
         },
         {
           "href": "/resume",
@@ -185,7 +189,7 @@
         }
       ],
       "hire": {
-        "label": "Najmout",
+        "label": "Napsat mi",
         "href": "/contact"
       },
       "toggleLanguageLabel": "EN / CS",
@@ -193,7 +197,7 @@
       "closeMenuLabel": "Zavřít menu",
       "lightThemeLabel": "Přepnout na světlý vzhled",
       "darkThemeLabel": "Přepnout na tmavý vzhled",
-      "currentLabel": "právě tady",
+      "currentLabel": "aktuální stránka",
       "languageNames": {
         "en": "English",
         "cs": "Čeština"
@@ -201,12 +205,16 @@
       "mobileMenu": {
         "extraItems": [
           {
-            "href": "/contact",
-            "label": "Kontakt"
+            "label": "Služby",
+            "href": "/#services"
+          },
+          {
+            "label": "Kontakt",
+            "href": "/contact"
           }
         ],
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
         "email": "contact@jankominek.com"
@@ -223,7 +231,7 @@
           "label": "Start a project",
           "href": "/contact"
         },
-        "secondaryCtaLabel": "Book a 30-min call",
+        "secondaryCtaLabel": "Book a free 30-min call",
         "terminalPrompt": "contact --jan",
         "terminalRows": [
           {
@@ -237,21 +245,6 @@
             "href": "https://www.linkedin.com/in/jan-kominek",
             "live": false,
             "value": "/in/jan-kominek"
-          },
-          {
-            "key": "call",
-            "live": false,
-            "value": "30 min, free"
-          },
-          {
-            "key": "reply",
-            "live": false,
-            "value": "< 24 h on weekdays"
-          },
-          {
-            "key": "status",
-            "live": true,
-            "value": "open to part-time B2B"
           }
         ]
       },
@@ -320,10 +313,10 @@
         "titleAccent": "do produkce.",
         "body": "Part-time na IČO, zhruba 10 hodin týdně. Hybridně v Praze, nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
-        "secondaryCtaLabel": "Domluvit 30min hovor",
+        "secondaryCtaLabel": "Domluvit hovor (30 min zdarma)",
         "terminalPrompt": "contact --jan",
         "terminalRows": [
           {
@@ -337,21 +330,6 @@
             "href": "https://www.linkedin.com/in/jan-kominek",
             "live": false,
             "value": "/in/jan-kominek"
-          },
-          {
-            "key": "call",
-            "live": false,
-            "value": "30 min, zdarma"
-          },
-          {
-            "key": "reply",
-            "live": false,
-            "value": "< 24 h ve všední dny"
-          },
-          {
-            "key": "status",
-            "live": true,
-            "value": "volný pro part-time B2B"
           }
         ]
       },
@@ -418,7 +396,7 @@
   "home": {
     "en": {
       "eyebrowCommand": "whoami  # Jan Komínek · freelance fullstack engineer · Prague, CZ",
-      "eyebrowCommandShort": "whoami  # Prague, CZ",
+      "eyebrowCommandShort": "whoami  # Jan Komínek · Prague",
       "headline": "From empty repo\nto production.",
       "taglines": [
         {
@@ -459,7 +437,7 @@
       "portraitCaption": {
         "user": "jan@prague",
         "path": "~",
-        "note": "shipping since 2022"
+        "note": ""
       },
       "availability": {
         "status": "Open to Part-Time B2B",
@@ -503,14 +481,14 @@
       },
       "work": {
         "label": "Selected Work",
-        "heading": "Built end-to-end.\nDeployed in production.",
-        "sub": "Four case studies: what was needed, what I owned and how it works."
+        "heading": "Selected work.",
+        "sub": ""
       },
       "viewProjectLabel": "View project",
       "readCaseStudyLabel": "Read case study",
       "more": {
         "heading": "More work.",
-        "sub": "Current client work, a longer engagement, open source and my thesis.",
+        "sub": "",
         "clientLabel": "Client work",
         "openLabel": "Open source and study",
         "items": [
@@ -518,7 +496,7 @@
             "kind": "client",
             "href": "https://uzo.com",
             "external": true,
-            "meta": "VEROC Group · Now",
+            "meta": "VEROC Group · since 2026",
             "title": "uzo.com",
             "description": "Fullstack engineer on a VEROC Group product.",
             "linkLabel": "uzo.com ↗"
@@ -527,7 +505,7 @@
             "kind": "client",
             "href": "https://upcomers.com",
             "external": true,
-            "meta": "VEROC Group · Now",
+            "meta": "VEROC Group · since 2026",
             "title": "upcomers.com",
             "description": "Fullstack engineer on the group's trader funding product.",
             "linkLabel": "upcomers.com ↗"
@@ -536,7 +514,7 @@
             "kind": "client",
             "href": "/projects/kmk_family",
             "external": false,
-            "meta": "KMK family · 2026",
+            "meta": "Client website · 2026",
             "title": "KMK family",
             "description": "Website of a family accounting firm: research, design, a custom WordPress theme and hosting.",
             "linkLabel": "Read case study"
@@ -592,7 +570,7 @@
             "external": false,
             "meta": "VŠE · Team of five · 2025–2026",
             "title": "Diář FISáka",
-            "description": "Tech lead of four developers on a university platform and set its workflow, review standards and infrastructure.",
+            "description": "Led four developers on a university platform and set its workflow, review standards and infrastructure.",
             "linkLabel": "See résumé"
           }
         ]
@@ -613,8 +591,8 @@
       "quoteLimit": 152
     },
     "cs": {
-      "eyebrowCommand": "whoami  # Jan Komínek · fullstack engineer na volné noze · Praha, CZ",
-      "eyebrowCommandShort": "whoami  # Praha, CZ",
+      "eyebrowCommand": "whoami  # Jan Komínek · fullstack vývojář na volné noze · Praha, CZ",
+      "eyebrowCommandShort": "whoami  # Jan Komínek · Praha",
       "headline": "Od prázdného repa\naž do produkce.",
       "taglines": [
         {
@@ -631,7 +609,7 @@
       "lastName": "Komínek.",
       "valueProp": "Stavím webové produkty pro firmy a zakladatele a opravuju ty, které se zasekly. Za všechno odpovídá jeden člověk: za návrh, kód, spuštění i servery po něm. Od roku 2022 sedm firem a přes 12 dodaných projektů.",
       "primaryCta": {
-        "label": "Začít projekt",
+        "label": "Popsat projekt",
         "href": "/contact"
       },
       "secondaryCta": {
@@ -655,7 +633,7 @@
       "portraitCaption": {
         "user": "jan@prague",
         "path": "~",
-        "note": "shipping since 2022"
+        "note": ""
       },
       "availability": {
         "status": "Pro Part-Time B2B",
@@ -669,7 +647,7 @@
             "href": "/resume#experience",
             "key": "Pro klienty",
             "value": "VEROC Group: uzo.com, upcomers.com",
-            "detail": "Fullstack engineer na dvou produktech skupiny, od září 2026."
+            "detail": "Fullstack vývojář na dvou produktech skupiny, od září 2026."
           },
           {
             "href": "/projects/ohlidame",
@@ -705,7 +683,7 @@
       "viewProjectLabel": "Zobrazit projekt",
       "readCaseStudyLabel": "Číst případovou studii",
       "more": {
-        "heading": "Další práce.",
+        "heading": "Další projekty.",
         "sub": "Aktuální práce pro klienty, delší spolupráce, open source a bakalářka.",
         "clientLabel": "Práce pro klienty",
         "openLabel": "Open source a studium",
@@ -714,25 +692,25 @@
             "kind": "client",
             "href": "https://uzo.com",
             "external": true,
-            "meta": "VEROC Group · Teď",
+            "meta": "VEROC Group · od roku 2026",
             "title": "uzo.com",
-            "description": "Fullstack engineer na produktu VEROC Group.",
+            "description": "Fullstack vývojář na produktu VEROC Group.",
             "linkLabel": "uzo.com ↗"
           },
           {
             "kind": "client",
             "href": "https://upcomers.com",
             "external": true,
-            "meta": "VEROC Group · Teď",
+            "meta": "VEROC Group · od roku 2026",
             "title": "upcomers.com",
-            "description": "Fullstack engineer na produktu skupiny pro financování traderů.",
+            "description": "Fullstack vývojář na produktu skupiny pro financování traderů.",
             "linkLabel": "upcomers.com ↗"
           },
           {
             "kind": "client",
             "href": "/projects/kmk_family",
             "external": false,
-            "meta": "KMK family · 2026",
+            "meta": "Web pro klienta · 2026",
             "title": "KMK family",
             "description": "Web rodinné účetní firmy: rešerše, design, vlastní šablona pro WordPress a hosting.",
             "linkLabel": "Číst případovou studii"
@@ -834,13 +812,13 @@
       "metaSuffix": "A project by Jan Komínek, Fullstack Engineer."
     },
     "cs": {
-      "backLabel": "← Všechna práce",
+      "backLabel": "← Všechny projekty",
       "caseStudyLabel": "Případová studie",
       "roleLabel": "Role",
       "teamLabel": "Tým",
       "timelineLabel": "Období",
       "sectorLabel": "Obor",
-      "challengeLabel": "Výzva",
+      "challengeLabel": "Co bylo potřeba",
       "contributionsLabel": "Za co jsem odpovídal",
       "stackLabel": "Technologie",
       "architectureLabel": "Architektura",
@@ -873,7 +851,7 @@
           "style": "number",
           "label": "Since",
           "value": "2022",
-          "sub": "Shipping in production"
+          "sub": "Building for companies"
         },
         {
           "style": "number",
@@ -891,27 +869,27 @@
           "style": "accent",
           "label": "Status",
           "value": "Available",
-          "sub": "Part-time B2B · ~10 h/week"
+          "sub": "Freelance · ~10 h/week"
         }
       ],
       "experience": {
         "label": "Experience",
-        "heading": "Where I've been shipping.",
-        "sub": "Newest first."
+        "heading": "Where I've worked.",
+        "sub": ""
       },
       "ownProduct": {
         "label": "Own product",
         "heading": "Products I run myself.",
-        "sub": "Live, maintained, and still growing between contracts."
+        "sub": ""
       },
       "leadership": {
         "label": "Leadership & teaching",
         "heading": "Leading and teaching.",
-        "sub": "Where I set the direction for a team or a classroom."
+        "sub": ""
       },
       "education": {
         "label": "Education",
-        "heading": "Formal training."
+        "heading": "Education."
       },
       "skills": {
         "label": "Tools & Technologies",
@@ -1091,11 +1069,11 @@
     "cs": {
       "label": "Aktualizováno v prosinci 2026",
       "name": "Jan Komínek.",
-      "subtitle": "Fullstack Engineer na volné noze · Praha, CZ",
+      "subtitle": "Fullstack vývojář na volné noze · Praha, CZ",
       "bio": "Dostávám produkty od prázdného repozitáře až do produkce. Od roku 2022 sedm firem, produkty postavené od nuly a spuštěné naostro a dva, které provozuju sám. Všude TypeScript: Vue a React na frontendu, za nimi Node, na data PostgreSQL, Redis a Elasticsearch, pod tím Docker a CI/CD.",
       "downloadLabel": "Stáhnout životopis ↓",
       "hireCta": {
-        "label": "Najmout",
+        "label": "Napsat mi",
         "href": "/contact"
       },
       "impact": [
@@ -1103,7 +1081,7 @@
           "style": "number",
           "label": "Od roku",
           "value": "2022",
-          "sub": "Dodávám do produkce"
+          "sub": "Vyvíjím pro firmy"
         },
         {
           "style": "number",
@@ -1113,31 +1091,31 @@
         },
         {
           "style": "text",
-          "label": "Hlavní stack",
+          "label": "Hlavní technologie",
           "value": "TS · Vue · Node",
           "sub": "Taky React, Svelte, Nuxt"
         },
         {
           "style": "accent",
           "label": "Stav",
-          "value": "Volný",
-          "sub": "Part-time B2B · ~10 h/týden"
+          "value": "Volná kapacita",
+          "sub": "Na IČO · asi 10 h týdně"
         }
       ],
       "experience": {
         "label": "Zkušenosti",
-        "heading": "Kde jsem dodával.",
-        "sub": "Od nejnovějšího."
+        "heading": "Kde jsem pracoval.",
+        "sub": ""
       },
       "ownProduct": {
         "label": "Vlastní produkt",
         "heading": "Produkty, které provozuju sám.",
-        "sub": "Běží, jsou udržované a mezi zakázkami dál rostou."
+        "sub": ""
       },
       "leadership": {
         "label": "Vedení & výuka",
         "heading": "Vedení a výuka.",
-        "sub": "Kde jsem udával směr týmu nebo třídě."
+        "sub": ""
       },
       "education": {
         "label": "Vzdělávání",
@@ -1277,7 +1255,7 @@
               "name": "Bash"
             }
           ],
-          "title": "Infra & DevOps"
+          "title": "Infrastruktura a DevOps"
         },
         {
           "skills": [
@@ -1321,18 +1299,18 @@
   },
   "contact": {
     "en": {
-      "label": "Part-time B2B",
+      "label": "Freelance",
       "heading": "Let's work\ntogether.",
       "intro": "Available for part-time B2B work, around 10 hours a week, hybrid in Prague (on-site Thursdays and Fridays) or fully remote. I reply within 24 hours on weekdays.",
-      "emailLabel": "Email direct",
+      "emailLabel": "Email me",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
-      "linkedinSub": "500+ connections · 6 recommendations",
+      "linkedinSub": "/in/jan-kominek",
       "bookCallLabel": "Book a 30-min call",
-      "bookCallSub": "Free discovery chat",
+      "bookCallSub": "Free, no obligation",
       "includeLabel": "What to include",
       "includeText": "Briefly: the problem, expected scale, current team and stack, timeline, and budget range. The more concrete, the faster I can say “yes, and here’s how” or “not the right fit, try X”.",
-      "briefTitle": "Project brief",
+      "briefTitle": "Tell me about your project",
       "briefStep": "3 required fields",
       "briefSentLabel": "sent",
       "skipFormLabel": "Prefer to skip the form?",
@@ -1340,23 +1318,23 @@
       "skipFormCta": "Book a 30-min call"
     },
     "cs": {
-      "label": "Part-time na IČO",
+      "label": "Na IČO",
       "heading": "Pojďme\nspolupracovat.",
       "intro": "Mám volno na part-time spolupráci na IČO, zhruba 10 hodin týdně, hybridně v Praze (osobně ve čtvrtek a v pátek) nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
       "emailLabel": "Napsat e-mail",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
-      "linkedinSub": "500+ kontaktů · 6 doporučení",
-      "bookCallLabel": "Domluvit 30min hovor",
-      "bookCallSub": "Nezávazný úvodní hovor",
+      "linkedinSub": "/in/jan-kominek",
+      "bookCallLabel": "Domluvit hovor (30 min)",
+      "bookCallSub": "Zdarma a nezávazně",
       "includeLabel": "Co napsat",
       "includeText": "Stručně: problém, očekávaný rozsah, současný tým a technologie, termín a rozpočet. Čím konkrétněji, tím dřív můžu říct „ano, a takhle na to“ nebo „to nebude pro mě, zkuste X“.",
-      "briefTitle": "Zadání projektu",
+      "briefTitle": "Napište mi o projektu",
       "briefStep": "3 povinná pole",
       "briefSentLabel": "odesláno",
       "skipFormLabel": "Radši bez formuláře?",
       "skipFormText": "Rezervujte si 30 minut. Projdeme váš projekt a zjistíme, jestli si sedneme.",
-      "skipFormCta": "Domluvit 30min hovor"
+      "skipFormCta": "Domluvit hovor (30 min)"
     }
   },
   "contact-form": {
@@ -1371,9 +1349,9 @@
       },
       "message": {
         "label": "Message *",
-        "placeholder": "Describe your project: the problem, the stack, the timeline…",
-        "placeholderShort": "The problem, the stack, the timeline…",
-        "hint": "Worth mentioning: the problem, the expected scale, your team and stack, and the timeline."
+        "placeholder": "",
+        "placeholderShort": "",
+        "hint": "Useful to know: the problem, how big it should be, your team and technology if you have any, and the deadline."
       },
       "budget": {
         "label": "Expected budget",
@@ -1411,11 +1389,11 @@
         "default": 2500
       },
       "advancedLabel": "More information (optional)",
-      "advancedHint": "company, deadline, hosting",
+      "advancedHint": "company, deadline",
       "privacyNote": "Stored on my own server, deleted after 12 months.",
       "company": {
         "label": "Company name",
-        "placeholder": "Mock Company"
+        "placeholder": "Company Ltd."
       },
       "projectType": {
         "label": "Project type",
@@ -1427,11 +1405,11 @@
           },
           {
             "key": "webApp",
-            "label": "Web App"
+            "label": "Web app"
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "Online shop"
           },
           {
             "key": "saas",
@@ -1439,27 +1417,27 @@
           },
           {
             "key": "api",
-            "label": "API Development"
+            "label": "API development"
           },
           {
             "key": "mobileApp",
-            "label": "Mobile App (Web-based)"
+            "label": "Mobile app (web-based)"
           },
           {
             "key": "desktopApp",
-            "label": "Desktop App (Web-based)"
+            "label": "Desktop app (web-based)"
           },
           {
             "key": "admin",
-            "label": "Dashboard/Admin Panel"
+            "label": "Dashboard or admin panel"
           },
           {
             "key": "landingPage",
-            "label": "Landing Page"
+            "label": "Landing page"
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1469,11 +1447,11 @@
         "options": [
           {
             "key": "auth",
-            "label": "User Authentication (Login/Signup, OAuth)"
+            "label": "Sign-up and login"
           },
           {
             "key": "admin",
-            "label": "Admin Panel"
+            "label": "Admin panel"
           },
           {
             "key": "payment",
@@ -1481,7 +1459,7 @@
           },
           {
             "key": "database",
-            "label": "Database & CRUD Operations"
+            "label": "Database and data management"
           },
           {
             "key": "files",
@@ -1493,7 +1471,7 @@
           },
           {
             "key": "realtime",
-            "label": "Real-time Features (WebSockets, Live Updates)"
+            "label": "Live updates"
           },
           {
             "key": "i18n",
@@ -1521,7 +1499,7 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1603,21 +1581,21 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "assets": {
-        "label": "Assets",
+        "label": "What you already have",
         "placeholder": "List of assets",
         "options": [
           {
             "key": "design",
-            "label": "Design/Wireframes"
+            "label": "Design or wireframes"
           },
           {
             "key": "codebase",
-            "label": "Existing Codebase"
+            "label": "Existing code"
           },
           {
             "key": "database",
@@ -1625,7 +1603,7 @@
           },
           {
             "key": "branding",
-            "label": "Branding/Logos"
+            "label": "Branding and logo"
           },
           {
             "key": "documentation",
@@ -1633,7 +1611,7 @@
           },
           {
             "key": "domain",
-            "label": "Domain Name"
+            "label": "Domain"
           },
           {
             "key": "hosting",
@@ -1641,7 +1619,7 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1655,11 +1633,11 @@
           },
           {
             "key": "b2b",
-            "label": "Business to Business (B2B)"
+            "label": "Businesses (B2B)"
           },
           {
             "key": "b2c",
-            "label": "Business to Consumer (B2C)"
+            "label": "Consumers (B2C)"
           },
           {
             "key": "startup",
@@ -1671,7 +1649,7 @@
           },
           {
             "key": "enterprise",
-            "label": "Enterprise Solutions"
+            "label": "Large companies"
           },
           {
             "key": "nonprofit",
@@ -1679,11 +1657,11 @@
           },
           {
             "key": "developer",
-            "label": "Developers & Tech Users"
+            "label": "Developers and technical users"
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1693,19 +1671,19 @@
         "options": [
           {
             "key": "client",
-            "label": "Client Will Handle Hosting"
+            "label": "We have our own hosting"
           },
           {
             "key": "need",
-            "label": "Need Hosting Setup & Deployment"
+            "label": "Need hosting and deployment set up"
           },
           {
             "key": "server",
-            "label": "Help with Server/Cloud Configuration"
+            "label": "Help with server or cloud setup"
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1735,12 +1713,12 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "legals": {
-        "label": "Legal Considerations",
+        "label": "Legal requirements",
         "placeholder": "List of legal considerations",
         "options": [
           {
@@ -1761,12 +1739,12 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "deadline": {
-        "label": "Expected deadline"
+        "label": "When do you need it?"
       },
       "priority": {
         "label": "Priority",
@@ -1790,20 +1768,20 @@
           },
           {
             "key": "asap",
-            "label": "ASAP (Budget is not a concern)"
+            "label": "As soon as possible (budget is not a concern)"
           }
         ]
       },
-      "sendLabel": "Send brief",
+      "sendLabel": "Send message",
       "sendingLabel": "Sending…",
       "successMessage": "Your message has been sent successfully!",
       "success": {
-        "title": "Thanks, {name}. Your brief is in.",
-        "titleNoName": "Thanks. Your brief is in.",
+        "title": "Thanks, your message is in.",
+        "titleNoName": "Thanks, your message is in.",
         "body": "I reply within 24 hours on weekdays, from contact@jankominek.com. If it's urgent, book a call and skip the wait.",
-        "sendAnotherLabel": "Send another brief"
+        "sendAnotherLabel": "Send another message"
       },
-      "errorMessage": "The brief didn't send. Check your connection and try again, or email contact@jankominek.com.",
+      "errorMessage": "The message didn't send. Check your connection and try again, or email contact@jankominek.com.",
       "errorRateLimited": "That was a lot of messages in a short time. Try again in a few minutes, or email contact@jankominek.com.",
       "errorForbidden": "The server refused this message. Reload the page and try again, or email contact@jankominek.com.",
       "validation": {
@@ -1825,13 +1803,13 @@
       },
       "email": {
         "label": "E-mailová adresa *",
-        "placeholder": "jana@company.cz"
+        "placeholder": "jana@firma.cz"
       },
       "message": {
         "label": "Zpráva *",
-        "placeholder": "Popište projekt: problém, technologie, termín…",
-        "placeholderShort": "Problém, technologie, termín…",
-        "hint": "Pomůže mi vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie a dokdy to potřebujete."
+        "placeholder": "",
+        "placeholderShort": "",
+        "hint": "Hodí se vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie, pokud nějaké jsou, a dokdy to potřebujete."
       },
       "budget": {
         "label": "Předpokládaný rozpočet",
@@ -1869,11 +1847,11 @@
         "default": 2500
       },
       "advancedLabel": "Další informace (nepovinné)",
-      "advancedHint": "firma, termín, hosting",
+      "advancedHint": "firma, termín",
       "privacyNote": "Uloženo na mém vlastním serveru, smazáno po 12 měsících.",
       "company": {
-        "label": "Název společnosti",
-        "placeholder": "Příkladná společnost"
+        "label": "Název firmy",
+        "placeholder": "Firma s.r.o."
       },
       "projectType": {
         "label": "Typ projektu",
@@ -1889,7 +1867,7 @@
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "E-shop"
           },
           {
             "key": "saas",
@@ -1909,7 +1887,7 @@
           },
           {
             "key": "admin",
-            "label": "Admin panel"
+            "label": "Administrace"
           },
           {
             "key": "landingPage",
@@ -1917,7 +1895,7 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -1927,11 +1905,11 @@
         "options": [
           {
             "key": "auth",
-            "label": "Uživatelská autentizace (přihlášení/registrace, OAuth)"
+            "label": "Registrace a přihlášení"
           },
           {
             "key": "admin",
-            "label": "Admin panel"
+            "label": "Administrace"
           },
           {
             "key": "payment",
@@ -1939,7 +1917,7 @@
           },
           {
             "key": "database",
-            "label": "Databáze a CRUD operace"
+            "label": "Databáze a správa dat"
           },
           {
             "key": "files",
@@ -1951,7 +1929,7 @@
           },
           {
             "key": "realtime",
-            "label": "Funkce v reálném čase (WebSockets, živé aktualizace)"
+            "label": "Živé aktualizace"
           },
           {
             "key": "i18n",
@@ -1979,12 +1957,12 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "technologies": {
-        "label": "Technologické preference",
+        "label": "Preferované technologie",
         "placeholder": "Seznam technologií",
         "options": [
           {
@@ -2061,21 +2039,21 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "assets": {
-        "label": "Projektové zdroje",
+        "label": "Co už máte",
         "placeholder": "Seznam projektových zdrojů",
         "options": [
           {
             "key": "design",
-            "label": "Design/Wireframes"
+            "label": "Grafický návrh nebo wireframy"
           },
           {
             "key": "codebase",
-            "label": "Existující kódová základna"
+            "label": "Existující kód"
           },
           {
             "key": "database",
@@ -2083,7 +2061,7 @@
           },
           {
             "key": "branding",
-            "label": "Branding/Loga"
+            "label": "Značka a logo"
           },
           {
             "key": "documentation",
@@ -2091,7 +2069,7 @@
           },
           {
             "key": "domain",
-            "label": "Doménové jméno"
+            "label": "Doména"
           },
           {
             "key": "hosting",
@@ -2099,7 +2077,7 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -2113,11 +2091,11 @@
           },
           {
             "key": "b2b",
-            "label": "Business to Business (B2B)"
+            "label": "Firmy (B2B)"
           },
           {
             "key": "b2c",
-            "label": "Business to Consumer (B2C)"
+            "label": "Spotřebitelé (B2C)"
           },
           {
             "key": "startup",
@@ -2129,7 +2107,7 @@
           },
           {
             "key": "enterprise",
-            "label": "Podniková řešení"
+            "label": "Velké firmy"
           },
           {
             "key": "nonprofit",
@@ -2137,11 +2115,11 @@
           },
           {
             "key": "developer",
-            "label": "Vývojáři a technické uživatele"
+            "label": "Vývojáři a techničtí uživatelé"
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -2151,7 +2129,7 @@
         "options": [
           {
             "key": "client",
-            "label": "Klient se postará o hosting"
+            "label": "Hosting si zajistíme sami"
           },
           {
             "key": "need",
@@ -2159,11 +2137,11 @@
           },
           {
             "key": "server",
-            "label": "Pomoc s konfigurací serveru/ cloudu"
+            "label": "Pomoc s nastavením serveru nebo cloudu"
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -2193,12 +2171,12 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "legals": {
-        "label": "Právní úvahy",
+        "label": "Právní požadavky",
         "placeholder": "Seznam právních úvah",
         "options": [
           {
@@ -2219,12 +2197,12 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "deadline": {
-        "label": "Očekávaný termín"
+        "label": "Dokdy to potřebujete?"
       },
       "priority": {
         "label": "Priorita",
@@ -2248,20 +2226,20 @@
           },
           {
             "key": "asap",
-            "label": "Co nejdříve (Rozpočet není problém)"
+            "label": "Co nejdřív (na rozpočtu nezáleží)"
           }
         ]
       },
-      "sendLabel": "Odeslat zadání",
+      "sendLabel": "Odeslat zprávu",
       "sendingLabel": "Odesílám…",
       "successMessage": "Vaše zpráva byla úspěšně odeslána!",
       "success": {
-        "title": "Díky, {name}. Zadání mám.",
-        "titleNoName": "Díky. Zadání mám.",
+        "title": "Děkuju, zpráva dorazila.",
+        "titleNoName": "Děkuju, zpráva dorazila.",
         "body": "Ve všední dny odpovím do 24 hodin z adresy contact@jankominek.com. Pokud spěcháte, domluvte si rovnou hovor.",
-        "sendAnotherLabel": "Poslat další zadání"
+        "sendAnotherLabel": "Poslat další zprávu"
       },
-      "errorMessage": "Zadání se neodeslalo. Zkontrolujte připojení a zkuste to znovu, nebo napište na contact@jankominek.com.",
+      "errorMessage": "Zpráva se neodeslala. Zkontrolujte připojení a zkuste to znovu, nebo napište na contact@jankominek.com.",
       "errorRateLimited": "Přišlo hodně zpráv v krátké době. Zkuste to za pár minut, nebo napište na contact@jankominek.com.",
       "errorForbidden": "Server zprávu odmítl. Načtěte stránku znovu a zkuste to ještě jednou, nebo napište na contact@jankominek.com.",
       "validation": {
@@ -2440,8 +2418,8 @@
         },
         {
           "status": 429,
-          "title": "Too Many Requests",
-          "message": "You have made too many requests in a short period. Try again later."
+          "title": "Too many requests.",
+          "message": "Too many requests came in a short time. Wait a few minutes and try again."
         },
         {
           "status": 431,
@@ -2455,8 +2433,8 @@
         },
         {
           "status": 500,
-          "title": "Internal Server Error",
-          "message": "Something went wrong on our end. Try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 501,
@@ -2465,18 +2443,18 @@
         },
         {
           "status": 502,
-          "title": "Bad Gateway",
-          "message": "Received an invalid response from the upstream server. Try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 503,
-          "title": "Service Unavailable",
-          "message": "The server is temporarily unavailable. Try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 504,
-          "title": "Gateway Timeout",
-          "message": "The server took too long to respond. Please try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 505,
@@ -2514,19 +2492,19 @@
           "icon": "~/",
           "href": "/#work",
           "label": "Selected work",
-          "sub": "Case studies from EV charging to Earth Observation"
+          "sub": ""
         },
         {
           "icon": "cv",
           "href": "/resume",
           "label": "Résumé",
-          "sub": "Seven companies since 2022"
+          "sub": ""
         },
         {
           "icon": "@",
           "href": "/contact",
           "label": "Contact",
-          "sub": "Part-time B2B, around 10 hours a week"
+          "sub": ""
         }
       ]
     },
@@ -2692,8 +2670,8 @@
         },
         {
           "status": 429,
-          "title": "Too Many Requests",
-          "message": "Bylo provedeno příliš mnoho požadavků v krátkém čase. Zkuste to později."
+          "title": "Příliš mnoho požadavků.",
+          "message": "Přišlo příliš mnoho požadavků v krátkém čase. Počkejte pár minut a zkuste to znovu."
         },
         {
           "status": 431,
@@ -2707,8 +2685,8 @@
         },
         {
           "status": 500,
-          "title": "Internal Server Error",
-          "message": "Na naší straně se něco pokazilo. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 501,
@@ -2717,18 +2695,18 @@
         },
         {
           "status": 502,
-          "title": "Bad Gateway",
-          "message": "Byla přijata neplatná odpověď od nadřazeného serveru. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 503,
-          "title": "Service Unavailable",
-          "message": "Server je dočasně nedostupný. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 504,
-          "title": "Gateway Timeout",
-          "message": "Server trval příliš dlouho na odpověď. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 505,
@@ -2765,20 +2743,20 @@
         {
           "icon": "~/",
           "href": "/#work",
-          "label": "Vybraná práce",
-          "sub": "Případové studie od nabíjení elektroaut po pozorování Země"
+          "label": "Vybrané projekty",
+          "sub": ""
         },
         {
           "icon": "cv",
           "href": "/resume",
           "label": "Životopis",
-          "sub": "Sedm firem od roku 2022"
+          "sub": ""
         },
         {
           "icon": "@",
           "href": "/contact",
           "label": "Kontakt",
-          "sub": "Part-time na IČO, zhruba 10 hodin týdně"
+          "sub": ""
         }
       ]
     }
@@ -2796,7 +2774,7 @@
       "tocLabel": "On this page",
       "minutesLong": "min read",
       "shareLabel": "Found this useful?",
-      "shareText": "Share it with someone who'd benefit, or follow new posts via RSS.",
+      "shareText": "Share it with someone who'd benefit.",
       "shareOnXLabel": "Share on X →",
       "shareOnLinkedInLabel": "Share on LinkedIn",
       "rssLabel": "RSS feed →",
@@ -2808,7 +2786,7 @@
       "feedDescription": "DevOps, infrastructure and building with AI agents, by Jan Komínek, Fullstack Engineer based in Prague."
     },
     "cs": {
-      "label": "Psaní",
+      "label": "Články",
       "heading": "Blog.",
       "lead": "Články o DevOps, infrastruktuře a vývoji s AI agenty ze systémů, které provozuju v produkci.",
       "readLabel": "Číst článek",
@@ -2819,7 +2797,7 @@
       "tocLabel": "Na této stránce",
       "minutesLong": "min čtení",
       "shareLabel": "Bylo to užitečné?",
-      "shareText": "Pošlete to někomu, komu to pomůže, nebo sledujte nové články přes RSS.",
+      "shareText": "Pošlete to někomu, komu to pomůže.",
       "shareOnXLabel": "Sdílet na X →",
       "shareOnLinkedInLabel": "Sdílet na LinkedInu",
       "rssLabel": "RSS kanál →",
@@ -2827,7 +2805,7 @@
       "relatedProjectLabel": "Případová studie",
       "copyLabel": "kopírovat",
       "copiedLabel": "zkopírováno",
-      "feedTitle": "Jan Komínek · Engineering Blog",
+      "feedTitle": "Jan Komínek · Blog o vývoji",
       "feedDescription": "DevOps, infrastruktura a vývoj s AI agenty, píše Jan Komínek, fullstack engineer z Prahy."
     }
   },
