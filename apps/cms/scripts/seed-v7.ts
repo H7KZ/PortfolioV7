@@ -24,11 +24,11 @@ import { createLocalReq, getPayload, type FlattenedField, type Payload } from 'p
 import { KEEP_FILE } from '../src/media/hooks'
 import config from '../src/payload.config'
 import { renderStoredHtml } from '../src/rich-text/stored-html'
+import { hasDrafts, isObject, withRowIds, type GlobalSlug, type Json } from './documents'
 import { ownerKeeps, readDatabase, SCRIPT_USER, seedWrites } from './guard'
 import { same, sharedConflicts } from './shared-fields'
 
 type Locale = 'en' | 'cs'
-type Json = Record<string, unknown>
 
 const LOCALES: Locale[] = ['en', 'cs']
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -319,10 +319,6 @@ function log(message: string): void {
 	console.log(`seed-v7: ${message}`)
 }
 
-function isObject(value: unknown): value is Json {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 const payload: Payload = await getPayload({ config })
 const DRY_RUN = !seedWrites(process.env, await readDatabase(payload))
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
@@ -402,21 +398,6 @@ function lexicalText(state: unknown): string {
 	return isObject(state) ? walk(state.root).trim() : ''
 }
 
-/** Copies array row ids from the stored English document onto the Czech payload, so rows pair up by index. */
-function withRowIds(stored: unknown, next: unknown): unknown {
-	if (Array.isArray(next) && Array.isArray(stored)) {
-		return next.map((row, index) => {
-			const storedRow = stored[index]
-			if (!isObject(row) || !isObject(storedRow)) return row
-			return { ...(withRowIds(storedRow, row) as Json), id: storedRow.id }
-		})
-	}
-	if (isObject(next) && isObject(stored) && !next.root) {
-		return Object.fromEntries(Object.entries(next).map(([key, value]) => [key, withRowIds(stored[key], value)]))
-	}
-	return next
-}
-
 function report(label: string, diff: string[]): boolean {
 	if (diff.length === 0) {
 		unchanged += 1
@@ -433,14 +414,7 @@ function report(label: string, diff: string[]): boolean {
 
 // --------------------------------------------------------------------------------------------- writes
 
-type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
 type CollectionSlug = 'pages' | 'projects' | 'posts' | 'experience' | 'testimonials' | 'services' | 'media'
-
-/** A global with drafts stays unpublished unless the write says otherwise. */
-function hasDrafts(slug: GlobalSlug): boolean {
-	const versions = payload.config.globals.find(global => global.slug === slug)?.versions
-	return typeof versions === 'object' && Boolean(versions.drafts)
-}
 
 /** Says why a document stays as it is. Nothing the owner took off the site or is still writing may go public here. */
 function isKept(label: string, reason: string | null): boolean {
@@ -463,7 +437,7 @@ async function isGlobalKept(slug: GlobalSlug): Promise<boolean> {
 	return Boolean(visible.createdAt || newest.createdAt) && isKept(`global ${slug}`, ownerKeeps(visible, newest))
 }
 
-async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
+async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(payload, slug)): Promise<void> {
 	if (checking) return compareLanguages(`global ${slug}`, payload.config.globals.find(global => global.slug === slug)!.flattenedFields, build)
 	const status = drafts ? { _status: 'published' } : {}
 	if (drafts && (await isGlobalKept(slug))) return

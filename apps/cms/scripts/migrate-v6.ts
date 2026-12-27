@@ -15,6 +15,7 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import matter from 'gray-matter'
 import { getPayload, type Payload } from 'payload'
 import config from '../src/payload.config'
+import { hasDrafts, withRowIds, type GlobalSlug, type Json } from './documents'
 import { importProblem, SCRIPT_USER } from './guard'
 import {
 	EXPERIENCE,
@@ -32,7 +33,6 @@ import {
 import { privacyMarkdown, termsMarkdown } from './v6/legal'
 
 type Locale = 'en' | 'cs'
-type Json = Record<string, unknown>
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const V6 = path.resolve(process.env.V6_DIR ?? path.join(dirname, '../../../../PortfolioV6'))
@@ -70,25 +70,6 @@ function t(locale: Locale, key: string): string {
 	const value = key.split('.').reduce<unknown>((node, part) => (node as Json | undefined)?.[part], strings[locale])
 	if (typeof value !== 'string') throw new Error(`Missing ${locale} string ${key}`)
 	return value
-}
-
-function isObject(value: unknown): value is Json {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-/** Copies array row ids from the stored English document onto the Czech payload, so rows pair up by index. */
-function withRowIds(stored: unknown, next: unknown): unknown {
-	if (Array.isArray(next) && Array.isArray(stored)) {
-		return next.map((row, index) => {
-			const storedRow = stored[index]
-			if (!isObject(row) || !isObject(storedRow)) return row
-			return { ...(withRowIds(storedRow, row) as Json), id: storedRow.id }
-		})
-	}
-	if (isObject(next) && isObject(stored)) {
-		return Object.fromEntries(Object.entries(next).map(([key, value]) => [key, withRowIds(stored[key], value)]))
-	}
-	return next
 }
 
 function objectId(): string {
@@ -212,15 +193,7 @@ async function upsertBySlug(collection: 'projects' | 'posts', slug: string, perL
 	}
 }
 
-type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
-
-/** A global with drafts stays unpublished unless the write says otherwise. */
-function hasDrafts(slug: GlobalSlug): boolean {
-	const versions = payload.config.globals.find(global => global.slug === slug)?.versions
-	return typeof versions === 'object' && Boolean(versions.drafts)
-}
-
-async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
+async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(payload, slug)): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
 	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0, user: SCRIPT_USER })
 	const cs = withRowIds(saved, { ...build('cs'), ...status })
