@@ -70,7 +70,7 @@
           "href": "/contact"
         },
         "secondaryCta": {
-          "label": "Domluvit 30min hovor",
+          "label": "Domluvit hovor (30 min zdarma)",
           "action": "cal"
         },
         "terminal": {
@@ -85,19 +85,6 @@
               "key": "linkedin",
               "value": "/in/jan-kominek",
               "href": "https://www.linkedin.com/in/jan-kominek"
-            },
-            {
-              "key": "hovor",
-              "value": "30 min, zdarma"
-            },
-            {
-              "key": "odpověď",
-              "value": "< 24 h ve všední dny"
-            },
-            {
-              "key": "stav",
-              "value": "volný pro part-time B2B",
-              "live": true
             }
           ]
         }
@@ -145,7 +132,7 @@
     "home": {
       "hero": {
         "eyebrowCommand": "whoami  # Jan Komínek · fullstack engineer na volné noze · Praha, CZ",
-        "eyebrowCommandShort": "whoami  # Praha, CZ",
+        "eyebrowCommandShort": "whoami  # Jan Komínek · Praha",
         "headline": "Od prázdného repa\naž do produkce.",
         "valueProp": "Stavím webové produkty pro firmy a zakladatele a opravuju ty, které se zasekly. Za všechno odpovídá jeden člověk: za návrh, kód, spuštění i servery po něm. Od roku 2022 sedm firem a přes 12 dodaných projektů.",
         "primaryCta": {
@@ -160,7 +147,7 @@
         "portraitCaption": {
           "user": "jan@prague",
           "path": "~",
-          "note": "shipping since 2022"
+          "note": ""
         }
       },
       "now": {
@@ -199,13 +186,13 @@
         "updated": "Aktualizováno v prosinci 2026"
       },
       "work": {
-        "heading": "Postavené celé.\nNasazené v produkci.",
-        "sub": "Čtyři případové studie: co bylo potřeba, za co jsem odpovídal a jak to funguje.",
+        "heading": "Vybrané projekty.",
+        "sub": "",
         "readCaseStudyLabel": "Číst případovou studii"
       },
       "more": {
         "heading": "Další projekty.",
-        "sub": "Aktuální práce pro klienty, delší spolupráce, open source a bakalářka.",
+        "sub": "",
         "items": [
           {
             "meta": "VEROC Group · Teď",
@@ -357,15 +344,15 @@
       ],
       "experience": {
         "heading": "Kde jsem dodával.",
-        "sub": "Od nejnovějšího."
+        "sub": ""
       },
       "ownProduct": {
         "heading": "Produkty, které provozuju sám.",
-        "sub": "Běží, jsou udržované a mezi zakázkami dál rostou."
+        "sub": ""
       },
       "leadership": {
         "heading": "Vedení a výuka.",
-        "sub": "Kde jsem udával směr týmu nebo třídě."
+        "sub": ""
       },
       "education": {
         "heading": "Vzdělání."
@@ -416,7 +403,7 @@
       "emailLabel": "Napsat e-mail",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
-      "linkedinSub": "500+ kontaktů · 6 doporučení",
+      "linkedinSub": "/in/jan-kominek",
       "bookCallLabel": "Domluvit 30min hovor",
       "bookCallSub": "Nezávazný úvodní hovor",
       "includeLabel": "Co napsat",
@@ -439,8 +426,8 @@
       },
       "message": {
         "label": "Zpráva *",
-        "placeholder": "Popište projekt: problém, technologie, termín…",
-        "placeholderShort": "Problém, technologie, termín…",
+        "placeholder": "",
+        "placeholderShort": "",
         "hint": "Pomůže mi vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie a dokdy to potřebujete."
       },
       "budget": {
@@ -576,19 +563,19 @@
         {
           "icon": "~/",
           "label": "Vybrané projekty",
-          "sub": "Případové studie od nabíjení elektroaut po pozorování Země",
+          "sub": "",
           "href": "/#work"
         },
         {
           "icon": "cv",
           "label": "Životopis",
-          "sub": "Sedm firem od roku 2022",
+          "sub": "",
           "href": "/resume"
         },
         {
           "icon": "@",
           "label": "Kontakt",
-          "sub": "Part-time na IČO, zhruba 10 hodin týdně",
+          "sub": "",
           "href": "/contact"
         }
       ],
@@ -603,7 +590,7 @@
       "backLabel": "← Všechny články",
       "tocLabel": "Na této stránce",
       "shareLabel": "Bylo to užitečné?",
-      "shareText": "Pošlete to někomu, komu to pomůže, nebo sledujte nové články přes RSS.",
+      "shareText": "Pošlete to někomu, komu to pomůže.",
       "readLabel": "Číst článek",
       "copyLabel": "kopírovat",
       "copiedLabel": "zkopírováno",
@@ -718,7 +705,7 @@
         "card": {
           "show": true,
           "size": "featured",
-          "badge": "Vlajková loď",
+          "badge": "",
           "year": "2026",
           "meta": "Vlastní produkt / Zakladatel",
           "description": "Český SaaS na kontrolu e-shopů, který celý vlastním: produkt, byznys, architekturu i provoz. Postavený s AI agenty, od prvního commitu do produkce za 61 dní.",
@@ -2175,10 +2162,10 @@
       {
         "slug": "now",
         "language": "both",
-        "label": "Právě teď",
+        "label": "",
         "title": "Na čem teď pracuju.",
         "lede": "Práce pro klienty, dva vlastní produkty a jedna třída. Stránka se mění podle toho, co zrovna dělám.",
-        "ctaLabel": "Začít projekt",
+        "ctaLabel": "",
         "ctaHref": "/contact",
         "showNow": true,
         "metaDescription": "Na čem Jan Komínek právě pracuje: práce pro klienty, Ohlídáme, Kreditožrouti a výuka."
@@ -2211,7 +2198,7 @@
         "lede": "Pomáhám českým firmám a zakladatelům dostat do provozu první verzi produktu, nebo opravit aplikaci, na které se vývoj zastavil. Mluvíte přímo s tím, kdo ji píše.",
         "ctaLabel": "Popsat projekt",
         "ctaHref": "/contact",
-        "showServices": true,
+        "showServices": false,
         "content": [
           "## Kdy dává smysl se ozvat",
           "- Máte nápad na produkt, ale ne tým, který by ho postavil.\n- Aplikace běží, jenže každá úprava rozbije něco jiného.\n- Vývojář odešel a nikdo neví, jak se aplikace nasazuje.\n- Tým potřebuje zkušeného vývojáře na část týdne.",
