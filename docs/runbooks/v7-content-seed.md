@@ -4,12 +4,14 @@ Use this once per environment after the V7 redesign is merged, to write the V7 c
 
 What it does to edits made in the CMS:
 
-- It overwrites the texts and pictures of the published documents it manages. Move such edits into the copy files first.
-- It leaves a document alone that is not published, is in the bin or has a draft, and prints `left alone` with the reason.
+- **It overwrites what a person changed in a published document.** Every field it manages goes back to the value in the copy files, also when someone edited it in the CMS since the last run. The default run, without `SEED_V7_WRITE=1`, writes nothing and lists every such field first as `stored → new`. A long text is named without its content, and a list with another number of rows shows only the two numbers. Move the edits you want to keep into the copy files before you write.
+- It leaves a document alone that is not published, is in the bin or has a draft. It prints `left alone` with the reason, and the last line counts these documents.
 - It never shows or hides a card or a quote that already exists, and never deletes.
 - It finds services by their title and jobs by role and organization. If you renamed one in the CMS, the dry run lists the old name as `(new document)`: change the copy file before you write, or the site shows both.
 
-Without `SEED_V7_WRITE=1` it only prints what would change. For a small edit on the live site, use the CMS and not the seed.
+Some fields are stored once for both languages, such as chips and stack lists. When `copy.en.json` and `copy.cs.json` differ in one of them, the seed stops before it writes anything and names the field with both values. Give both files the same value and run it again.
+
+For a small edit on the live site, use the CMS and not the seed.
 
 Try the seed against a local database first; run it on production only at V7 launch, because the migration and the seed break the V6 site.
 
@@ -33,7 +35,7 @@ The script refuses any database that `pnpm setup:local` did not make unless `SEE
 SEED_V7_ALLOW_REMOTE=1 DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433/<db> PAYLOAD_SECRET=<prod secret> MEDIA_DIR=$PWD/.scratch/media REVALIDATE_URLS=" " PAYLOAD_DISABLE_JOBS=1 pnpm --filter @portfolio/cms run seed:v7
 ```
 
-The media folder must be new and empty, also after a failed run: Payload renames a file whose name already exists there, and the page then asks for a file the server does not have. Read the printed differences; the dry run must end with `done` and `would change`. When they look right, take a dump of the database first, because there is no undo for a seed. On the server:
+The media folder must be new and empty, also after a failed run: Payload renames a file whose name already exists there, and the page then asks for a file the server does not have. Read the printed differences; the dry run must end with `done`, and every field listed under `would change` is one the seed overwrites. When they look right, take a dump of the database first, because there is no undo for a seed. On the server:
 
 ```bash
 ssh <vps> 'docker exec portfolio-postgres-1 sh -c "pg_dump -U \"\$POSTGRES_USER\" -Fc \"\$POSTGRES_DB\"" > ~/portfolio/before-seed.dump && ls -l ~/portfolio/before-seed.dump'
