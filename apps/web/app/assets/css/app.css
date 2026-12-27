@@ -101,6 +101,10 @@
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 /* A phone on its side. */
 @custom-variant low (@media (max-height: 480px));
+/* Rows of text need more room when the text is larger, so these follow the text size of the browser: at its normal size 48rem is md and 64rem is lg. MobileMenu.vue repeats the first. */
+@custom-variant wide (@media (width >= 48rem));
+@custom-variant narrow (@media (width < 48rem));
+@custom-variant roomy (@media (width >= 64rem));
 
 @media (min-width: 768px) {
 	:root {
