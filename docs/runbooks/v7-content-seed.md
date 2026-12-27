@@ -10,7 +10,13 @@ The deploy applies the V7 schema migration when the CMS starts. Until the seed r
 
 1. Deploy the environment from `main` and confirm the CMS started (its migrations ran).
 2. Use the production database credentials and the exact production `PAYLOAD_SECRET`, as in the [V6 content import](content-import.md#prepare).
-3. Open the database tunnel from a separate terminal:
+3. Dump the database, so the seed can be undone ([restore a dump](rollback-and-recovery.md#restore-a-dump-into-the-cms-database)). The next deploys clean the file up like their own dumps:
+
+```bash
+ssh <vps> 'umask 077 && docker exec portfolio-postgres-1 sh -c '\''pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'\'' > ~/portfolio/dumps/portfolio-$(date -u +%Y%m%dT%H%M%S)-seed.dump && ls -l ~/portfolio/dumps'
+```
+
+4. Open the database tunnel from a separate terminal:
 
 ```bash
 ssh -N -L 45433:$(ssh <vps> "docker inspect -f '{{(index .NetworkSettings.Networks \"portfolio-internal-network\").IPAddress}}' portfolio-postgres-1"):5432 <vps>
@@ -29,9 +35,11 @@ The media folder must be new and empty, also after a failed run: Payload renames
 Transfer the uploaded images to the CMS volume and restart the web so it drops cached content. When `portfolio-web-1` is healthy again, restart `portfolio-web-2` too:
 
 ```bash
-scp -r .scratch/media <vps>:~/portfolio/seed-media
-ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && docker restart portfolio-web-1'
+tar -C .scratch/media -cf - . | ssh <vps> 'docker exec -i portfolio-cms-1 tar -C /data/media -xf -'
+ssh <vps> 'docker restart portfolio-web-1'
 ```
+
+Nothing is left on the server. A folder from an older version of this step can go: `ssh <vps> 'rm -rf ~/portfolio/seed-media'`.
 
 ## Verify
 
