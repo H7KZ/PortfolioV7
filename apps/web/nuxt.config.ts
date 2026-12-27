@@ -24,11 +24,13 @@ export default defineNuxtConfig({
 				{ name: 'google', content: 'notranslate' },
 				{ name: 'format-detection', content: 'telephone=no' }
 			],
-			// The theme is set before the first paint, so a visitor who chose the light one never sees a dark flash.
+			// The theme is set before the first paint, so a visitor who chose the light one never sees a dark flash. The colors are those of ThemeToggle.vue.
 			script: [
 				{
 					innerHTML:
-						"document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}"
+						"document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#f7f8f9'}}catch{}",
+					// Behind the meta tags (100), because it changes one of them.
+					tagPriority: 101
 				}
 			],
 			link: [
@@ -50,10 +52,6 @@ export default defineNuxtConfig({
 		inlineStyles: true
 	},
 
-	experimental: {
-		viewTransition: true
-	},
-
 	i18n: {
 		strategy: 'prefix_except_default',
 		defaultLocale: 'en',
@@ -61,12 +59,8 @@ export default defineNuxtConfig({
 			{ code: 'en', language: 'en', name: 'English' },
 			{ code: 'cs', language: 'cs', name: 'Čeština' }
 		],
-		detectBrowserLanguage: {
-			useCookie: true,
-			cookieKey: 'locale',
-			redirectOn: 'root',
-			alwaysRedirect: false
-		},
+		// app/middleware/language.global.ts does it: the module stores a language the visitor never chose and gives English to Slovak browsers.
+		detectBrowserLanguage: false,
 		baseUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'http://localhost:45173'
 	},
 
@@ -80,6 +74,8 @@ export default defineNuxtConfig({
 		revalidateSecret: 'local-revalidate-secret',
 		public: {
 			siteUrl: 'http://localhost:45173',
+			/** Shown on the error page when the CMS cannot give the address. */
+			contactEmail: 'contact@jankominek.com',
 			umamiWebsiteId: '',
 			noindex: false
 		}
