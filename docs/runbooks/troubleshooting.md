@@ -37,12 +37,22 @@ sudo journalctl -u 'toolkit-portfolio-*' -n 100 --no-pager
 | 404 or "no available server" for a hostname                           | the container is not on `public-network`, is unhealthy, or the router `Host` rule does not match                       | `docker inspect` the container networks and labels; check `DOMAIN`/`CMS_DOMAIN`                   |
 | 403 for every unknown host                                            | the catch-all router denying unknown Host headers (expected)                                                           | request the right hostname                                                                        |
 | Certificate errors                                                    | Cloudflare SSL mode or Infrastructure's Traefik ACME                                                                   | set the zone to Full (strict) after the first certificate; see Infrastructure's runbooks          |
-| Edits in the CMS do not appear on the site                            | revalidate webhook failed or HTML is cached at the edge                                                                | check `REVALIDATE_SECRET` and `REVALIDATE_URLS`; HTML must not be edge-cached                     |
+| Edits in the CMS appear only after five minutes                       | the call to the web failed (`revalidate.` in the CMS log)                                                              | check `REVALIDATE_SECRET` and `REVALIDATE_URLS`                                                   |
+| Edits in the CMS do not appear at all                                 | the web cannot read the CMS (`content.refresh_failed` in its log), or HTML is cached at the edge                       | fix what the line names: address, `CMS_READ_API_KEY` or the CMS; HTML must not be edge-cached     |
+| `portfolio-web-*` is unhealthy                                        | content or the uploads are missing; see the command below                                                              | same as above; the web fills the gap by itself as soon as the CMS answers                         |
+| A document is published but not on the site                           | it has no title in that language (`content.untitled` in the web log)                                                   | fill in the title                                                                                 |
+| `content.unpublished` in the web log                                  | a page or layout global was unpublished; the site keeps the text that was published last                               | publish it again                                                                                  |
 | `cms.`, `umami.` or `/ops/*` rejects everyone                         | Cloudflare Access policy                                                                                               | fix the Access application                                                                        |
 | Tracker missing on the site                                           | `UMAMI_WEBSITE_ID` unset in production, or the shared Umami's `umami@docker` service is not up (`/stats/stats.js` 404) | set the id and redeploy production, or deploy Infrastructure's `observability` target             |
 | The web restarts with `Missing or local-only environment variables`   | one of the named secrets is empty or still a local default                                                             | set it in the `production` environment ([Secrets and config](secrets-and-config.md)) and redeploy |
 | The console says the content security policy blocked an inline script | something behind the site added it; each page allows only the scripts it was written with                              | turn the feature off in the Cloudflare zone (Bot Fight Mode, Rocket Loader, Web Analytics)        |
 | `/.well-known/security.txt` has expired                               | it is valid for one year from the build of the running release                                                         | deploy a new release                                                                              |
+
+What an unhealthy web misses (`missing` names the content, `media` is `false` without the uploads, `ageSeconds` is the age of the content):
+
+```bash
+docker exec portfolio-web-1 node -e "fetch('http://127.0.0.1:3000/_internal/health').then(r => r.text()).then(console.log)"
+```
 
 ## New messages do not arrive
 

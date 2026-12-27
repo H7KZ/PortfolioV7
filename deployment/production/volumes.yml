@@ -12,3 +12,8 @@ volumes:
   portfolio-uploads-volume:
     name: portfolio-uploads-volume
     external: true
+
+  # The last published content, written by the web. It can be deleted: the web fills it again from the CMS.
+  portfolio-content-volume:
+    name: portfolio-content-volume
+    external: true
