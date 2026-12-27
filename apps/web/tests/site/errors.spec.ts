@@ -45,8 +45,10 @@ for (const locale of ['en', 'cs'] as const) {
 			await expect(page.getByRole('banner')).toBeVisible()
 			const retry = page.locator('main button')
 			await expect(retry).toHaveText(/\S/)
+			// The same words come back, so the old title is marked to tell the second answer from the first.
+			await title(page).evaluate(element => element.setAttribute('data-first', ''))
 			await retry.click()
-			await expect(title(page)).toHaveText(locale === 'en' ? "You're offline." : 'Jste offline.')
+			await expect(page.locator('main h1:not([data-first])')).toHaveText(locale === 'en' ? "You're offline." : 'Jste offline.')
 			await context.setOffline(false)
 			await retry.click()
 			await expect(page.locator('#experience')).toBeVisible()

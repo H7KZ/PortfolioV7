@@ -44,6 +44,13 @@ test.describe('phone menu', () => {
 		for (const link of await menu(page).getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 })
 	})
 
+	for (const path of ['/', '/cs/resume'])
+		test(`marks one item as the open page on ${path}`, async ({ page }) => {
+			await open(page, path)
+			await menuButton(page).click()
+			await expect(menu(page).locator('nav [aria-current="page"]')).toHaveCount(1)
+		})
+
 	test('starts right below the header, also with large text', async ({ page }) => {
 		await open(page, '/')
 		await doubleText(page)
@@ -75,7 +82,7 @@ test.describe('header', () => {
 			test(`keeps "${label}" at ${width}`, async ({ page }) => {
 				await page.setViewportSize({ width, height: 700 })
 				await open(page, path)
-				await hire(page).evaluate((element, text) => (element.lastElementChild!.textContent = text), label)
+				await expect(hire(page)).toHaveText(label)
 				await expect(hire(page)).toBeInViewport({ ratio: 1 })
 				await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
 				expect(await sideways(page)).toBeLessThanOrEqual(0)
@@ -85,9 +92,8 @@ test.describe('header', () => {
 	test('leaves room between the logo and the first item on a tablet', async ({ page }) => {
 		await page.setViewportSize({ width: 768, height: 900 })
 		await open(page, '/cs')
-		await hire(page).evaluate(element => (element.lastElementChild!.textContent = 'Napsat mi'))
 		const first = header(page).getByRole('listitem').first()
-		await first.locator('a > span').evaluate(element => (element.firstChild!.textContent = 'Projekty'))
+		await expect(first).toHaveText('Projekty')
 		const name = await header(page).getByText('jankominek').boundingBox()
 		const logoEnd = name!.x + name!.width
 		expect(name!.y).toBeLessThan(40)

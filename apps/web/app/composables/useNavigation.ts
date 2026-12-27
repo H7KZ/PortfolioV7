@@ -30,9 +30,11 @@ export function useNavigation(layout: Ref<LayoutData | undefined>) {
 	const items = computed(() => (layout.value?.navigation.items ?? []).filter(item => item.visible !== false))
 	const languageNames = computed(() => layout.value?.navigation.languageNames)
 
-	/** Hash links such as /#work count as the page they live on. */
+	/** The work section stands for the start page; a link to any other section is not a page. */
 	function isActive(item: NavItem): boolean {
-		const path = item.href.split('#')[0] || '/'
+		const [before, hash] = item.href.split('#')
+		const path = before || '/'
+		if (hash && hash !== 'work') return false
 		return item.match === 'prefix' ? barePath.value.startsWith(path) : barePath.value === path
 	}
 
