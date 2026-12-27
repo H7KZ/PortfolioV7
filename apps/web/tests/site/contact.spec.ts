@@ -604,3 +604,14 @@ for (const theme of ['dark', 'light'] as const) {
 		})
 	})
 }
+
+test('the heading of the form keeps its words together on the smallest phone', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 640 })
+	for (const path of ['/contact', '/cs/contact']) {
+		await open(page, path)
+		const lines = await page
+			.locator('#brief-title')
+			.evaluate(title => title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight))
+		expect(Math.round(lines), path).toBeLessThanOrEqual(2)
+	}
+})
