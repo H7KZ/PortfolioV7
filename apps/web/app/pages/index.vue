@@ -14,15 +14,21 @@ const recommendations = computed(() => {
 	if (!label || !url) return null
 	return { href: url, text: label.replace('{count}', String(data.value.testimonialCount)) }
 })
-const featured = computed(() => data.value.projects.find(project => project.card?.size === 'featured') ?? data.value.projects[0])
-const others = computed(() => data.value.projects.filter(project => project !== featured.value))
+const nowItems = computed(() => (page.value.now.items ?? []).filter(item => item.onHome))
+/** A card without a title would be a link without a name. */
+const projects = computed(() => data.value.projects.filter(project => project.title))
+const featured = computed(() => projects.value.find(project => project.card?.size === 'featured') ?? projects.value[0])
+const others = computed(() => projects.value.filter(project => project !== featured.value))
 const moreGroups = computed(() => {
-	const items = page.value.more.items ?? []
+	const { items, clientLabel, openLabel } = page.value.more
+	const rows = (items ?? []).filter(item => item.title)
 	return [
-		{ id: 'more-client', label: page.value.more.clientLabel, items: items.filter(item => item.kind !== 'open') },
-		{ id: 'more-open', label: page.value.more.openLabel, items: items.filter(item => item.kind === 'open') }
+		{ id: 'more-client', label: clientLabel, items: rows.filter(item => item.kind !== 'open'), folds: false },
+		{ id: 'more-open', label: openLabel, items: rows.filter(item => item.kind === 'open'), folds: Boolean(openLabel) }
 	].filter(group => group.items.length)
 })
+/** On a phone the open source and study rows open on tap. */
+const unfolded = ref(false)
 const leadQuote = computed(() => data.value.testimonials[0])
 const otherQuotes = computed(() => data.value.testimonials.slice(1))
 
@@ -45,7 +51,8 @@ useSeo(() => ({
 	type: 'website'
 }))
 
-const PORTRAIT_SIZES = '(min-width: 1024px) 380px, 90vw'
+const PORTRAIT_SIZES = '(min-width: 1024px) 380px, (min-width: 768px) 300px, 330px'
+const SECTION = 'site-container flex flex-col gap-7 pb-(--section-gap) md:gap-9 lg:gap-10'
 
 useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portrait.value, PORTRAIT_SIZES)] : [] }))
 </script>
@@ -77,7 +84,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			<figure
 				class="relative m-0 h-[340px] w-full overflow-hidden rounded-lg border border-line bg-surface md:col-start-2 md:row-span-4 md:row-start-3 md:h-[400px] md:self-start lg:row-span-1 lg:row-start-auto lg:h-[520px] lg:self-auto"
 			>
-				<div class="absolute top-[-64px] left-1/2 aspect-[380/603] w-[330px] -translate-x-1/2 md:top-[23px] md:w-[244px] lg:top-[-43px] lg:w-[380px]">
+				<div class="absolute top-[-64px] left-1/2 aspect-[380/603] w-[330px] -translate-x-1/2 md:top-[-34px] md:w-[300px] lg:top-[-43px] lg:w-[380px]">
 					<ResponsiveImage v-if="portrait" :image="portrait" priority :sizes="PORTRAIT_SIZES" img-class="object-top" />
 				</div>
 				<figcaption
@@ -91,13 +98,13 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			</figure>
 		</section>
 
-		<section v-if="page.now.items?.length" class="site-container pb-18 md:pb-24 lg:pb-30" aria-labelledby="now-label">
+		<section v-if="nowItems.length || page.availability.detail" class="site-container pb-(--section-gap)" aria-labelledby="now-label">
 			<div class="flex flex-col gap-4 border-y border-line py-6 lg:flex-row lg:gap-12 lg:py-8">
 				<div class="flex flex-col items-start gap-3 lg:w-[300px] lg:shrink-0">
 					<h2 id="now-label" class="m-0 flex">
 						<UiStatus tone="live">{{ page.now.label }}</UiStatus>
 					</h2>
-					<p v-if="page.availability.detail" class="type-body-s text-mute">{{ page.availability.detail }}</p>
+					<p v-if="page.availability.detail" class="type-body text-ink-soft">{{ page.availability.detail }}</p>
 					<NuxtLink
 						v-if="page.now.moreLabel"
 						:to="href('/now')"
@@ -105,11 +112,11 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 						>{{ page.now.moreLabel }}<ArrowGlyph
 					/></NuxtLink>
 				</div>
-				<NowList :items="page.now.items" class="lg:flex-1" />
+				<NowList v-if="nowItems.length" :items="nowItems" class="lg:flex-1" />
 			</div>
 		</section>
 
-		<section id="work" class="site-container flex scroll-mt-24 flex-col gap-7 pb-18 md:gap-9 md:pb-24 lg:gap-10 lg:pb-30">
+		<section id="work" :class="SECTION">
 			<SectionHeader :heading="page.work.heading" :sub="page.work.sub" />
 			<ProjectCard
 				v-if="featured"
@@ -118,7 +125,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 				featured
 				@open="track('project-open', { project: featured.slug })"
 			/>
-			<ul class="-mt-3 grid list-none gap-4 p-0 md:-mt-5 md:grid-cols-2 lg:-mt-4 lg:grid-cols-3 lg:gap-6">
+			<ul v-if="others.length" class="-mt-3 grid list-none gap-4 p-0 md:-mt-5 md:grid-cols-2 lg:-mt-4 lg:grid-cols-3 lg:gap-6">
 				<li
 					v-for="(project, index) in others"
 					:key="project.slug"
@@ -130,36 +137,18 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			</ul>
 		</section>
 
-		<section v-if="moreGroups.length" class="reveal site-container flex flex-col gap-7 pb-18 md:gap-9 md:pb-24 lg:gap-10 lg:pb-36">
-			<SectionHeader :heading="page.more.heading" :sub="page.more.sub" />
-			<div v-for="group in moreGroups" :key="group.id" class="flex flex-col lg:pt-2">
-				<h3 v-if="group.label" :id="group.id" class="type-mono-label text-accent">{{ group.label }}</h3>
-				<ul class="list-none p-0" :aria-labelledby="group.label ? group.id : undefined">
-					<MoreWorkRow
-						v-for="item in group.items"
-						:key="item.id ?? item.title"
-						:meta="item.meta"
-						:title="item.title"
-						:description="item.description"
-						:link-label="item.linkLabel"
-						:href="item.href"
-						:external="item.external"
-						:level="group.label ? 'h4' : 'h3'"
-					/>
-				</ul>
-			</div>
-		</section>
-
-		<section
-			v-if="data.services.length"
-			id="services"
-			class="reveal site-container flex scroll-mt-24 flex-col gap-7 pb-18 md:gap-9 md:pb-24 lg:gap-10 lg:pb-36"
-		>
+		<section v-if="data.services.length" id="services" :class="SECTION">
 			<SectionHeader :heading="page.services.heading" :sub="page.services.sub" />
 			<ServiceList :services="data.services" />
+			<NuxtLink
+				v-if="page.services.moreLabel && page.services.moreHref"
+				:to="href(page.services.moreHref)"
+				class="-my-3 self-start py-3 type-mono-s text-accent no-underline hover:underline hover:underline-offset-4"
+				>{{ page.services.moreLabel }}<ArrowGlyph class="ml-2"
+			/></NuxtLink>
 		</section>
 
-		<section v-if="data.testimonials.length" class="reveal site-container flex flex-col gap-7 pb-18 md:gap-9 md:pb-24 lg:gap-10 lg:pb-36">
+		<section v-if="data.testimonials.length" :class="SECTION">
 			<SectionHeader :heading="page.testimonials.heading" :sub="page.testimonials.sub" />
 			<ClientQuote v-if="leadQuote" v-bind="quoteProps(leadQuote)" large class="lg:py-2" />
 			<div v-if="otherQuotes.length" class="grid gap-9 pb-4 lg:grid-cols-2 lg:gap-12 lg:pt-4">
@@ -174,6 +163,45 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 				@click="trackLink(recommendations.href)"
 				><GlyphLabel :text="recommendations.text" new-tab
 			/></a>
+		</section>
+
+		<section v-if="moreGroups.length" id="more-work" :class="SECTION">
+			<SectionHeader :heading="page.more.heading" :sub="page.more.sub" />
+			<div v-for="group in moreGroups" :key="group.id" class="flex flex-col lg:pt-2">
+				<h3 v-if="group.label" :id="group.id" class="type-mono-label text-mute">
+					<button
+						v-if="group.folds"
+						type="button"
+						class="js-only flex min-h-target w-full items-center gap-2 type-mono-s text-accent md:hidden"
+						:aria-expanded="unfolded"
+						:aria-controls="`${group.id}-list`"
+						@click="unfolded = !unfolded"
+					>
+						<span aria-hidden="true">{{ unfolded ? '−' : '+' }}</span
+						>{{ group.label }} ({{ group.items.length }})
+					</button>
+					<!-- Takes the place of the button wherever that is hidden: on a wide screen, on paper and without JavaScript. -->
+					<span :class="group.folds ? 'phone-collapsed' : ''">{{ group.label }}</span>
+				</h3>
+				<ul
+					:id="`${group.id}-list`"
+					class="list-none p-0"
+					:class="group.folds && !unfolded ? 'phone-collapsed' : ''"
+					:aria-labelledby="group.label ? group.id : undefined"
+				>
+					<MoreWorkRow
+						v-for="item in group.items"
+						:key="item.id ?? item.title"
+						:meta="item.meta"
+						:title="item.title"
+						:description="item.description"
+						:link-label="item.linkLabel"
+						:href="item.href"
+						:external="item.external"
+						:level="group.label ? 'h4' : 'h3'"
+					/>
+				</ul>
+			</div>
 		</section>
 	</div>
 </template>
