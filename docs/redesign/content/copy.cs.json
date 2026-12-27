@@ -12,7 +12,7 @@
       "wordmark": "jankominek.com",
       "items": [
         {
-          "label": "Práce",
+          "label": "Projekty",
           "href": "/#work",
           "match": "exact"
         },
@@ -28,16 +28,20 @@
         }
       ],
       "hire": {
-        "label": "Najmout",
+        "label": "Napsat mi",
         "href": "/contact"
       },
       "toggleLanguageLabel": "EN / CS",
       "languageLabel": "Jazyk",
       "toggleMenuLabel": "Otevřít menu",
       "closeMenuLabel": "Zavřít menu",
-      "currentLabel": "právě tady",
+      "currentLabel": "aktuální stránka",
       "mobileMenu": {
         "extraItems": [
+          {
+            "label": "Služby",
+            "href": "/#services"
+          },
           {
             "label": "Kontakt",
             "href": "/contact"
@@ -48,7 +52,7 @@
           "cs": "Čeština"
         },
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
         "email": "contact@jankominek.com"
@@ -62,7 +66,7 @@
         "titleAccent": "do produkce.",
         "body": "Part-time na IČO, zhruba 10 hodin týdně. Hybridně v Praze, nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
         "secondaryCta": {
@@ -145,7 +149,7 @@
         "headline": "Od prázdného repa\naž do produkce.",
         "valueProp": "Stavím webové produkty pro firmy a zakladatele a opravuju ty, které se zasekly. Za všechno odpovídá jeden člověk: za návrh, kód, spuštění i servery po něm. Od roku 2022 sedm firem a přes 12 dodaných projektů.",
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
         "secondaryCta": {
@@ -200,7 +204,7 @@
         "readCaseStudyLabel": "Číst případovou studii"
       },
       "more": {
-        "heading": "Další práce.",
+        "heading": "Další projekty.",
         "sub": "Aktuální práce pro klienty, delší spolupráce, open source a bakalářka.",
         "items": [
           {
@@ -292,11 +296,11 @@
       }
     },
     "project-page": {
-      "backLabel": "← Všechna práce",
+      "backLabel": "← Všechny projekty",
       "roleLabel": "Role",
       "timelineLabel": "Období",
       "sectorLabel": "Obor",
-      "challengeLabel": "Výzva",
+      "challengeLabel": "Co bylo potřeba",
       "contributionsLabel": "Za co jsem odpovídal",
       "architectureLabel": "Architektura",
       "stackLabel": "Technologie",
@@ -322,7 +326,7 @@
       "bio": "Dostávám produkty od prázdného repozitáře až do produkce. Od roku 2022 sedm firem, produkty postavené od nuly a spuštěné naostro a dva, které provozuju sám. Všude TypeScript: Vue a React na frontendu, za nimi Node, na data PostgreSQL, Redis a Elasticsearch, pod tím Docker a CI/CD.",
       "downloadLabel": "Stáhnout životopis ↓",
       "hireCta": {
-        "label": "Najmout",
+        "label": "Napsat mi",
         "href": "/contact"
       },
       "impact": [
@@ -571,7 +575,7 @@
       "suggestions": [
         {
           "icon": "~/",
-          "label": "Vybraná práce",
+          "label": "Vybrané projekty",
           "sub": "Případové studie od nabíjení elektroaut po pozorování Země",
           "href": "/#work"
         },
@@ -591,7 +595,7 @@
       "codeLabel": "HTTP {status}"
     },
     "blog": {
-      "label": "Psaní",
+      "label": "Články",
       "heading": "Blog.",
       "lead": "Články o DevOps, infrastruktuře a vývoji s AI agenty ze systémů, které provozuju v produkci.",
       "feedDescription": "DevOps, infrastruktura a vývoj s AI agenty, píše Jan Komínek, fullstack engineer z Prahy.",
@@ -678,7 +682,7 @@
         "chips": ["Mentoring", "Code review", "System design"],
         "topic": "join_team",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
-        "ctaLabel": "Přidat seniora do týmu"
+        "ctaLabel": "Posílit tým"
       }
     ],
     "testimonials": [
