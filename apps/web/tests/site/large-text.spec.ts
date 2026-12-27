@@ -99,6 +99,15 @@ for (const path of PAGES)
 		}
 	})
 
+test('the dot of a long title stays on its line on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 900 })
+	await open(page, '/projects/disenchantment')
+	const title = page.locator('main h1')
+	await expect(title).toHaveText('Disenchantment.')
+	expect(await title.evaluate(element => element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight))).toBeLessThan(1.5)
+	expect(await sideways(page)).toBeLessThanOrEqual(0)
+})
+
 for (const path of ['/projects/kreditozrouti', '/cs/projects/kreditozrouti'])
 	test(`${path} keeps the words of an opened diagram apart on a phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 900 })
