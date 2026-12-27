@@ -15,12 +15,12 @@ import { fileURLToPath } from 'node:url'
 import { getPayload, type Payload } from 'payload'
 import { config as env } from '../src/config'
 import config from '../src/payload.config'
+import { LOCAL_MARK, poolOf, readDatabase } from './guard'
 
 type Locale = 'en' | 'cs'
 type Json = Record<string, unknown>
 type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
 
-const MARK = 'portfolio local setup'
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 const LOCALES: Locale[] = ['en', 'cs']
 /** Globals with drafts; without a status they stay unpublished. */
@@ -47,21 +47,14 @@ process.env.PAYLOAD_DISABLE_JOBS = '1'
 // Hundreds of writes would each call every site. They are told once, at the end.
 const sites = env.revalidateUrls.splice(0)
 const payload = await getPayload({ config })
-const pool = (payload.db as unknown as { pool: { query(sql: string): Promise<{ rows: Json[] }> } }).pool
-
-const { rows } = await pool.query(
-	`select shobj_description(oid, 'pg_database') as mark, current_database() as name,
-	 (select count(*)::int from information_schema.tables where table_schema = 'public') as tables
-	 from pg_database where datname = current_database()`
-)
-const { mark, name, tables } = rows[0] as { mark: string | null; name: string; tables: number }
-if (mark !== MARK) {
+const { mark, name, tables } = await readDatabase(payload)
+if (mark !== LOCAL_MARK) {
 	if (tables > 0) stop(`${name} on port ${database.port} has ${tables} tables and was not made by this script. Use an empty database.`)
 	// Payload renames a file whose name is taken, and pages would then ask for a file that is not in the database.
 	const mediaDir = env.mediaDir || path.resolve(dirname, '../media')
 	const files = await fs.readdir(mediaDir).catch(() => [])
 	if (files.length > 0) stop(`${mediaDir} already holds ${files.length} files. Point MEDIA_DIR at an empty folder.`)
-	await pool.query(`comment on database "${name.replaceAll('"', '""')}" is '${MARK}'`)
+	await poolOf(payload).query(`comment on database "${name.replaceAll('"', '""')}" is '${LOCAL_MARK}'`)
 }
 
 await payload.db.migrate()
@@ -133,7 +126,7 @@ const seed = spawnSync('pnpm', ['run', 'seed:v7'], {
 	cwd: path.resolve(dirname, '..'),
 	stdio: 'inherit',
 	shell: process.platform === 'win32',
-	env: { ...process.env, DATABASE_URI: env.databaseUri, SEED_V7_ALLOW_REMOTE: '1', REVALIDATE_URLS: '' }
+	env: { ...process.env, DATABASE_URI: env.databaseUri, SEED_V7_WRITE: '1', REVALIDATE_URLS: '' }
 })
 if (seed.status !== 0) stop('the V7 seed failed, see above.')
 // A site that is not running has nothing cached.

@@ -1,6 +1,8 @@
 import { link, sectionHeader, text, textarea } from '../fields'
 import { defineGlobal } from './define'
 
+const ONLY_PDF = { mimeType: { equals: 'application/pdf' } }
+
 export const Resume = defineGlobal({
 	slug: 'resume',
 	label: 'Resume page',
@@ -22,6 +24,7 @@ export const Resume = defineGlobal({
 							name: 'cv',
 							type: 'upload',
 							relationTo: 'media',
+							filterOptions: ONLY_PDF,
 							admin: { description: 'The PDF served at /cv.pdf. Upload a new file here to replace it everywhere.' }
 						},
 						{
@@ -29,6 +32,7 @@ export const Resume = defineGlobal({
 							type: 'upload',
 							relationTo: 'media',
 							localized: true,
+							filterOptions: ONLY_PDF,
 							admin: { description: 'CV in this language, served at /cs/cv.pdf for Czech. Empty offers the main one.' }
 						},
 						text('downloadLabel', { required: true }),

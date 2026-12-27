@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
+import { isProduction } from '../config'
 
 export const Users: CollectionConfig = {
 	slug: 'users',
@@ -11,13 +12,14 @@ export const Users: CollectionConfig = {
 	auth: {
 		useAPIKey: true,
 		maxLoginAttempts: 5,
-		lockTime: 15 * 60 * 1000
+		lockTime: 15 * 60 * 1000,
+		cookies: { secure: isProduction, sameSite: 'Lax' }
 	},
 	access: {
 		admin: ({ req }) => (req.user as { role?: string } | null)?.role === 'admin',
 		create: isAdmin,
 		read: isAdminOrSelf,
-		update: isAdminOrSelf,
+		update: isAdmin,
 		delete: isAdmin
 	},
 	fields: [
