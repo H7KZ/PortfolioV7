@@ -9,6 +9,8 @@
  * sub-fields pair up. Every document is compared with what is stored and only written when it differs, so a
  * second run reports no changes.
  *
+ * Before anything else it compares the two copy files and stops when they differ in a field the CMS stores once for both languages.
+ *
  * It overwrites the texts of published documents. It leaves a document alone that is unpublished, in the bin or
  * has a draft, never shows or hides one that exists, and never deletes. Services and jobs are found by their title.
  *
@@ -19,11 +21,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import type { Post } from '@portfolio/content'
-import { createLocalReq, getPayload, type Payload } from 'payload'
+import { createLocalReq, getPayload, type FlattenedField, type Payload } from 'payload'
 import config from '../src/payload.config'
 import { KEEP_FILE } from '../src/media/hooks'
 import { renderStoredHtml } from '../src/rich-text/stored-html'
 import { ownerKeeps, readDatabase, seedWrites } from './guard'
+import { same, sharedConflicts } from './shared-fields'
 
 type Locale = 'en' | 'cs'
 type Json = Record<string, unknown>
@@ -346,6 +349,15 @@ const manifest = JSON.parse(await fs.readFile(path.join(ASSETS_DIR, 'manifest.js
 
 let changed = 0
 let unchanged = 0
+const leftAlone = new Set<string>()
+
+/** During the first pass the writers only compare the languages, so a conflict stops the seed before anything is written. */
+let checking = true
+const conflicts: string[] = []
+
+function compareLanguages(label: string, fields: FlattenedField[], build: (locale: Locale) => Json): void {
+	conflicts.push(...sharedConflicts(fields, build('en'), build('cs')).map(conflict => `${label} ${conflict}`))
+}
 
 function pick<T = Json>(locale: Locale, dotted: string): T {
 	const value = dotted.split('.').reduce<unknown>((node, part) => (node as Json | undefined)?.[part], copy[locale])
@@ -354,13 +366,6 @@ function pick<T = Json>(locale: Locale, dotted: string): T {
 }
 
 // ------------------------------------------------------------------------------------------- diffing
-
-function same(a: unknown, b: unknown): boolean {
-	const empty = (value: unknown) => value === null || value === undefined || value === ''
-	if (empty(a) && empty(b)) return true
-	if (typeof a === 'number' || typeof b === 'number') return Number(a) === Number(b)
-	return a === b
-}
 
 /** Paths where `stored` differs from `desired`, looking only at keys `desired` sets and ignoring row ids. */
 function differences(stored: unknown, desired: unknown, prefix = ''): string[] {
@@ -420,8 +425,10 @@ function report(label: string, diff: string[]): boolean {
 	}
 	changed += 1
 	log(`${DRY_RUN ? 'would change' : 'changing'} ${label}`)
-	for (const line of diff.slice(0, 25)) console.log(`    ${line}`)
-	if (diff.length > 25) console.log(`    ... ${diff.length - 25} more`)
+	// The dry run is where the owner looks for edits of their own, so it leaves nothing out.
+	const shown = DRY_RUN ? diff : diff.slice(0, 25)
+	for (const line of shown) console.log(`    ${line}`)
+	if (diff.length > shown.length) console.log(`    ... ${diff.length - shown.length} more`)
 	return true
 }
 
@@ -438,11 +445,15 @@ function hasDrafts(slug: GlobalSlug): boolean {
 
 /** Says why a document stays as it is. Nothing the owner took off the site or is still writing may go public here. */
 function isKept(label: string, reason: string | null): boolean {
-	if (reason) log(`left alone: ${label} ${reason}`)
+	if (reason && !checking && !leftAlone.has(label)) {
+		leftAlone.add(label)
+		log(`left alone: ${label} ${reason}`)
+	}
 	return reason !== null
 }
 
 async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
+	if (checking) return compareLanguages(`global ${slug}`, payload.config.globals.find(global => global.slug === slug)!.flattenedFields, build)
 	const status = drafts ? { _status: 'published' } : {}
 	if (drafts) {
 		const [visible, newest] = (await Promise.all([false, true].map(draft => payload.findGlobal({ slug, depth: 0, draft })))) as [Json, Json]
@@ -467,6 +478,10 @@ async function writeDocument(
 	build: (locale: Locale) => Json,
 	onCreate: Json = {}
 ): Promise<number | null> {
+	if (checking) {
+		compareLanguages(`${collection}/${label}`, payload.collections[collection].config.flattenedFields, build)
+		return id
+	}
 	if (id && collection !== 'media') {
 		const read = async (draft: boolean) => (await payload.findByID({ collection, id, depth: 0, draft, trash: true })) as unknown as Json
 		if (isKept(`${collection}/${label}`, ownerKeeps(await read(false), await read(true)))) return id
@@ -505,7 +520,7 @@ async function findMedia(filename: string): Promise<number | null> {
 
 async function uploadFile(filename: string): Promise<number | null> {
 	const existing = await findMedia(filename)
-	if (existing) return existing
+	if (existing || checking) return existing
 	changed += 1
 	log(`${DRY_RUN ? 'would upload' : 'uploading'} media ${filename}`)
 	if (DRY_RUN) return null
@@ -564,6 +579,8 @@ async function importMedia(): Promise<void> {
 
 function image(name: string | undefined | null): number | null {
 	if (!name) return null
+	// Nothing is uploaded yet during the check, but two names still have to be two different pictures.
+	if (checking) return manifest.assets.findIndex(asset => asset.name === name) + 1 || null
 	return mediaByName.get(name) ?? null
 }
 
@@ -1570,7 +1587,7 @@ async function importPrivacyFixes(): Promise<void> {
 			}
 			return Array.isArray(node.children) ? [{ ...node, children: node.children.flatMap(walk) }] : [node]
 		}
-		if (isKept(`privacy text [${locale}]`, ownerKeeps(stored, await payload.findGlobal({ slug: 'privacy', locale, depth: 0, draft: true })))) continue
+		if (isKept('global privacy', ownerKeeps(stored, await payload.findGlobal({ slug: 'privacy', locale, depth: 0, draft: true })))) continue
 		const content = { ...(stored.content as unknown as Json), root: walk((stored.content as unknown as Json).root)[0] }
 		if (pending.size > 0) throw new Error(`Privacy policy [${locale}]: no match for ${[...pending].join(' / ')}`)
 		if (
@@ -1607,6 +1624,15 @@ async function importRedirects(): Promise<void> {
 // ---------------------------------------------------------------------------------------------- main
 
 log(`${DRY_RUN ? 'dry run, nothing is written; SEED_V7_WRITE=1 writes' : 'writing'} · copy ${COPY_DIR} · assets ${ASSETS_DIR}`)
+
+for (const writeBothLanguages of [importGlobals, importServices, importExperience, importProjects, importTestimonials, importPages]) await writeBothLanguages()
+if (conflicts.length > 0) {
+	log('stopped, nothing was written. The CMS stores these fields once for both languages, so copy.en.json and copy.cs.json need the same value:')
+	for (const conflict of conflicts) console.log(`    ${conflict}`)
+	process.exit(1)
+}
+checking = false
+
 await importMedia()
 await importGlobals()
 await importServices()
@@ -1622,5 +1648,5 @@ await importPostCover()
 await importV7Posts()
 await renderTexts()
 await importRedirects()
-log(`done · ${changed} ${DRY_RUN ? 'would change' : 'changed'} · ${unchanged} unchanged`)
+log(`done · ${changed} ${DRY_RUN ? 'would change' : 'changed'} · ${unchanged} unchanged · ${leftAlone.size} left alone`)
 process.exit(0)
