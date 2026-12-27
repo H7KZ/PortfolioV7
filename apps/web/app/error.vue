@@ -61,7 +61,7 @@ useHead(() => ({ title: pageTitle(title.value, layout.value?.site.name ?? domain
 				<a
 					:href="`mailto:${email}`"
 					class="inline-flex min-h-target items-center type-mono-m text-accent underline underline-offset-[3px] hover:text-accent-hover"
-					>{{ email }}</a
+					><span><MailAddress :address="email" /></span></a
 				>
 				<UiButton v-if="content?.backLabel" kind="secondary" :to="href('/')">{{ content.backLabel }}</UiButton>
 			</template>
