@@ -5,6 +5,15 @@ const { calUrl } = useSiteText()
 const { track, trackLink } = useAnalytics()
 
 const cta = computed(() => layout.value?.footer.cta)
+/** Rows without a link only repeat the text beside them. */
+const rows = computed(() =>
+	(cta.value?.terminalRows ?? [])
+		.filter(row => row.href)
+		.map(row => {
+			const external = isExternal(row.href)
+			return { ...row, external, value: external ? splitGlyphs(row.value).text : row.value }
+		})
+)
 
 /** The accent words are the end of the title, so the title splits into a plain part and a tinted part. */
 const title = computed(() => {
@@ -15,7 +24,7 @@ const title = computed(() => {
 </script>
 
 <template>
-	<section v-if="cta?.title" class="site-container pb-12 md:pb-16 lg:pb-30" aria-labelledby="contact-cta-title">
+	<section v-if="cta?.title" class="site-container pb-12 md:pb-16 lg:pb-(--section-gap) print:hidden" aria-labelledby="contact-cta-title">
 		<div
 			class="flex flex-col gap-8 rounded-lg border border-line bg-surface px-6 pt-8 pb-7 md:px-10 md:py-12 lg:flex-row lg:items-center lg:gap-16 lg:px-16 lg:py-[72px]"
 		>
@@ -39,30 +48,27 @@ const title = computed(() => {
 				</div>
 			</div>
 
-			<div class="flex w-full flex-col gap-2.5 border-t border-line pt-5 type-mono-s lg:w-[400px] lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
-				<dl class="m-0 flex flex-col gap-2.5">
-					<div v-for="row in cta.terminalRows ?? []" :key="row.id ?? row.key" class="flex items-start">
-						<dt class="h-5 w-20 shrink-0 text-faint lg:w-22">{{ row.key }}</dt>
-						<dd
-							class="m-0 flex min-h-5 min-w-0 items-start gap-2 [overflow-wrap:anywhere]"
-							:class="row.live || row.href ? 'text-accent' : 'text-ink-soft'"
+			<dl v-if="rows.length" class="m-0 w-full border-t border-line pt-5 type-mono-s lg:w-[400px] lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+				<div v-for="row in rows" :key="row.id ?? row.key" class="flex min-h-target items-center">
+					<dt class="w-20 shrink-0 text-faint lg:w-22">{{ row.key }}</dt>
+					<dd class="m-0 min-w-0 [overflow-wrap:anywhere]">
+						<a
+							:href="row.href!"
+							:target="row.external ? '_blank' : undefined"
+							:rel="row.external ? 'noopener' : undefined"
+							class="flex min-h-target items-center text-accent no-underline hover:text-accent-hover"
+							@click="trackLink(row.href!)"
+							><!-- A narrow phone breaks an address after the @, not in the middle of the domain. --><span
+								class="underline underline-offset-[3px]"
+								><template v-for="(part, index) in row.value.split('@')" :key="index"
+									><template v-if="index">@<wbr /></template>{{ part }}</template
+								></span
+							><span v-if="row.external" class="ml-[0.6em]" aria-hidden="true">↗</span
+							><span v-if="row.external && layout?.site.newTabLabel" class="sr-only">{{ layout.site.newTabLabel }}</span></a
 						>
-							<span v-if="row.live" class="live-dot mt-[7px]" aria-hidden="true"></span>
-							<a
-								v-if="row.href"
-								:href="row.href"
-								:target="isExternal(row.href) ? '_blank' : undefined"
-								:rel="isExternal(row.href) ? 'noopener' : undefined"
-								class="relative text-accent underline underline-offset-[3px] after:absolute after:inset-x-0 after:-inset-y-[5px] hover:text-accent-hover"
-								@click="trackLink(row.href)"
-								>{{ row.value
-								}}<span v-if="isExternal(row.href) && layout?.site.newTabLabel" class="sr-only"> {{ layout.site.newTabLabel }}</span></a
-							>
-							<span v-else>{{ row.value }}</span>
-						</dd>
-					</div>
-				</dl>
-			</div>
+					</dd>
+				</div>
+			</dl>
 		</div>
 	</section>
 </template>
