@@ -30,7 +30,8 @@ RUN pnpm --filter @portfolio/cms run build
 
 FROM node:${NODE_VERSION}-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runner
 WORKDIR /app
-RUN apk add --no-cache libc6-compat && addgroup -S cms && adduser -S cms -G cms && mkdir -p /data/media && chown cms:cms /data/media
+# The server needs only node; npm would bring its own dependencies along.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx && apk add --no-cache libc6-compat && addgroup -S cms && adduser -S cms -G cms && mkdir -p /data/media && chown cms:cms /data/media
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
