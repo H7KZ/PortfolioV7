@@ -322,7 +322,7 @@ test.describe('the way to the button', () => {
 		}
 	})
 
-	test('goes on with Enter until every required field has text',async ({ page }) => {
+	test('goes on with Enter until every required field has text', async ({ page }) => {
 		const sent = await answer(page, OK)
 		await open(page, '/contact')
 		await field(page, 'fullName').fill(VISITOR.fullName)
