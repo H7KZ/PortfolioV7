@@ -397,23 +397,23 @@
       "showLessLabel": "Skrýt podrobnosti"
     },
     "contact": {
-      "label": "Part-time na IČO",
+      "label": "Na IČO",
       "heading": "Pojďme\nspolupracovat.",
       "intro": "Mám volno na part-time spolupráci na IČO, zhruba 10 hodin týdně, hybridně v Praze (osobně ve čtvrtek a v pátek) nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
       "emailLabel": "Napsat e-mail",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
       "linkedinSub": "/in/jan-kominek",
-      "bookCallLabel": "Domluvit 30min hovor",
-      "bookCallSub": "Nezávazný úvodní hovor",
+      "bookCallLabel": "Domluvit hovor (30 min)",
+      "bookCallSub": "Zdarma a nezávazně",
       "includeLabel": "Co napsat",
       "includeText": "Stručně: problém, očekávaný rozsah, současný tým a technologie, termín a rozpočet. Čím konkrétněji, tím dřív můžu říct „ano, a takhle na to“ nebo „to nebude pro mě, zkuste X“.",
-      "briefTitle": "Zadání projektu",
+      "briefTitle": "Napište mi o projektu",
       "briefStep": "3 povinná pole",
       "briefSentLabel": "odesláno",
       "skipFormLabel": "Radši bez formuláře?",
       "skipFormText": "Rezervujte si 30 minut. Projdeme váš projekt a zjistíme, jestli si sedneme.",
-      "skipFormCta": "Domluvit 30min hovor"
+      "skipFormCta": "Domluvit hovor (30 min)"
     },
     "contact-form": {
       "fullName": {
@@ -422,13 +422,13 @@
       },
       "email": {
         "label": "E-mailová adresa *",
-        "placeholder": "jana@company.cz"
+        "placeholder": "jana@firma.cz"
       },
       "message": {
         "label": "Zpráva *",
         "placeholder": "",
         "placeholderShort": "",
-        "hint": "Pomůže mi vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie a dokdy to potřebujete."
+        "hint": "Hodí se vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie, pokud nějaké jsou, a dokdy to potřebujete."
       },
       "budget": {
         "label": "Předpokládaný rozpočet",
@@ -487,7 +487,7 @@
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "E-shop"
           },
           {
             "key": "saas",
@@ -507,7 +507,7 @@
           },
           {
             "key": "admin",
-            "label": "Admin panel"
+            "label": "Administrace"
           },
           {
             "key": "landingPage",
@@ -515,22 +515,22 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "advancedLabel": "Další informace (nepovinné)",
-      "advancedHint": "firma, termín, hosting",
+      "advancedHint": "firma, termín",
       "privacyNote": "Uloženo na mém vlastním serveru, smazáno po 12 měsících.",
-      "sendLabel": "Odeslat zadání",
+      "sendLabel": "Odeslat zprávu",
       "sendingLabel": "Odesílám…",
       "success": {
-        "title": "Díky, {name}. Zadání mám.",
-        "titleNoName": "Díky. Zadání mám.",
+        "title": "Děkuju, zpráva dorazila.",
+        "titleNoName": "Děkuju, zpráva dorazila.",
         "body": "Ve všední dny odpovím do 24 hodin z adresy contact@jankominek.com. Pokud spěcháte, domluvte si rovnou hovor.",
-        "sendAnotherLabel": "Poslat další zadání"
+        "sendAnotherLabel": "Poslat další zprávu"
       },
-      "errorMessage": "Zadání se neodeslalo. Zkontrolujte připojení a zkuste to znovu, nebo napište na contact@jankominek.com.",
+      "errorMessage": "Zpráva se neodeslala. Zkontrolujte připojení a zkuste to znovu, nebo napište na contact@jankominek.com.",
       "validation": {
         "summaryOne": "Před odesláním je potřeba opravit jedno pole: {fields}.",
         "summaryMany": "Před odesláním je potřeba opravit pole ({count}): {fields}.",

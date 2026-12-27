@@ -396,18 +396,18 @@
       "showLessLabel": "Hide details"
     },
     "contact": {
-      "label": "Part-time B2B",
+      "label": "Freelance",
       "heading": "Let's work\ntogether.",
       "intro": "Available for part-time B2B work, around 10 hours a week, hybrid in Prague (on-site Thursdays and Fridays) or fully remote. I reply within 24 hours on weekdays.",
-      "emailLabel": "Email direct",
+      "emailLabel": "Email me",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
       "linkedinSub": "/in/jan-kominek",
       "bookCallLabel": "Book a 30-min call",
-      "bookCallSub": "Free discovery chat",
+      "bookCallSub": "Free, no obligation",
       "includeLabel": "What to include",
       "includeText": "Briefly: the problem, expected scale, current team and stack, timeline, and budget range. The more concrete, the faster I can say “yes, and here’s how” or “not the right fit, try X”.",
-      "briefTitle": "Project brief",
+      "briefTitle": "Tell me about your project",
       "briefStep": "3 required fields",
       "briefSentLabel": "sent",
       "skipFormLabel": "Prefer to skip the form?",
@@ -427,7 +427,7 @@
         "label": "Message *",
         "placeholder": "",
         "placeholderShort": "",
-        "hint": "Worth mentioning: the problem, the expected scale, your team and stack, and the timeline."
+        "hint": "Useful to know: the problem, how big it should be, your team and technology if you have any, and the deadline."
       },
       "budget": {
         "label": "Expected budget",
@@ -482,11 +482,11 @@
           },
           {
             "key": "webApp",
-            "label": "Web App"
+            "label": "Web app"
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "Online shop"
           },
           {
             "key": "saas",
@@ -494,42 +494,42 @@
           },
           {
             "key": "api",
-            "label": "API Development"
+            "label": "API development"
           },
           {
             "key": "mobileApp",
-            "label": "Mobile App (Web-based)"
+            "label": "Mobile app (web-based)"
           },
           {
             "key": "desktopApp",
-            "label": "Desktop App (Web-based)"
+            "label": "Desktop app (web-based)"
           },
           {
             "key": "admin",
-            "label": "Dashboard/Admin Panel"
+            "label": "Dashboard or admin panel"
           },
           {
             "key": "landingPage",
-            "label": "Landing Page"
+            "label": "Landing page"
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "advancedLabel": "More information (optional)",
-      "advancedHint": "company, deadline, hosting",
+      "advancedHint": "company, deadline",
       "privacyNote": "Stored on my own server, deleted after 12 months.",
-      "sendLabel": "Send brief",
+      "sendLabel": "Send message",
       "sendingLabel": "Sending…",
       "success": {
-        "title": "Thanks, {name}. Your brief is in.",
-        "titleNoName": "Thanks. Your brief is in.",
+        "title": "Thanks, your message is in.",
+        "titleNoName": "Thanks, your message is in.",
         "body": "I reply within 24 hours on weekdays, from contact@jankominek.com. If it's urgent, book a call and skip the wait.",
-        "sendAnotherLabel": "Send another brief"
+        "sendAnotherLabel": "Send another message"
       },
-      "errorMessage": "The brief didn't send. Check your connection and try again, or email contact@jankominek.com.",
+      "errorMessage": "The message didn't send. Check your connection and try again, or email contact@jankominek.com.",
       "validation": {
         "summaryOne": "One field needs a fix before this can send: {fields}.",
         "summaryMany": "{count} fields need a fix before this can send: {fields}.",
