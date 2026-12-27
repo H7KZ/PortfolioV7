@@ -1,7 +1,8 @@
-const SKIP = /^\/(api|_nuxt|__nuxt|_internal|_preview|media|fonts|favicon)(\/|$)/
+// The container health check asks for /robots.txt, so that answer must not wait for the CMS.
+const SKIP = /^\/((api|_nuxt|__nuxt\w*|_internal|_preview|media|fonts|favicon)(\/|$)|robots\.txt$)/
 
 export default defineEventHandler(async event => {
-	if (event.method !== 'GET' && event.method !== 'HEAD') return
+	if (event.method !== 'GET') return
 	const url = getRequestURL(event)
 	if (SKIP.test(url.pathname)) return
 
@@ -15,13 +16,16 @@ export default defineEventHandler(async event => {
 		return sendRedirect(event, `${pathname}${search ? `?${search}` : ''}${url.hash}`, 301)
 	}
 
-	// The router also matches `/resume/` and `/RESUME`, and each would be its own canonical page.
-	const normal = url.pathname.toLowerCase().replace(/\/+$/, '').replace(/^\/+/, '/') || '/'
-	if (normal !== url.pathname) return sendRedirect(event, `${normal}${url.search}`, 301)
+	// A draft may sit on an address that visitors are still sent away from.
+	if (!isPreview(event)) {
+		const rows = await content()
+			.redirects()
+			.catch(() => null)
+		const match = rows && findRedirect(redirectTable(rows), url.pathname)
+		if (match) return sendRedirect(event, match.to, match.permanent ? 301 : 302)
+	}
 
-	const redirects = await content()
-		.redirects()
-		.catch(() => ({}) as Record<string, { to: string; permanent: boolean }>)
-	const match = redirects[url.pathname]
-	if (match) return sendRedirect(event, match.to, match.permanent ? 301 : 302)
+	// The router also matches `/resume/` and `/RESUME`, and each would be its own canonical page.
+	const normal = normalizePath(url.pathname)
+	if (normal !== url.pathname) return sendRedirect(event, `${normal}${url.search}`, 301)
 })
