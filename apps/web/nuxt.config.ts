@@ -76,8 +76,10 @@ export default defineNuxtConfig({
 		cmsInternalUrl: 'http://localhost:43000',
 		cmsReadApiKey: '',
 		cmsContactApiKey: '',
-		/** Origin of Umami, only needed for impact numbers read from a share link. */
-		umamiUrl: '',
+		/** The uploads of the CMS. The site only reads them. */
+		mediaDir: '../cms/media',
+		/** Keeps the last content over a restart. Replicas can share it. */
+		contentDir: '.data/content',
 		previewSecret: 'local-preview-secret',
 		revalidateSecret: 'local-revalidate-secret',
 		/** security.txt counts its expiry from here. */
@@ -90,9 +92,6 @@ export default defineNuxtConfig({
 	},
 
 	nitro: {
-		storage: {
-			content: { driver: 'memory' }
-		},
 		compressPublicAssets: true
 	},
 

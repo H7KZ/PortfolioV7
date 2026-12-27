@@ -5,13 +5,13 @@ export const runtimeConfig = {
 	cmsInternalUrl: 'http://cms.test',
 	cmsReadApiKey: 'reader',
 	cmsContactApiKey: 'contact',
-	umamiUrl: '',
+	mediaDir: '/nowhere/media',
+	contentDir: '/nowhere/content',
 	previewSecret: 'preview-secret-for-tests',
 	revalidateSecret: 'revalidate-secret-for-tests',
 	public: { siteUrl: 'https://site.test', umamiWebsiteId: '', noindex: false }
 }
 
 Object.assign(globalThis, h3, {
-	useRuntimeConfig: () => runtimeConfig,
-	defineCachedFunction: <T>(loader: T) => loader
+	useRuntimeConfig: () => runtimeConfig
 })

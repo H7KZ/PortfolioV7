@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { resolve } from '../../server/utils/cms'
-import { loaders } from '../../server/utils/content'
-
-type Query = Record<string, unknown>
-type Doc = Record<string, unknown>
+import { published, StubCms, type Doc } from './stub-cms'
+import { startWeb, type Web } from './web-process'
 
 const english = { title: 'Hello', contentHtml: '<p>Text</p>', _status: 'published' }
 /** What each post holds in Czech itself. The CMS fills the gaps from English unless it is told not to. */
@@ -13,27 +10,31 @@ const czech: Record<number, Doc> = {
 	3: { title: 'Jen nadpis', contentHtml: null }
 }
 
-const docs: Record<string, (query: Query) => Doc[]> = {
-	'/posts': query =>
-		[1, 2, 3].map(id => {
-			const own = query.locale === 'cs' ? czech[id]! : {}
-			const filled = query['fallback-locale'] === 'none' ? own : Object.fromEntries(Object.entries(own).filter(([, value]) => value !== null))
-			return { id, slug: `post-${id}`, date: '2026-01-01T00:00:00.000Z', updatedOn: null, ...english, ...filled }
-		})
-}
-
-const globals: Record<string, Doc> = {
-	'/globals/errors': { offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again', fallbackMessage: 'Broken.' }
-}
-
-beforeEach(() => {
-	vi.stubGlobal('resolve', resolve)
-	vi.stubGlobal('cmsFetch', async (path: string, query: Query) => {
-		if (path.startsWith('/globals/')) return globals[path] ?? {}
-		const rows = docs[path]?.(query) ?? []
-		return { docs: rows, totalDocs: rows.length }
+function posts(query: URLSearchParams): Doc[] {
+	return [1, 2, 3].map(id => {
+		const own = query.get('locale') === 'cs' ? czech[id]! : {}
+		const filled = query.get('fallback-locale') === 'none' ? own : Object.fromEntries(Object.entries(own).filter(([, value]) => value !== null))
+		return { id, slug: `post-${id}`, date: '2026-01-01T00:00:00.000Z', updatedOn: null, ...english, ...filled }
 	})
-	vi.stubGlobal('withLiveValues', async (rows: unknown) => rows)
+}
+
+let cms: StubCms
+let loaders: Web['loaders']
+
+async function start(): Promise<Web> {
+	const web = await startWeb()
+	await web.refresh()
+	loaders = web.loaders
+	return web
+}
+
+beforeEach(async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+	cms = new StubCms()
+	cms.lists.posts = posts
+	cms.globals.errors = { offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again', fallbackMessage: 'Broken.' }
+	await start()
+	return () => vi.useRealTimers()
 })
 
 describe('posts without a Czech text', () => {
@@ -49,10 +50,7 @@ describe('posts without a Czech text', () => {
 	})
 
 	it('marks the open post itself, not the first one of the list', async () => {
-		const own = docs['/posts']!
-		docs['/posts'] = query => ('where' in query && JSON.stringify(query.where).includes('post-2') ? own(query).slice(1, 2) : own(query))
 		expect((await loaders.post('post-2', 'cs', false))?.post.untranslated).toBe(true)
-		docs['/posts'] = own
 	})
 })
 
@@ -60,10 +58,56 @@ it.each([
 	[true, 'work'],
 	[false, 'more']
 ])('a project with card.show %j leads back to %s', async (show, backTo) => {
-	docs['/projects'] = () => [{ id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show } }]
+	cms.lists.projects = published([{ id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show } }])
+	await start()
 	expect((await loaders.project('one', 'en', false))?.backTo).toBe(backTo)
 })
 
 it('the layout carries the offline texts and leaves the other error texts out', async () => {
 	expect((await loaders.layout('en', false)).errors).toEqual({ offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' })
+})
+
+describe('a document that must not be seen', () => {
+	const project = { id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show: true } }
+	const related = (change: object) => [
+		{ id: 9, slug: 'post', title: 'Post', date: '2026-01-01', relatedProject: { ...project, _status: 'published', ...change } }
+	]
+
+	it.each([
+		['is a draft', { _status: 'draft' }],
+		['is in the bin', { deletedAt: '2026-01-01T00:00:00.000Z' }],
+		['has no title in this language', { title: null }],
+		['has a blank title', { title: ' ' }]
+	])('is in no list, on no page and in no relation when it %s', async (_name, change) => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		cms.lists.projects = published([
+			{ ...project, ...change },
+			{ ...project, id: 2, slug: 'two' }
+		])
+		cms.lists.pages = published([{ id: 1, slug: 'page', language: 'both', title: 'Page', projects: [{ ...project, _status: 'published', ...change }] }])
+		cms.lists.posts = published(related(change))
+		const web = await start()
+
+		const home = await loaders.home('en', false)
+		expect(home.projects.map(card => card.slug)).toEqual(['two'])
+		expect(home.projectCount).toBe(1)
+		expect(await loaders.project('one', 'en', false)).toBeNull()
+		expect((await loaders.sitemap()).projects.map(entry => entry.slug)).toEqual(['two'])
+		expect((await loaders.page('page', 'en', false))?.projects).toEqual([])
+		expect((await loaders.post('post', 'en', false))?.project).toBeNull()
+
+		const lines = () => warn.mock.calls.filter(([line]) => String(line).startsWith('content.untitled path=/projects?locale=en '))
+		const expected = 'title' in change ? 1 : 0
+		expect(lines()).toHaveLength(expected)
+		await web.refresh()
+		expect(lines()).toHaveLength(expected)
+	})
+})
+
+it('asks the CMS for every document, and only for published ones', () => {
+	for (const url of cms.ofCms().filter(url => !url.pathname.startsWith('/api/globals/'))) {
+		expect(url.searchParams.get('limit')).toBe('0')
+		if (StubCms.nameOf(url) !== 'redirects') expect(url.searchParams.get('where[_status][equals]')).toBe('published')
+		expect(url.searchParams.has('draft')).toBe(false)
+	}
 })
