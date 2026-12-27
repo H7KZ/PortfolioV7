@@ -32,7 +32,7 @@ updates:
     cooldown:
       default-days: 7
 
-  # pnpm workspace: ecosystem npm with the root pnpm-lock.yaml covers every package under apps/, packages/ and modules/.
+  # pnpm workspace: ecosystem npm with the root pnpm-lock.yaml covers every package under apps/ and packages/.
   - package-ecosystem: npm
     directory: /
     multi-ecosystem-group: all-dependencies

@@ -16,8 +16,7 @@
     "@portfolio/content": "workspace:*",
     "nuxt": "^4.7.1",
     "vue": "^3.5.47",
-    "vue-router": "^5.7.2",
-    "zod": "catalog:"
+    "vue-router": "^5.7.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

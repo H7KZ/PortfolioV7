@@ -1,8 +1,7 @@
+import { isReserved, normalizePath, RESERVED } from '@portfolio/content/addresses'
+
 /** Pages the web renders itself. A CMS page or a redirect at one of these addresses would never show, or would hide the page. */
 export const BUILT_IN_PAGES = ['resume', 'blog', 'contact', 'privacy', 'terms']
-
-/** First parts of an address that the web keeps for itself, so nothing from the CMS is ever looked up there. */
-const RESERVED = ['api', 'media', 'fonts', 'favicon', 'logo', '_nuxt', '_internal', '_preview']
 
 /** Files the web writes itself. The PDF exists once per language. */
 const BUILT_IN_FILES = [
@@ -36,22 +35,9 @@ export function slugProblem(slug: string, collection?: string): string | null {
 /** Whether the web answers this address itself, in either language. */
 export function isBuiltIn(address: string): boolean {
 	const path = address.replace(/^\/+/, '')
-	if (BUILT_IN_FILES.includes(path) || RESERVED.includes(path.split('/')[0]!)) return true
+	if (BUILT_IN_FILES.includes(path) || isReserved(address)) return true
 	const page = path.replace(/^cs(\/|$)/, '')
 	return page === '' || BUILT_IN_PAGES.includes(page)
-}
-
-/** The form in which the web compares addresses: small letters, one leading slash, none at the end, no query. */
-export function normalizeAddress(value: string): string {
-	const path = value.trim().replace(/[?#].*$/, '')
-	if (!path.startsWith('/')) return path
-	const encoded = new URL(path.replace(/^\/+/, '/'), 'http://site').pathname
-	return (
-		encoded
-			.toLowerCase()
-			.replace(/\/{2,}/g, '/')
-			.replace(/\/$/, '') || '/'
-	)
 }
 
 export function redirectFromProblem(from: string): string | null {
@@ -67,5 +53,5 @@ export function redirectToProblem(to: string, from: string, siteUrl: string): st
 	}
 	const url = new URL(target, siteUrl)
 	const isHere = url.origin === new URL(siteUrl).origin
-	return isHere && normalizeAddress(url.pathname) === from ? 'This is the same address as "From", so the redirect would never end.' : null
+	return isHere && normalizePath(url.pathname) === from ? 'This is the same address as "From", so the redirect would never end.' : null
 }

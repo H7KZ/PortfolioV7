@@ -1,6 +1,7 @@
 import { isolateObjectProperty, type CollectionBeforeChangeHook, type PayloadRequest, type TextFieldSingleValidation } from 'payload'
 import { text as validateText } from 'payload/shared'
-import { isBuiltIn, normalizeAddress, slugProblem } from './addresses'
+import { normalizePath } from '@portfolio/content/addresses'
+import { isBuiltIn, slugProblem } from './addresses'
 
 type SlugCollection = 'pages' | 'posts' | 'projects'
 
@@ -49,7 +50,7 @@ export const redirectOldSlug: CollectionBeforeChangeHook = async ({ collection, 
 	const to = `${PREFIX[kind]}${slug}`
 	await req.payload.delete({ collection: 'redirects', where: { from: { in: [to, `/cs${to}`] } }, req: own })
 
-	const from = before && normalizeAddress(`${PREFIX[kind]}${before}`)
+	const from = before && normalizePath(`${PREFIX[kind]}${before}`)
 	if (!from || from === to || isBuiltIn(from)) return data
 	const { docs } = await req.payload.find({ collection: 'redirects', where: { from: { equals: from } }, limit: 1, depth: 0, req: own })
 	const row = { from, to, permanent: false }
