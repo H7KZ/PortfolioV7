@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { config } from './config'
 
+// The web refuses a link that runs longer (MAX_AHEAD_MS in apps/web/server/utils/preview.ts).
 const PREVIEW_TTL_MS = 60 * 60 * 1000
 
 export function localizedPath(path: string, locale: string | undefined): string {
