@@ -10,7 +10,7 @@
   },
   "scripts": {
     "type-check": "tsc --noEmit",
-    "lint": "eslint src"
+    "lint": "eslint src tests"
   },
   "dependencies": {
     "zod": "catalog:"

@@ -9,7 +9,7 @@
     "preview": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
     "type-check": "nuxt typecheck",
-    "lint": "eslint server app/utils app/composables",
+    "lint": "eslint server app/utils app/composables tests/unit",
     "test:redesign": "playwright test"
   },
   "dependencies": {
@@ -27,6 +27,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "catalog:",
+    "h3": "^1.15.11",
     "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "unplugin-icons": "^24.0.1",

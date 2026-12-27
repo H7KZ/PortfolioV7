@@ -1,5 +1,5 @@
-# Type-check, lint and format-check the whole monorepo, and verify the toolkit pin.
-# There are no tests yet. Runs on GitHub-hosted runners.
+# Type-check, lint, unit-test and format-check the whole monorepo, and verify the toolkit pin.
+# Runs on GitHub-hosted runners.
 
 name: Verify Code
 run-name: 'Verify Code · ${{ inputs.ref || github.ref_name }}'
@@ -45,7 +45,7 @@ jobs:
         run: bash deployment/toolkit verify
 
   verify-code:
-    name: Type-check, lint and format
+    name: Type-check, lint, unit tests and format
     needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 30
@@ -80,6 +80,9 @@ jobs:
 
       - name: Lint
         run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test:unit
 
       - name: Format check
         run: pnpm format:check
