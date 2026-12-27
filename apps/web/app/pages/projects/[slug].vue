@@ -29,6 +29,8 @@ const facts = computed(() =>
 /** The CMS answers without a title when no language has one. */
 const plainTitle = (title: string | null | undefined) => (title ?? '').replace(/\.$/, '')
 const title = computed(() => plainTitle(project.value.title))
+/** The dot is colored apart from the title, so it needs the last word to hold on to. */
+const lastWord = computed(() => title.value.split(' ').at(-1)!)
 const SECTION = 'site-container grid grid-cols-1 roomy:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] roomy:gap-0'
 const HEADING = 'm-0 type-h3 text-ink'
 const accent = computed(() => projectAccent(project.value.accent))
@@ -92,7 +94,10 @@ useHead(() => ({
 						><GlyphLabel :text="labels.backLabel"
 					/></NuxtLink>
 					<p v-if="project.kicker" class="type-mono-label text-accent">{{ project.kicker }}</p>
-					<h1 class="type-display-l text-ink">{{ title }}<span v-if="project.title?.endsWith('.')" class="text-accent">.</span></h1>
+					<h1 class="type-display-l text-ink">
+						{{ title.slice(0, title.length - lastWord.length)
+						}}<span class="whitespace-nowrap">{{ lastWord }}<span v-if="project.title?.endsWith('.')" class="text-accent">.</span></span>
+					</h1>
 					<p v-if="project.lede" class="max-w-[700px] type-body-l text-ink-soft">{{ project.lede }}</p>
 					<div v-if="project.links?.length" class="flex w-full flex-col gap-3 pt-1 md:w-auto md:flex-row md:flex-wrap">
 						<UiButton

@@ -204,11 +204,22 @@ test.describe('enlarged picture', () => {
 		expect(right).toBeGreaterThan(screen)
 	})
 
-	test('opens at the important part set in the CMS', async ({ page }) => {
-		await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.thumbnail as object, { focalX: 70, focalY: 50 }))
+	test('opens in the middle on a desktop as well', async ({ page }) => {
+		await page.setViewportSize(DESKTOP)
+		await open(page, '/projects/ohlidame')
 		await firstZoom(page).click()
-		await expect.poll(async () => (await view(page)).middle).toBeCloseTo(0.7, 1)
+		await expect.poll(async () => (await view(page)).middle).toBeCloseTo(0.5, 1)
+		expect((await view(page)).centre).toBeCloseTo(0.5, 1)
 	})
+
+	for (const viewport of [PHONE, DESKTOP]) {
+		test(`opens at the important part set in the CMS at ${viewport.width}`, async ({ page }) => {
+			await page.setViewportSize(viewport)
+			await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.thumbnail as object, { focalX: 70, focalY: 50 }))
+			await firstZoom(page).click()
+			await expect.poll(async () => (await view(page)).middle).toBeCloseTo(0.7, 1)
+		})
+	}
 
 	for (const viewport of [{ width: 768, height: 1024 }, DESKTOP, { width: 1920, height: 1080 }]) {
 		test(`is clearly larger than on the page at ${viewport.width}`, async ({ page }) => {
