@@ -6,6 +6,7 @@ const data = await useContent<ProjectData>(`projects/${String(route.params.slug)
 const { data: layout } = useLayoutContent()
 const absoluteUrl = useAbsoluteUrl()
 const href = useHref()
+const locale = useLocaleCode()
 const { trackLink } = useAnalytics()
 
 const project = computed(() => data.value.project)
@@ -13,11 +14,11 @@ const labels = computed(() => data.value.labels)
 const site = computed(() => layout.value?.site)
 const hero = computed(() => asMedia(project.value.thumbnail))
 const screens = computed(() =>
-	[...(project.value.screens ?? [])]
-		.map(screen => ({ ...screen, media: asMedia(screen.image ?? null) }))
-		.sort((a, b) => Number(Boolean(b.media)) - Number(Boolean(a.media)))
+	(project.value.screens ?? []).flatMap(screen => {
+		const media = asMedia(screen.image)
+		return media ? [{ ...screen, media }] : []
+	})
 )
-const projectUrl = computed(() => absoluteUrl(`/projects/${project.value.slug}`))
 const facts = computed(() =>
 	[
 		{ label: labels.value.roleLabel, value: project.value.role },
@@ -25,25 +26,32 @@ const facts = computed(() =>
 		{ label: labels.value.sectorLabel, value: project.value.sector }
 	].filter(item => item.value)
 )
-const title = computed(() => {
-	const raw = project.value.title
-	return raw.endsWith('.') ? { text: raw.slice(0, -1), dot: true } : { text: raw, dot: false }
-})
+/** The CMS answers without a title when no language has one. */
+const plainTitle = (title: string | null | undefined) => (title ?? '').replace(/\.$/, '')
+const title = computed(() => plainTitle(project.value.title))
 const SECTION = 'site-container grid lg:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] lg:gap-0'
 const HEADING = 'm-0 type-h3 text-ink'
 const accent = computed(() => projectAccent(project.value.accent))
-const contributions = computed(() => (project.value.contributions ?? []).map(item => ({ ...item, media: asMedia(item.image ?? null) })))
-const shown = computed(() => contributions.value.filter(item => item.media))
-const listed = computed(() => contributions.value.filter(item => !item.media))
+const contributions = computed(() => project.value.contributions ?? [])
+const shown = computed(() =>
+	contributions.value.flatMap(item => {
+		const media = asMedia(item.image)
+		return media ? [{ ...item, media }] : []
+	})
+)
+const listed = computed(() => contributions.value.filter(item => !asMedia(item.image)))
 const zoom = computed(() => ({ zoomLabel: labels.value.zoomLabel, closeLabel: labels.value.closeLabel }))
-const HERO_PLACEHOLDER_RATIO = 'aspect-[348/271] md:aspect-[1198/671]'
-const SHOT_PLACEHOLDER_RATIO = 'aspect-[348/271] md:aspect-16/10'
 /** Screenshots show in full; only a shot marked as a strip is cropped, and only on desktop. */
 const STRIP_RATIO = 'aspect-[348/203] md:aspect-[686/399] lg:aspect-[1198/400]'
 const hasArchitecture = computed(() => (project.value.architecture?.nodes?.length ?? 0) > 0)
+/** A project saved without a date gets the day its record was made, which says nothing about the work. */
+const dateCreated = computed(() => {
+	const { date, createdAt } = project.value
+	return date?.slice(0, 10) === createdAt?.slice(0, 10) ? undefined : date
+})
 
 useSeo(() => ({
-	title: project.value.meta?.title ?? project.value.title.replace(/\.$/, ''),
+	title: project.value.meta?.title ?? title.value,
 	description: project.value.meta?.description ?? project.value.lede,
 	image: project.value.meta?.image ?? project.value.thumbnail,
 	imageAlt: hero.value?.alt,
@@ -52,10 +60,11 @@ useSeo(() => ({
 		{
 			'@context': 'https://schema.org',
 			'@type': 'CreativeWork',
-			name: project.value.title.replace(/\.$/, ''),
-			description: project.value.lede ?? project.value.title,
-			url: projectUrl.value,
-			dateCreated: project.value.date,
+			name: title.value,
+			description: project.value.lede ?? title.value,
+			url: absoluteUrl(route.path),
+			inLanguage: locale.value,
+			dateCreated: dateCreated.value,
 			creator: { '@type': 'Person', name: site.value?.name, url: site.value?.siteUrl },
 			keywords: (project.value.stack ?? []).join(', '),
 			image: hero.value ? absoluteUrl(hero.value.url) : undefined
@@ -78,12 +87,12 @@ useHead(() => ({
 			<div class="flex flex-col gap-4 pt-6 pb-7 md:gap-[18px] md:pt-11 md:pb-10 lg:flex-row lg:items-end lg:gap-16 lg:pt-[72px] lg:pb-14">
 				<div class="flex min-w-0 flex-col items-start gap-4 md:gap-[18px] lg:flex-1 lg:gap-5">
 					<NuxtLink
-						:to="href('/#work')"
+						:to="href(data.backTo === 'more' ? '/#more-work' : '/#work')"
 						class="inline-flex min-h-target items-center type-mono-s text-ink-soft no-underline transition-colors duration-150 ease-(--ease) hover:text-ink [&>span[aria-hidden]]:mr-[0.6em] [&>span[aria-hidden]]:text-accent"
 						><GlyphLabel :text="labels.backLabel"
 					/></NuxtLink>
 					<p v-if="project.kicker" class="type-mono-label text-accent">{{ project.kicker }}</p>
-					<h1 class="type-display-l text-ink">{{ title.text }}<span v-if="title.dot" class="text-accent">.</span></h1>
+					<h1 class="type-display-l text-ink">{{ title }}<span v-if="project.title?.endsWith('.')" class="text-accent">.</span></h1>
 					<p v-if="project.lede" class="max-w-[700px] type-body-l text-ink-soft">{{ project.lede }}</p>
 					<div v-if="project.links?.length" class="flex w-full flex-col gap-3 pt-1 md:w-auto md:flex-row md:flex-wrap">
 						<UiButton
@@ -96,33 +105,42 @@ useHead(() => ({
 							><GlyphLabel :text="link.label" new-tab
 						/></UiButton>
 					</div>
+					<p v-if="labels.aboutLine || labels.aboutCtaLabel" class="max-w-[700px] type-body-s text-mute">
+						{{ labels.aboutLine }}
+						<NuxtLink
+							v-if="labels.aboutCtaLabel"
+							:to="href('/contact')"
+							class="inline-block text-balance text-ink underline decoration-control underline-offset-4 transition-colors duration-150 ease-(--ease) hover:decoration-ink"
+							>{{ labels.aboutCtaLabel }}</NuxtLink
+						>
+					</p>
 				</div>
 				<dl v-if="facts.length" class="m-0 grid w-full md:grid-cols-3 md:gap-6 lg:w-[340px] lg:shrink-0 lg:grid-cols-1 lg:gap-0">
-					<div v-for="fact in facts" :key="fact.label" class="flex flex-col gap-1 border-t border-line py-3 lg:py-3.5">
-						<dt class="type-mono-label text-faint">{{ fact.label }}</dt>
-						<dd class="m-0 type-body text-ink">{{ fact.value }}</dd>
+					<div
+						v-for="fact in facts"
+						:key="fact.label"
+						class="flex items-baseline justify-between gap-6 border-t border-line py-2 md:flex-col md:justify-start md:gap-1 md:py-3 lg:py-3.5"
+					>
+						<dt class="shrink-0 type-mono-label text-faint">{{ fact.label }}</dt>
+						<dd class="m-0 type-body text-balance text-ink max-md:text-right">{{ fact.value }}</dd>
 					</div>
 				</dl>
 			</div>
 		</header>
 
-		<div class="site-container" :class="project.impact?.length ? 'pb-4 lg:pb-6' : 'pb-(--section-gap)'">
+		<div v-if="hero" class="site-container" :class="project.impact?.length ? 'pb-4 lg:pb-6' : 'pb-(--section-gap)'">
 			<WindowFrame
 				:path="project.heroPath"
 				:image="hero"
 				priority
 				:style="{ viewTransitionName: `project-${project.slug}` }"
 				v-bind="zoom"
-				:video="asMedia(project.video ?? null)"
+				:video="asMedia(project.video)"
 				:video-label="project.videoLabel"
 				:play-label="labels.playLabel"
 				:pause-label="labels.pauseLabel"
-				:ratio="hero ? undefined : HERO_PLACEHOLDER_RATIO"
+				:video-error-label="labels.videoErrorLabel"
 				:sizes="HERO_SIZES"
-				:placeholder-kicker="labels.placeholderLabel"
-				:placeholder-suffix="labels.placeholderSuffix"
-				:placeholder-label="project.heroPlaceholderLabel"
-				:placeholder-spec="project.heroPlaceholderSpec"
 			/>
 		</div>
 
@@ -144,7 +162,7 @@ useHead(() => ({
 			<div
 				v-for="item in shown"
 				:key="item.id ?? item.title"
-				class="reveal grid gap-5 border-t border-line pt-6 pb-4 lg:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] lg:items-start lg:gap-0 lg:pt-8 lg:pb-6"
+				class="grid gap-5 border-t border-line pt-6 pb-4 lg:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] lg:items-start lg:gap-0 lg:pt-8 lg:pb-6"
 			>
 				<div class="flex flex-col gap-2.5 lg:sticky lg:top-28 lg:pr-12">
 					<h3 class="m-0 type-h4 text-ink">{{ item.title }}</h3>
@@ -160,14 +178,14 @@ useHead(() => ({
 			</ul>
 		</section>
 
-		<section v-if="data.quote" class="reveal site-container flex flex-col gap-6 pb-(--block-gap)" aria-labelledby="quote">
+		<section v-if="data.quote" class="site-container flex flex-col gap-6 pb-(--block-gap)" aria-labelledby="quote">
 			<h2 id="quote" :class="labels.quoteLabel ? HEADING : 'sr-only'">{{ labels.quoteLabel || data.quote.name }}</h2>
 			<ClientQuote v-bind="data.quote" large />
 		</section>
 
 		<section v-if="hasArchitecture && project.architecture" :class="[SECTION, 'gap-3.5 pb-(--block-gap)']" aria-labelledby="architecture">
 			<h2 id="architecture" :class="HEADING">{{ labels.architectureLabel }}</h2>
-			<ArchitectureDiagram :architecture="project.architecture" />
+			<ArchitectureDiagram :architecture="project.architecture" :open-label="labels.diagramLabel" />
 		</section>
 
 		<section v-if="project.learned && labels.learnedLabel" :class="[SECTION, 'gap-3.5 pb-(--block-gap)']" aria-labelledby="learned">
@@ -184,54 +202,26 @@ useHead(() => ({
 			<figure
 				v-for="(screen, index) in screens"
 				:key="screen.id ?? screen.path ?? ''"
-				class="reveal m-0 flex min-w-0 flex-col gap-3"
+				class="m-0 flex min-w-0 flex-col gap-3"
 				:class="screens.length % 2 && index === 0 ? 'lg:col-span-2' : ''"
 			>
 				<WindowFrame
 					v-bind="zoom"
 					:path="screen.path"
 					:image="screen.media"
-					:ratio="screen.media ? (screen.crop === 'strip' ? STRIP_RATIO : undefined) : SHOT_PLACEHOLDER_RATIO"
+					:ratio="screen.crop === 'strip' ? STRIP_RATIO : undefined"
 					:sizes="screens.length % 2 && index === 0 ? HERO_SIZES : '(min-width: 1280px) 590px, 100vw'"
-					:placeholder-kicker="labels.placeholderLabel"
-					:placeholder-suffix="labels.placeholderSuffix"
-					:placeholder-label="screen.placeholderLabel"
-					:placeholder-spec="screen.placeholderSpec"
 				/>
 				<figcaption v-if="screen.caption" class="max-w-[680px] type-body-s text-mute">{{ screen.caption }}</figcaption>
 			</figure>
 		</div>
 
-		<aside v-if="data.post && labels.relatedPostLabel" class="site-container pb-4 lg:pb-6">
-			<NuxtLink
-				:to="href(`/blog/${data.post.slug}`)"
-				class="group flex flex-col gap-1.5 rounded-md border border-line px-5 py-5 no-underline transition-colors duration-150 ease-(--ease) hover:border-line-strong md:px-7 lg:px-9 lg:py-7"
-			>
-				<span class="type-mono-label text-mute">{{ labels.relatedPostLabel }}</span>
-				<span class="type-h4 text-ink group-hover:underline group-hover:underline-offset-4">{{ data.post.title }}</span>
-			</NuxtLink>
+		<aside v-if="data.post?.title && labels.relatedPostLabel" class="site-container pb-4 lg:pb-6">
+			<NextRow :label="labels.relatedPostLabel" :title="data.post.title" :to="href(`/blog/${data.post.slug}`)" />
 		</aside>
 
-		<nav v-if="data.next" class="site-container pb-[72px] md:pb-24" :aria-label="labels.nextLabel ?? undefined">
-			<NuxtLink
-				:to="href(`/projects/${data.next.slug}`)"
-				class="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-md border border-line-strong bg-surface p-5 no-underline md:p-7 lg:gap-y-2 lg:rounded-lg lg:px-9 lg:py-8"
-			>
-				<span class="type-mono-label text-accent">{{ labels.nextLabel }}</span>
-				<span class="col-start-1 row-start-2 type-h3 text-ink">{{ data.next.title.replace(/\.$/, '') }}</span>
-				<svg
-					class="col-start-2 row-start-2 my-[5.5px] h-4 w-5 shrink-0 text-accent transition-transform duration-200 ease-(--ease) group-hover:translate-x-1 md:my-2 md:h-[19px] md:w-[26px] lg:row-span-2 lg:row-start-1 lg:my-0"
-					viewBox="0 0 26 19"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M2 9.5H23M15.5 2L23 9.5L15.5 17" />
-				</svg>
-			</NuxtLink>
+		<nav v-if="data.next?.title" class="site-container pb-[72px] md:pb-24" :aria-label="labels.nextLabel ?? undefined">
+			<NextRow :label="labels.nextLabel" :title="plainTitle(data.next.title)" :to="href(`/projects/${data.next.slug}`)" />
 		</nav>
 	</article>
 </template>
