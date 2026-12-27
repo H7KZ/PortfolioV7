@@ -45,39 +45,6 @@ on:
         required: false
         type: string
         default: previous
-    secrets:
-      SSH_HOST:
-        required: false
-      SSH_PORT:
-        required: false
-      SSH_PRIVATE_KEY:
-        required: false
-      SSH_HOST_FINGERPRINT:
-        required: false
-      POSTGRES_DB:
-        required: false
-      POSTGRES_USER:
-        required: false
-      POSTGRES_PASSWORD:
-        required: false
-      PAYLOAD_SECRET:
-        required: false
-      PREVIEW_SECRET:
-        required: false
-      REVALIDATE_SECRET:
-        required: false
-      CMS_READ_API_KEY:
-        required: false
-      CMS_CONTACT_API_KEY:
-        required: false
-      OPS_BASIC_AUTH:
-        required: false
-      DISCORD_WEBHOOK_URL:
-        required: false
-      ALERT_DISCORD_WEBHOOK_URL:
-        required: false
-      RUNNER_TOKEN:
-        required: false
 
 permissions:
   contents: read
