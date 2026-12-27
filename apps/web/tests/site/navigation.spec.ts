@@ -315,7 +315,7 @@ test.describe('contact block and buttons', () => {
 		await expect(page.locator('footer a[href^="/"]').filter({ hasText: '↗' })).toHaveCount(0)
 	})
 
-	test('a busy button keeps its color', async ({ page }) => {
+	test('a button that is sending keeps its color', async ({ page }) => {
 		await open(page, '/contact')
 		await page.route('**/api/contact', () => {})
 		await page.fill('#contact-fullName', 'Jana Nováková')
@@ -323,7 +323,7 @@ test.describe('contact block and buttons', () => {
 		await page.fill('#contact-message', 'A scheduler for a team of twenty people.')
 		const send = page.locator('form button[type="submit"]')
 		await send.click()
-		await expect(send).toHaveAttribute('aria-busy', 'true')
+		await expect(send).toHaveAttribute('aria-disabled', 'true')
 		await expect(send).toHaveCSS('opacity', '1')
 		await expect(send).toHaveCSS('cursor', 'wait')
 	})

@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
 	<div
 		id="mobile-menu"
 		ref="panel"
-		class="absolute inset-x-0 top-[calc(100%+1px)] flex h-[calc(100dvh-100%-1px)] flex-col overflow-y-auto bg-bg px-(--gutter) pt-2 pb-8 wide:hidden"
+		class="absolute inset-x-0 top-[calc(100%+1px)] flex h-[calc(100dvh-100%-1px)] flex-col overflow-y-auto bg-bg px-(--gutter) pt-2 pb-8 low:px-5 wide:hidden"
 	>
 		<nav :aria-label="navigation.navLabel ?? undefined">
 			<ul role="list" class="flex list-none flex-col gap-2 p-0 low:grid low:grid-cols-2 low:gap-x-6">
