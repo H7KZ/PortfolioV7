@@ -40,6 +40,11 @@ async function answer(page: Page, ...answers: ({ status: number; json: unknown }
 	return sent
 }
 
+/** The only messages that really reach the CMS. The text says what they are to whoever finds them there. */
+function realMessage(browser: string, way: string): string {
+	return `Automatic test of the contact form (${browser}, ${way}), ${new Date().toISOString()}.`
+}
+
 const OK = { status: 200, json: { ok: true } }
 
 /** Holds the scripts of the app back, as a slow phone does. The returned function lets them through. */
@@ -124,16 +129,10 @@ test.describe('without JavaScript', () => {
 		await expect(chip.getByText('✓')).toBeVisible()
 	})
 
-	test('a message arrives', async ({ page, request }) => {
-		const probe = await request.post('/api/contact', {
-			form: { locale: 'cs' },
-			headers: { origin: new URL(test.info().project.use.baseURL!).origin },
-			maxRedirects: 0
-		})
-		test.skip(probe.status() === 415, 'This server does not take a plain form yet.')
+	test('a message arrives', async ({ page, request, browserName }) => {
 		const { form } = await texts(request, 'cs')
 		await page.goto('/cs/contact')
-		await fill(page)
+		await fill(page, { ...VISITOR, message: realMessage(browserName, 'plain form') })
 		await submit(page).click()
 		await expect(page).toHaveURL(/\/cs\/contact\?sent=1$/)
 		await expect(page.getByRole('heading', { name: form.success!.titleNoName! })).toBeVisible()
@@ -498,6 +497,37 @@ test.describe('when it goes wrong', () => {
 		finish()
 		await expect(page.locator('#brief h3')).toBeFocused()
 		expect(posts).toBe(1)
+	})
+})
+
+test.describe('with the real server', () => {
+	test('a message arrives with everything that was chosen', async ({ page, request, browserName }) => {
+		const { services } = await (await request.get('/api/content/home?locale=en')).json()
+		await open(page, `/contact?topic=${services[0].topic}`)
+		await fill(page, { ...VISITOR, message: realMessage(browserName, 'app') })
+		await page.locator('#contact-budget label').nth(1).click()
+		await page.locator('#brief form details summary').click()
+		await field(page, 'company').fill('Pekárna Novák')
+		await field(page, 'deadline').fill('2099-05-01')
+		await submit(page).click()
+		await expect(page.locator('#brief h3')).toBeFocused()
+	})
+
+	test('a message whose answer was lost can be sent again', async ({ page, browserName }) => {
+		let posts = 0
+		await page.route('**/api/contact', async route => {
+			posts += 1
+			if (posts > 1) return route.continue()
+			expect((await route.fetch()).status()).toBe(200)
+			await route.abort()
+		})
+		await open(page, '/contact')
+		await fill(page, { ...VISITOR, message: realMessage(browserName, 'sent twice') })
+		await submit(page).click()
+		await expect(alert(page)).toBeFocused()
+		await submit(page).click()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		expect(posts).toBe(2)
 	})
 })
 
