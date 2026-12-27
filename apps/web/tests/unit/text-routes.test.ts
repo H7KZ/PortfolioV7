@@ -79,6 +79,12 @@ describe('sitemap', () => {
 		expect(xml).not.toContain('/cs/blog/english')
 	})
 
+	it('lists a page only in Czech at its Czech address alone', async () => {
+		const xml = await read([], { pages: [{ slug: 'jen-cesky', updatedAt: '2026-01-01T00:00:00.000Z', language: 'cs' }] })
+		expect(parseXml(xml).loc).toContain('https://site.test/cs/jen-cesky')
+		expect(xml).not.toContain('https://site.test/jen-cesky')
+	})
+
 	it.each(FORBIDDEN)('stays readable with %j and & in every slug', async bad => {
 		const slug = `a${bad}&b`
 		const updatedAt = '2026-01-01T00:00:00.000Z'

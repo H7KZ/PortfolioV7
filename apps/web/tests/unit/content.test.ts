@@ -19,7 +19,18 @@ const docs: Record<string, (query: Query) => Doc[]> = {
 			const own = query.locale === 'cs' ? czech[id]! : {}
 			const filled = query['fallback-locale'] === 'none' ? own : Object.fromEntries(Object.entries(own).filter(([, value]) => value !== null))
 			return { id, slug: `post-${id}`, date: '2026-01-01T00:00:00.000Z', updatedOn: null, ...english, ...filled }
-		})
+		}),
+	// A page only in Czech may have no title in English.
+	'/pages': query => [
+		{
+			id: 1,
+			slug: 'jen-cesky',
+			language: 'cs',
+			title: query.locale === 'cs' ? 'Jen česky' : null,
+			updatedAt: '2026-01-01T00:00:00.000Z',
+			_status: 'published'
+		}
+	]
 }
 
 const globals: Record<string, Doc> = {
@@ -53,6 +64,18 @@ describe('posts without a Czech text', () => {
 		docs['/posts'] = query => ('where' in query && JSON.stringify(query.where).includes('post-2') ? own(query).slice(1, 2) : own(query))
 		expect((await loaders.post('post-2', 'cs', false))?.post.untranslated).toBe(true)
 		docs['/posts'] = own
+	})
+})
+
+describe('a page only in Czech without an English title', () => {
+	it('is found and shown in Czech, and is empty in English', async () => {
+		expect((await loaders.slugs()).pages).toEqual(['jen-cesky'])
+		expect((await loaders.page('jen-cesky', 'cs', false))?.page?.title).toBe('Jen česky')
+		expect((await loaders.page('jen-cesky', 'en', false))?.page).toBeNull()
+	})
+
+	it('reaches the sitemap with its language', async () => {
+		expect((await loaders.sitemap()).pages).toEqual([{ slug: 'jen-cesky', updatedAt: '2026-01-01T00:00:00.000Z', language: 'cs' }])
 	})
 })
 
