@@ -19,7 +19,8 @@ const phonePhoto = (width = 2000, height = 1500) =>
 
 const animation = () =>
 	sharp(
-		[1, 2, 3].map(step => ({ create: { width: 900, height: 20, channels: 3 as const, background: { r: step * 80, g: 0, b: 0 } } })),
+		// The types of sharp do not know that a frame may be described like this.
+		[1, 2, 3].map(step => ({ create: { width: 900, height: 20, channels: 3 as const, background: { r: step * 80, g: 0, b: 0 } } })) as never,
 		{ join: { animated: true } }
 	)
 

@@ -107,5 +107,5 @@ export async function otherFiles(req: PayloadRequest, id: number): Promise<{ fil
 		select: { filename: true, formats: true },
 		req: isolateObjectProperty(req, ['locale', 'fallbackLocale'])
 	})
-	return docs.map(doc => ({ filename: doc.filename ?? '', formats: (doc.formats ?? {}) as Json }))
+	return docs.map(doc => ({ filename: String(doc.filename ?? ''), formats: (doc.formats ?? {}) as Json }))
 }

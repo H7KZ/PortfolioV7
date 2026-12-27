@@ -58,7 +58,8 @@ describe('the slug of a published document changes', () => {
 	it('never makes a loop, whatever the order of names', async () => {
 		for (const name of ['b', 'c', 'first', 'b', 'c', 'b', 'first', 'c']) {
 			await post.save(name)
-			for (const old of ['first', 'b', 'c']) if (post.rows().some(row => row.from === `/blog/${old}`)) expect(post.follow(`/blog/${old}`)).toBe(`/blog/${name}`)
+			for (const old of ['first', 'b', 'c'])
+				if (post.rows().some(row => row.from === `/blog/${old}`)) expect(post.follow(`/blog/${old}`)).toBe(`/blog/${name}`)
 			expect(post.rows().some(row => row.from === `/blog/${name}`)).toBe(false)
 		}
 	})

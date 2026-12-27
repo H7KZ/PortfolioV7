@@ -16,7 +16,9 @@ function storedHtml(fields: FlattenedField[], prefix: string): string[] {
 it('every rich text field with stored HTML is rendered again when the renderer or a picture changes', async () => {
 	const { collections, globals } = await config
 	const entities = [...collections, ...globals]
-	expect(entities.flatMap(({ slug, flattenedFields }) => storedHtml(flattenedFields, slug)).sort()).toEqual(WITH_STORED_HTML.map(slug => `${slug}.content`).sort())
+	expect(entities.flatMap(({ slug, flattenedFields }) => storedHtml(flattenedFields, slug)).sort()).toEqual(
+		WITH_STORED_HTML.map(slug => `${slug}.content`).sort()
+	)
 	// The renderer also reads the table of versions, which only exists when versions are on.
 	for (const { slug, versions } of entities.filter(({ slug }) => WITH_STORED_HTML.includes(slug))) expect(Boolean(versions), slug).toBe(true)
 })

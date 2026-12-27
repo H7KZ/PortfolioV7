@@ -20,10 +20,9 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
-import type { Post } from '@portfolio/content'
 import { createLocalReq, getPayload, type FlattenedField, type Payload } from 'payload'
-import config from '../src/payload.config'
 import { KEEP_FILE } from '../src/media/hooks'
+import config from '../src/payload.config'
 import { renderStoredHtml } from '../src/rich-text/stored-html'
 import { ownerKeeps, readDatabase, seedWrites } from './guard'
 import { same, sharedConflicts } from './shared-fields'
@@ -923,11 +922,15 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 
 // --------------------------------------------------------------------------------------- collections
 
+function idOf(doc: { id: number | string } | undefined): number | null {
+	return doc ? Number(doc.id) : null
+}
+
 async function importServices(): Promise<void> {
 	const stored = await payload.find({ collection: 'services', limit: 100, depth: 0, draft: false, trash: true })
 	const rows = pick<Json[]>('en', 'collections.services')
 	for (const [index, { title }] of rows.entries()) {
-		const id = stored.docs.find(doc => doc.title === title)?.id ?? null
+		const id = idOf(stored.docs.find(doc => doc.title === title))
 		await writeDocument('services', String(title), id, locale => {
 			const row = pick<Json[]>(locale, 'collections.services')[index]!
 			return {
@@ -951,7 +954,7 @@ async function importTestimonials(): Promise<void> {
 	const rows = pick<Json[]>('en', 'collections.testimonials')
 	for (const [index, row] of rows.entries()) {
 		const project = row.project ? await findProject(String(row.project)) : null
-		const id = stored.docs.find(doc => doc.name === row.name)?.id ?? null
+		const id = idOf(stored.docs.find(doc => doc.name === row.name))
 		const build = (locale: Locale) => {
 			const localized = pick<Json[]>(locale, 'collections.testimonials')[index]!
 			return {
@@ -978,7 +981,7 @@ async function importExperience(): Promise<void> {
 		for (const [index, { role, organization }] of entries.entries()) {
 			order += 1
 			const position = order
-			const id = stored.docs.find(doc => doc.kind === kind && doc.role === role && doc.organization === organization)?.id ?? null
+			const id = idOf(stored.docs.find(doc => doc.kind === kind && doc.role === role && doc.organization === organization))
 			await writeDocument('experience', `${kind}/${String(role)}, ${String(organization)}`, id, locale => {
 				const entry = pick<Record<string, Json[]>>(locale, 'collections.experience')[kind]![index]!
 				return {
@@ -1219,8 +1222,9 @@ async function importPostCover(): Promise<void> {
 	}))
 }
 
-async function isPostKept(post: Post): Promise<boolean> {
-	return isKept(`posts/${post.slug}`, ownerKeeps(post, await payload.findByID({ collection: 'posts', id: post.id, depth: 0, draft: true })))
+async function isPostKept(post: Json): Promise<boolean> {
+	const newest = await payload.findByID({ collection: 'posts', id: Number(post.id), depth: 0, draft: true })
+	return isKept(`posts/${String(post.slug)}`, ownerKeeps(post, newest as unknown as Json))
 }
 
 async function relatedProject(slug: string): Promise<number | null> {
