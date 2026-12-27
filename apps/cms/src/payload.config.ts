@@ -30,7 +30,7 @@ import { Site } from './globals/site'
 import { healthEndpoint } from './health'
 import { notifyContact } from './jobs/notify-contact'
 import { purgeContactSubmissions } from './jobs/purge-contact-submissions'
-import { describeError } from './log-errors'
+import { loggerOptions } from './log-errors'
 import { migrations } from './migrations'
 import { editor } from './rich-text/fields'
 import { onInit } from './startup'
@@ -60,7 +60,7 @@ export default buildConfig({
 	graphQL: { disable: true },
 	endpoints: [healthEndpoint],
 	onInit,
-	logger: { options: { serializers: { err: describeError, error: describeError } }, destination: defaultLoggerOptions },
+	logger: { options: loggerOptions, destination: defaultLoggerOptions },
 	db: postgresAdapter({
 		pool: {
 			connectionString: config.databaseUri,

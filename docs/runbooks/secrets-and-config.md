@@ -52,7 +52,7 @@ Application runtime secrets live only in the GitHub Environments and in the priv
 
 `OPS_BASIC_AUTH` is one or more bcrypt htpasswd entries (`htpasswd -nbB admin '<password>'`, comma-separated, **local**) that Traefik's basic auth requires on every `/ops/*` router (Adminer), on top of Cloudflare Access. The release renderer checks the format and the deploy refuses to start without it.
 
-`CMS_READ_API_KEY` and `CMS_CONTACT_API_KEY` need nothing else: the CMS gives them to its two website accounts at every start and logs `api_key.set role=...` when one changed. While the containers change over, the old key fails for a few seconds; the web repeats a message for 15 seconds. The line `api_key.more_accounts` names further accounts of the same role whose own keys keep working: delete them in the CMS (Settings, Users) if nothing uses them. A release from before the CMS did this does not set its old keys again after a rollback.
+`CMS_READ_API_KEY` and `CMS_CONTACT_API_KEY` need nothing else: the CMS gives them to its two website accounts at every start and logs `api_key.set role=...` when one changed. While the containers change over, the old key fails for a few seconds; the web repeats a message for 15 seconds. Each of the two roles has one key: the same start ends the key of any other account with the role `reader` or `contact` and logs `api_key.disabled role=... id=...`, so an old key stops working everywhere. A release from before the CMS did this does not set its old keys again after a rollback.
 
 Database passwords (`POSTGRES_*`) are used at first database creation; changing them later also needs `ALTER USER` inside the database, otherwise the app cannot connect.
 
