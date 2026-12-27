@@ -11,6 +11,7 @@ import { logLine } from '../unit/log-line'
  */
 const WEBHOOK = 'https://discord.test/hook'
 const PING = 'https://ping.test/check'
+const HEALTH = 'http://127.0.0.1:1/_internal/health'
 const KEYS = { reader: 'reader-key-of-the-test', contact: 'contact-key-of-the-test' }
 
 let payload: Payload
@@ -34,7 +35,13 @@ beforeAll(async () => {
 	await payload.db.migrate({ migrations: migrations as never })
 	for (const role of ['reader', 'contact'] as const)
 		await payload.create({ collection: 'users', data: { email: `${role}@test.internal`, password: crypto.randomUUID(), role } })
-	Object.assign(config, { readApiKey: KEYS.reader, contactApiKey: KEYS.contact, discordWebhookUrl: WEBHOOK, contactPingUrl: PING })
+	Object.assign(config, {
+		readApiKey: KEYS.reader,
+		contactApiKey: KEYS.contact,
+		discordWebhookUrl: WEBHOOK,
+		contactPingUrl: PING,
+		revalidateUrls: ['http://127.0.0.1:1/_internal/revalidate']
+	})
 	await setApiKeys(payload)
 }, 120_000)
 afterAll(() => payload?.destroy())
@@ -45,6 +52,7 @@ beforeEach(async () => {
 	discordStatus = 204
 	vi.stubGlobal('fetch', async (url: string) => {
 		calls.push(url)
+		if (url === HEALTH) return Response.json({ ok: true, media: true, missing: [], ageSeconds: 60 })
 		return url === WEBHOOK ? new Response(null, { status: discordStatus }) : new Response('OK')
 	})
 })
@@ -85,7 +93,7 @@ it('announces a message in the minute it is due, and again and again until Disco
 	discordStatus = 500
 	await minute()
 	await minute()
-	expect(calls).toEqual([WEBHOOK, PING, WEBHOOK, PING])
+	expect(calls).toEqual([WEBHOOK, HEALTH, PING, WEBHOOK, HEALTH, PING])
 	expect((await rows())[0]!.notifiedAt).toBeNull()
 
 	discordStatus = 204
@@ -94,7 +102,7 @@ it('announces a message in the minute it is due, and again and again until Disco
 	expect(row).toMatchObject({ ...message, submissionId: 'one', notifiedAt: expect.any(String) })
 	calls = []
 	await minute()
-	expect(calls).toEqual([PING])
+	expect(calls).toEqual([HEALTH, PING])
 })
 
 it('goes on after a job that was cut off', async () => {

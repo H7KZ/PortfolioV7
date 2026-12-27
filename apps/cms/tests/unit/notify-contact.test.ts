@@ -11,11 +11,13 @@ interface Row {
 
 const WEBHOOK = 'https://discord.test/hook'
 const PING = 'https://ping.test/check'
+const HEALTH = 'http://127.0.0.1:1/_internal/health'
 const NOW = new Date('2027-01-10T12:00:00Z')
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString()
 
 let rows: Row[] = []
 let discord: () => Promise<Response>
+let web: () => Promise<Response>
 const calls: { url: string; body?: string }[] = []
 const logger = { error: vi.fn(), warn: vi.fn(), info: vi.fn() }
 const waiting = () => rows.filter(row => !row.notifiedAt)
@@ -48,10 +50,17 @@ const pings = () => calls.filter(call => call.url === PING)
 beforeEach(() => {
 	vi.useFakeTimers({ now: NOW })
 	calls.length = 0
-	Object.assign(config, { discordWebhookUrl: WEBHOOK, contactPingUrl: PING, cmsUrl: 'https://cms.test' })
+	Object.assign(config, {
+		discordWebhookUrl: WEBHOOK,
+		contactPingUrl: PING,
+		cmsUrl: 'https://cms.test',
+		revalidateUrls: ['http://127.0.0.1:1/_internal/revalidate']
+	})
 	discord = async () => new Response(null, { status: 204 })
+	web = async () => Response.json({ ok: true, media: true, missing: [], ageSeconds: 60 })
 	vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
 		calls.push({ url, body: init?.body as string | undefined })
+		if (url === HEALTH) return web()
 		return url === WEBHOOK ? discord() : new Response('OK')
 	})
 	for (const mock of Object.values(logger)) mock.mockClear()
@@ -111,6 +120,31 @@ it('stops reporting that all is well once a message waits for more than fifteen 
 	discord = async () => new Response('no', { status: 500 })
 	expect((await run()).output).toEqual({ sent: 0, late: 1 })
 	expect(pings()).toHaveLength(0)
+})
+
+it('sends every notice before it looks at the site, and reports that all is well only when the site is complete and fresh', async () => {
+	rows = [
+		{ id: 1, createdAt: ago(2) },
+		{ id: 2, createdAt: ago(1) }
+	]
+	web = async () => Response.json({ ok: false, media: true, missing: ['/globals/home?locale=en'], ageSeconds: 60 }, { status: 503 })
+	expect((await run()).output).toEqual({ sent: 2, late: 0 })
+	expect(calls.map(call => call.url)).toEqual([WEBHOOK, WEBHOOK, HEALTH])
+	expect(waiting()).toEqual([])
+	expect(logger.error.mock.calls).toEqual([['site.not_well web=127.0.0.1:1 missing=1']])
+
+	web = async () => Response.json({ ok: true, media: true, missing: [], ageSeconds: 60 })
+	await run()
+	expect(pings()).toHaveLength(1)
+})
+
+it('is done within seconds while a web hangs', async () => {
+	rows = [{ id: 1, createdAt: ago(1) }]
+	web = () => new Promise(() => {})
+	const start = performance.now()
+	expect((await run()).output).toEqual({ sent: 1, late: 0 })
+	expect(performance.now() - start).toBeLessThan(4500)
+	expect(pings()).toEqual([])
 })
 
 it('without a webhook leaves every message waiting, says so and does not report that all is well', async () => {
