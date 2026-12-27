@@ -24,11 +24,8 @@ whenever an advisory matches. GitHub reads `.github/dependabot.yml` from the **d
 
 ### Target branch
 
-All version-update entries use `target-branch: develop`. `develop` is where this repository integrates
-and releases from (PR `develop` to `main`); it is far ahead of `main`, so a bump opened against `main` would read stale
-manifests and lockfile. `verify.yml` (Verify Code) runs on pull requests to `main` **and** `develop`, so Dependabot PRs
-are checked before merge and then reach `main` through the normal release PR. Security-update PRs always target the
-default branch (`main`); merge or cherry-pick them to `develop` as well so the two do not diverge.
+Version and security updates open against `main`, the default branch and the one production deploys from. `verify.yml`
+(Verify Code) runs on every pull request to `main`. The `develop` branch is not fed by Dependabot.
 
 ### Why these are ignored
 
@@ -43,10 +40,11 @@ An `ignore` entry blocks only the listed update type; minor and patch updates of
 ## Reviewing a PR
 
 1. Read the PR body: version range, release notes, the cooldown age. Take the repository's own rules into account (`AGENTS.md`).
-2. Check CI. `Verify Code` runs type-check, lint, the format check, the docs link check and the toolkit pin check (there are no tests yet).
-   It does **not** build the Docker images, start the Compose stack or exercise a database against a new engine version.
-3. A merged bump changes nothing on a server until a deploy runs it: merging to `main` triggers the workflows described in
-   [Deploy and release](deploy-and-release.md); image changes in `deployment/production` reach the server with the next production Deploy.
+2. Check CI. `Verify Code` runs type-check, lint, unit tests, the format check, the docs link check, the toolkit pin check, the
+   audit of shipped dependencies, the production builds of web and CMS, and the schema check (migrations on an empty Postgres,
+   generated types, no missing migration). It does **not** build the Docker images or start the Compose stack.
+3. A merged bump changes nothing on a server until a deploy runs it: merging to `main` runs only Host Sync, and only for the toolkit and backup files
+   ([Deploy and release](deploy-and-release.md)); image changes in `deployment/production` reach the server with the next production Deploy.
 4. For an image PR read the upstream release notes for a changed default, a removed environment variable or a migration. For a patch or
    minor bump of a database engine, check that a recent backup exists ([Backups](backups.md)).
 5. Edit the PR branch as needed (revert or adjust any bump), then merge once green. Never put `[dependabot skip]` in your commit
@@ -59,6 +57,7 @@ The pinned toolkit refuses a changed image for a stable data service (`stable da
 
 1. Run Backup Verify (`check` `both`) and confirm a fresh pinned backup of `cms-postgres` exists ([Backups](backups.md)).
 2. Merge the PR that sets the 18.7 tag and digest in `deployment/production/docker-compose.production.yml` and `docker-compose.local.yml`.
+   Change the Postgres image of the schema job in `.github/workflows/verify.yml` with them.
 3. **VPS as deploy user**, in a quiet window (the CMS is briefly without its database): `docker stop portfolio-postgres-1 && docker rm portfolio-postgres-1`. Never remove the volume `portfolio-postgres-volume`.
 4. Run **Deploy** (`production`). The toolkit creates the container from the 18.7 image on the existing volume; the pre-migration dump hook runs as usual.
 5. Verify `portfolio-postgres-1` is healthy, `SELECT version();` shows 18.7, and the site and CMS answer.
@@ -75,6 +74,13 @@ Majors arrive inside the same PR.
    backup and prove a restore with [Backups](backups.md), dump and restore or the engine's upgrade tool on a scratch copy, a rollback path,
    a maintenance window), then edit the image tag by hand in a normal PR.
 4. Node: change `engines`, every Dockerfile, the CI Node version and `@types/node` in one PR.
+
+## Audit of shipped dependencies
+
+`Verify Code` fails on a high or critical advisory in a package that ships to production (`pnpm audit --prod --audit-level high`),
+on pull requests; Deploy does not run it, so an urgent fix is never held up. Update the package. If that cannot be done yet, list the advisory in `pnpm-workspace.yaml` under
+`audit.ignore`, with a comment above it that says why it is accepted and on which date, and remove the entry once the
+package is updated.
 
 ## The toolkit pin is not Dependabot's
 
@@ -113,8 +119,7 @@ silently skipped.
 - **One PR, ad hoc commands** (comment on the PR): `@dependabot rebase`, `@dependabot recreate`,
   `@dependabot ignore this major version`, `@dependabot ignore this dependency`. Prefer a durable
   `ignore` entry in `dependabot.yml` (with a comment) over a PR comment: it survives and is reviewed.
-- **Security alerts**: **Security > Dependabot**. Security PRs ignore the cooldown, the schedule and
-  `target-branch`; they open against `main`.
+- **Security alerts**: **Security > Dependabot**. Security PRs ignore the cooldown and the schedule; they open against `main`.
 
 ## Verify
 
