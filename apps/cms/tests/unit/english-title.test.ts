@@ -51,6 +51,21 @@ describe('publishing needs an English title', () => {
 		expect(await save({ locale: 'all', data: { _status: 'published', title: { en: 'Hello', cs: 'Ahoj' } } })).toBe('saved')
 	})
 
+	it('asks a page that is only in Czech for its Czech title alone', async () => {
+		const onlyCzech = { _status: 'published', language: 'cs' }
+		expect(await save({ locale: 'cs', data: { ...onlyCzech, title: 'Ahoj' }, isNew: true })).toBe('saved')
+		expect(await save({ locale: 'cs', data: { ...onlyCzech, title: 'Ahoj' }, specific: true })).toBe('saved')
+		expect(await save({ locale: 'all', data: { ...onlyCzech, title: { cs: 'Ahoj' } } })).toBe('saved')
+		expect(await save({ locale: 'all', data: { ...onlyCzech, title: { en: 'Hello' } } })).toMatch(/only in Czech/)
+		expect(await save({ locale: 'en', data: { ...onlyCzech, title: '' } })).toMatch(/only in Czech: switch the language to Čeština/)
+	})
+
+	it('asks for the English title again once the page is in both languages', async () => {
+		for (const language of ['both', 'en']) {
+			expect(await save({ locale: 'cs', data: { _status: 'published', language, title: 'Ahoj' } })).toMatch(/English title is missing/)
+		}
+	})
+
 	it('explains an English title that is only in a draft', async () => {
 		expect(await save({ locale: 'cs', data: { _status: 'published' }, newest: 'Hello', specific: true })).toMatch(/still a draft.*Publish all locales/)
 	})
