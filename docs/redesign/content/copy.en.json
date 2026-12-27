@@ -319,7 +319,7 @@
         {
           "label": "Since",
           "value": "2022",
-          "sub": "Shipping in production",
+          "sub": "Building for companies",
           "style": "number"
         },
         {
@@ -337,12 +337,12 @@
         {
           "label": "Status",
           "value": "Available",
-          "sub": "Part-time B2B · ~10 h/week",
+          "sub": "Freelance · ~10 h/week",
           "style": "accent"
         }
       ],
       "experience": {
-        "heading": "Where I've been shipping.",
+        "heading": "Where I've worked.",
         "sub": ""
       },
       "ownProduct": {
@@ -354,7 +354,7 @@
         "sub": ""
       },
       "education": {
-        "heading": "Formal training."
+        "heading": "Education."
       },
       "skills": {
         "heading": "Stack.",
@@ -389,6 +389,10 @@
         {
           "title": "Craft & tools",
           "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "System architecture", "Mentoring", "Playwright E2E", "Claude Code"]
+        },
+        {
+          "title": "Spoken languages",
+          "skills": ["Czech · native", "English · full professional"]
         }
       ],
       "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding.",
@@ -2138,7 +2142,7 @@
           "highlights": [
             "Network security, computer forensics and system administration",
             "Designed and built a functional CPU from scratch in Assembly (Logisim Evolution)",
-            "Final thesis: a full-stack e-commerce store, covering DevOps and CI/CD"
+            "Final thesis: a fullstack e-commerce store, covering DevOps and CI/CD"
           ]
         }
       ]

@@ -309,7 +309,7 @@
     "resume": {
       "label": "Aktualizováno v prosinci 2026",
       "name": "Jan Komínek.",
-      "subtitle": "Fullstack Engineer na volné noze · Praha, CZ",
+      "subtitle": "Fullstack vývojář na volné noze · Praha, CZ",
       "bio": "Dostávám produkty od prázdného repozitáře až do produkce. Od roku 2022 sedm firem, produkty postavené od nuly a spuštěné naostro a dva, které provozuju sám. Všude TypeScript: Vue a React na frontendu, za nimi Node, na data PostgreSQL, Redis a Elasticsearch, pod tím Docker a CI/CD.",
       "downloadLabel": "Stáhnout životopis ↓",
       "hireCta": {
@@ -320,7 +320,7 @@
         {
           "label": "Od roku",
           "value": "2022",
-          "sub": "Dodávám do produkce",
+          "sub": "Vyvíjím pro firmy",
           "style": "number"
         },
         {
@@ -330,20 +330,20 @@
           "style": "number"
         },
         {
-          "label": "Hlavní stack",
+          "label": "Hlavní technologie",
           "value": "TS · Vue · Node",
           "sub": "Taky React, Svelte, Nuxt",
           "style": "text"
         },
         {
           "label": "Stav",
-          "value": "Volný",
-          "sub": "Part-time B2B · ~10 h/týden",
+          "value": "Volná kapacita",
+          "sub": "Na IČO · asi 10 h týdně",
           "style": "accent"
         }
       ],
       "experience": {
-        "heading": "Kde jsem dodával.",
+        "heading": "Kde jsem pracoval.",
         "sub": ""
       },
       "ownProduct": {
@@ -381,15 +381,19 @@
         },
         {
           "title": "Data a úložiště",
-          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL*", "Elasticsearch", "BullMQ", "REST APIs"]
+          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL*", "Elasticsearch", "BullMQ", "REST API"]
         },
         {
-          "title": "Infra & DevOps",
+          "title": "Infrastruktura a DevOps",
           "skills": ["Docker*", "CI/CD*", "Linux*", "Docker Swarm", "Traefik", "Cloudflare", "DigitalOcean", "AWS (Cognito)", "Bash"]
         },
         {
-          "title": "Řemeslo a nástroje",
+          "title": "Postupy a nástroje",
           "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "Systémová architektura", "Mentoring", "Playwright E2E", "Claude Code"]
+        },
+        {
+          "title": "Jazyky",
+          "skills": ["Čeština · mateřský jazyk", "Angličtina · plná pracovní znalost"]
         }
       ],
       "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding.",
@@ -1959,7 +1963,7 @@
           "dates": "září 2026 – dosud",
           "role": "Fullstack Engineer",
           "organization": "VEROC Group · Na volné noze · Na dálku",
-          "description": "Fullstack engineer na volné noze na dvou produktech VEROC Group: uzo.com a upcomers.com (financování traderů).",
+          "description": "Fullstack vývojář na volné noze na dvou produktech VEROC Group: uzo.com a upcomers.com (financování traderů).",
           "chips": ["TypeScript", "Node.js", "React", "Tailwind"]
         },
         {
@@ -1968,10 +1972,10 @@
           "duration": "1 rok 5 měs.",
           "role": "Senior Frontend Engineer",
           "organization": "CORAC Engineering · Na volné noze · Na dálku",
-          "description": "Jediný frontend engineer na DeepTrace, platformě, kde poskytovatelé i odběratelé ověří původ a integritu dat z pozorování Země, aniž by se soubory kamkoli přenášely.",
+          "description": "Jediný frontend vývojář na DeepTrace, platformě, kde poskytovatelé i odběratelé ověří původ a integritu dat z pozorování Země, aniž by se soubory kamkoli přenášely.",
           "highlights": [
             "Navrhl jsem interaktivní vizualizaci původu v D3.js, která sleduje vznik souboru a každý krok jeho zpracování",
-            "Implementoval jsem ověřování hash chainu v prohlížeči, takže data se ověří bez nutnosti věřit serveru",
+            "Implementoval jsem ověřování řetězce hashů v prohlížeči, takže data se ověří bez nutnosti věřit serveru",
             "Zapojil jsem AWS Cognito (OAuth) pro přihlašování čistě na straně klienta nad Vue 3, Vite a Shadcn UI"
           ],
           "chips": ["Vue 3", "TypeScript", "D3.js", "AWS Cognito", "Vite", "pnpm"],
@@ -1986,7 +1990,7 @@
           "description": "Fullstack datová platforma stavěná na škálování, rychlé vyhledávání a spolehlivou infrastrukturu. Jediný kontaktní bod pro produktové stakeholdery.",
           "highlights": [
             "Dodával jsem funkce od A do Z, od frontendu v Nuxtu přes backend v AdonisJS po PostgreSQL a Redis",
-            "Přestavěl jsem vyhledávání nad velkými datasety na Elasticsearch a vyladil relevanci i odezvu dotazů",
+            "Přestavěl jsem vyhledávání nad velkým objemem dat na Elasticsearchi a vyladil relevanci i odezvu dotazů",
             "Měl jsem na starosti CI/CD pipeline a linuxovou infrastrukturu na DigitalOcean pod produkcí"
           ],
           "chips": ["Node.js", "TypeScript", "Nuxt", "AdonisJS", "PostgreSQL", "Elasticsearch"],
@@ -1998,11 +2002,11 @@
           "duration": "1 rok 2 měs.",
           "role": "Fullstack Engineer",
           "organization": "IONT tech · Na volné noze · Na dálku",
-          "description": "Jako jediný fullstack engineer jsem dovedl platformu pro správu nabíječek elektroaut od holé infrastruktury až k ostrým platbám.",
+          "description": "Jako jediný fullstack vývojář jsem dovedl platformu pro správu nabíječek elektroaut od holé infrastruktury až k ostrým platbám.",
           "highlights": [
             "Dodal jsem veřejnou aplikaci pro nabíjení s online platbami a vzdálenou autorizací nabíječek a k ní administraci pro provozovatele",
-            "Navrhl a od nuly nasadil celé prostředí jako mikroslužby v Docker Swarmu na IaaS",
-            "Spolu s týmem hardwaru a firmwaru postavil systém pro automatickou distribuci firmwaru"
+            "Navrhl jsem a od nuly nasadil celé prostředí jako mikroslužby v Docker Swarmu na IaaS",
+            "S hardwarovým a firmwarovým týmem jsem postavil systém pro automatickou distribuci firmwaru"
           ],
           "chips": ["SvelteKit", "Fastify", "TypeScript", "Docker Swarm", "MongoDB", "Redis"],
           "href": "/projects/iont_platform"
@@ -2043,14 +2047,14 @@
           "dates": "srpen 2026 – dosud",
           "duration": "běží",
           "role": "Ohlídáme · zakladatel a jediný vlastník",
-          "organization": "ohlidame.cz · Český e-commerce",
-          "description": "Samoobslužný SaaS, který zkontroluje veřejné stránky e-shopu proti vybraným povinnostem, srozumitelně a bez právničiny. Vlastním produkt, byznys, architekturu i provoz. Není napojené na ČOI.",
+          "organization": "ohlidame.cz · České e-shopy",
+          "description": "Samoobslužný SaaS, který zkontroluje veřejné stránky e-shopu proti vybraným povinnostem, srozumitelně a bez právničiny. Vlastním produkt, byznys, architekturu i provoz. Není napojený na ČOI.",
           "highlights": [
             "Od prvního commitu do produkce za 61 dní, s AI agenty: do prosince 2026 má Clauda jako spoluautora 1 888 z 2 148 commitů",
             "Jeden crawler a jedenáct modulů s pravidly, hranici mezi nimi hlídá CI",
             "Ceny, platby, podmínky, záznamy o zpracování, infrastruktura i provoz na jednom člověku"
           ],
-          "chips": ["System architecture", "Claude Code", "OpenAI Codex"],
+          "chips": ["Systémová architektura", "Claude Code", "OpenAI Codex"],
           "href": "/projects/ohlidame"
         },
         {
@@ -2083,15 +2087,15 @@
             "Datové struktury a logika: jednorozměrná pole, seznamy a metody",
             "Základy objektově orientovaného programování včetně struktur a tříd"
           ],
-          "chips": ["C#", "OOP", "Teaching"]
+          "chips": ["C#", "OOP", "Výuka"]
         },
         {
           "order": 2,
           "dates": "říjen 2025 – únor 2026",
           "duration": "5 měs.",
-          "role": "Lead Backend Engineer a DevOps architekt",
+          "role": "Vedoucí backendu a DevOps architekt",
           "organization": "Diář FISáka · VŠE · Tým 5 lidí",
-          "description": "Jako tech lead jsem vedl 4 vývojáře. Nastavil agilní workflow, strategii větvení v Gitu a pravidla code review a napsal technickou dokumentaci, podle které tým pracuje.",
+          "description": "Jako tech lead jsem vedl 4 vývojáře. Nastavil jsem agilní workflow, strategii větvení v Gitu a pravidla code review a napsal technickou dokumentaci, podle které tým pracuje.",
           "highlights": [
             "Navrhl jsem kontejnerovou infrastrukturu na VPS u Hetzneru s Dockerem, Traefikem a Cloudflare",
             "Postavil jsem REST API v Node.js s asynchronními workery v BullMQ a Redisu",
