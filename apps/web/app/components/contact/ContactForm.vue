@@ -359,7 +359,7 @@ if (query.sent || query.error) {
 			/>
 
 			<div v-if="config.budget.options?.length" class="flex flex-col gap-3">
-				<p id="contact-budget-label" class="flex items-start justify-between gap-4 type-body-s text-ink-soft">
+				<p id="contact-budget-label" class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 type-body-s text-ink-soft">
 					{{ config.budget.label }}
 					<span v-if="config.budget.hint" class="type-mono-s text-faint">{{ config.budget.hint }}</span>
 				</p>
