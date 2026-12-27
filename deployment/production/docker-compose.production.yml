@@ -25,7 +25,7 @@
 #   POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
 #   OPS_BASIC_AUTH (htpasswd entries for /ops/*)
 #   PAYLOAD_SECRET, PREVIEW_SECRET, REVALIDATE_SECRET
-#   CMS_READ_API_KEY, CMS_CONTACT_API_KEY, DISCORD_WEBHOOK_URL (optional)
+#   CMS_READ_API_KEY, CMS_CONTACT_API_KEY, DISCORD_WEBHOOK_URL, CONTACT_PING_URL
 # ==============================================================================
 
 services:
@@ -44,6 +44,12 @@ services:
       - NUXT_PUBLIC_SITE_URL=https://${DOMAIN}
       - NUXT_PUBLIC_I18N_BASE_URL=https://${DOMAIN}
       - NUXT_PUBLIC_UMAMI_WEBSITE_ID=${UMAMI_WEBSITE_ID:-}
+      - NUXT_MEDIA_DIR=/data/media
+      - NUXT_CONTENT_DIR=/data/content
+    volumes:
+      # The web image must not have a /data/media of its own: Docker would give its owner to an empty volume.
+      - portfolio-uploads-volume:/data/media:ro
+      - portfolio-content-volume:/data/content
     networks:
       public-network:
       portfolio-cms-network:
@@ -72,15 +78,16 @@ services:
       - traefik.http.routers.portfolio-stats-${PROJECT}.middlewares=portfolio-stats-strip-${PROJECT}
       - traefik.http.middlewares.portfolio-stats-strip-${PROJECT}.stripprefix.prefixes=/stats
     # Two replicas behind Traefik: a crash or a deploy (start-first) never drops the site. The CMS
-    # revalidates every replica: it resolves the portfolio-web alias to all its addresses.
+    # tells every replica about a save: it resolves the portfolio-web alias to all its addresses.
     stop_grace_period: 20s
     healthcheck:
+      # Green once every page can be served without the CMS, so a deploy never swaps in a web that has no content.
       # 127.0.0.1, not localhost: localhost resolves to ::1 first in Alpine.
-      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/robots.txt']
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/_internal/health']
       interval: 60s
       timeout: 10s
       retries: 3
-      start_period: 20s
+      start_period: 60s
       start_interval: 3s
     logging:
       driver: 'json-file'
@@ -114,7 +121,11 @@ services:
       - PREVIEW_SECRET=${PREVIEW_SECRET}
       - REVALIDATE_SECRET=${REVALIDATE_SECRET}
       - REVALIDATE_URLS=http://portfolio-web:3000/_internal/revalidate
-      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
+      # The CMS gives its two website accounts these keys at every start, so they always match the web's.
+      - CMS_READ_API_KEY=${CMS_READ_API_KEY}
+      - CMS_CONTACT_API_KEY=${CMS_CONTACT_API_KEY}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
+      - CONTACT_PING_URL=${CONTACT_PING_URL}
       - MEDIA_DIR=/data/media
     volumes:
       - portfolio-uploads-volume:/data/media
@@ -137,7 +148,8 @@ services:
       - traefik.http.routers.portfolio-cms-${PROJECT}.service=portfolio-cms-${PROJECT}
       - traefik.http.services.portfolio-cms-${PROJECT}.loadbalancer.server.port=3000
     healthcheck:
-      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/api/users/me']
+      # Reads from the database; its first request also starts the job that sends the notices.
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/api/health']
       interval: 60s
       timeout: 10s
       retries: 3

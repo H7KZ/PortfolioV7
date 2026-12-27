@@ -1,4 +1,4 @@
-// The container health check asks for /robots.txt, so that answer must not wait for the CMS.
+// These have no address that an editor could redirect.
 const SKIP = /^\/((api|_nuxt|__nuxt\w*|_internal|_preview|media|fonts|favicon)(\/|$)|robots\.txt$)/
 
 export default defineEventHandler(async event => {

@@ -93,14 +93,7 @@ SQL
 docker start portfolio-cms-1
 ```
 
-`is being accessed by other users` means Adminer or a backup is connected; close it and repeat the swap. `already exists` means an earlier restore left `cms_before_restore` behind: check whether you still need it, remove it and repeat. After any error nothing was swapped, and the CMS still runs on the old data. When the CMS is healthy, restart the web containers one at a time so they drop cached content:
-
-```bash
-healthy() { until [ "$(docker inspect -f '{{.State.Health.Status}}' "$1")" = healthy ]; do sleep 2; done; }
-healthy portfolio-cms-1
-docker restart portfolio-web-1 && healthy portfolio-web-1
-docker restart portfolio-web-2 && healthy portfolio-web-2
-```
+`is being accessed by other users` means Adminer or a backup is connected; close it and repeat the swap. `already exists` means an earlier restore left `cms_before_restore` behind: check whether you still need it, remove it and repeat. After any error nothing was swapped, and the CMS still runs on the old data. The site shows the restored content within five minutes after the CMS is healthy; the web needs no restart.
 
 Check the site and the CMS, and copy the edits you still need out of `cms_before_restore` (Adminer opens it with the same sign-in). A message somebody asked you to delete after the dump was taken is back: delete it again. Then remove the old database and, if the dump came from a backup, its plaintext copy. This cannot be undone:
 

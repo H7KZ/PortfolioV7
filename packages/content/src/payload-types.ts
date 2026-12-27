@@ -143,6 +143,7 @@ export interface Config {
   jobs: {
     tasks: {
       purgeContactSubmissions: TaskPurgeContactSubmissions;
+      notifyContact: TaskNotifyContact;
       inline: {
         input: unknown;
         output: unknown;
@@ -176,7 +177,7 @@ export interface UserAuthOperations {
 export interface Project {
   id: number;
   /**
-   * URL segment. Changing it breaks existing links unless you add a redirect.
+   * Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.
    */
   slug: string;
   date: string;
@@ -413,7 +414,7 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Images and files. Served on the website at /media/<filename>.
+ * Images and files. Every file is public at /media/<filename> as soon as it is uploaded, even when no page uses it yet. Location and camera data are removed from pictures.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -425,7 +426,7 @@ export interface Media {
    */
   alt?: string | null;
   /**
-   * Other encodings of this image (AVIF, 800 px wide) uploaded alongside it. The site offers them to browsers that support them.
+   * Smaller copies of this image, made when it is uploaded or replaced. The site offers them to small screens.
    */
   formats?:
     | {
@@ -459,7 +460,7 @@ export interface Media {
 export interface Post {
   id: number;
   /**
-   * URL segment. Changing it breaks existing links unless you add a redirect.
+   * Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.
    */
   slug: string;
   date: string;
@@ -519,7 +520,7 @@ export interface Post {
 export interface Page {
   id: number;
   /**
-   * URL segment. Changing it breaks existing links unless you add a redirect.
+   * Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.
    */
   slug: string;
   /**
@@ -726,18 +727,36 @@ export interface ContactSubmission {
     | null;
   deadline?: string | null;
   locale?: string | null;
+  /**
+   * The field people cannot see was filled in. Usually a robot, sometimes a browser that fills in forms.
+   */
+  possibleSpam?: boolean | null;
+  /**
+   * When the notice went to Discord. Empty: it is still waiting.
+   */
+  notifiedAt?: string | null;
+  /**
+   * Made from the form and its content, so a repeated send is stored once.
+   */
+  submissionId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Old URLs that forward to a new location.
+ * Old URLs that forward to a new location. Changing the slug of a published document adds a row here by itself.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
   id: number;
+  /**
+   * Old address without the domain, for example /old-page. Stored in small letters, without a query and a slash at the end.
+   */
   from: string;
+  /**
+   * A page of this site, for example /resume, or a full https:// address.
+   */
   to: string;
   permanent?: boolean | null;
   updatedAt: string;
@@ -845,7 +864,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'purgeContactSubmissions';
+        taskSlug: 'inline' | 'purgeContactSubmissions' | 'notifyContact';
         taskID: string;
         input?:
           | {
@@ -878,7 +897,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'purgeContactSubmissions') | null;
+  taskSlug?: ('inline' | 'purgeContactSubmissions' | 'notifyContact') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1289,6 +1308,9 @@ export interface ContactSubmissionsSelect<T extends boolean = true> {
   details?: T;
   deadline?: T;
   locale?: T;
+  possibleSpam?: T;
+  notifiedAt?: T;
+  submissionId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3335,6 +3357,14 @@ export interface CollectionsWidget {
  * via the `definition` "TaskPurgeContactSubmissions".
  */
 export interface TaskPurgeContactSubmissions {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskNotifyContact".
+ */
+export interface TaskNotifyContact {
   input?: unknown;
   output?: unknown;
 }

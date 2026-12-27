@@ -6,6 +6,8 @@ import * as migration_20261031_081750_blog_copy_labels from './20261031_081750_b
 import * as migration_20261031_125400_recommendations_url from './20261031_125400_recommendations_url';
 import * as migration_20261224_134648_audit_improvements from './20261224_134648_audit_improvements';
 import * as migration_20261227_034114_ui_ux from './20261227_034114_ui_ux';
+import * as migration_20261227_084148_contact_delivery from './20261227_084148_contact_delivery';
+import * as migration_20261227_220138_safe_defaults from './20261227_220138_safe_defaults';
 
 export const migrations = [
   {
@@ -46,6 +48,16 @@ export const migrations = [
   {
     up: migration_20261227_034114_ui_ux.up,
     down: migration_20261227_034114_ui_ux.down,
-    name: '20261227_034114_ui_ux'
+    name: '20261227_034114_ui_ux',
+  },
+  {
+    up: migration_20261227_084148_contact_delivery.up,
+    down: migration_20261227_084148_contact_delivery.down,
+    name: '20261227_084148_contact_delivery',
+  },
+  {
+    up: migration_20261227_220138_safe_defaults.up,
+    down: migration_20261227_220138_safe_defaults.down,
+    name: '20261227_220138_safe_defaults'
   },
 ];

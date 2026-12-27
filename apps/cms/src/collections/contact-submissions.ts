@@ -1,6 +1,5 @@
 import type { CollectionConfig } from 'payload'
 import { canSubmitContact, isAdmin } from '../access'
-import { notifyDiscord } from '../hooks/notify-discord'
 
 export const CONTACT_RETENTION_MONTHS = 12
 
@@ -20,9 +19,6 @@ export const ContactSubmissions: CollectionConfig = {
 		delete: isAdmin
 	},
 	defaultSort: '-createdAt',
-	hooks: {
-		afterChange: [notifyDiscord]
-	},
 	fields: [
 		{
 			type: 'row',
@@ -46,6 +42,30 @@ export const ContactSubmissions: CollectionConfig = {
 			admin: { description: 'Optional project details, as the labels the visitor saw.' }
 		},
 		{ name: 'deadline', type: 'date' },
-		{ name: 'locale', type: 'text', admin: { position: 'sidebar' } }
+		{ name: 'locale', type: 'text', admin: { position: 'sidebar' } },
+		{
+			name: 'possibleSpam',
+			type: 'checkbox',
+			defaultValue: false,
+			admin: { position: 'sidebar', description: 'The field people cannot see was filled in. Usually a robot, sometimes a browser that fills in forms.' }
+		},
+		{
+			name: 'notifiedAt',
+			type: 'date',
+			index: true,
+			// Only the job sets it: a message that arrives with a time here would never be announced.
+			access: { create: () => false },
+			admin: {
+				position: 'sidebar',
+				date: { pickerAppearance: 'dayAndTime' },
+				description: 'When the notice went to Discord. Empty: it is still waiting.'
+			}
+		},
+		{
+			name: 'submissionId',
+			type: 'text',
+			unique: true,
+			admin: { position: 'sidebar', description: 'Made from the form and its content, so a repeated send is stored once.' }
+		}
 	]
 }
