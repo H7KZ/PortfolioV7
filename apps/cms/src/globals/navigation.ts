@@ -1,76 +1,109 @@
-import { group, link, text } from '../fields'
+import { group, href, link, list, rarely, text, unused } from '../fields'
+import { needed } from '../hooks/content/checks'
 import { defineGlobal } from './define'
 
 export const Navigation = defineGlobal({
 	slug: 'navigation',
-	label: 'Navigation',
-	group: 'Layout',
+	label: 'Header and menu',
+	group: 'Every page',
 	previewPath: '/',
 	fields: [
-		{ name: 'monogram', type: 'text', defaultValue: 'J', admin: { hidden: true } },
-		{ name: 'wordmark', type: 'text', admin: { description: 'Text logo in the top left, e.g. jankominek.com.' } },
-		text('navLabel', { admin: { description: 'Accessible name of the main navigation landmark.' } }),
-		text('homeLabel', { required: true, admin: { description: 'Accessible label of the monogram link.' } }),
-		{
-			name: 'items',
-			type: 'array',
-			fields: [
+		list(
+			'items',
+			'Links in the header',
+			'link',
+			[
 				{
 					type: 'row',
 					fields: [
-						text('label', { required: true }),
-						{ name: 'href', type: 'text', required: true },
+						text('label', { label: 'Text', required: true, hint: 'One word, up to about 10 characters, because the header has one line.' }),
+						href('href', { required: true }),
 						{
 							name: 'match',
 							type: 'select',
+							label: 'When it is marked as current',
 							defaultValue: 'exact',
 							options: [
-								{ label: 'Active on this exact page', value: 'exact' },
-								{ label: 'Active on this page and below', value: 'prefix' }
+								{ label: 'On this exact page', value: 'exact' },
+								{ label: 'On this page and the pages below it', value: 'prefix' }
 							]
 						},
-						{ name: 'visible', type: 'checkbox', defaultValue: true }
+						{ name: 'visible', type: 'checkbox', defaultValue: true, label: 'Show it' }
 					]
 				}
-			]
-		},
-		link('hire', 'Hire button'),
-		{
-			type: 'row',
-			fields: [
-				text('toggleLanguageLabel', {
-					required: true,
-					admin: { description: 'Language switcher labels, English first, separated by a slash: EN / CS.' }
-				}),
-				text('toggleMenuLabel', { required: true }),
-				text('closeMenuLabel')
-			]
-		},
-		{
-			type: 'row',
-			fields: [
-				text('lightThemeLabel', { admin: { description: 'Accessible name of the theme button on the dark theme.' } }),
-				text('darkThemeLabel', { admin: { description: 'Accessible name of the theme button on the light theme.' } })
-			]
-		},
-		text('languageLabel', { admin: { description: 'Name of the language switch, read by screen readers. One word, e.g. Language.' } }),
-		text('currentLabel', { admin: { description: 'Marker next to the current page in the mobile menu.' } }),
-		group('languageNames', [{ type: 'row', fields: [text('en'), text('cs')] }], {
-			admin: { description: 'Names in the language switcher, each written in its own language.' }
-		}),
+			],
+			{ hint: 'Beside the logo on a computer, in the menu on a phone.' }
+		),
+		link('hire', 'Contact button', 'In the header of every page, also on a phone. Up to about 10 characters.'),
 		group(
 			'mobileMenu',
 			[
-				{
-					name: 'extraItems',
-					type: 'array',
-					admin: { description: 'Links shown only in the mobile menu, after the main items.' },
-					fields: [{ type: 'row', fields: [text('label', { required: true }), { name: 'href', type: 'text', required: true }] }]
-				},
-				link('primaryCta', 'Primary button', false),
-				{ name: 'email', type: 'text' }
+				list(
+					'extraItems',
+					'More links',
+					'link',
+					[
+						{
+							type: 'row',
+							fields: [text('label', { label: 'Text', required: true, hint: 'One word, up to about 10 characters.' }), href('href', { required: true })]
+						}
+					],
+					{ hint: 'Only in the menu on a phone, after the links from the header.' }
+				),
+				link('primaryCta', 'Button at the bottom', 'Green button in the menu. Two or three words, up to about 15 characters.', false),
+				text('email', { label: 'E-mail address', localized: false, hint: 'Under the button. Only the address. Empty hides it.' })
 			],
 			{ label: 'Mobile menu' }
-		)
+		),
+		text('wordmark', {
+			label: 'Text logo',
+			localized: false,
+			validate: needed('Write the text of the logo. Without it the header has an empty link.'),
+			hint: 'Top left on every page, e.g. jankominek.com. Cannot be empty. Up to about 15 characters. The last dot gets the accent color.'
+		}),
+		rarely('Words for the switches and for screen readers', [
+			{
+				type: 'row',
+				fields: [
+					text('toggleLanguageLabel', {
+						label: 'Language switch in the header',
+						required: true,
+						hint: 'Short names, English first, with a slash between them: EN / CS'
+					}),
+					text('languageLabel', { label: 'Name of the language switch', hint: 'Only read by screen readers. One word, e.g. Language.' })
+				]
+			},
+			group(
+				'languageNames',
+				[
+					{
+						type: 'row',
+						fields: [
+							text('en', { label: 'English', hint: 'In the menu on a phone. In its own language: English' }),
+							text('cs', { label: 'Czech', hint: 'In the menu on a phone. In its own language: Čeština' })
+						]
+					}
+				],
+				{ label: 'Full names of the languages' }
+			),
+			text('currentLabel', { label: 'Mark of the current page', hint: 'Beside the link of the open page in the menu on a phone. One or two words.' }),
+			{
+				type: 'row',
+				fields: [
+					text('toggleMenuLabel', { label: 'Button that opens the menu', required: true, hint: 'Only read by screen readers. Two words.' }),
+					text('closeMenuLabel', { label: 'Button that closes the menu', hint: 'Only read by screen readers. Two words.' })
+				]
+			},
+			{
+				type: 'row',
+				fields: [
+					text('lightThemeLabel', { label: 'Theme button on the dark theme', hint: 'Only read by screen readers, e.g. Switch to the light theme.' }),
+					text('darkThemeLabel', { label: 'Theme button on the light theme', hint: 'Only read by screen readers, e.g. Switch to the dark theme.' })
+				]
+			},
+			text('navLabel', { label: 'Name of the menu', hint: 'Only read by screen readers. One or two words.' })
+		]),
+		unused({ name: 'monogram', type: 'text', defaultValue: 'J' }),
+		unused(text('homeLabel', { required: true }))
 	]
 })

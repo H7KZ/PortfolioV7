@@ -1,11 +1,17 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { drafts, order, text, textarea } from '../fields'
+import { drafts, order, text, textarea, unused } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 
 export const Testimonials: CollectionConfig = {
 	slug: 'testimonials',
-	admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'role', 'order'] },
+	labels: { singular: 'Recommendation', plural: 'Recommendations' },
+	admin: {
+		group: 'Content',
+		useAsTitle: 'name',
+		defaultColumns: ['name', 'role', 'order'],
+		description: 'What others say about you, on the home page and in case studies.'
+	},
 	trash: true,
 	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
@@ -20,23 +26,22 @@ export const Testimonials: CollectionConfig = {
 		afterDelete: [revalidateCollectionAfterDelete]
 	},
 	fields: [
-		order,
+		textarea('quote', { label: 'Their words', required: true, hint: 'Shown in full, word for word. The first one on the home page is the largest. Up to about 435 characters.' }),
 		{
 			type: 'row',
 			fields: [
-				{ name: 'name', type: 'text', required: true },
-				{ name: 'initials', type: 'text', required: true }
+				text('name', { localized: false, required: true, hint: 'Under the quote. First name and surname.' }),
+				text('initials', { localized: false, required: true, hint: 'Two letters in the circle beside the name.' })
 			]
 		},
-		text('role', { required: true }),
-		textarea('quote', { required: true }),
+		text('role', { label: 'Who they are', required: true, hint: 'Under the name: company and how you worked together. Up to about 25 characters.' }),
 		{
 			name: 'project',
 			type: 'relationship',
 			relationTo: 'projects',
-			admin: { description: 'The quote also appears in this case study.' }
+			label: 'Case study',
+			admin: { description: 'The quote also appears in this case study. With more quotes the first by order shows.' }
 		},
-		{ name: 'linkedinUrl', type: 'text', admin: { description: 'Where "Read more" points for long quotes.' } },
 		{
 			type: 'row',
 			fields: [
@@ -45,6 +50,7 @@ export const Testimonials: CollectionConfig = {
 					name: 'quoteLanguage',
 					type: 'select',
 					localized: true,
+					label: 'Language of the quote',
 					defaultValue: 'en',
 					options: [
 						{ label: 'English', value: 'en' },
@@ -53,6 +59,8 @@ export const Testimonials: CollectionConfig = {
 					admin: { description: 'Language the quote is written in on this version of the site, so screen readers pronounce it correctly.' }
 				}
 			]
-		}
+		},
+		order,
+		unused({ name: 'linkedinUrl', type: 'text' })
 	]
 }

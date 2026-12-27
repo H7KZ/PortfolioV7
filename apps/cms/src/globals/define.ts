@@ -7,7 +7,7 @@ import { previewUrl } from '../preview'
 interface Options {
 	slug: string
 	label: string
-	group: 'Pages' | 'Layout' | 'Settings'
+	group: 'Pages' | 'Every page'
 	fields: Field[]
 	description?: string
 	/** The page that shows this global. Gives it drafts, autosave and the preview button. */
