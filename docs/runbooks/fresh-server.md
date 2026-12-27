@@ -88,7 +88,7 @@ When moving servers, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRIN
 Run each workflow from the Actions tab and wait for it to finish before the next.
 
 1. **Host Sync** (`host-sync.yml`). Deploy runs it too; alone first, it surfaces missing secrets early.
-2. **Deploy** with `environment` `production`. Builds web and CMS images, dumps any existing CMS database, starts Postgres, CMS and web. First deployment may skip the dump only when neither a database container nor volume exists.
+2. **Deploy** with `environment` `production`. Builds web and CMS images, dumps any existing CMS database, starts Postgres, CMS and web. First deployment may skip the dump only when neither a database container nor volume exists. On an empty server the web stays `unhealthy` until the CMS has content and the API-key users (step 6 or 7), because it has nothing to show. It then turns healthy by itself within a minute or two; run **Deploy** again.
 
 Public health URLs (`https://jankominek.com/` and `/robots.txt`) must answer when production activates. If DNS cannot route yet, run `operation` `stage` instead and activate through [Rollback](rollback-and-recovery.md#activate-a-staged-release) after step 8.
 

@@ -68,7 +68,7 @@ SQL
 docker start portfolio-cms-1
 ```
 
-`is being accessed by other users` means Adminer or a backup is connected; close it and repeat the swap. `already exists` means an earlier restore left `cms_before_restore` behind: check whether you still need it, remove it and repeat. After any error nothing was swapped, and the CMS still runs on the old data. When the CMS is healthy, restart the web containers one at a time so they drop cached content: `docker restart portfolio-web-1`, wait until it is healthy, then `portfolio-web-2`.
+`is being accessed by other users` means Adminer or a backup is connected; close it and repeat the swap. `already exists` means an earlier restore left `cms_before_restore` behind: check whether you still need it, remove it and repeat. After any error nothing was swapped, and the CMS still runs on the old data. The site shows the restored content within five minutes after the CMS is healthy; the web needs no restart.
 
 Check the site and the CMS, and copy the newer messages and edits you need out of `cms_before_restore`. Then remove it; this cannot be undone: `docker exec portfolio-postgres-1 sh -c 'dropdb -U "$POSTGRES_USER" cms_before_restore'`. After a failed load, remove `cms_restore` the same way.
 
