@@ -1,10 +1,19 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { vi } from 'vitest'
+import { afterAll, vi } from 'vitest'
 import { runtimeConfig } from './setup'
 
-export const newFolder = () => mkdtempSync(path.join(tmpdir(), 'web-'))
+const folders: string[] = []
+
+/** A folder that is gone after the test file. */
+export function newFolder(): string {
+	const folder = mkdtempSync(path.join(tmpdir(), 'portfolio-web-'))
+	folders.push(folder)
+	return folder
+}
+
+afterAll(() => folders.forEach(folder => rmSync(folder, { recursive: true, force: true, maxRetries: 5 })))
 
 /** A web that has just started: nothing in memory, only what the folder holds. */
 export async function startWeb(contentDir = newFolder()) {

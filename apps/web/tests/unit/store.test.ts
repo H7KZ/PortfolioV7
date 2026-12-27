@@ -119,10 +119,12 @@ describe('a CMS that is gone', () => {
 })
 
 type Broken = [string, () => Response | Promise<Response>]
+/** Looks right for a global and for a list, so only the status tells. */
+const looksRight = { updatedAt: '2026-01-01T00:00:00.000Z', docs: [] }
 const BROKEN: Broken[] = [
-	['500', () => Response.json({}, { status: 500 })],
-	['403', () => Response.json({}, { status: 403 })],
-	['404', () => Response.json({}, { status: 404 })],
+	['500', () => Response.json(looksRight, { status: 500 })],
+	['403', () => Response.json(looksRight, { status: 403 })],
+	['404', () => Response.json(looksRight, { status: 404 })],
 	['null', () => Response.json(null)],
 	['a bare list', () => Response.json([])],
 	['HTML', () => new Response('<!doctype html>')],

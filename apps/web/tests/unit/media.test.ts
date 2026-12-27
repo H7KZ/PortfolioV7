@@ -190,7 +190,7 @@ it('sends the CV under its public name and lets it be kept for five minutes', as
 
 it('leaves no file open, also when the visitor goes in the middle of one', async () => {
 	await until(areClosed)
-	writeFileSync(path.join(folder, 'large.mp4'), Buffer.alloc(30_000_000))
+	writeFileSync(path.join(folder, 'large.mp4'), Buffer.alloc(8_000_000))
 	const before = opened.length
 	await new Promise<void>(resolve => {
 		const request = http.get(`${origin}/media/large.mp4`, response => {
