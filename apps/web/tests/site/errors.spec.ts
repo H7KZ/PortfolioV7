@@ -45,10 +45,13 @@ for (const locale of ['en', 'cs'] as const) {
 			await expect(page.getByRole('banner')).toBeVisible()
 			const retry = page.locator('main button')
 			await expect(retry).toHaveText(/\S/)
-			// The page stays as it is while it tries again, so only the failed request tells that the first try is over.
-			const failed = page.waitForEvent('requestfailed', request => request.url().includes('/api/content/resume'))
+			// The page stays as it is while it tries again, so only the failed requests tell that the try is over. Nuxt sends each one twice.
+			let failed = 0
+			page.on('requestfailed', request => {
+				if (request.url().includes('/api/content/resume')) failed++
+			})
 			await retry.click()
-			await failed
+			await expect.poll(() => failed).toBe(2)
 			await expect(title(page)).toHaveText(locale === 'en' ? "You're offline." : 'Jste offline.')
 			await context.setOffline(false)
 			await retry.click()
