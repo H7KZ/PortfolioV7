@@ -97,5 +97,6 @@ test('G5 keyboard: contact form error summary, field links and success focus', a
 
 	const title = page.locator('#brief-title ~ * h3, [aria-live] h3').first()
 	await expect(title).toBeFocused({ timeout: 15_000 })
-	expect(await focusedText(page)).toContain('Jana')
+	const { form } = await (await page.request.get('/api/content/contact?locale=en')).json()
+	expect(await focusedText(page)).toBe(form.success.title.replace('{name}', 'Jana'))
 })
