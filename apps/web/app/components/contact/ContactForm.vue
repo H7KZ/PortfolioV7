@@ -29,11 +29,9 @@ const topics = computed(() => config.projectType.options ?? [])
 const topic = topics.value.find(option => option.key === query.topic)?.key ?? ''
 
 const { restored, keep } = useContactDraft()
-const form = ref({
-	...initialContactValues(),
-	...Object.fromEntries(FIELDS.map(field => [field, restored[field] ?? ''])),
-	projectType: topic
-})
+const restoredFields = () => Object.fromEntries(FIELDS.map(field => [field, restored[field] ?? '']))
+const saysSent = query.sent === '1'
+const form = ref({ ...initialContactValues(), ...(saysSent ? {} : restoredFields()), projectType: topic })
 const website = ref('')
 
 /** Names one message, so the server stores it once however often it is sent. Old browsers go without. */
@@ -47,7 +45,7 @@ const submitted = ref(false)
 const sending = ref(false)
 const hydrated = ref(false)
 /** The first name of the sender once the message is in. Empty when the page only knows that it was sent. */
-const sentName = ref<string | null>(query.sent === '1' ? '' : null)
+const sentName = ref<string | null>(saysSent ? '' : null)
 
 const summary = useTemplateRef<HTMLElement>('summary')
 const successTitle = useTemplateRef<HTMLElement>('successTitle')
@@ -215,6 +213,11 @@ const successHeading = computed(() => {
 
 onMounted(() => {
 	hydrated.value = true
+	if (saysSent && Object.keys(restored).length) {
+		// A bookmark or the history says "sent", but the message is still here.
+		Object.assign(form.value, restoredFields())
+		sentName.value = null
+	}
 	// Shown only now, because the page from the server cannot know them.
 	form.value.projectType ||= restored.projectType ?? ''
 	if (form.value.company || form.value.deadline) openAdvanced()
@@ -356,7 +359,7 @@ if (query.sent || query.error) {
 			/>
 
 			<div v-if="config.budget.options?.length" class="flex flex-col gap-3">
-				<p id="contact-budget-label" class="flex items-start justify-between gap-4 type-body-s text-ink-soft">
+				<p id="contact-budget-label" class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 type-body-s text-ink-soft">
 					{{ config.budget.label }}
 					<span v-if="config.budget.hint" class="type-mono-s text-faint">{{ config.budget.hint }}</span>
 				</p>
