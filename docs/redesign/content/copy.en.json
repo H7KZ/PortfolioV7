@@ -974,12 +974,14 @@
           {
             "title": "Public charging app",
             "body": "SvelteKit app where drivers find a charger, authorize it and follow the session live, designed mobile-first.",
-            "image": "iont-phones-hd",
-            "path": "~/projects/iont_info/mobile"
+            "image": "iont-driver-hd",
+            "path": "~/projects/iont_platform/driver-app"
           },
           {
             "title": "Payment gateway",
-            "body": "Certified ČSOB integration with real-time charger communication, built with the firmware team to meet financial compliance requirements."
+            "body": "Certified ČSOB integration with real-time charger communication, built with the firmware team to meet financial compliance requirements.",
+            "image": "iont-charge-hd",
+            "path": "~/projects/iont_charge"
           },
           {
             "title": "On-device admin panel",
@@ -999,24 +1001,9 @@
         },
         "gallery": [
           {
-            "path": "~/projects/iont_info/landing",
-            "image": "iont-landing-hd",
-            "caption": "The public landing page of the network."
-          },
-          {
-            "path": "~/projects/iont_charge",
-            "image": "iont-charge-hd",
-            "caption": "A running session: energy, time and price."
-          },
-          {
             "path": "~/projects/iont_admin",
             "image": "iont-admin-hd",
             "caption": "The panel runs on the charger, without internet access."
-          },
-          {
-            "path": "~/projects/iont_platform/driver-app",
-            "image": "iont-driver-hd",
-            "caption": "Sessions, connectors, RFID cards and timers in the app."
           },
           {
             "path": "~/projects/iont_platform/hardware",
