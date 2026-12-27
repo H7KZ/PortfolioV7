@@ -3,6 +3,12 @@ import type { Payload } from 'payload'
 /** Comment that `setup-local` leaves on a database it created. Production is reached through a tunnel on 127.0.0.1 too, so an address or a port proves nothing. */
 export const LOCAL_MARK = 'portfolio local setup'
 
+/**
+ * Who a script is when it writes a global. Payload does not tell the check of a file field that a script may do everything, and without a
+ * user that check finds no file.
+ */
+export const SCRIPT_USER = { collection: 'users', role: 'admin' } as never
+
 interface Database {
 	name: string
 	mark: string | null
