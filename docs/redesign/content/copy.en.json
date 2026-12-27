@@ -194,7 +194,7 @@
         "sub": "",
         "items": [
           {
-            "meta": "VEROC Group · Now",
+            "meta": "VEROC Group · since 2026",
             "title": "uzo.com",
             "description": "Fullstack engineer on a VEROC Group product.",
             "linkLabel": "uzo.com ↗",
@@ -202,7 +202,7 @@
             "external": true
           },
           {
-            "meta": "VEROC Group · Now",
+            "meta": "VEROC Group · since 2026",
             "title": "upcomers.com",
             "description": "Fullstack engineer on the group's trader funding product.",
             "linkLabel": "upcomers.com ↗",
@@ -210,7 +210,7 @@
             "external": true
           },
           {
-            "meta": "KMK family · 2026",
+            "meta": "Client website · 2026",
             "title": "KMK family",
             "description": "Website of a family accounting firm: research, design, a custom WordPress theme and hosting.",
             "linkLabel": "Read case study",
@@ -257,7 +257,7 @@
           {
             "meta": "VŠE · Team of five · 2025–2026",
             "title": "Diář FISáka",
-            "description": "Tech lead of four developers on a university platform and set its workflow, review standards and infrastructure.",
+            "description": "Led four developers on a university platform and set its workflow, review standards and infrastructure.",
             "linkLabel": "See résumé",
             "href": "/resume#leadership",
             "kind": "open"
@@ -649,7 +649,7 @@
         "label": "From scratch",
         "title": "Ship a new product from scratch",
         "description": "Idea to production. I own the stack, ship the MVP, and deploy it. I took an EV charging platform from an empty repository to public launch in five months.",
-        "chips": ["Architecture", "Full-stack", "DevOps"],
+        "chips": ["Architecture", "Fullstack", "DevOps"],
         "topic": "new_product",
         "price": "Price set after a free 30-min call",
         "ctaLabel": "Start a new product"
@@ -659,7 +659,7 @@
         "label": "Rescue",
         "title": "Fix what's broken, fast",
         "description": "Diagnose, stabilize, and set up the pipelines so your team can move again.",
-        "chips": ["Refactor", "CI / CD", "Docker"],
+        "chips": ["Refactoring", "CI / CD", "Docker"],
         "topic": "fix_app",
         "price": "Price set after a free 30-min call",
         "ctaLabel": "Get it repaired"
@@ -973,7 +973,7 @@
         "contributions": [
           {
             "title": "Public charging app",
-            "body": "SvelteKit app where drivers find a charger, authorise it and follow the session live, designed mobile-first.",
+            "body": "SvelteKit app where drivers find a charger, authorize it and follow the session live, designed mobile-first.",
             "image": "iont-phones-hd",
             "path": "~/projects/iont_info/mobile"
           },
@@ -1117,7 +1117,7 @@
         "lede": "A course scheduler for VŠE students, live at kreditozrouti.cz. I created it and run it alone, from the InSIS scraping to the deployments. The numbers are modest on purpose: it quietly saves a few students their semester, every day.",
         "role": "Creator & Sole Maintainer",
         "timeline": "Sep 2025 – present",
-        "sector": "EdTech · Higher Education",
+        "sector": "EdTech · Higher education",
         "impact": [
           {
             "label": "Students",
@@ -1125,7 +1125,7 @@
             "sub": "Finished the setup wizard"
           },
           {
-            "label": "Onboarding",
+            "label": "Finished the setup",
             "value": "37%",
             "sub": "Of 742 visitors, Jun to Dec 2026"
           },
@@ -1340,7 +1340,7 @@
           },
           {
             "label": "Status",
-            "value": "Staging",
+            "value": "Before launch",
             "sub": "Moving to the client’s domain"
           }
         ],
@@ -1519,7 +1519,7 @@
         "lede": "A Minecraft plugin that reimagines the anvil, letting players remove and recover enchantments from items for deeper inventory strategy across versions 1.18 to 26.x.",
         "role": "Creator and maintainer",
         "timeline": "Jun 2023 – present",
-        "sector": "Gaming · Minecraft Plugin",
+        "sector": "Gaming · Minecraft plugin",
         "impact": [
           {
             "label": "Versions",
@@ -1535,7 +1535,7 @@
             "liveSub": "SpigotMC and Modrinth, updated daily"
           },
           {
-            "label": "Source",
+            "label": "License",
             "value": "MIT",
             "sub": "Open source on GitHub"
           }
@@ -1606,7 +1606,7 @@
         },
         "kicker": "Bachelor thesis · 2026",
         "title": "InSIS MCP.",
-        "lede": "A public server that lets AI assistants answer questions about studying at VŠE: courses, timetables, study plans and study offices. It needs no sign-in, cannot see anyone's grades or enrolment, and has been live since December 2026.",
+        "lede": "A public server that lets AI assistants answer questions about studying at VŠE: courses, timetables, study plans and study offices. It needs no sign-in, cannot see anyone's grades or enrollment, and has been live since December 2026.",
         "role": "Author and maintainer",
         "timeline": "Aug 2026 – present",
         "sector": "EdTech · Higher education",
@@ -1634,7 +1634,7 @@
         "contributions": [
           {
             "title": "Six tools",
-            "body": "Course search, course detail, timetables, study programmes, study plans and study offices. One tool for each kind of question, and all of them only read. The server returns structured data together with a text the assistant can work with."
+            "body": "Course search, course detail, timetables, study programs, study plans and study offices. One tool for each kind of question, and all of them only read. The server returns structured data together with a text the assistant can work with."
           },
           {
             "title": "Gaps said out loud",
@@ -2190,7 +2190,7 @@
           "Agents write faster than I can read, so review is the bottleneck and I keep changes small. They also fix symptoms if nobody asks what the cause is. That part is still my job."
         ],
         "projectsHeading": "Built this way",
-        "projects": ["ohlidame", "kreditozrouti", "proofstone"],
+        "projects": ["ohlidame", "proofstone"],
         "metaDescription": "How Jan Komínek builds software with AI agents: what they do, what stays with him, and the rules that keep the quality up."
       },
       {
