@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { order, text, textarea } from '../fields'
+import { drafts, order, text, textarea } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 
 export const Experience: CollectionConfig = {
@@ -12,7 +12,8 @@ export const Experience: CollectionConfig = {
 		defaultColumns: ['role', 'organization', 'kind', 'order'],
 		description: 'Resume timeline entries.'
 	},
-	versions: { drafts: true, maxPerDoc: 25 },
+	trash: true,
+	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
 		read: canReadContent,
 		create: isAdmin,

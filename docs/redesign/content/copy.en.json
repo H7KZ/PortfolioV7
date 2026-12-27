@@ -31,6 +31,7 @@
         "href": "/contact"
       },
       "toggleLanguageLabel": "EN / CS",
+      "languageLabel": "Language",
       "toggleMenuLabel": "Open menu",
       "closeMenuLabel": "Close menu",
       "currentLabel": "current",
@@ -164,25 +165,29 @@
             "key": "Client work",
             "value": "VEROC Group: uzo.com, upcomers.com",
             "href": "/resume#experience",
-            "detail": "Fullstack engineer on two products of the group, since September 2026."
+            "detail": "Fullstack engineer on two products of the group, since September 2026.",
+            "onHome": true
           },
           {
             "key": "Building",
             "value": "Ohlídáme, e-shop compliance checks",
             "href": "/projects/ohlidame",
-            "detail": "The free scan is live and a verified owner sees every finding. The paid check is built, but not on sale yet."
+            "detail": "The free scan is live and a verified owner sees every finding. The paid check is built, but not on sale yet.",
+            "onHome": true
           },
           {
             "key": "Running",
             "value": "Kreditožrouti, 250+ VŠE students",
             "href": "/projects/kreditozrouti",
-            "detail": "Reworked page by page in December 2026, with a timetable optimizer and Studolog ratings."
+            "detail": "Reworked page by page in December 2026, with a timetable optimizer and Studolog ratings.",
+            "onHome": false
           },
           {
             "key": "Teaching",
             "value": "C# for first-years at Smíchovská",
             "href": "/resume#leadership",
-            "detail": "Introductory programming at a technical secondary school, part-time, since September 2026."
+            "detail": "Introductory programming at a technical secondary school, part-time, since September 2026.",
+            "onHome": false
           }
         ],
         "moreLabel": "What I do now",
@@ -272,7 +277,9 @@
       },
       "services": {
         "heading": "Three ways to work together.",
-        "sub": "Part-time B2B engagements. I take full responsibility for the area I own: architecture, code, delivery, deployment."
+        "sub": "Part-time B2B engagements. I take full responsibility for the area I own: architecture, code, delivery, deployment.",
+        "moreLabel": "",
+        "moreHref": ""
       },
       "testimonials": {
         "heading": "Real feedback from\nteammates and managers.",
@@ -301,7 +308,11 @@
       "zoomLabel": "Open full size",
       "closeLabel": "Close",
       "playLabel": "Play the tour",
-      "pauseLabel": "Pause"
+      "pauseLabel": "Pause",
+      "videoErrorLabel": "Video didn't load",
+      "diagramLabel": "Show the diagram",
+      "aboutLine": "I'm Jan Komínek, a freelance fullstack engineer in Prague.",
+      "aboutCtaLabel": "Need something like this? Write to me"
     },
     "resume": {
       "label": "Updated December 2026",
@@ -457,6 +468,65 @@
           }
         ]
       },
+      "topicLine": "About: {topic}",
+      "projectType": {
+        "label": "Project type",
+        "emptyOption": "Select or leave blank",
+        "options": [
+          {
+            "key": "new_product",
+            "label": "New product"
+          },
+          {
+            "key": "fix_app",
+            "label": "Fixing an existing app"
+          },
+          {
+            "key": "join_team",
+            "label": "Joining a team"
+          },
+          {
+            "key": "website",
+            "label": "Website"
+          },
+          {
+            "key": "webApp",
+            "label": "Web App"
+          },
+          {
+            "key": "ecommerce",
+            "label": "E-commerce"
+          },
+          {
+            "key": "saas",
+            "label": "SaaS"
+          },
+          {
+            "key": "api",
+            "label": "API Development"
+          },
+          {
+            "key": "mobileApp",
+            "label": "Mobile App (Web-based)"
+          },
+          {
+            "key": "desktopApp",
+            "label": "Desktop App (Web-based)"
+          },
+          {
+            "key": "admin",
+            "label": "Dashboard/Admin Panel"
+          },
+          {
+            "key": "landingPage",
+            "label": "Landing Page"
+          },
+          {
+            "key": "other",
+            "label": "Other (Describe in Message)"
+          }
+        ]
+      },
       "advancedLabel": "More information (optional)",
       "advancedHint": "company, deadline, hosting",
       "privacyNote": "Stored on my own server, deleted after 12 months.",
@@ -485,7 +555,11 @@
     },
     "errors": {
       "backLabel": "Back to home",
-      "fallbackMessage": "Something went wrong on my side. Try again in a minute.",
+      "fallbackTitle": "Something broke.",
+      "fallbackMessage": "The fault is on my side. Try again in a minute, or write to me.",
+      "offlineTitle": "You're offline.",
+      "offlineMessage": "This page can't load without a connection. Check it and try again.",
+      "retryLabel": "Try again",
       "messages": [
         {
           "status": 404,
@@ -532,7 +606,11 @@
       "nextUpText": "",
       "shareOnLinkedInLabel": "Share on LinkedIn",
       "nextPostLabel": "Another post",
-      "relatedProjectLabel": "Case study"
+      "relatedProjectLabel": "Case study",
+      "updatedLabel": "updated",
+      "untranslatedNote": "This post is only in Czech for now.",
+      "copyLinkLabel": "Copy link",
+      "copiedLinkLabel": "Link copied"
     },
     "privacy": {
       "label": "Legal",
@@ -577,7 +655,7 @@
         "title": "Ship a new product from scratch",
         "description": "Idea to production. I own the stack, ship the MVP, and deploy it. I took an EV charging platform from an empty repository to public launch in five months.",
         "chips": ["Architecture", "Full-stack", "DevOps"],
-        "topic": "saas",
+        "topic": "new_product",
         "price": "Price set after a free 30-min call",
         "ctaLabel": "Start a new product"
       },
@@ -587,7 +665,7 @@
         "title": "Fix what's broken, fast",
         "description": "Diagnose, stabilize, and set up the pipelines so your team can move again.",
         "chips": ["Refactor", "CI / CD", "Docker"],
-        "topic": "webApp",
+        "topic": "fix_app",
         "price": "Price set after a free 30-min call",
         "ctaLabel": "Get it repaired"
       },
@@ -597,7 +675,7 @@
         "title": "Grow the platform alongside the team",
         "description": "Ongoing fractional senior engineer: code review, architecture, and mentoring. The way I worked with CORAC Engineering and Intedat.",
         "chips": ["Mentoring", "Code review", "System design"],
-        "topic": "other",
+        "topic": "join_team",
         "price": "Price set after a free 30-min call",
         "ctaLabel": "Add a senior engineer"
       }

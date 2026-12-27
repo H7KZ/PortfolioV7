@@ -24,7 +24,7 @@ const MARK = 'portfolio local setup'
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 const LOCALES: Locale[] = ['en', 'cs']
 /** Globals with drafts; without a status they stay unpublished. */
-const DRAFTED = new Set<GlobalSlug>(['home', 'resume', 'privacy', 'terms'])
+const DRAFTED = new Set<GlobalSlug>(['home', 'resume', 'blog', 'contact', 'privacy', 'terms', 'navigation', 'footer'])
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const REDESIGN = path.resolve(dirname, '../../../docs/redesign')
 const BASE_CONTENT = path.join(REDESIGN, 'content/base')
