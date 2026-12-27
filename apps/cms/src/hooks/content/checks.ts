@@ -5,20 +5,22 @@ const LINK = /^(\/(?!\/)|#[^\s]|https?:\/\/[^\s/]|mailto:[^\s@]+@[^\s@])\S*$/i
 const WEB_ADDRESS = /^https?:\/\/[^\s/]\S*$/i
 const CAL_EVENT = /^[\w.-]+(\/[\w.-]+)+$/
 
-/** What is wrong with the target of a link, in one sentence, or null. */
+// No message may contain a colon: where Payload shows one as a notice, it takes the rest for a list of fields and cuts it at every comma.
+
+/** What is wrong with the target of a link, or null. */
 export function linkProblem(value: string): string | null {
 	if (LINK.test(value.trim())) return null
-	return 'Start with / for a page of this site (/contact), with # for a place on the same page, with https:// for another site or with mailto: for an e-mail address. No spaces.'
+	return 'Start with / for a page of this site or # for a place on the same page, or paste the whole address of another site. No spaces. An e-mail address needs mailto in front.'
 }
 
 /** For addresses that also leave the site as data, where a path of this site means nothing. */
 export function webAddressProblem(value: string): string | null {
-	return WEB_ADDRESS.test(value.trim()) ? null : 'Write the whole address, starting with https://.'
+	return WEB_ADDRESS.test(value.trim()) ? null : 'Paste the whole address as the browser shows it, with "https" at the start.'
 }
 
 /** The site puts https://cal.com/ in front of the value. */
 export function calEventProblem(value: string): string | null {
-	return CAL_EVENT.test(value.trim()) ? null : 'Write only the part after cal.com/, for example jankominek/30min. No https:// and no / at the start.'
+	return CAL_EVENT.test(value.trim()) ? null : 'Write only the part after cal.com/, for example jankominek/30min, without a / at the start.'
 }
 
 /** Payload's own check of a text field, then one of the above. An empty optional field is fine. */

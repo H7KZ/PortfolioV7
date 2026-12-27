@@ -70,6 +70,18 @@ describe('the forms', () => {
 		for (const { path, validate } of links) expect(await validate?.('contcat', options), path).toEqual(expect.any(String))
 	})
 
+	it('say what is wrong without a colon, after which Payload would show a list of fields', async () => {
+		const options = { data: {}, req: { locale: 'en', t: () => 'Required', payload: { config: {} } } }
+		const messages = await Promise.all(visible.flatMap(({ validate }) => ['Not valid!', ''].map(value => validate?.(value, options))))
+		const problems = messages.filter(message => typeof message === 'string')
+		expect(problems.length).toBeGreaterThan(20)
+		expect(problems.filter(problem => problem.includes(':'))).toEqual([])
+	})
+
+	it('name no field with a comma, at which Payload cuts the list of wrong fields', () => {
+		expect(visible.filter(({ label }) => String(label).includes(',')).map(({ path }) => path)).toEqual([])
+	})
+
 	it('never stop a save because of a field that nobody sees', () => {
 		const blocking = all.filter(({ hidden, required, validate }) => hidden && required && validate?.(null, {}) !== true)
 		expect(paths(blocking)).toEqual([])

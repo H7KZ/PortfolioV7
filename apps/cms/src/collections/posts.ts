@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { day, drafts, inForm, rarely, slug, text, textarea, withHint } from '../fields'
+import { day, drafts, inForm, PUBLISH_NOTE, rarely, slug, text, textarea, withHint } from '../fields'
 import { czech, czechEndpoint } from '../hooks/content/translations'
 import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
@@ -28,7 +28,7 @@ export const Posts: CollectionConfig = {
 		group: 'Content',
 		useAsTitle: 'title',
 		defaultColumns: ['title', 'czech', 'date', '_status'],
-		description: 'Blog posts. The words around them are in Blog: shared texts.',
+		description: `Blog posts. The words around them are in Blog: shared texts. ${PUBLISH_NOTE}`,
 		preview: (doc, { locale }) => previewUrl(`/blog/${doc.slug as string}`, locale)
 	},
 	trash: true,

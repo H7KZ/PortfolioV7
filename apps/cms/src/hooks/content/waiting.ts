@@ -1,5 +1,6 @@
 import type { Payload, TypedUser } from 'payload'
-import { readMissingCzech, TRANSLATED } from './translations'
+import { isPending } from './pending'
+import { readCzech, TRANSLATED } from './translations'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -22,6 +23,11 @@ function listPath(collection: string, conditions: Record<string, string>, locale
 	return `/collections/${collection}?${params}`
 }
 
+/** Opens the list with exactly these entries. */
+function entriesPath(collection: string, ids: (number | string)[], locale?: string): `/${string}` {
+	return listPath(collection, Object.fromEntries(ids.map((id, index) => [`[id][in][${index}]`, String(id)])), locale)
+}
+
 const text = (label: unknown, slug: string) => (typeof label === 'string' ? label : slug)
 
 /** What Jan should look at next. Reads with the rights of the signed-in person. */
@@ -37,24 +43,26 @@ export async function readWaiting(payload: Payload, user: TypedUser | undefined,
 			collections
 				.filter(({ versions }) => versions?.drafts)
 				.map(async ({ slug }) => {
-					// A count would miss a published entry with newer, unpublished changes.
-					const { totalDocs } = await payload.find({ ...own, collection: slug, draft: true, limit: 1, where: { _status: { equals: 'draft' } } })
-					return { label: plural(slug), count: totalDocs, path: listPath(slug, { '[_status][equals]': 'draft' }) }
+					const read = (draft: boolean) => payload.find({ ...own, collection: slug, draft, locale: 'all', pagination: false })
+					const [newest, published] = await Promise.all([read(true), read(false)])
+					const online = new Map(published.docs.map(doc => [doc.id, doc]))
+					const ids = newest.docs.filter(doc => isPending(doc, online.get(doc.id))).map(({ id }) => id)
+					return { label: plural(slug), count: ids.length, path: entriesPath(slug, ids) }
 				})
 		),
 		Promise.all(
 			globals
 				.filter(({ versions }) => versions?.drafts)
 				.map(async ({ slug, label }) => {
-					const { _status } = (await payload.findGlobal({ ...own, slug, draft: true })) as { _status?: string }
-					return { label: text(label, slug), count: _status === 'draft' ? 1 : 0, path: `/globals/${slug}` as const }
+					const read = (draft: boolean) => payload.findGlobal({ ...own, slug, draft, locale: 'all' })
+					const [newest, online] = await Promise.all([read(true), read(false)])
+					return { label: text(label, slug), count: isPending(newest, online) ? 1 : 0, path: `/globals/${slug}` as const }
 				})
 		),
 		Promise.all(
 			TRANSLATED.map(async slug => {
-				const ids = [...(await readMissingCzech(payload, slug))].filter(([, missing]) => missing.length).map(([id]) => id)
-				const conditions = Object.fromEntries(ids.map((id, index) => [`[id][in][${index}]`, String(id)]))
-				return { label: plural(slug), count: ids.length, path: listPath(slug, conditions, 'cs') }
+				const ids = [...(await readCzech(payload, slug))].filter(([, { missing }]) => missing.length).map(([id]) => id)
+				return { label: plural(slug), count: ids.length, path: entriesPath(slug, ids, 'cs') }
 			})
 		)
 	])

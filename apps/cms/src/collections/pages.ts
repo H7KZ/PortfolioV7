@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { drafts, href, inForm, LINK_HINT, list, slug, text, textarea, withHint } from '../fields'
+import { drafts, href, inForm, LINK_HINT, list, PUBLISH_NOTE, slug, text, textarea, withHint } from '../fields'
 import { headingOf } from '../hooks/content/checks'
 import { czech, czechEndpoint } from '../hooks/content/translations'
 import { requireEnglishTitle } from '../hooks/english-title'
@@ -15,7 +15,7 @@ export const Pages: CollectionConfig = {
 		group: 'Content',
 		useAsTitle: 'title',
 		defaultColumns: ['title', 'slug', 'language', 'czech', '_status'],
-		description: 'Single pages, such as /now. Home, Resume, Blog, Contact and the legal pages are under Pages in the menu.',
+		description: `Single pages, such as /now. Home, Resume, Blog, Contact and the legal pages are under Pages in the menu. ${PUBLISH_NOTE}`,
 		preview: (doc, { locale }) => previewUrl(`/${doc.slug as string}`, locale)
 	},
 	trash: true,
