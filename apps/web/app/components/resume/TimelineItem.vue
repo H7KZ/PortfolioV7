@@ -56,8 +56,8 @@ const collapsible = computed(() => (!entry.current || entry.kind === 'education'
 				:aria-controls="detailsId"
 				@click="open = !open"
 			>
-				<span aria-hidden="true">{{ open ? '−' : '+' }}</span
-				>{{ open ? lessLabel : moreLabel }}<span class="sr-only">: {{ entry.role }}, {{ company }}</span>
+				<span aria-hidden="true">{{ open ? '−' : '+' }}</span>{{ open ? lessLabel : moreLabel
+				}}<span class="sr-only">: {{ entry.role }}, {{ company }}</span>
 			</button>
 			<div :id="detailsId" class="flex w-full flex-col items-start gap-2.5" :class="collapsible && !open ? 'phone-collapsed' : ''">
 				<p v-if="entry.description" class="max-w-[680px] type-body text-ink-soft">{{ entry.description }}</p>

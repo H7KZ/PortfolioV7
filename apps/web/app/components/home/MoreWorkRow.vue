@@ -54,7 +54,10 @@ const target = computed(() => (href ? (external ? href : localize(href)) : null)
 			</template>
 			<ArrowGlyph v-else />
 		</NuxtLink>
-		<p v-else-if="linkLabel" class="col-start-1 type-mono-s text-mute wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:text-right roomy:col-start-3 roomy:row-span-1">
+		<p
+			v-else-if="linkLabel"
+			class="col-start-1 type-mono-s text-mute wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:text-right roomy:col-start-3 roomy:row-span-1"
+		>
 			{{ linkLabel }}
 		</p>
 	</li>

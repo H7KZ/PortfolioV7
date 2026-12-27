@@ -26,7 +26,10 @@ const FEATURED_SIZES = '(min-width: 1440px) 740px, (min-width: 1024px) 62vw, 100
 		:class="[accent.class, featured ? 'roomy:grid roomy:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]' : '']"
 		:style="accent.style"
 	>
-		<div class="relative flex shrink-0 overflow-hidden bg-surface-2" :class="featured ? 'h-62 md:h-[420px] roomy:h-full roomy:min-h-[480px]' : 'h-62 md:h-56'">
+		<div
+			class="relative flex shrink-0 overflow-hidden bg-surface-2"
+			:class="featured ? 'h-62 md:h-[420px] roomy:h-full roomy:min-h-[480px]' : 'h-62 md:h-56'"
+		>
 			<ResponsiveImage
 				v-if="image"
 				:image="image"

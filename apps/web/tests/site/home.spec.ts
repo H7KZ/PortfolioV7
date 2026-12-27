@@ -51,7 +51,10 @@ test.describe('order', () => {
 			const sections = [...work.parentElement!.children].slice(1)
 			return sections
 				.slice(1)
-				.map((section, index) => section.firstElementChild!.getBoundingClientRect().top - sections[index]!.lastElementChild!.getBoundingClientRect().bottom)
+				.map(
+					(section, index) =>
+						section.firstElementChild!.getBoundingClientRect().top - sections[index]!.lastElementChild!.getBoundingClientRect().bottom
+				)
 		})
 		expect(gaps.length).toBeGreaterThan(2)
 		// A small link at the end reaches a little into the gap, so that a finger can hit it.
@@ -119,7 +122,9 @@ test.describe('more work', () => {
 		const rows = texts.more.items!.filter(item => item.kind !== 'open' && item.href)
 		expect(rows.length).toBeGreaterThan(0)
 		for (const { title, description, linkLabel } of rows) {
-			const row = more(page).getByRole('listitem').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+			const row = more(page)
+				.getByRole('listitem')
+				.filter({ has: page.getByRole('heading', { name: title, exact: true }) })
 			const link = row.getByRole('link')
 			const [whole, arrow, text] = [await box(row), await box(link), await box(row.getByText(description!))]
 			expect(arrow.width).toBeLessThan(40)
@@ -234,6 +239,26 @@ test.describe('pictures and cards', () => {
 		await expect(more(page).getByRole('heading').filter({ hasNotText: /\S/ })).toHaveCount(0)
 		expect(errors).toEqual([])
 	})
+})
+
+test('an empty intro or caption leaves no gap', async ({ page }) => {
+	await openChanged(page, ({ page: texts }) => {
+		texts.work.sub = ''
+		texts.portraitCaption = { user: 'jan@prague', path: null, note: '' }
+	})
+	/** Space between the end of the last text in a box and the inner edge of the box. */
+	const rest = (block: Locator, side: 'bottom' | 'right') =>
+		block.evaluate((element, edge) => {
+			const range = document.createRange()
+			range.selectNodeContents(element.lastElementChild!)
+			const style = getComputedStyle(element)
+			const inner = element.getBoundingClientRect()[edge] - Number.parseFloat(edge === 'right' ? style.paddingRight : style.paddingBottom)
+			return Math.round(inner - range.getBoundingClientRect()[edge])
+		}, side)
+	const caption = page.locator('main figcaption').first()
+	expect(await rest(page.locator('#work > div:has(> h2)'), 'bottom')).toBeLessThanOrEqual(6)
+	expect(await rest(caption, 'right')).toBeLessThanOrEqual(2)
+	await expect(caption).toHaveText('jan@prague')
 })
 
 test('service and row titles follow the text size of the browser', async ({ page }) => {

@@ -56,9 +56,8 @@ useSeo(() => ({
 			<NowList :items="data.now.items" detailed />
 		</section>
 
-		<section v-if="data.services.length" :class="ONE_COLUMN">
-			<SectionHeader v-if="data.servicesHeader?.heading" :heading="data.servicesHeader.heading" :sub="data.servicesHeader.sub" class="mb-7 lg:mb-10" />
-			<ServiceList :services="data.services" />
+		<section v-if="data.services.length" :class="[ONE_COLUMN, 'flex flex-col gap-7 lg:gap-10']">
+			<ServiceList :services="data.services" :header="data.servicesHeader" />
 		</section>
 
 		<div v-if="page.contentHtml" :class="SPLIT">
