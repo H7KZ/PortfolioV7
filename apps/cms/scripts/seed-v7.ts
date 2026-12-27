@@ -24,7 +24,7 @@ import { createLocalReq, getPayload, type FlattenedField, type Payload } from 'p
 import { KEEP_FILE } from '../src/media/hooks'
 import config from '../src/payload.config'
 import { renderStoredHtml } from '../src/rich-text/stored-html'
-import { ownerKeeps, readDatabase, seedWrites } from './guard'
+import { ownerKeeps, readDatabase, SCRIPT_USER, seedWrites } from './guard'
 import { same, sharedConflicts } from './shared-fields'
 
 type Locale = 'en' | 'cs'
@@ -464,7 +464,7 @@ async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, dr
 		const stored = await payload.findGlobal({ slug, locale, depth: 0, fallbackLocale: false as never })
 		const data = locale === 'en' ? { ...build('en'), ...status } : withRowIds(english ?? stored, { ...build('cs'), ...status })
 		const write = report(`global ${slug} [${locale}]`, differences(stored, data))
-		const saved = write && !DRY_RUN ? await payload.updateGlobal({ slug, locale, data: data as never, depth: 0 }) : stored
+		const saved = write && !DRY_RUN ? await payload.updateGlobal({ slug, locale, data: data as never, depth: 0, user: SCRIPT_USER }) : stored
 		if (locale === 'en') english = saved
 	}
 }

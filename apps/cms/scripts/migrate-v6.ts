@@ -15,7 +15,7 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import matter from 'gray-matter'
 import { getPayload, type Payload } from 'payload'
 import config from '../src/payload.config'
-import { importProblem } from './guard'
+import { importProblem, SCRIPT_USER } from './guard'
 import {
 	EXPERIENCE,
 	GEO_SUMMARY,
@@ -222,9 +222,9 @@ function hasDrafts(slug: GlobalSlug): boolean {
 
 async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
-	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0 })
+	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0, user: SCRIPT_USER })
 	const cs = withRowIds(saved, { ...build('cs'), ...status })
-	await payload.updateGlobal({ slug, locale: 'cs', data: cs as never, depth: 0 })
+	await payload.updateGlobal({ slug, locale: 'cs', data: cs as never, depth: 0, user: SCRIPT_USER })
 	log(`global ${slug}`)
 }
 
