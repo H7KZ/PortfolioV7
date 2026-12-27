@@ -1,4 +1,4 @@
-import { text } from '../fields'
+import { text, textarea } from '../fields'
 import { defineGlobal } from './define'
 
 export const ProjectPage = defineGlobal({
@@ -40,9 +40,15 @@ export const ProjectPage = defineGlobal({
 				text('zoomLabel', { admin: { description: 'Accessible name of the button that opens a screenshot, e.g. Open full size.' } }),
 				text('closeLabel'),
 				text('playLabel', { admin: { description: 'Button that starts the product video.' } }),
-				text('pauseLabel')
+				text('pauseLabel'),
+				text('videoErrorLabel', { admin: { description: 'Shown in the hero window when the video cannot load. A few words.' } })
 			]
 		},
+		text('diagramLabel', { admin: { description: 'Button that opens the architecture diagram on phones. A few words, e.g. Show the diagram.' } }),
+		textarea('aboutLine', {
+			admin: { description: 'One or two sentences under the intro of every case study: who you are. Shown with the button below.' }
+		}),
+		text('aboutCtaLabel', { admin: { description: 'Link to the contact form next to that text. Up to about 45 characters. Empty hides the link.' } }),
 		text('metaSuffix', { admin: { description: 'Appended to meta descriptions, e.g. "A project by Jan Komínek, Fullstack Engineer."' } })
 	]
 })

@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import type { ContactForm } from './payload-types'
 
+// Zod would first try whether it may build code from text. The script policy of the site forbids that, and every try is a violation in the console.
+z.config({ jitless: true })
+
 export const SINGLE_SELECTS = ['projectType', 'hosting', 'support', 'priority'] as const
 export const MULTI_SELECTS = ['features', 'technologies', 'assets', 'audiences', 'legals'] as const
 
@@ -52,8 +55,13 @@ export function initialContactValues(): ContactFormValues {
 	}
 }
 
+/** What a visitor can pick in a field. A row the CMS holds without a key or a label is left out. */
+export function choices(config: ContactFormConfig, field: SingleSelect | MultiSelect): { key: string; label: string }[] {
+	return (config[field]?.options ?? []).flatMap(({ key, label }) => (key && label ? [{ key, label }] : []))
+}
+
 function optionKeys(config: ContactFormConfig, field: SingleSelect | MultiSelect): string[] {
-	return (config[field].options ?? []).map(option => option.key)
+	return choices(config, field).map(option => option.key)
 }
 
 export function buildContactSchema(config: ContactFormConfig) {
@@ -108,14 +116,15 @@ export function contactFieldErrors(error: z.ZodError): ContactFormErrors {
 
 /** The optional selections as the labels the visitor saw, so a stored submission stays readable after options change. */
 export function describeSelections(values: ContactFormValues, config: ContactFormConfig): Record<string, string | string[]> {
-	const label = (field: SingleSelect | MultiSelect, key: string): string => config[field].options?.find(option => option.key === key)?.label ?? key
+	const name = (field: SingleSelect | MultiSelect): string => config[field]?.label ?? field
+	const label = (field: SingleSelect | MultiSelect, key: string): string => choices(config, field).find(option => option.key === key)?.label ?? key
 	const details: Record<string, string | string[]> = {}
 
 	for (const field of SINGLE_SELECTS) {
-		if (values[field]) details[config[field].label] = label(field, values[field])
+		if (values[field]) details[name(field)] = label(field, values[field])
 	}
 	for (const field of MULTI_SELECTS) {
-		if (values[field].length > 0) details[config[field].label] = values[field].map(key => label(field, key))
+		if (values[field].length > 0) details[name(field)] = values[field].map(key => label(field, key))
 	}
 	return details
 }

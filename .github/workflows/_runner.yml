@@ -7,7 +7,8 @@ run-name: Pick runner
 # Caller:
 #   runner:
 #     uses: ./.github/workflows/_runner.yml
-#     secrets: inherit
+#     secrets:
+#       RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 #   build:
 #     needs: runner
 #     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
