@@ -36,7 +36,7 @@ Transfer the uploaded images to the CMS volume and restart the web so it drops c
 
 ```bash
 tar -C .scratch/media -cf - . | ssh <vps> 'docker exec -i portfolio-cms-1 tar -C /data/media -xf -'
-ssh <vps> 'docker restart portfolio-web-1'
+ssh <vps> 'docker restart portfolio-web-1 && sleep 30 && docker restart portfolio-web-2'
 ```
 
 Nothing is left on the server. A folder from an older version of this step can go: `ssh <vps> 'rm -rf ~/portfolio/seed-media'`.
