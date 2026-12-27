@@ -1,4 +1,5 @@
 import type { DateField, Field, GroupField, TextareaField, TextField } from 'payload'
+import { validateSlug } from './hooks/slug'
 
 export function text(name: string, options: Partial<TextField> = {}): TextField {
 	return { name, type: 'text', localized: true, ...options } as TextField
@@ -57,5 +58,9 @@ export const slug: Field = {
 	required: true,
 	unique: true,
 	index: true,
-	admin: { position: 'sidebar', description: 'URL segment. Changing it breaks existing links unless you add a redirect.' }
+	validate: validateSlug,
+	admin: {
+		position: 'sidebar',
+		description: 'Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.'
+	}
 }
