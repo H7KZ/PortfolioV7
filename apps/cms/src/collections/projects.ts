@@ -2,7 +2,9 @@ import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { text as validateText } from 'payload/shared'
 import { canReadContent, isAdmin } from '../access'
 import { accent, chips, day, drafts, group, order, slug, text, textarea } from '../fields'
+import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
+import { redirectOldSlug } from '../hooks/slug'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
 
@@ -32,6 +34,7 @@ export const Projects: CollectionConfig = {
 	},
 	defaultSort: 'order',
 	hooks: {
+		beforeChange: [requireEnglishTitle, redirectOldSlug],
 		afterChange: [revalidateCollectionAfterChange],
 		afterDelete: [revalidateCollectionAfterDelete]
 	},

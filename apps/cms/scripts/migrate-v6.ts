@@ -3,9 +3,8 @@
  *
  *   V6_DIR=../../../PortfolioV6 pnpm migrate:v6
  *
- * Idempotent: documents with a natural key (slug, legacy path, redirect source) are upserted, and
- * the keyless collections (experience, testimonials, services) are replaced wholesale. English is
- * written first and Czech second, reusing the English array row ids so localized sub-fields pair up.
+ * Refuses a database that already has content, because experience, testimonials and services are replaced
+ * wholesale. English is written first and Czech second, reusing the English array row ids so localized sub-fields pair up.
  */
 import { randomBytes } from 'node:crypto'
 import fs from 'node:fs/promises'
@@ -16,6 +15,7 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import matter from 'gray-matter'
 import { getPayload, type Payload } from 'payload'
 import config from '../src/payload.config'
+import { importProblem, SCRIPT_USER } from './guard'
 import {
 	EXPERIENCE,
 	GEO_SUMMARY,
@@ -48,6 +48,13 @@ const MIME: Record<string, string> = {
 }
 
 const payload: Payload = await getPayload({ config })
+const CONTENT = ['projects', 'posts', 'pages', 'experience', 'testimonials', 'services', 'media', 'redirects'] as const
+const counts = await Promise.all(CONTENT.map(async collection => [collection, (await payload.count({ collection, trash: true })).totalDocs] as const))
+const problem = importProblem(Object.fromEntries(counts))
+if (problem) {
+	console.error(`migrate-v6: ${problem}`)
+	process.exit(1)
+}
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
 const strings: Record<Locale, Json> = {
 	en: JSON.parse(await fs.readFile(path.join(V6, 'src/locales/en.json'), 'utf8')),
@@ -215,9 +222,9 @@ function hasDrafts(slug: GlobalSlug): boolean {
 
 async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
-	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0 })
+	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0, user: SCRIPT_USER })
 	const cs = withRowIds(saved, { ...build('cs'), ...status })
-	await payload.updateGlobal({ slug, locale: 'cs', data: cs as never, depth: 0 })
+	await payload.updateGlobal({ slug, locale: 'cs', data: cs as never, depth: 0, user: SCRIPT_USER })
 	log(`global ${slug}`)
 }
 
