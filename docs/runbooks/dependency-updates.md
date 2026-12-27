@@ -78,7 +78,7 @@ Majors arrive inside the same PR.
 ## Audit of shipped dependencies
 
 `Verify Code` fails on a high or critical advisory in a package that ships to production (`pnpm audit --prod --audit-level high`),
-also when Deploy runs it. Update the package. If that cannot be done yet, list the advisory in `pnpm-workspace.yaml` under
+on pull requests; Deploy does not run it, so an urgent fix is never held up. Update the package. If that cannot be done yet, list the advisory in `pnpm-workspace.yaml` under
 `audit.ignore`, with a comment above it that says why it is accepted and on which date, and remove the entry once the
 package is updated.
 

@@ -35,27 +35,6 @@ on:
         required: false
         type: string
         default: ''
-    secrets:
-      SSH_HOST:
-        required: false
-      SSH_PORT:
-        required: false
-      SSH_PRIVATE_KEY:
-        required: false
-      SSH_HOST_FINGERPRINT:
-        required: false
-      BACKUP_B2_KEY_ID:
-        required: false
-      BACKUP_B2_KEY:
-        required: false
-      BACKUP_AGE_RECIPIENT:
-        required: false
-      HC_PING_KEY:
-        required: false
-      ALERT_DISCORD_WEBHOOK_URL:
-        required: false
-      RUNNER_TOKEN:
-        required: false
 
 permissions:
   contents: read

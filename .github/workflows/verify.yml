@@ -86,7 +86,9 @@ jobs:
         run: python3 scripts/check-doc-links.py
 
       # Accepted advisories are listed in pnpm-workspace.yaml (audit.ignore), each with a reason and a date.
+      # Pull requests only: an advisory published today must not hold up an urgent deploy.
       - name: Audit shipped dependencies
+        if: github.event_name == 'pull_request'
         run: pnpm audit --prod --audit-level high
 
   build:

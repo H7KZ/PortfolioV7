@@ -59,20 +59,5 @@ jobs:
       source_commit: ${{ needs.source.outputs.sha }}
       operation: ${{ inputs.operation }}
       release_id: ${{ inputs.release_id }}
-    secrets:
-      SSH_HOST: ${{ secrets.SSH_HOST }}
-      SSH_PORT: ${{ secrets.SSH_PORT }}
-      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-      SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
-      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
-      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
-      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-      PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
-      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
-      CMS_READ_API_KEY: ${{ secrets.CMS_READ_API_KEY }}
-      CMS_CONTACT_API_KEY: ${{ secrets.CMS_CONTACT_API_KEY }}
-      OPS_BASIC_AUTH: ${{ secrets.OPS_BASIC_AUTH }}
-      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-      ALERT_DISCORD_WEBHOOK_URL: ${{ secrets.ALERT_DISCORD_WEBHOOK_URL }}
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
+    # Not by name: these jobs take their secrets from the environment, which a caller cannot pass on.
+    secrets: inherit
