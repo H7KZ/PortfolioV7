@@ -42,7 +42,12 @@ describe('addresses of the site', () => {
 })
 
 describe('redirects', () => {
-	type AnyField = { name: string; defaultValue?: unknown; validate: (...args: unknown[]) => unknown; hooks: { beforeValidate: ((args: unknown) => unknown)[] } }
+	type AnyField = {
+		name: string
+		defaultValue?: unknown
+		validate: (...args: unknown[]) => unknown
+		hooks: { beforeValidate: ((args: unknown) => unknown)[] }
+	}
 	const field = (name: string) => Redirects.fields.find(entry => 'name' in entry && entry.name === name) as unknown as AnyField
 	const store = (value: string) => field('from').hooks.beforeValidate[0]!({ value })
 	const from = (value: string) => field('from').validate(value, {})
@@ -60,7 +65,8 @@ describe('redirects', () => {
 	])('stores %j as %s', (value, stored) => expect(store(value)).toBe(stored))
 
 	it('refuses an address the site has', () => {
-		for (const value of ['/', '/contact', '/Contact/', '/cs/privacy', '/robots.txt', '/media/a.png']) expect(from(value), value).toMatch(/cannot be redirected/)
+		for (const value of ['/', '/contact', '/Contact/', '/cs/privacy', '/robots.txt', '/media/a.png'])
+			expect(from(value), value).toMatch(/cannot be redirected/)
 		for (const value of ['foo', 'https://site.test/foo', '']) expect(from(value), value).toMatch(/Start with \//)
 		expect(from('/projects/corac_sith')).toBe(true)
 	})

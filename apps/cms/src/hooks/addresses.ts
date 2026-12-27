@@ -46,7 +46,12 @@ export function normalizeAddress(value: string): string {
 	const path = value.trim().replace(/[?#].*$/, '')
 	if (!path.startsWith('/')) return path
 	const encoded = new URL(path.replace(/^\/+/, '/'), 'http://site').pathname
-	return encoded.toLowerCase().replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/'
+	return (
+		encoded
+			.toLowerCase()
+			.replace(/\/{2,}/g, '/')
+			.replace(/\/$/, '') || '/'
+	)
 }
 
 export function redirectFromProblem(from: string): string | null {

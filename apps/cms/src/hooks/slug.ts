@@ -19,7 +19,7 @@ async function publishedSlug(req: PayloadRequest, collection: SlugCollection, id
 		// The Local API writes its own locale into the request it is given.
 		req: isolateObjectProperty(req, ['locale', 'fallbackLocale'])
 	})
-	return doc?._status === 'published' ? doc.slug : null
+	return doc?._status === 'published' ? (doc.slug as string) : null
 }
 
 /** An address from before this rule stays valid until it is changed, otherwise nothing else in that document could be saved. */

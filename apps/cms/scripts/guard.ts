@@ -25,7 +25,7 @@ export async function readDatabase(payload: Payload): Promise<Database> {
 }
 
 /** Whether the seed writes. Writing has to be asked for in the environment, because `payload run` drops flags it does not know. */
-export function seedWrites(env: NodeJS.ProcessEnv, { name, mark }: Pick<Database, 'name' | 'mark'>): boolean {
+export function seedWrites(env: Record<string, string | undefined>, { name, mark }: Pick<Database, 'name' | 'mark'>): boolean {
 	if (mark !== LOCAL_MARK && env.SEED_V7_ALLOW_REMOTE !== '1') {
 		throw new Error(`${name} was not made by setup:local. Set SEED_V7_ALLOW_REMOTE=1 to use it on purpose.`)
 	}
