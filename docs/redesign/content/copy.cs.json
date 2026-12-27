@@ -650,7 +650,7 @@
         "label": "Od nuly",
         "title": "Nový produkt od nuly",
         "description": "Od nápadu do produkce. Převezmu stack, dodám MVP a nasadím ho. Platformu pro nabíjení elektroaut jsem dostal od prázdného repozitáře ke spuštění za pět měsíců.",
-        "chips": ["Architektura", "Fullstack", "DevOps"],
+        "chips": ["Architecture", "Fullstack", "DevOps"],
         "topic": "new_product",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Začít nový produkt"
@@ -660,7 +660,7 @@
         "label": "Záchrana",
         "title": "Rychle opravit, co nefunguje",
         "description": "Najdu příčinu, stabilizuju a nastavím pipeline, aby se váš tým zase pohnul.",
-        "chips": ["Refaktoring", "CI / CD", "Docker"],
+        "chips": ["Refactoring", "CI / CD", "Docker"],
         "topic": "fix_app",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Nechat opravit aplikaci"
@@ -670,7 +670,7 @@
         "label": "Růst",
         "title": "Rozvíjet platformu spolu s týmem",
         "description": "Dlouhodobě jako senior engineer na částečný úvazek: code review, architektura a mentoring. Tak jsem pracoval s CORAC Engineering a Intedatem.",
-        "chips": ["Mentoring", "Code review", "Návrh systému"],
+        "chips": ["Mentoring", "Code review", "System design"],
         "topic": "join_team",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Posílit tým"
@@ -713,7 +713,7 @@
           "year": "2026",
           "meta": "Vlastní produkt / Zakladatel",
           "description": "Český SaaS na kontrolu e-shopů, který celý vlastním: produkt, byznys, architekturu i provoz. Postavený s AI agenty, od prvního commitu do produkce za 61 dní.",
-          "chips": ["Next.js", "BullMQ", "Playwright", "AI agenti"]
+          "chips": ["Next.js", "BullMQ", "Playwright", "AI agents"]
         },
         "kicker": "Vlastní produkt · 2026",
         "title": "Ohlídáme.",
@@ -1366,7 +1366,7 @@
             "body": "Příspěvky, stories, titulní a profilové obrázky pro LinkedIn, Facebook a Instagram ve stejném stylu jako stránka."
           }
         ],
-        "stack": ["WordPress", "PHP", "Bloková šablona", "CSS", "MariaDB", "Docker", "Traefik", "Cloudflare"],
+        "stack": ["WordPress", "PHP", "Block theme", "CSS", "MariaDB", "Docker", "Traefik", "Cloudflare"],
         "hero": {
           "path": "~/projects/kmk_family",
           "image": "kmk-hero-hd"
@@ -2041,7 +2041,7 @@
             "Jeden crawler a jedenáct modulů s pravidly, hranici mezi nimi hlídá CI",
             "Ceny, platby, podmínky, záznamy o zpracování, infrastruktura i provoz na jednom člověku"
           ],
-          "chips": ["Systémová architektura", "Claude Code", "OpenAI Codex"],
+          "chips": ["System architecture", "Claude Code", "OpenAI Codex"],
           "href": "/projects/ohlidame"
         },
         {
@@ -2074,7 +2074,7 @@
             "Datové struktury a logika: jednorozměrná pole, seznamy a metody",
             "Základy objektově orientovaného programování včetně struktur a tříd"
           ],
-          "chips": ["C#", "OOP", "Výuka"]
+          "chips": ["C#", "OOP", "Teaching"]
         },
         {
           "order": 2,
