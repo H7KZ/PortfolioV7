@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { buildConfig, defaultLoggerOptions } from 'payload'
-import sharp from 'sharp'
 import { isAdmin } from './access'
 import { ContactSubmissions } from './collections/contact-submissions'
 import { Experience } from './collections/experience'
@@ -31,6 +30,7 @@ import { healthEndpoint } from './health'
 import { notifyContact } from './jobs/notify-contact'
 import { purgeContactSubmissions } from './jobs/purge-contact-submissions'
 import { loggerOptions } from './log-errors'
+import { sharpInTurn } from './media/picture'
 import { migrations } from './migrations'
 import { editor } from './rich-text/fields'
 import { onInit } from './startup'
@@ -52,6 +52,8 @@ export default buildConfig({
 			{ code: 'cs', label: 'Čeština' }
 		],
 		defaultLocale: 'en',
+		// The main button publishes the language on screen, so an unfinished draft of the other one stays a draft.
+		defaultLocalePublishOption: 'active',
 		fallback: true
 	},
 	collections: [Projects, Posts, Pages, Experience, Testimonials, Services, Media, ContactSubmissions, Redirects, Users],
@@ -74,7 +76,11 @@ export default buildConfig({
 		prodMigrations: migrations,
 		push: false
 	}),
-	sharp,
+	sharp: sharpInTurn,
+	upload: {
+		limits: { fileSize: 20 * 1024 * 1024 },
+		responseOnLimit: 'This file is larger than 20 MB. Make it smaller and upload it again.'
+	},
 	typescript: {
 		outputFile: path.resolve(dirname, '../../../packages/content/src/payload-types.ts'),
 		declare: false

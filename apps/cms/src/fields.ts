@@ -1,5 +1,6 @@
 import type { ArrayField, CollapsibleField, DateField, Field, GroupField, TextareaField, TextField } from 'payload'
 import { checked, linkProblem, trimmed } from './hooks/content/checks'
+import { validateSlug } from './hooks/slug'
 
 export const LINK_HINT = 'Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...'
 
@@ -131,5 +132,9 @@ export const slug: Field = {
 	required: true,
 	unique: true,
 	index: true,
-	admin: { position: 'sidebar', description: 'URL segment. Changing it breaks existing links unless you add a redirect.' }
+	validate: validateSlug,
+	admin: {
+		position: 'sidebar',
+		description: 'Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.'
+	}
 }

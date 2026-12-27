@@ -136,18 +136,46 @@ async function prepare(state: SerializedEditorState, req: PayloadRequest): Promi
 	return copy as unknown as SerializedEditorState
 }
 
+interface MediaValue {
+	filename?: string
+	alt?: string
+	mimeType?: string
+	width?: number
+	height?: number
+	formats?: Record<string, unknown> | null
+}
+
+function mediaPath(filename: string): string {
+	return `/media/${encodeURIComponent(filename)}`
+}
+
+/** The smaller copies of a picture. An article is at most 800 px wide and shows a picture at three quarters of that. */
+function webpSources({ filename, formats }: MediaValue, width: number): string {
+	const copies = [800, 1600].flatMap(size => {
+		const name = formats?.[`webp${size}`]
+		return typeof name === 'string' && name ? [`${mediaPath(name)} ${size}w`] : []
+	})
+	if (copies.length === 0 || !(width > 0)) return ''
+	return ` srcset="${[...copies, `${mediaPath(filename!)} ${width}w`].join(', ')}" sizes="(min-width: 848px) 600px, 75vw"`
+}
+
 const converters: HTMLConvertersFunction = ({ defaultConverters }) => ({
 	...defaultConverters,
 	blocks: {
 		Code: ({ node }: { node: unknown }) => String((node as LexicalNode).fields?.html ?? '')
 	},
 	upload: ({ node }: { node: unknown }) => {
-		const media = (node as LexicalNode).value as { filename?: string; alt?: string; mimeType?: string; width?: number; height?: number } | null
-		if (!media?.filename) return ''
-		const src = `/media/${encodeURIComponent(media.filename)}`
+		const { relationTo, value } = node as LexicalNode
+		const media = value as MediaValue | null
+		if (relationTo !== 'media' || !media?.filename) return ''
+		const src = mediaPath(media.filename)
 		if (!media.mimeType?.startsWith('image/')) return `<p><a href="${src}" target="_blank" rel="noopener">${escapeHtml(media.filename)}</a></p>`
-		const size = media.width && media.height ? ` width="${media.width}" height="${media.height}"` : ''
-		return `<div class="flex justify-center items-center mb-16"><img src="${src}"${size} alt="${escapeHtml(media.alt ?? '')}" class="w-3/4 object-cover" /></div>`
+		const [width, height] = [Number(media.width), Number(media.height)]
+		const size = width > 0 && height > 0 ? ` width="${width}" height="${height}"` : ''
+		return (
+			`<div class="flex justify-center items-center mb-16"><img src="${src}"${webpSources(media, width)}${size} loading="lazy" decoding="async"` +
+			` alt="${escapeHtml(media.alt ?? '')}" class="w-3/4 object-cover" /></div>`
+		)
 	}
 })
 
@@ -159,6 +187,7 @@ export async function renderRichText(state: SerializedEditorState | null | undef
 	return html.replace(/(<li\b[^>]*?)\s+value="\d+"/g, '$1')
 }
 
+/** Renders the language that is saved. A script that saves both at once with `locale: 'all'` has to call `renderStoredHtml` afterwards. */
 export function renderedHtmlHook(sourceField: string): FieldHook {
 	return async ({ siblingData, req }) => renderRichText(siblingData[sourceField] as SerializedEditorState | undefined, req)
 }

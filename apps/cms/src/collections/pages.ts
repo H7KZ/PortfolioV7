@@ -3,7 +3,9 @@ import { canReadContent, isAdmin } from '../access'
 import { drafts, href, inForm, LINK_HINT, list, slug, text, textarea, withHint } from '../fields'
 import { headingOf } from '../hooks/content/checks'
 import { czech, czechEndpoint } from '../hooks/content/translations'
+import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
+import { redirectOldSlug } from '../hooks/slug'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
 
@@ -26,6 +28,7 @@ export const Pages: CollectionConfig = {
 	},
 	endpoints: [czechEndpoint],
 	hooks: {
+		beforeChange: [requireEnglishTitle, redirectOldSlug],
 		afterChange: [revalidateCollectionAfterChange],
 		afterDelete: [revalidateCollectionAfterDelete]
 	},
