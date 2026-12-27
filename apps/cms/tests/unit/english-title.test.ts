@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { requireEnglishTitle } from '../../src/hooks/english-title'
+
+interface Case {
+	locale: string
+	data: Record<string, unknown>
+	/** The English title in the newest version and in the published document. */
+	newest?: string | null
+	visible?: string | null
+	specific?: boolean
+	isNew?: boolean
+}
+
+async function save({ locale, data, newest = null, visible = null, specific = false, isNew = false }: Case): Promise<string> {
+	const req = {
+		locale,
+		query: specific ? { publishSpecificLocale: locale } : {},
+		payload: { findByID: async ({ draft }: { draft: boolean }) => ({ title: draft ? newest : visible }) }
+	}
+	const args = { collection: { slug: 'posts' }, data, originalDoc: isNew ? undefined : { id: 1 }, req }
+	return Promise.resolve(requireEnglishTitle(args as never)).then(
+		() => 'saved',
+		(error: Error) => error.message
+	)
+}
+
+describe('publishing needs an English title', () => {
+	it('never stops a draft or an autosave', async () => {
+		expect(await save({ locale: 'cs', data: { _status: 'draft', title: 'Ahoj' }, isNew: true })).toBe('saved')
+		expect(await save({ locale: 'cs', data: { _status: 'draft', title: 'Ahoj' } })).toBe('saved')
+		expect(await save({ locale: 'en', data: { _status: 'draft', title: '' } })).toBe('saved')
+	})
+
+	it('never stops a move to the bin', async () => {
+		expect(await save({ locale: 'cs', data: { _status: 'published', deletedAt: '2026-12-27' } })).toBe('saved')
+	})
+
+	it('says what is missing and where to switch the language', async () => {
+		for (const isNew of [true, false]) {
+			const message = await save({ locale: 'cs', data: { _status: 'published', title: 'Ahoj' }, isNew })
+			expect(message).toMatch(/English title is missing/)
+			expect(message).toMatch(/switch the language to English at the top of the page/)
+		}
+		expect(await save({ locale: 'en', data: { _status: 'published', title: '  ' } })).toMatch(/English title/)
+	})
+
+	it('lets Czech go out when the English title is there', async () => {
+		expect(await save({ locale: 'cs', data: { _status: 'published' }, newest: 'Hello', visible: 'Hello', specific: true })).toBe('saved')
+		expect(await save({ locale: 'cs', data: { _status: 'published' }, newest: 'Hello' })).toBe('saved')
+		expect(await save({ locale: 'en', data: { _status: 'published', title: 'Hello' } })).toBe('saved')
+		expect(await save({ locale: 'all', data: { _status: 'published', title: { en: 'Hello', cs: 'Ahoj' } } })).toBe('saved')
+	})
+
+	it('explains an English title that is only in a draft', async () => {
+		expect(await save({ locale: 'cs', data: { _status: 'published' }, newest: 'Hello', specific: true })).toMatch(/still a draft.*Publish all locales/)
+	})
+})

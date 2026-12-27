@@ -1,30 +1,34 @@
 /**
  * Writes the V7 redesign copy and images into Payload.
  *
- *   pnpm --filter @portfolio/cms run seed:v7 [-- --dry-run]
- *
- * The `--` matters: without it the flag does not reach this script and the run writes.
+ *   pnpm --filter @portfolio/cms run seed:v7                    prints what would change
+ *   SEED_V7_WRITE=1 pnpm --filter @portfolio/cms run seed:v7    writes it
  *
  * Reads docs/redesign/content/copy.{en,cs}.json and docs/redesign/assets (override with V7_COPY_DIR and
  * V7_ASSETS_DIR). English is written first and Czech second, reusing the English array row ids so localized
  * sub-fields pair up. Every document is compared with what is stored and only written when it differs, so a
- * second run reports no changes. --dry-run prints those differences and writes nothing.
+ * second run reports no changes.
  *
- * Refuses to run against anything but a local database unless SEED_V7_ALLOW_REMOTE=1 is set.
+ * It overwrites the texts of published documents. It leaves a document alone that is unpublished, in the bin or
+ * has a draft, never shows or hides one that exists, and never deletes. Services and jobs are found by their title.
+ *
+ * Refuses any database that `setup:local` did not make unless SEED_V7_ALLOW_REMOTE=1 is set.
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
+import type { Post } from '@portfolio/content'
 import { createLocalReq, getPayload, type Payload } from 'payload'
 import config from '../src/payload.config'
-import { renderRichText } from '../src/rich-text/render'
+import { KEEP_FILE } from '../src/media/hooks'
+import { renderStoredHtml } from '../src/rich-text/stored-html'
+import { ownerKeeps, readDatabase, seedWrites } from './guard'
 
 type Locale = 'en' | 'cs'
 type Json = Record<string, unknown>
 
 const LOCALES: Locale[] = ['en', 'cs']
-const DRY_RUN = process.argv.includes('--dry-run')
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const REDESIGN = path.resolve(dirname, '../../../docs/redesign')
 const COPY_DIR = path.resolve(process.env.V7_COPY_DIR ?? path.join(REDESIGN, 'content'))
@@ -317,21 +321,8 @@ function isObject(value: unknown): value is Json {
 	return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-const LOCAL_DATABASE = { hosts: ['localhost', '127.0.0.1', '::1'], port: '45432' }
-
-/** The production database is reached through a tunnel on 127.0.0.1 too, so the port of docker-compose.local.yml is what tells them apart. */
-function assertLocalDatabase(): void {
-	const uri = process.env.DATABASE_URI ?? ''
-	if (!uri || process.env.SEED_V7_ALLOW_REMOTE === '1') return
-	const { hostname, port } = new URL(uri)
-	if (!LOCAL_DATABASE.hosts.includes(hostname) || port !== LOCAL_DATABASE.port) {
-		throw new Error(`DATABASE_URI points at ${hostname}:${port}, not the local Docker database. Set SEED_V7_ALLOW_REMOTE=1 to seed it on purpose.`)
-	}
-}
-
-assertLocalDatabase()
-
 const payload: Payload = await getPayload({ config })
+const DRY_RUN = !seedWrites(process.env, await readDatabase(payload))
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
 /** Czech typography: a one-letter word stays with the next word, and a number with its unit. */
 function czechSpaces(text: string): string {
@@ -445,8 +436,19 @@ function hasDrafts(slug: GlobalSlug): boolean {
 	return typeof versions === 'object' && Boolean(versions.drafts)
 }
 
+/** Says why a document stays as it is. Nothing the owner took off the site or is still writing may go public here. */
+function isKept(label: string, reason: string | null): boolean {
+	if (reason) log(`left alone: ${label} ${reason}`)
+	return reason !== null
+}
+
 async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
+	if (drafts) {
+		const [visible, newest] = (await Promise.all([false, true].map(draft => payload.findGlobal({ slug, depth: 0, draft })))) as [Json, Json]
+		// A global that was never saved has no date, and its default status says nothing about the owner.
+		if ((visible.createdAt || newest.createdAt) && isKept(`global ${slug}`, ownerKeeps(visible, newest))) return
+	}
 	let english: unknown = null
 	for (const locale of LOCALES) {
 		const stored = await payload.findGlobal({ slug, locale, depth: 0, fallbackLocale: false as never })
@@ -457,13 +459,23 @@ async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, dr
 	}
 }
 
-/** Updates (or creates, when `id` is null) one document, English first, then Czech. Returns its id. */
-async function writeDocument(collection: CollectionSlug, label: string, id: number | null, build: (locale: Locale) => Json): Promise<number | null> {
+/** Updates (or creates, when `id` is null) one document, English first, then Czech. Returns its id. `onCreate` holds what only a new document gets. */
+async function writeDocument(
+	collection: CollectionSlug,
+	label: string,
+	id: number | null,
+	build: (locale: Locale) => Json,
+	onCreate: Json = {}
+): Promise<number | null> {
+	if (id && collection !== 'media') {
+		const read = async (draft: boolean) => (await payload.findByID({ collection, id, depth: 0, draft, trash: true })) as unknown as Json
+		if (isKept(`${collection}/${label}`, ownerKeeps(await read(false), await read(true)))) return id
+	}
 	let english: unknown = null
 	let docId = id
 	for (const locale of LOCALES) {
 		const stored = docId ? await payload.findByID({ collection, id: docId, locale, depth: 0, draft: false, fallbackLocale: false as never }) : null
-		const data = locale === 'en' ? build('en') : withRowIds(english ?? stored, build('cs'))
+		const data = locale === 'en' ? { ...build('en'), ...(id ? {} : onCreate) } : withRowIds(english ?? stored, build('cs'))
 		const write = report(`${collection}/${label} [${locale}]`, docId ? differences(stored, data) : ['(new document)'])
 		if (!write || DRY_RUN) {
 			if (locale === 'en') english = stored
@@ -501,6 +513,7 @@ async function uploadFile(filename: string): Promise<number | null> {
 	const doc = await payload.create({
 		collection: 'media',
 		data: {},
+		context: KEEP_FILE,
 		file: { data, mimetype: MIME[path.extname(filename)] ?? 'application/octet-stream', name: filename, size: data.length }
 	})
 	return Number(doc.id)
@@ -894,11 +907,11 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 // --------------------------------------------------------------------------------------- collections
 
 async function importServices(): Promise<void> {
-	const stored = await payload.find({ collection: 'services', sort: 'order', limit: 100, depth: 0, draft: false })
+	const stored = await payload.find({ collection: 'services', limit: 100, depth: 0, draft: false, trash: true })
 	const rows = pick<Json[]>('en', 'collections.services')
-	for (const [index] of rows.entries()) {
-		const id = stored.docs[index] ? Number(stored.docs[index].id) : null
-		await writeDocument('services', String(index + 1), id, locale => {
+	for (const [index, { title }] of rows.entries()) {
+		const id = stored.docs.find(doc => doc.title === title)?.id ?? null
+		await writeDocument('services', String(title), id, locale => {
 			const row = pick<Json[]>(locale, 'collections.services')[index]!
 			return {
 				order: row.order,
@@ -917,12 +930,12 @@ async function importServices(): Promise<void> {
 }
 
 async function importTestimonials(): Promise<void> {
-	const stored = await payload.find({ collection: 'testimonials', limit: 100, depth: 0, draft: false })
+	const stored = await payload.find({ collection: 'testimonials', limit: 100, depth: 0, draft: false, trash: true })
 	const rows = pick<Json[]>('en', 'collections.testimonials')
 	for (const [index, row] of rows.entries()) {
 		const project = row.project ? await findProject(String(row.project)) : null
 		const id = stored.docs.find(doc => doc.name === row.name)?.id ?? null
-		await writeDocument('testimonials', String(row.name), id ? Number(id) : null, locale => {
+		const build = (locale: Locale) => {
 			const localized = pick<Json[]>(locale, 'collections.testimonials')[index]!
 			return {
 				order: localized.order,
@@ -931,29 +944,25 @@ async function importTestimonials(): Promise<void> {
 				role: localized.role,
 				quote: localized.quote,
 				linkedinUrl: pick<string>(locale, 'globals.home.testimonials.allRecommendationsUrl'),
-				show: true,
 				quoteLanguage: 'en',
 				project: project?.id ?? null,
 				_status: 'published'
 			}
-		})
-	}
-	for (const doc of stored.docs.filter(doc => !rows.some(row => row.name === doc.name))) {
-		await writeDocument('testimonials', doc.name, Number(doc.id), () => ({ show: false, _status: 'published' }))
+		}
+		await writeDocument('testimonials', String(row.name), id, build, { show: true })
 	}
 }
 
 async function importExperience(): Promise<void> {
 	const groups = pick<Record<string, Json[]>>('en', 'collections.experience')
-	const stored = await payload.find({ collection: 'experience', sort: 'order', limit: 200, depth: 0, draft: false })
+	const stored = await payload.find({ collection: 'experience', limit: 200, depth: 0, draft: false, trash: true })
 	let order = 0
 	for (const [kind, entries] of Object.entries(groups)) {
-		const existing = stored.docs.filter(doc => doc.kind === kind)
-		for (const [index] of entries.entries()) {
+		for (const [index, { role, organization }] of entries.entries()) {
 			order += 1
 			const position = order
-			const id = existing[index] ? Number(existing[index].id) : null
-			await writeDocument('experience', `${kind}#${index + 1}`, id, locale => {
+			const id = stored.docs.find(doc => doc.kind === kind && doc.role === role && doc.organization === organization)?.id ?? null
+			await writeDocument('experience', `${kind}/${String(role)}, ${String(organization)}`, id, locale => {
 				const entry = pick<Record<string, Json[]>>(locale, 'collections.experience')[kind]![index]!
 				return {
 					kind,
@@ -970,12 +979,6 @@ async function importExperience(): Promise<void> {
 					_status: 'published'
 				}
 			})
-		}
-		const surplus = existing.slice(entries.length)
-		for (const doc of surplus) {
-			changed += 1
-			log(`${DRY_RUN ? 'would delete' : 'deleting'} experience ${doc.role} (not in the V7 résumé)`)
-			if (!DRY_RUN) await payload.delete({ collection: 'experience', id: doc.id })
 		}
 	}
 }
@@ -1049,7 +1052,7 @@ const NEW_PROJECT_DATES: Record<string, string> = {
 }
 
 async function findProject(slug: string): Promise<{ id: number; slug: string } | null> {
-	const found = await payload.find({ collection: 'projects', where: { slug: { equals: slug } }, limit: 1, depth: 0, draft: true })
+	const found = await payload.find({ collection: 'projects', where: { slug: { equals: slug } }, limit: 1, depth: 0, trash: true })
 	return found.docs[0] ? { id: Number(found.docs[0].id), slug: found.docs[0].slug } : null
 }
 
@@ -1059,7 +1062,6 @@ function projectData(project: CopyProject, locale: Locale): Json {
 	const share = shareImage(project.slug, locale)
 	const card = project.card.show
 		? {
-				show: true,
 				size: project.card.size,
 				badge: project.card.badge ?? null,
 				year: project.card.year,
@@ -1068,7 +1070,7 @@ function projectData(project: CopyProject, locale: Locale): Json {
 				chips: project.card.chips,
 				cta: 'readCaseStudy'
 			}
-		: { show: false }
+		: {}
 	const architecture = project.architecture
 		? {
 				nodes: (project.architecture.nodes as Json[]).map(node => ({
@@ -1140,22 +1142,22 @@ function projectData(project: CopyProject, locale: Locale): Json {
 
 async function importProjects(): Promise<void> {
 	const projects = pick<CopyProject[]>('en', 'collections.projects')
-	const seeded = new Set<string>()
-
 	for (const [index, project] of projects.entries()) {
 		const target = (await findProject(project.slug)) ?? (await firstExisting(project.redirectFrom?.slice(0, 1) ?? []))
-		const id = await writeDocument('projects', project.slug, target?.id ?? null, locale => {
-			const localized = pick<CopyProject[]>(locale, 'collections.projects')[index]!
-			const data = withClientDomain(localized, locale)
-			return target ? data : { ...data, date: NEW_PROJECT_DATES[project.slug] ?? new Date().toISOString() }
+		if (!target && isKept(`projects/${project.slug}`, await movedAway(`/projects/${project.slug}`))) continue
+		const build = (locale: Locale) => withClientDomain(pick<CopyProject[]>(locale, 'collections.projects')[index]!, locale)
+		const card = { ...(build('en').card as Json), show: project.card.show }
+		await writeDocument('projects', project.slug, target?.id ?? null, build, {
+			card,
+			date: NEW_PROJECT_DATES[project.slug] ?? new Date().toISOString()
 		})
-		if (id) seeded.add(String(id))
 	}
+}
 
-	const others = await payload.find({ collection: 'projects', limit: 200, depth: 0, draft: false })
-	for (const doc of others.docs.filter(doc => !seeded.has(String(doc.id)) && doc.card?.show !== false)) {
-		await writeDocument('projects', doc.slug, Number(doc.id), () => ({ card: { show: false }, _status: 'published' }))
-	}
+/** A redirect from its address means the owner gave a document another slug, so writing it here would bring a second one. */
+async function movedAway(address: string): Promise<string | null> {
+	const { docs } = await payload.find({ collection: 'redirects', where: { from: { equals: address } }, limit: 1, depth: 0 })
+	return docs[0] ? `was moved to ${docs[0].to}` : null
 }
 
 async function firstExisting(paths: string[]): Promise<{ id: number; slug: string } | null> {
@@ -1198,6 +1200,10 @@ async function importPostCover(): Promise<void> {
 		...postMeta(post.slug, locale),
 		_status: 'published'
 	}))
+}
+
+async function isPostKept(post: Post): Promise<boolean> {
+	return isKept(`posts/${post.slug}`, ownerKeeps(post, await payload.findByID({ collection: 'posts', id: post.id, depth: 0, draft: true })))
 }
 
 async function relatedProject(slug: string): Promise<number | null> {
@@ -1248,7 +1254,7 @@ async function importTraefikCzech(): Promise<void> {
 	if (missing.length > 0) throw new Error(`Traefik post: no Czech text for ${missing.map(value => JSON.stringify(value.slice(0, 60))).join(', ')}`)
 	const stored = await payload.findByID({ collection: 'posts', id: post.id, locale: 'cs', depth: 0, draft: false, fallbackLocale: false as never })
 	const data = { title: translation.title, description: translation.description, content }
-	if (!report(`posts/${slug} text [cs]`, differences(stored, data)) || DRY_RUN) return
+	if ((await isPostKept(post)) || !report(`posts/${slug} text [cs]`, differences(stored, data)) || DRY_RUN) return
 	await payload.update({ collection: 'posts', id: post.id, locale: 'cs', data: { ...data, _status: 'published' } as never, depth: 0 })
 }
 
@@ -1430,26 +1436,14 @@ async function importPostText(): Promise<void> {
 		...(JSON.stringify(content) === JSON.stringify(post.content) ? [] : ['content (em dashes, code file names, corrections)']),
 		...(description === (post.description ?? '') ? [] : ['description (em dash)'])
 	]
-	if (!report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
+	if ((await isPostKept(post)) || !report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
 	await payload.update({ collection: 'posts', id: post.id, locale: 'en', data: { content: content as never, description, _status: 'published' }, depth: 0 })
 }
 
-/**
- * The HTML of a post is rendered when it is saved, so a change to the renderer (code block markup, colors) only reaches a post that is saved again.
- * Saving would also publish drafts, add versions and re-encode link URLs, and reading through the API re-encodes them too, so the stored content is read
- * and the stored HTML replaced in SQL.
- */
-async function renderPosts(): Promise<void> {
-	const req = await createLocalReq({}, payload)
-	const pool = (payload.db as unknown as { pool: { query(sql: string, values?: unknown[]): Promise<{ rows: Json[] }> } }).pool
-	const { rows } = await pool.query(
-		"select p.id, p.slug, l.content, l.content_html from posts p join posts_locales l on l._parent_id = p.id where l._locale = 'en' and l.content is not null order by p.id"
-	)
-	for (const row of rows) {
-		const html = await renderRichText(row.content as never, req)
-		if (!report(`posts/${row.slug} html [en]`, html === (row.content_html ?? '') ? [] : ['contentHtml'])) continue
-		if (!DRY_RUN) await pool.query("update posts_locales set content_html = $1 where _parent_id = $2 and _locale = 'en'", [html, row.id])
-	}
+/** The HTML of a text is rendered when it is saved, so a change to the renderer only reaches the stored texts from here. */
+async function renderTexts(): Promise<void> {
+	const rows = await renderStoredHtml(await createLocalReq({}, payload), { dryRun: DRY_RUN })
+	for (const row of rows) report(`html ${row}`, ['contentHtml'])
 }
 
 /** Posts written for V7. The body is `docs/redesign/content/posts/<slug>.<locale>.md`. */
@@ -1479,7 +1473,8 @@ const V7_POSTS: {
 
 async function importV7Posts(): Promise<void> {
 	for (const post of V7_POSTS) {
-		const found = await payload.find({ collection: 'posts', where: { slug: { equals: post.slug } }, limit: 1, depth: 0, draft: false })
+		const found = await payload.find({ collection: 'posts', where: { slug: { equals: post.slug } }, limit: 1, depth: 0, draft: false, trash: true })
+		if (!found.docs[0] && isKept(`posts/${post.slug}`, await movedAway(`/blog/${post.slug}`))) continue
 		const bodies = {
 			en: await fs.readFile(path.join(COPY_DIR, 'posts', `${post.slug}.en.md`), 'utf8'),
 			cs: czechSpaces(await fs.readFile(path.join(COPY_DIR, 'posts', `${post.slug}.cs.md`), 'utf8'))
@@ -1520,7 +1515,8 @@ interface CopyPage {
 
 async function importPages(): Promise<void> {
 	for (const [index, page] of pick<CopyPage[]>('en', 'collections.pages').entries()) {
-		const found = await payload.find({ collection: 'pages', where: { slug: { equals: page.slug } }, limit: 1, depth: 0, draft: false })
+		const found = await payload.find({ collection: 'pages', where: { slug: { equals: page.slug } }, limit: 1, depth: 0, draft: false, trash: true })
+		if (!found.docs[0] && isKept(`pages/${page.slug}`, await movedAway(`/${page.slug}`))) continue
 		// Shared fields come from the language the page exists in.
 		const shared = page.language === 'cs' ? pick<CopyPage[]>('cs', 'collections.pages')[index]! : page
 		const projects = await Promise.all((shared.projects ?? []).map(async slug => (await findProject(slug))?.id ?? null))
@@ -1574,6 +1570,7 @@ async function importPrivacyFixes(): Promise<void> {
 			}
 			return Array.isArray(node.children) ? [{ ...node, children: node.children.flatMap(walk) }] : [node]
 		}
+		if (isKept(`privacy text [${locale}]`, ownerKeeps(stored, await payload.findGlobal({ slug: 'privacy', locale, depth: 0, draft: true })))) continue
 		const content = { ...(stored.content as unknown as Json), root: walk((stored.content as unknown as Json).root)[0] }
 		if (pending.size > 0) throw new Error(`Privacy policy [${locale}]: no match for ${[...pending].join(' / ')}`)
 		if (
@@ -1599,6 +1596,7 @@ async function importRedirects(): Promise<void> {
 	for (const row of rows) {
 		const existing = await payload.find({ collection: 'redirects', where: { from: { equals: row.from } }, limit: 1, depth: 0 })
 		const stored = existing.docs[0]
+		if (stored && stored.to !== row.to && isKept(`redirect ${row.from}`, `leads to ${stored.to}`)) continue
 		if (!report(`redirect ${row.from}`, stored ? differences(stored, { ...row, permanent: true }) : ['(new redirect)'])) continue
 		if (DRY_RUN) continue
 		if (stored) await payload.update({ collection: 'redirects', id: stored.id, data: { ...row, permanent: true } })
@@ -1608,7 +1606,7 @@ async function importRedirects(): Promise<void> {
 
 // ---------------------------------------------------------------------------------------------- main
 
-log(`${DRY_RUN ? 'dry run, nothing is written' : 'writing'} · copy ${COPY_DIR} · assets ${ASSETS_DIR}`)
+log(`${DRY_RUN ? 'dry run, nothing is written; SEED_V7_WRITE=1 writes' : 'writing'} · copy ${COPY_DIR} · assets ${ASSETS_DIR}`)
 await importMedia()
 await importGlobals()
 await importServices()
@@ -1622,7 +1620,7 @@ await importPostText()
 await importTraefikCzech()
 await importPostCover()
 await importV7Posts()
-await renderPosts()
+await renderTexts()
 await importRedirects()
 log(`done · ${changed} ${DRY_RUN ? 'would change' : 'changed'} · ${unchanged} unchanged`)
 process.exit(0)

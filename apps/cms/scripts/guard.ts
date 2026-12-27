@@ -1,0 +1,48 @@
+import type { Payload } from 'payload'
+
+/** Comment that `setup-local` leaves on a database it created. Production is reached through a tunnel on 127.0.0.1 too, so an address or a port proves nothing. */
+export const LOCAL_MARK = 'portfolio local setup'
+
+interface Database {
+	name: string
+	mark: string | null
+	tables: number
+}
+
+export type Pool = { query(sql: string, values?: unknown[]): Promise<{ rows: Record<string, unknown>[] }> }
+
+export function poolOf(payload: Payload): Pool {
+	return (payload.db as unknown as { pool: Pool }).pool
+}
+
+export async function readDatabase(payload: Payload): Promise<Database> {
+	const { rows } = await poolOf(payload).query(
+		`select shobj_description(oid, 'pg_database') as mark, current_database() as name,
+		 (select count(*)::int from information_schema.tables where table_schema = 'public') as tables
+		 from pg_database where datname = current_database()`
+	)
+	return rows[0] as unknown as Database
+}
+
+/** Whether the seed writes. Writing has to be asked for in the environment, because `payload run` drops flags it does not know. */
+export function seedWrites(env: NodeJS.ProcessEnv, { name, mark }: Pick<Database, 'name' | 'mark'>): boolean {
+	if (mark !== LOCAL_MARK && env.SEED_V7_ALLOW_REMOTE !== '1') {
+		throw new Error(`${name} was not made by setup:local. Set SEED_V7_ALLOW_REMOTE=1 to use it on purpose.`)
+	}
+	return env.SEED_V7_WRITE === '1'
+}
+
+/** Why the owner's version of a document has to stay as it is, or null when the seed may write it. */
+export function ownerKeeps(visible: { _status?: string | null; deletedAt?: string | null }, newest: { _status?: string | null }): string | null {
+	if (visible.deletedAt) return 'is in the bin'
+	if (visible._status && visible._status !== 'published') return 'is not published'
+	if (newest._status && newest._status !== 'published') return 'has a draft that is not published'
+	return null
+}
+
+/** The collections a V6 import would mix with or replace. */
+export function importProblem(counts: Record<string, number>): string | null {
+	const found = Object.entries(counts).filter(([, count]) => count > 0)
+	if (found.length === 0) return null
+	return `The database already has content (${found.map(([name, count]) => `${name}: ${count}`).join(', ')}). The V6 import only fills an empty one.`
+}

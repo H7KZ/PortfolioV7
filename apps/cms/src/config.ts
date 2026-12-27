@@ -1,4 +1,4 @@
-const isProduction = process.env.NODE_ENV === 'production'
+export const isProduction = process.env.NODE_ENV === 'production'
 
 function list(value: string | undefined): string[] {
 	return (value ?? '')

@@ -47,6 +47,8 @@ export default buildConfig({
 			{ code: 'cs', label: 'Čeština' }
 		],
 		defaultLocale: 'en',
+		// The main button publishes the language on screen, so an unfinished draft of the other one stays a draft.
+		defaultLocalePublishOption: 'active',
 		fallback: true
 	},
 	collections: [Projects, Posts, Pages, Experience, Testimonials, Services, Media, ContactSubmissions, Redirects, Users],
