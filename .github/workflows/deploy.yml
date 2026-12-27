@@ -63,14 +63,17 @@ jobs:
   runner:
     name: Pick runner
     uses: ./.github/workflows/_runner.yml
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   source:
     name: Resolve source
     uses: ./.github/workflows/_resolve.yml
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
     with:
       ref: ${{ inputs.ref }}
+      require-main: true
 
   verify:
     name: Verify code
@@ -79,7 +82,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/verify.yml
-    secrets: inherit
     with:
       ref: ${{ needs.source.outputs.sha }}
 
@@ -164,7 +166,8 @@ jobs:
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
       no_cache: ${{ inputs.no_cache }}
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   build-cms:
     name: Build CMS image
@@ -181,7 +184,8 @@ jobs:
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
       no_cache: ${{ inputs.no_cache }}
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   host-sync:
     name: Sync host
@@ -191,7 +195,17 @@ jobs:
     uses: ./.github/workflows/host-sync.yml
     with:
       ref: ${{ needs.source.outputs.sha }}
-    secrets: inherit
+    secrets:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
+      BACKUP_B2_KEY_ID: ${{ secrets.BACKUP_B2_KEY_ID }}
+      BACKUP_B2_KEY: ${{ secrets.BACKUP_B2_KEY }}
+      BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
+      ALERT_DISCORD_WEBHOOK_URL: ${{ secrets.ALERT_DISCORD_WEBHOOK_URL }}
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   deploy:
     name: Deploy release
@@ -211,7 +225,23 @@ jobs:
       operation: ${{ inputs.operation }}
       web_digest: ${{ needs.resolve-images.outputs.web_digest || needs.build-web.outputs.image_digest }}
       cms_digest: ${{ needs.resolve-images.outputs.cms_digest || needs.build-cms.outputs.image_digest }}
-    secrets: inherit
+    secrets:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+      CMS_READ_API_KEY: ${{ secrets.CMS_READ_API_KEY }}
+      CMS_CONTACT_API_KEY: ${{ secrets.CMS_CONTACT_API_KEY }}
+      OPS_BASIC_AUTH: ${{ secrets.OPS_BASIC_AUTH }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      ALERT_DISCORD_WEBHOOK_URL: ${{ secrets.ALERT_DISCORD_WEBHOOK_URL }}
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   release:
     name: Tag and publish GitHub Release
@@ -225,6 +255,7 @@ jobs:
       - name: Checkout controller with history and tags
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Ensure the GitHub CLI
         run: bash deployment/scripts/ensure-gh.sh
