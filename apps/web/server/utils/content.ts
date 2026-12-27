@@ -152,7 +152,7 @@ async function fetchRedirects(): Promise<Record<string, { to: string; permanent:
 	return Object.fromEntries(redirects.docs.map(row => [row.from, { to: row.to, permanent: row.permanent !== false }]))
 }
 
-const loaders = {
+export const loaders = {
 	async layout(locale: Locale, draft: boolean): Promise<LayoutData> {
 		const [site, navigation, footer, pages] = await Promise.all([
 			global<Site>('site', { locale, draft }),
@@ -365,32 +365,4 @@ const loaders = {
 	async site(): Promise<Resolved<Site>> {
 		return global<Site>('site', { locale: 'en' })
 	}
-}
-
-type Loaders = typeof loaders
-
-const CACHE_OPTIONS = { base: 'content', maxAge: 60 * 60 * 24, swr: true, staleMaxAge: -1 }
-
-const cachedLoaders = Object.fromEntries(
-	Object.entries(loaders).map(([name, loader]) => [
-		name,
-		defineCachedFunction(loader as (...args: unknown[]) => Promise<unknown>, {
-			...CACHE_OPTIONS,
-			name,
-			getKey: (...args: unknown[]) => args.map(String).join(':') || 'default'
-		})
-	])
-) as unknown as Loaders
-
-/** Published content through the cache; drafts (preview) always bypass it. */
-export function content(event?: import('h3').H3Event): Loaders {
-	return event && isPreview(event) ? loaders : cachedLoaders
-}
-
-export function isDraft(event: import('h3').H3Event): boolean {
-	return isPreview(event)
-}
-
-export async function clearContentCache(): Promise<void> {
-	await useStorage('content').clear()
 }
