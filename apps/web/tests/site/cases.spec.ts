@@ -285,8 +285,8 @@ test.describe('video', () => {
 	})
 
 	test('goes back to the picture and says so when it does not load', async ({ page }) => {
-		await page.route('**/*.mp4', route => route.fulfill({ status: 404 }))
-		await open(page, '/projects/ohlidame')
+		// A wrong address, because WebKit loads a video past the routes of a test.
+		await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.video as object, { url: '/media/missing.mp4' }))
 		await page.getByRole('button', { name: 'Play the tour' }).click()
 		await expect(page.getByRole('button', { name: "Video didn't load" })).toBeVisible()
 		await expect(page.locator('video')).toHaveCount(0)
