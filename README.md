@@ -50,7 +50,7 @@ pnpm dev
 - Saving in the CMS POSTs to `/_internal/revalidate` on every web (`REVALIDATE_URLS`), which drops the Nitro content cache. The next request renders fresh content.
 - Drafts: the Preview button signs a one-hour link to `/_preview` on the site; that browser then sees drafts until "Exit preview".
 - Media is served by the site at `/media/<file>`, the CV at `/cv.pdf` (from the Resume global).
-- Contact form: browser -> `POST /api/contact` (web validates with the CMS-configured schema) -> CMS `contact-submissions` with a create-only key -> Discord gets a link, no personal data. Submissions older than 12 months are deleted nightly.
+- Contact form: browser -> `POST /api/contact` (web validates with the CMS-configured schema) -> CMS `contact-submissions` with a create-only key, stored once however often it is sent. Every minute a job sends Discord the admin link of each new message, nothing the visitor wrote, and tries again until Discord accepts it; Healthchecks raises the alarm when a message waits too long ([ADR 0004](docs/adr/0004-contact-delivery.md)). Submissions older than 12 months are deleted nightly.
 
 ## Deploy
 

@@ -41,6 +41,20 @@ sudo journalctl -u 'toolkit-portfolio-*' -n 100 --no-pager
 | `cms.`, `umami.` or `/ops/*` rejects everyone | Cloudflare Access policy                                                                                               | fix the Access application                                                               |
 | Tracker missing on the site                   | `UMAMI_WEBSITE_ID` unset in production, or the shared Umami's `umami@docker` service is not up (`/stats/stats.js` 404) | set the id and redeploy production, or deploy Infrastructure's `observability` target    |
 
+## New messages do not arrive
+
+Nothing is lost while the row is in the CMS (Inbox, Contact Submissions): an empty `notifiedAt` means that the notice still waits, and it goes out by itself once the cause is gone. Read the CMS log on the VPS: `docker logs --since 1h portfolio-cms-1 | grep -E 'contact|api_key'`.
+
+| Symptom                                                                                                               | Cause                                                             | Fix                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Healthchecks reports `portfolio-contact` down, the log says `contact.notice_failed reason=status_401` or `status_404` | the webhook was deleted or replaced in Discord                    | make a new one and deploy ([Secrets and config](secrets-and-config.md#new-messages-discord-and-the-alarm))                         |
+| the same with `reason=unreachable`, `status_429` or `status_5xx`                                                      | Discord is down or refuses for a while                            | wait; the job tries every minute. Read the messages in the CMS meanwhile                                                           |
+| `contact.no_webhook` or `contact.no_ping` at the start of the CMS                                                     | the setting is empty in the running release                       | set the secret and deploy                                                                                                          |
+| Healthchecks reports down, no `contact.` lines at all                                                                 | the CMS or its database is down, or the job does not run          | `docker ps`; restart the CMS: `docker restart portfolio-cms-1`                                                                     |
+| Healthchecks is quiet, visitors say the form fails                                                                    | the web refuses or cannot store                                   | `docker logs --since 1h portfolio-web-1`, and the same for `-2`: every refusal is one line `contact.refused status=... reason=...` |
+| `contact.refused ... reason=cms_status_403`                                                                           | the CMS does not know the web's key, or cannot reach its database | look for `api_key.` in the CMS log; restart the CMS, which sets the keys again                                                     |
+| `contact.refused ... reason=foreign_origin` for real visitors                                                         | `DOMAIN` is not the address people use                            | fix the variable and deploy                                                                                                        |
+
 ## Host and schedules
 
 | Symptom                                                                        | Cause                                                                                                            | Fix                                                                                                    |
