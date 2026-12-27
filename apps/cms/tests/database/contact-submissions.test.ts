@@ -1,5 +1,6 @@
 import { handleEndpoints, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { logLine } from '../unit/log-line'
 
 /**
  * The real collection, migrations and job runner on a real Postgres:
@@ -30,7 +31,7 @@ beforeAll(async () => {
 	])
 	modules = { config, setApiKeys }
 	payload = await getPayload({ config: payloadConfig })
-	await payload.db.migrate({ migrations })
+	await payload.db.migrate({ migrations: migrations as never })
 	for (const role of ['reader', 'contact'] as const)
 		await payload.create({ collection: 'users', data: { email: `${role}@test.internal`, password: crypto.randomUUID(), role } })
 	Object.assign(config, { readApiKey: KEYS.reader, contactApiKey: KEYS.contact, discordWebhookUrl: WEBHOOK, contactPingUrl: PING })
@@ -68,7 +69,7 @@ async function minute() {
 
 it('stores one of two equal messages sent at once and names submissionId for the other', async () => {
 	const answers = await Promise.all([1, 2].map(() => request('/contact-submissions', { ...message, submissionId: 'one' })))
-	expect(answers.map(answer => answer.status).toSorted()).toEqual([201, 400])
+	expect(answers.map(answer => answer.status).sort()).toEqual([201, 400])
 	expect(answers.find(answer => answer.status === 400)!.body.errors[0].data.errors).toMatchObject([{ path: 'submissionId' }])
 	expect(await rows()).toHaveLength(1)
 
@@ -105,13 +106,39 @@ it('goes on after a job that was cut off', async () => {
 	expect((await payload.count({ collection: 'payload-jobs' })).totalDocs).toBe(0)
 })
 
-it('takes only the key of the environment after the next start', async () => {
+it('after a start with a new key takes only that one, from whichever account the old one was', async () => {
+	const second = await payload.create({
+		collection: 'users',
+		data: { email: 'second@test.internal', password: crypto.randomUUID(), role: 'contact', enableAPIKey: true, apiKey: 'key-of-a-second-account' }
+	})
+	const statuses = async () => {
+		const keys = [KEYS.contact, 'key-of-a-second-account', 'the-next-contact-key', KEYS.reader]
+		return Promise.all(keys.map(async key => (await request('/contact-submissions', message, key)).status))
+	}
+	expect(await statuses()).toEqual([201, 201, 403, 403])
+
 	modules.config.contactApiKey = 'the-next-contact-key'
 	await modules.setApiKeys(payload)
-	expect((await request('/contact-submissions', message)).status).toBe(403)
-	expect((await request('/contact-submissions', message, 'the-next-contact-key')).status).toBe(201)
+	expect(await statuses()).toEqual([403, 403, 201, 403])
+	const update = vi.spyOn(payload, 'update')
+	await modules.setApiKeys(payload)
+	expect(update).not.toHaveBeenCalled()
+
 	modules.config.contactApiKey = KEYS.contact
 	await modules.setApiKeys(payload)
+	await payload.delete({ collection: 'users', id: second.id })
+	expect((await request('/contact-submissions', message)).status).toBe(201)
+})
+
+it('logs a failed insert without what the visitor wrote', async () => {
+	const data = { ...message, message: 'My phone number is 123.\0', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+	const error = await payload.db.create({ collection: 'contact-submissions', data }).catch((reason: unknown) => reason)
+	const lines = [error, { err: error }, { error }].map(logged => logLine(logger => logger.error(logged)))
+	for (const line of lines) {
+		expect(line).toContain('contact_submissions')
+		expect(line).toContain('22021')
+		expect(line).not.toMatch(/jana|website|phone|123\./i)
+	}
 })
 
 it('lets only an admin start the job runner', async () => {

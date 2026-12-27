@@ -15,7 +15,7 @@ A message from a possible client is the most valuable thing the site receives. I
 - **The notice holds the admin link and nothing the visitor wrote.** Personal data stays in the CMS, where it is deleted after 12 months.
 - **Silence is the alarm.** After a run with no message waiting longer than 15 minutes the job pings Healthchecks. Whatever breaks (Discord, the webhook, the job, the CMS, Postgres, the server), the pings stop and Healthchecks writes to the owner.
 - **Spam is marked, never dropped.** A filled honeypot sets `possibleSpam`.
-- **One place for each key.** The CMS gives its two website accounts the API keys from its environment at every start, so the web and the CMS cannot disagree after a rotation.
+- **One place for each key.** The CMS gives its two website accounts the API keys from its environment at every start, so the web and the CMS cannot disagree after a rotation. Any other key of the same two roles ends then.
 
 ## Alternatives
 

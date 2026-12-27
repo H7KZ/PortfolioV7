@@ -27,7 +27,7 @@ const payload = {
 		expect(sort).toBe('createdAt')
 		return {
 			docs: waiting()
-				.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
+				.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 				.slice(0, limit)
 		}
 	}),

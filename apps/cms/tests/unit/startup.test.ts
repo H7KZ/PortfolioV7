@@ -1,22 +1,24 @@
+import { createHmac } from 'node:crypto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { config } from '../../src/config'
 import { releaseStuckJobs, setApiKeys } from '../../src/startup'
 
+const SECRET = 'payload-secret'
+const indexOf = (key: string) => createHmac('sha256', SECRET).update(key).digest('hex')
 const logger = { info: vi.fn(), error: vi.fn(), warn: vi.fn() }
-let users: { id: number; role: string; enableAPIKey?: boolean; apiKey?: string }[] = []
-const update = vi.fn(async ({ id, data }) =>
+let users: { id: number; role: string; enableAPIKey?: boolean; apiKeyIndex?: string | null }[] = []
+/** Payload never gives a key back, only the index it stores. */
+const update = vi.fn(async ({ id, data: { apiKey, ...data } }) =>
 	Object.assign(
 		users.find(user => user.id === id)!,
-		data
+		data,
+		{ apiKeyIndex: apiKey ? indexOf(apiKey) : null }
 	)
 )
 const updateMany = vi.fn(async () => null)
-const payload = {
-	logger,
-	update,
-	db: { updateMany },
-	find: async ({ where }: { where: { role: { equals: string } } }) => ({ docs: users.filter(user => user.role === where.role.equals) })
-}
+const find = async ({ where }: { where: { role: { equals: string } } }) => ({ docs: users.filter(user => user.role === where.role.equals) })
+const payload = { secret: SECRET, logger, update, db: { find, updateMany } }
+const account = (id: number, role: string, key: string) => ({ id, role, enableAPIKey: true, apiKeyIndex: indexOf(key) })
 
 beforeEach(() => {
 	Object.assign(config, { readApiKey: 'new-read', contactApiKey: 'new-contact' })
@@ -25,32 +27,26 @@ beforeEach(() => {
 afterEach(() => void Object.assign(config, { readApiKey: '', contactApiKey: '' }))
 
 it('gives the two website accounts the keys of the environment and changes nothing when they have them', async () => {
-	users = [
-		{ id: 1, role: 'admin' },
-		{ id: 2, role: 'reader', enableAPIKey: true, apiKey: 'old' },
-		{ id: 3, role: 'contact', enableAPIKey: false, apiKey: 'new-contact' }
-	]
+	users = [{ id: 1, role: 'admin' }, account(2, 'reader', 'old'), account(3, 'contact', 'new-contact')]
 	await setApiKeys(payload as never)
-	expect(users).toEqual([
-		{ id: 1, role: 'admin' },
-		{ id: 2, role: 'reader', enableAPIKey: true, apiKey: 'new-read' },
-		{ id: 3, role: 'contact', enableAPIKey: true, apiKey: 'new-contact' }
-	])
+	expect(users).toEqual([{ id: 1, role: 'admin' }, account(2, 'reader', 'new-read'), account(3, 'contact', 'new-contact')])
+	expect(logger.info.mock.calls).toEqual([['api_key.set role=reader id=2']])
 	update.mockClear()
 	await setApiKeys(payload as never)
 	expect(update).not.toHaveBeenCalled()
-	expect(JSON.stringify(logger.info.mock.calls)).not.toContain('new-')
 })
 
-it('changes one account of a role and names the others, whose keys keep working', async () => {
-	users = [
-		{ id: 2, role: 'contact', enableAPIKey: true, apiKey: 'old' },
-		{ id: 3, role: 'contact', enableAPIKey: true, apiKey: 'older' }
-	]
+it('ends every other key of the role, also when the right account already has the new one', async () => {
+	users = [account(2, 'contact', 'old'), account(3, 'contact', 'new-contact'), account(4, 'contact', 'older'), account(5, 'reader', 'kept')]
 	config.readApiKey = ''
 	await setApiKeys(payload as never)
-	expect(users.map(user => user.apiKey)).toEqual(['new-contact', 'older'])
-	expect(logger.warn).toHaveBeenCalledWith('api_key.more_accounts role=contact ids=3')
+	expect(users).toEqual([
+		{ id: 2, role: 'contact', enableAPIKey: false, apiKeyIndex: null },
+		account(3, 'contact', 'new-contact'),
+		{ id: 4, role: 'contact', enableAPIKey: false, apiKeyIndex: null },
+		account(5, 'reader', 'kept')
+	])
+	expect(logger.warn.mock.calls).toEqual([['api_key.disabled role=contact id=2'], ['api_key.disabled role=contact id=4']])
 })
 
 it('starts without the accounts and says which one is missing', async () => {

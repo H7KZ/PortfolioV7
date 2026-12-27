@@ -17,7 +17,7 @@ function withoutValues(message: string, code?: string): string {
 }
 
 /** What the log says about an error: where and why it happened, without the data that was being saved. */
-export function describeError(error: unknown): unknown {
+function describeError(error: unknown): unknown {
 	if (!(error instanceof Error)) return error
 	const { code, table, column, constraint } = error as Error & ErrorDetails
 	const message = withoutValues(error.message, code)
@@ -28,5 +28,23 @@ export function describeError(error: unknown): unknown {
 		stack: stack ?? message,
 		...Object.fromEntries(Object.entries({ code, table, column, constraint }).filter(([, value]) => value !== undefined)),
 		...(error.cause === undefined ? {} : { cause: describeError(error.cause) })
+	}
+}
+
+function withoutErrorValues(logged: unknown): unknown {
+	if (typeof logged === 'string') return withoutValues(logged)
+	if (logged instanceof Error) return { err: describeError(logged) }
+	if (typeof logged !== 'object' || logged === null) return logged
+	return Object.fromEntries(Object.entries(logged).map(([key, value]) => [key, describeError(value)]))
+}
+
+/** A hook and not a serializer: pino copies the message of an error into the line before any serializer sees it. */
+export const loggerOptions = {
+	// The hook already described it; the one of pino would drop the code of the cause.
+	serializers: { err: (described: unknown) => described },
+	hooks: {
+		logMethod(args: unknown[], method: (...args: never[]) => void) {
+			method.apply(this, args.map(withoutErrorValues) as never[])
+		}
 	}
 }
