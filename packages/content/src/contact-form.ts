@@ -52,48 +52,54 @@ export function initialContactValues(): ContactFormValues {
 	}
 }
 
-function optionKeys(config: ContactFormConfig, field: SingleSelect | MultiSelect): string[] {
-	return (config[field].options ?? []).map(option => option.key)
+/** The pattern of Payload's own email field, so the form never accepts an address the CMS then refuses. */
+const EMAIL =
+	/^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i
+
+/** Postgres has no date before year 1. */
+function isCalendarDate(value: string): boolean {
+	return !value.startsWith('0000') && z.iso.date().safeParse(value).success
 }
 
+/** Postgres refuses null bytes, and a form post sends each line break as two characters. */
+function clean(value: string): string {
+	return value.replaceAll('\0', '').replaceAll('\r\n', '\n')
+}
+
+/**
+ * Only the name, the email and the message are required. A choice is never compared with the options on offer: they
+ * can change while the page is open, and a message must not be lost over one.
+ */
 export function buildContactSchema(config: ContactFormConfig) {
 	const messages = config.validation
 	const tooLong = (max: number) => messages.tooLong.replace('{max}', String(max))
-	const single = (field: SingleSelect) =>
-		z
-			.string()
-			.max(50, tooLong(50))
-			.refine(value => value === '' || optionKeys(config, field).includes(value), messages.invalidOption)
-	const multi = (field: MultiSelect) =>
-		z
-			.array(z.string().max(50, tooLong(50)))
-			.max(20, tooLong(20))
-			.refine(values => values.every(value => optionKeys(config, field).includes(value)), messages.invalidOption)
+	const text = (error: string) => z.string(error).overwrite(clean)
+	const option = () => text(messages.invalidOption).max(50, tooLong(50))
+	const single = () => option().default('')
+	const multi = () => z.array(option(), messages.invalidOption).max(20, tooLong(20)).default([])
 
 	return z.object({
-		fullName: z.string().trim().min(1, messages.required).max(100, tooLong(100)),
-		email: z.string().trim().min(1, messages.required).max(254, tooLong(254)).pipe(z.email(messages.invalidEmail)),
-		company: z.string().trim().max(100, tooLong(100)),
-		message: z
-			.string()
+		fullName: text(messages.required).trim().min(1, messages.required).max(100, tooLong(100)),
+		email: text(messages.required).trim().min(1, messages.required).max(254, tooLong(254)).regex(EMAIL, messages.invalidEmail),
+		company: text(messages.required).trim().max(100, tooLong(100)).default(''),
+		message: text(messages.required)
 			.trim()
 			.min(1, messages.required)
 			.min(MESSAGE_MIN_LENGTH, messages.tooShort ?? messages.required)
 			.max(MESSAGE_MAX_LENGTH, tooLong(MESSAGE_MAX_LENGTH)),
-		budget: z
-			.string()
-			.max(50, tooLong(50))
-			.refine(value => value === '' || (config.budget.options ?? []).some(option => option.key === value), messages.invalidOption),
-		projectType: single('projectType'),
-		features: multi('features'),
-		technologies: multi('technologies'),
-		assets: multi('assets'),
-		audiences: multi('audiences'),
-		hosting: single('hosting'),
-		support: single('support'),
-		legals: multi('legals'),
-		deadline: z.string().refine(value => value === '' || !Number.isNaN(Date.parse(value)), messages.invalidDate),
-		priority: single('priority')
+		budget: single(),
+		projectType: single(),
+		features: multi(),
+		technologies: multi(),
+		assets: multi(),
+		audiences: multi(),
+		hosting: single(),
+		support: single(),
+		legals: multi(),
+		deadline: text(messages.invalidDate)
+			.refine(value => value === '' || isCalendarDate(value), messages.invalidDate)
+			.default(''),
+		priority: single()
 	})
 }
 
@@ -106,16 +112,16 @@ export function contactFieldErrors(error: z.ZodError): ContactFormErrors {
 	return errors
 }
 
-/** The optional selections as the labels the visitor saw, so a stored submission stays readable after options change. */
+/** The optional selections as the labels the visitor saw, so a stored submission stays readable after options change. A key without a label stays a key. */
 export function describeSelections(values: ContactFormValues, config: ContactFormConfig): Record<string, string | string[]> {
-	const label = (field: SingleSelect | MultiSelect, key: string): string => config[field].options?.find(option => option.key === key)?.label ?? key
+	const label = (field: SingleSelect | MultiSelect, key: string): string => config[field]?.options?.find(option => option.key === key)?.label ?? key
 	const details: Record<string, string | string[]> = {}
 
 	for (const field of SINGLE_SELECTS) {
-		if (values[field]) details[config[field].label] = label(field, values[field])
+		if (values[field]) details[config[field]?.label ?? field] = label(field, values[field])
 	}
 	for (const field of MULTI_SELECTS) {
-		if (values[field].length > 0) details[config[field].label] = values[field].map(key => label(field, key))
+		if (values[field].length > 0) details[config[field]?.label ?? field] = values[field].map(key => label(field, key))
 	}
 	return details
 }
