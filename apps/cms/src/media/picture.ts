@@ -40,8 +40,17 @@ export async function fileKind(data: Buffer): Promise<FileKind> {
 	throw new FileProblem(looksLikePicture ? DAMAGED : TYPES)
 }
 
+let last: Promise<unknown> = Promise.resolve()
+
 /** The picture without location, camera and other notes, standing upright, plus smaller WebP copies of it. */
-export async function preparePicture(input: Buffer): Promise<{ data: Buffer; variants: Variant[] }> {
+export function preparePicture(input: Buffer): Promise<{ data: Buffer; variants: Variant[] }> {
+	// One at a time: a large photo takes half of the memory the CMS has, and three at once would end it.
+	const result = last.then(() => prepare(input))
+	last = result.catch(() => {})
+	return result
+}
+
+async function prepare(input: Buffer): Promise<{ data: Buffer; variants: Variant[] }> {
 	const metadata = await readMetadata(input)
 	const format = pictureFormat(metadata)
 	const isAnimated = (metadata.pages ?? 1) > 1

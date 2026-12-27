@@ -99,3 +99,19 @@ describe('the kind of a file', () => {
 		for (const [name, data] of Object.entries(refused)) await expect(fileKind(data), name).rejects.toThrow(/Upload a JPEG, PNG/)
 	})
 })
+
+describe('several pictures at once', () => {
+	it('are worked on one after another, also after a damaged one', async () => {
+		const photo = await phonePhoto()
+		let most = 0
+		const count = () => {
+			const { queue, process } = sharp.counters()
+			most = Math.max(most, queue + process)
+		}
+		sharp.queue.on('change', count)
+		const results = await Promise.allSettled([photo, photo.subarray(0, photo.length / 2), photo, photo].map(preparePicture))
+		sharp.queue.off('change', count)
+		expect(results.map(({ status }) => status)).toEqual(['fulfilled', 'rejected', 'fulfilled', 'fulfilled'])
+		expect(most).toBe(1)
+	})
+})
