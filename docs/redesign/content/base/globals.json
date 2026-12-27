@@ -61,7 +61,7 @@
       "calLink": "jankominek/30min",
       "skipToContent": "Přejít na hlavní obsah",
       "newTabLabel": "(otevře se v nové kartě)",
-      "title": "Jan Komínek · Fullstack Engineer, Prague",
+      "title": "Jan Komínek · Fullstack vývojář, Praha",
       "description": "Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
       "keywords": "Jan Komínek, Fullstack Engineer, SvelteKit, Vue.js, React, TypeScript, Node.js, PostgreSQL, Docker, part-time B2B developer Prague",
       "image": {
@@ -1415,7 +1415,7 @@
       "privacyNote": "Stored on my own server, deleted after 12 months.",
       "company": {
         "label": "Company name",
-        "placeholder": "Mock Company"
+        "placeholder": "Company Ltd."
       },
       "projectType": {
         "label": "Project type",
@@ -1427,11 +1427,11 @@
           },
           {
             "key": "webApp",
-            "label": "Web App"
+            "label": "Web app"
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "Online shop"
           },
           {
             "key": "saas",
@@ -1443,15 +1443,15 @@
           },
           {
             "key": "mobileApp",
-            "label": "Mobile App (Web-based)"
+            "label": "Mobile app (web-based)"
           },
           {
             "key": "desktopApp",
-            "label": "Desktop App (Web-based)"
+            "label": "Desktop app (web-based)"
           },
           {
             "key": "admin",
-            "label": "Dashboard/Admin Panel"
+            "label": "Dashboard or admin panel"
           },
           {
             "key": "landingPage",
@@ -1459,7 +1459,7 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1469,11 +1469,11 @@
         "options": [
           {
             "key": "auth",
-            "label": "User Authentication (Login/Signup, OAuth)"
+            "label": "Sign-up and login"
           },
           {
             "key": "admin",
-            "label": "Admin Panel"
+            "label": "Admin panel"
           },
           {
             "key": "payment",
@@ -1481,7 +1481,7 @@
           },
           {
             "key": "database",
-            "label": "Database & CRUD Operations"
+            "label": "Database and data management"
           },
           {
             "key": "files",
@@ -1493,7 +1493,7 @@
           },
           {
             "key": "realtime",
-            "label": "Real-time Features (WebSockets, Live Updates)"
+            "label": "Live updates"
           },
           {
             "key": "i18n",
@@ -1521,7 +1521,7 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1603,21 +1603,21 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "assets": {
-        "label": "Assets",
+        "label": "What you already have",
         "placeholder": "List of assets",
         "options": [
           {
             "key": "design",
-            "label": "Design/Wireframes"
+            "label": "Design or wireframes"
           },
           {
             "key": "codebase",
-            "label": "Existing Codebase"
+            "label": "Existing code"
           },
           {
             "key": "database",
@@ -1625,7 +1625,7 @@
           },
           {
             "key": "branding",
-            "label": "Branding/Logos"
+            "label": "Branding and logo"
           },
           {
             "key": "documentation",
@@ -1633,7 +1633,7 @@
           },
           {
             "key": "domain",
-            "label": "Domain Name"
+            "label": "Domain"
           },
           {
             "key": "hosting",
@@ -1641,7 +1641,7 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1655,11 +1655,11 @@
           },
           {
             "key": "b2b",
-            "label": "Business to Business (B2B)"
+            "label": "Businesses (B2B)"
           },
           {
             "key": "b2c",
-            "label": "Business to Consumer (B2C)"
+            "label": "Consumers (B2C)"
           },
           {
             "key": "startup",
@@ -1671,7 +1671,7 @@
           },
           {
             "key": "enterprise",
-            "label": "Enterprise Solutions"
+            "label": "Large companies"
           },
           {
             "key": "nonprofit",
@@ -1679,11 +1679,11 @@
           },
           {
             "key": "developer",
-            "label": "Developers & Tech Users"
+            "label": "Developers and technical users"
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1693,19 +1693,19 @@
         "options": [
           {
             "key": "client",
-            "label": "Client Will Handle Hosting"
+            "label": "We have our own hosting"
           },
           {
             "key": "need",
-            "label": "Need Hosting Setup & Deployment"
+            "label": "Need hosting and deployment set up"
           },
           {
             "key": "server",
-            "label": "Help with Server/Cloud Configuration"
+            "label": "Help with server or cloud setup"
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
@@ -1735,12 +1735,12 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "legals": {
-        "label": "Legal Considerations",
+        "label": "Legal requirements",
         "placeholder": "List of legal considerations",
         "options": [
           {
@@ -1761,12 +1761,12 @@
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "deadline": {
-        "label": "Expected deadline"
+        "label": "When do you need it?"
       },
       "priority": {
         "label": "Priority",
@@ -1790,7 +1790,7 @@
           },
           {
             "key": "asap",
-            "label": "ASAP (Budget is not a concern)"
+            "label": "As soon as possible (budget is not a concern)"
           }
         ]
       },
@@ -1872,8 +1872,8 @@
       "advancedHint": "firma, termín, hosting",
       "privacyNote": "Uloženo na mém vlastním serveru, smazáno po 12 měsících.",
       "company": {
-        "label": "Název společnosti",
-        "placeholder": "Příkladná společnost"
+        "label": "Název firmy",
+        "placeholder": "Firma s.r.o."
       },
       "projectType": {
         "label": "Typ projektu",
@@ -1889,7 +1889,7 @@
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "E-shop"
           },
           {
             "key": "saas",
@@ -1909,7 +1909,7 @@
           },
           {
             "key": "admin",
-            "label": "Admin panel"
+            "label": "Administrace"
           },
           {
             "key": "landingPage",
@@ -1917,7 +1917,7 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -1927,11 +1927,11 @@
         "options": [
           {
             "key": "auth",
-            "label": "Uživatelská autentizace (přihlášení/registrace, OAuth)"
+            "label": "Registrace a přihlášení"
           },
           {
             "key": "admin",
-            "label": "Admin panel"
+            "label": "Administrace"
           },
           {
             "key": "payment",
@@ -1939,7 +1939,7 @@
           },
           {
             "key": "database",
-            "label": "Databáze a CRUD operace"
+            "label": "Databáze a správa dat"
           },
           {
             "key": "files",
@@ -1951,7 +1951,7 @@
           },
           {
             "key": "realtime",
-            "label": "Funkce v reálném čase (WebSockets, živé aktualizace)"
+            "label": "Živé aktualizace"
           },
           {
             "key": "i18n",
@@ -1979,12 +1979,12 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "technologies": {
-        "label": "Technologické preference",
+        "label": "Preferované technologie",
         "placeholder": "Seznam technologií",
         "options": [
           {
@@ -2061,21 +2061,21 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "assets": {
-        "label": "Projektové zdroje",
+        "label": "Co už máte",
         "placeholder": "Seznam projektových zdrojů",
         "options": [
           {
             "key": "design",
-            "label": "Design/Wireframes"
+            "label": "Grafický návrh nebo wireframy"
           },
           {
             "key": "codebase",
-            "label": "Existující kódová základna"
+            "label": "Existující kód"
           },
           {
             "key": "database",
@@ -2083,7 +2083,7 @@
           },
           {
             "key": "branding",
-            "label": "Branding/Loga"
+            "label": "Značka a logo"
           },
           {
             "key": "documentation",
@@ -2091,7 +2091,7 @@
           },
           {
             "key": "domain",
-            "label": "Doménové jméno"
+            "label": "Doména"
           },
           {
             "key": "hosting",
@@ -2099,7 +2099,7 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -2113,11 +2113,11 @@
           },
           {
             "key": "b2b",
-            "label": "Business to Business (B2B)"
+            "label": "Firmy (B2B)"
           },
           {
             "key": "b2c",
-            "label": "Business to Consumer (B2C)"
+            "label": "Spotřebitelé (B2C)"
           },
           {
             "key": "startup",
@@ -2129,7 +2129,7 @@
           },
           {
             "key": "enterprise",
-            "label": "Podniková řešení"
+            "label": "Velké firmy"
           },
           {
             "key": "nonprofit",
@@ -2137,11 +2137,11 @@
           },
           {
             "key": "developer",
-            "label": "Vývojáři a technické uživatele"
+            "label": "Vývojáři a techničtí uživatelé"
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -2151,7 +2151,7 @@
         "options": [
           {
             "key": "client",
-            "label": "Klient se postará o hosting"
+            "label": "Hosting si zajistíme sami"
           },
           {
             "key": "need",
@@ -2159,11 +2159,11 @@
           },
           {
             "key": "server",
-            "label": "Pomoc s konfigurací serveru/ cloudu"
+            "label": "Pomoc s nastavením serveru nebo cloudu"
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
@@ -2193,12 +2193,12 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "legals": {
-        "label": "Právní úvahy",
+        "label": "Právní požadavky",
         "placeholder": "Seznam právních úvah",
         "options": [
           {
@@ -2219,12 +2219,12 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "deadline": {
-        "label": "Očekávaný termín"
+        "label": "Dokdy to potřebujete?"
       },
       "priority": {
         "label": "Priorita",
@@ -2248,7 +2248,7 @@
           },
           {
             "key": "asap",
-            "label": "Co nejdříve (Rozpočet není problém)"
+            "label": "Co nejdřív (na rozpočtu nezáleží)"
           }
         ]
       },
@@ -2440,8 +2440,8 @@
         },
         {
           "status": 429,
-          "title": "Too Many Requests",
-          "message": "You have made too many requests in a short period. Try again later."
+          "title": "Too many requests.",
+          "message": "Too many requests came in a short time. Wait a few minutes and try again."
         },
         {
           "status": 431,
@@ -2455,8 +2455,8 @@
         },
         {
           "status": 500,
-          "title": "Internal Server Error",
-          "message": "Something went wrong on our end. Try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 501,
@@ -2465,18 +2465,18 @@
         },
         {
           "status": 502,
-          "title": "Bad Gateway",
-          "message": "Received an invalid response from the upstream server. Try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 503,
-          "title": "Service Unavailable",
-          "message": "The server is temporarily unavailable. Try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 504,
-          "title": "Gateway Timeout",
-          "message": "The server took too long to respond. Please try again later."
+          "title": "Something broke on my side.",
+          "message": "Try again in a minute. If it does not help, email contact@jankominek.com."
         },
         {
           "status": 505,
@@ -2692,8 +2692,8 @@
         },
         {
           "status": 429,
-          "title": "Too Many Requests",
-          "message": "Bylo provedeno příliš mnoho požadavků v krátkém čase. Zkuste to později."
+          "title": "Příliš mnoho požadavků.",
+          "message": "Přišlo příliš mnoho požadavků v krátkém čase. Počkejte pár minut a zkuste to znovu."
         },
         {
           "status": 431,
@@ -2707,8 +2707,8 @@
         },
         {
           "status": 500,
-          "title": "Internal Server Error",
-          "message": "Na naší straně se něco pokazilo. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 501,
@@ -2717,18 +2717,18 @@
         },
         {
           "status": 502,
-          "title": "Bad Gateway",
-          "message": "Byla přijata neplatná odpověď od nadřazeného serveru. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 503,
-          "title": "Service Unavailable",
-          "message": "Server je dočasně nedostupný. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 504,
-          "title": "Gateway Timeout",
-          "message": "Server trval příliš dlouho na odpověď. Zkuste to později."
+          "title": "Něco se u mě pokazilo.",
+          "message": "Zkuste to za minutu znovu. Když to nepomůže, napište na contact@jankominek.com."
         },
         {
           "status": 505,
@@ -2827,7 +2827,7 @@
       "relatedProjectLabel": "Případová studie",
       "copyLabel": "kopírovat",
       "copiedLabel": "zkopírováno",
-      "feedTitle": "Jan Komínek · Engineering Blog",
+      "feedTitle": "Jan Komínek · Blog o vývoji",
       "feedDescription": "DevOps, infrastruktura a vývoj s AI agenty, píše Jan Komínek, fullstack engineer z Prahy."
     }
   },
