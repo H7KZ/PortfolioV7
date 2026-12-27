@@ -42,6 +42,7 @@ export const Redirects: CollectionConfig = {
 				redirectToProblem(value ?? '', normalizeAddress(siblingData.from ?? ''), config.siteUrl) ?? true,
 			admin: { description: 'A page of this site, for example /resume, or a full https:// address.' }
 		},
-		{ name: 'permanent', type: 'checkbox', defaultValue: true }
+		// Browsers keep a permanent redirect for good, also after the row is changed or deleted.
+		{ name: 'permanent', type: 'checkbox', defaultValue: false }
 	]
 }

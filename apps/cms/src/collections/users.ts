@@ -1,6 +1,10 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
 import { isProduction } from '../config'
+
+/** Only the form for the first user of an empty site creates one over the API without a sign-in. As a reader nobody could ever sign in there. */
+const firstUserIsAdmin: CollectionBeforeChangeHook = ({ data, operation, req }) =>
+	operation === 'create' && !req.user && req.payloadAPI === 'REST' ? { ...data, role: 'admin' } : data
 
 export const Users: CollectionConfig = {
 	slug: 'users',
@@ -22,12 +26,14 @@ export const Users: CollectionConfig = {
 		update: isAdmin,
 		delete: isAdmin
 	},
+	hooks: { beforeChange: [firstUserIsAdmin] },
 	fields: [
 		{
 			name: 'role',
 			type: 'select',
 			required: true,
-			defaultValue: 'admin',
+			// Whoever forgets to choose gives away nothing.
+			defaultValue: 'reader',
 			saveToJWT: true,
 			access: { update: isAdminField },
 			options: [
