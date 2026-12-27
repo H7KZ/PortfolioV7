@@ -66,11 +66,11 @@ onBeforeUnmount(() => {
 	>
 		<nav :aria-label="navigation.navLabel ?? undefined">
 			<ul role="list" class="flex list-none flex-col gap-2 p-0 low:grid low:grid-cols-2 low:gap-x-6">
-				<li v-for="item in links" :key="item.id ?? item.href" class="h-16 border-b border-line">
+				<li v-for="item in links" :key="item.id ?? item.href" class="flex min-h-16 border-b border-line">
 					<NuxtLink
 						:to="href(item.href)"
 						:aria-current="currentOf(item)"
-						class="flex h-full items-center gap-3 type-h2 no-underline"
+						class="flex flex-1 flex-wrap content-center items-center gap-x-3 type-h2 no-underline"
 						:class="currentOf(item) ? 'text-ink' : 'text-ink-soft'"
 						@click="emit('close')"
 					>
@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
 
 		<div class="mt-auto flex flex-col items-start gap-4 pt-8 low:flex-row low:flex-wrap low:items-center low:pt-4">
 			<div class="flex flex-wrap items-center gap-3">
-				<div role="group" :aria-label="navigation.languageLabel ?? undefined" class="flex gap-2 rounded-[8px] border border-line-strong p-1">
+				<div role="group" :aria-label="navigation.languageLabel ?? undefined" class="flex flex-wrap gap-2 rounded-[8px] border border-line-strong p-1">
 					<NuxtLink
 						v-for="code in locales"
 						:key="code"
@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
 			<a
 				v-if="navigation.mobileMenu?.email"
 				:href="`mailto:${navigation.mobileMenu.email}`"
-				class="relative type-mono-s text-mute no-underline after:absolute after:inset-x-0 after:-inset-y-3 hover:text-ink"
+				class="relative max-w-full type-mono-s wrap-anywhere text-mute no-underline after:absolute after:inset-x-0 after:-inset-y-3 hover:text-ink"
 				@click="trackLink('mailto:')"
 				>{{ navigation.mobileMenu.email }}</a
 			>
