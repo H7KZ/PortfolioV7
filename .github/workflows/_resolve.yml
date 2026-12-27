@@ -15,6 +15,14 @@ on:
         required: false
         type: string
         default: ''
+      require-main:
+        description: Fail unless the workflow runs from main and the source commit is on main
+        type: boolean
+        required: false
+        default: false
+    secrets:
+      RUNNER_TOKEN:
+        required: false
     outputs:
       sha:
         description: Full commit SHA of the resolved source
@@ -32,7 +40,8 @@ jobs:
     uses: ./.github/workflows/_runner.yml
     with:
       hosted-only: ${{ inputs.hosted-only }}
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   source:
     name: Resolve source
@@ -46,7 +55,16 @@ jobs:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+      - name: Require main
+        if: inputs.require-main
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo '::error::Production requires the workflow to run from main.'; exit 1; }
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main || { echo '::error::Production requires a source commit on main.'; exit 1; }
       - name: Resolve source commit
         id: source
         run: |
