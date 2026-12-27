@@ -12,7 +12,7 @@
       "wordmark": "jankominek.com",
       "items": [
         {
-          "label": "Práce",
+          "label": "Projekty",
           "href": "/#work",
           "match": "exact"
         },
@@ -28,16 +28,20 @@
         }
       ],
       "hire": {
-        "label": "Najmout",
+        "label": "Napsat mi",
         "href": "/contact"
       },
       "toggleLanguageLabel": "EN / CS",
       "languageLabel": "Jazyk",
       "toggleMenuLabel": "Otevřít menu",
       "closeMenuLabel": "Zavřít menu",
-      "currentLabel": "právě tady",
+      "currentLabel": "aktuální stránka",
       "mobileMenu": {
         "extraItems": [
+          {
+            "label": "Služby",
+            "href": "/#services"
+          },
           {
             "label": "Kontakt",
             "href": "/contact"
@@ -48,7 +52,7 @@
           "cs": "Čeština"
         },
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
         "email": "contact@jankominek.com"
@@ -62,11 +66,11 @@
         "titleAccent": "do produkce.",
         "body": "Part-time na IČO, zhruba 10 hodin týdně. Hybridně v Praze, nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
         "secondaryCta": {
-          "label": "Domluvit 30min hovor",
+          "label": "Domluvit hovor (30 min zdarma)",
           "action": "cal"
         },
         "terminal": {
@@ -81,19 +85,6 @@
               "key": "linkedin",
               "value": "/in/jan-kominek",
               "href": "https://www.linkedin.com/in/jan-kominek"
-            },
-            {
-              "key": "hovor",
-              "value": "30 min, zdarma"
-            },
-            {
-              "key": "odpověď",
-              "value": "< 24 h ve všední dny"
-            },
-            {
-              "key": "stav",
-              "value": "volný pro part-time B2B",
-              "live": true
             }
           ]
         }
@@ -140,12 +131,12 @@
     },
     "home": {
       "hero": {
-        "eyebrowCommand": "whoami  # Jan Komínek · fullstack engineer na volné noze · Praha, CZ",
-        "eyebrowCommandShort": "whoami  # Praha, CZ",
+        "eyebrowCommand": "whoami  # Jan Komínek · fullstack vývojář na volné noze · Praha, CZ",
+        "eyebrowCommandShort": "whoami  # Jan Komínek · Praha",
         "headline": "Od prázdného repa\naž do produkce.",
         "valueProp": "Stavím webové produkty pro firmy a zakladatele a opravuju ty, které se zasekly. Za všechno odpovídá jeden člověk: za návrh, kód, spuštění i servery po něm. Od roku 2022 sedm firem a přes 12 dodaných projektů.",
         "primaryCta": {
-          "label": "Začít projekt",
+          "label": "Popsat projekt",
           "href": "/contact"
         },
         "secondaryCta": {
@@ -156,7 +147,7 @@
         "portraitCaption": {
           "user": "jan@prague",
           "path": "~",
-          "note": "shipping since 2022"
+          "note": ""
         }
       },
       "now": {
@@ -166,7 +157,7 @@
             "key": "Pro klienty",
             "value": "VEROC Group: uzo.com, upcomers.com",
             "href": "/resume#experience",
-            "detail": "Fullstack engineer na dvou produktech skupiny, od září 2026.",
+            "detail": "Fullstack vývojář na dvou produktech skupiny, od září 2026.",
             "onHome": true
           },
           {
@@ -195,32 +186,32 @@
         "updated": "Aktualizováno v prosinci 2026"
       },
       "work": {
-        "heading": "Postavené celé.\nNasazené v produkci.",
-        "sub": "Čtyři případové studie: co bylo potřeba, za co jsem odpovídal a jak to funguje.",
+        "heading": "Vybrané projekty.",
+        "sub": "",
         "readCaseStudyLabel": "Číst případovou studii"
       },
       "more": {
-        "heading": "Další práce.",
-        "sub": "Aktuální práce pro klienty, delší spolupráce, open source a bakalářka.",
+        "heading": "Další projekty.",
+        "sub": "",
         "items": [
           {
-            "meta": "VEROC Group · Teď",
+            "meta": "VEROC Group · od roku 2026",
             "title": "uzo.com",
-            "description": "Fullstack engineer na produktu VEROC Group.",
+            "description": "Fullstack vývojář na produktu VEROC Group.",
             "linkLabel": "uzo.com ↗",
             "href": "https://uzo.com",
             "external": true
           },
           {
-            "meta": "VEROC Group · Teď",
+            "meta": "VEROC Group · od roku 2026",
             "title": "upcomers.com",
-            "description": "Fullstack engineer na produktu skupiny pro financování traderů.",
+            "description": "Fullstack vývojář na produktu skupiny pro financování traderů.",
             "linkLabel": "upcomers.com ↗",
             "href": "https://upcomers.com",
             "external": true
           },
           {
-            "meta": "KMK family · 2026",
+            "meta": "Web pro klienta · 2026",
             "title": "KMK family",
             "description": "Web rodinné účetní firmy: rešerše, design, vlastní šablona pro WordPress a hosting.",
             "linkLabel": "Číst případovou studii",
@@ -259,7 +250,7 @@
           {
             "meta": "Open source · od roku 2023",
             "title": "Disenchantment",
-            "description": "Plugin do Minecraftu, který hráčům umožní odebrat a získat zpět enchanty, pro verze 1.18 až 26.x.",
+            "description": "Plugin do Minecraftu, který hráčům umožní odebrat a získat zpět očarování, pro verze 1.18 až 26.x.",
             "linkLabel": "Číst případovou studii",
             "href": "/projects/disenchantment",
             "kind": "open"
@@ -292,11 +283,11 @@
       }
     },
     "project-page": {
-      "backLabel": "← Všechna práce",
+      "backLabel": "← Všechny projekty",
       "roleLabel": "Role",
       "timelineLabel": "Období",
       "sectorLabel": "Obor",
-      "challengeLabel": "Výzva",
+      "challengeLabel": "Co bylo potřeba",
       "contributionsLabel": "Za co jsem odpovídal",
       "architectureLabel": "Architektura",
       "stackLabel": "Technologie",
@@ -318,18 +309,18 @@
     "resume": {
       "label": "Aktualizováno v prosinci 2026",
       "name": "Jan Komínek.",
-      "subtitle": "Fullstack Engineer na volné noze · Praha, CZ",
+      "subtitle": "Fullstack vývojář na volné noze · Praha, CZ",
       "bio": "Dostávám produkty od prázdného repozitáře až do produkce. Od roku 2022 sedm firem, produkty postavené od nuly a spuštěné naostro a dva, které provozuju sám. Všude TypeScript: Vue a React na frontendu, za nimi Node, na data PostgreSQL, Redis a Elasticsearch, pod tím Docker a CI/CD.",
       "downloadLabel": "Stáhnout životopis ↓",
       "hireCta": {
-        "label": "Najmout",
+        "label": "Napsat mi",
         "href": "/contact"
       },
       "impact": [
         {
           "label": "Od roku",
           "value": "2022",
-          "sub": "Dodávám do produkce",
+          "sub": "Vyvíjím pro firmy",
           "style": "number"
         },
         {
@@ -339,29 +330,29 @@
           "style": "number"
         },
         {
-          "label": "Hlavní stack",
+          "label": "Hlavní technologie",
           "value": "TS · Vue · Node",
           "sub": "Taky React, Svelte, Nuxt",
           "style": "text"
         },
         {
           "label": "Stav",
-          "value": "Volný",
-          "sub": "Part-time B2B · ~10 h/týden",
+          "value": "Volná kapacita",
+          "sub": "Na IČO · asi 10 h týdně",
           "style": "accent"
         }
       ],
       "experience": {
-        "heading": "Kde jsem dodával.",
-        "sub": "Od nejnovějšího."
+        "heading": "Kde jsem pracoval.",
+        "sub": ""
       },
       "ownProduct": {
         "heading": "Produkty, které provozuju sám.",
-        "sub": "Běží, jsou udržované a mezi zakázkami dál rostou."
+        "sub": ""
       },
       "leadership": {
         "heading": "Vedení a výuka.",
-        "sub": "Kde jsem udával směr týmu nebo třídě."
+        "sub": ""
       },
       "education": {
         "heading": "Vzdělání."
@@ -372,7 +363,7 @@
       },
       "skillGroups": [
         {
-          "title": "Jazyky a frameworky",
+          "title": "Programovací jazyky a frameworky",
           "skills": [
             "TypeScript*",
             "Vue.js*",
@@ -390,15 +381,19 @@
         },
         {
           "title": "Data a úložiště",
-          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL*", "Elasticsearch", "BullMQ", "REST APIs"]
+          "skills": ["PostgreSQL*", "MongoDB*", "Redis*", "MySQL*", "Elasticsearch", "BullMQ", "REST API"]
         },
         {
-          "title": "Infra & DevOps",
+          "title": "Infrastruktura a DevOps",
           "skills": ["Docker*", "CI/CD*", "Linux*", "Docker Swarm", "Traefik", "Cloudflare", "DigitalOcean", "AWS (Cognito)", "Bash"]
         },
         {
-          "title": "Řemeslo a nástroje",
+          "title": "Postupy a nástroje",
           "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "Systémová architektura", "Mentoring", "Playwright E2E", "Claude Code"]
+        },
+        {
+          "title": "Jazyky",
+          "skills": ["Čeština · mateřský jazyk", "Angličtina · plná pracovní znalost"]
         }
       ],
       "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding.",
@@ -406,23 +401,23 @@
       "showLessLabel": "Skrýt podrobnosti"
     },
     "contact": {
-      "label": "Part-time na IČO",
+      "label": "Na IČO",
       "heading": "Pojďme\nspolupracovat.",
       "intro": "Mám volno na part-time spolupráci na IČO, zhruba 10 hodin týdně, hybridně v Praze (osobně ve čtvrtek a v pátek) nebo plně na dálku. Ve všední dny odpovídám do 24 hodin.",
       "emailLabel": "Napsat e-mail",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
-      "linkedinSub": "500+ kontaktů · 6 doporučení",
-      "bookCallLabel": "Domluvit 30min hovor",
-      "bookCallSub": "Nezávazný úvodní hovor",
+      "linkedinSub": "/in/jan-kominek",
+      "bookCallLabel": "Domluvit hovor (30 min)",
+      "bookCallSub": "Zdarma a nezávazně",
       "includeLabel": "Co napsat",
       "includeText": "Stručně: problém, očekávaný rozsah, současný tým a technologie, termín a rozpočet. Čím konkrétněji, tím dřív můžu říct „ano, a takhle na to“ nebo „to nebude pro mě, zkuste X“.",
-      "briefTitle": "Zadání projektu",
+      "briefTitle": "Napište mi o projektu",
       "briefStep": "3 povinná pole",
       "briefSentLabel": "odesláno",
       "skipFormLabel": "Radši bez formuláře?",
       "skipFormText": "Rezervujte si 30 minut. Projdeme váš projekt a zjistíme, jestli si sedneme.",
-      "skipFormCta": "Domluvit 30min hovor"
+      "skipFormCta": "Domluvit hovor (30 min)"
     },
     "contact-form": {
       "fullName": {
@@ -431,13 +426,13 @@
       },
       "email": {
         "label": "E-mailová adresa *",
-        "placeholder": "jana@company.cz"
+        "placeholder": "jana@firma.cz"
       },
       "message": {
         "label": "Zpráva *",
-        "placeholder": "Popište projekt: problém, technologie, termín…",
-        "placeholderShort": "Problém, technologie, termín…",
-        "hint": "Pomůže mi vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie a dokdy to potřebujete."
+        "placeholder": "",
+        "placeholderShort": "",
+        "hint": "Hodí se vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie, pokud nějaké jsou, a dokdy to potřebujete."
       },
       "budget": {
         "label": "Předpokládaný rozpočet",
@@ -496,7 +491,7 @@
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "E-shop"
           },
           {
             "key": "saas",
@@ -516,7 +511,7 @@
           },
           {
             "key": "admin",
-            "label": "Admin panel"
+            "label": "Administrace"
           },
           {
             "key": "landingPage",
@@ -524,22 +519,22 @@
           },
           {
             "key": "other",
-            "label": "Jiné (popište v zprávě)"
+            "label": "Jiné (popište ve zprávě)"
           }
         ]
       },
       "advancedLabel": "Další informace (nepovinné)",
-      "advancedHint": "firma, termín, hosting",
+      "advancedHint": "firma, termín",
       "privacyNote": "Uloženo na mém vlastním serveru, smazáno po 12 měsících.",
-      "sendLabel": "Odeslat zadání",
+      "sendLabel": "Odeslat zprávu",
       "sendingLabel": "Odesílám…",
       "success": {
-        "title": "Díky, {name}. Zadání mám.",
-        "titleNoName": "Díky. Zadání mám.",
+        "title": "Děkuju, zpráva dorazila.",
+        "titleNoName": "Děkuju, zpráva dorazila.",
         "body": "Ve všední dny odpovím do 24 hodin z adresy contact@jankominek.com. Pokud spěcháte, domluvte si rovnou hovor.",
-        "sendAnotherLabel": "Poslat další zadání"
+        "sendAnotherLabel": "Poslat další zprávu"
       },
-      "errorMessage": "Zadání se neodeslalo. Zkontrolujte připojení a zkuste to znovu, nebo napište na contact@jankominek.com.",
+      "errorMessage": "Zpráva se neodeslala. Zkontrolujte připojení a zkuste to znovu, nebo napište na contact@jankominek.com.",
       "validation": {
         "summaryOne": "Před odesláním je potřeba opravit jedno pole: {fields}.",
         "summaryMany": "Před odesláním je potřeba opravit pole ({count}): {fields}.",
@@ -571,35 +566,35 @@
       "suggestions": [
         {
           "icon": "~/",
-          "label": "Vybraná práce",
-          "sub": "Případové studie od nabíjení elektroaut po pozorování Země",
+          "label": "Vybrané projekty",
+          "sub": "",
           "href": "/#work"
         },
         {
           "icon": "cv",
           "label": "Životopis",
-          "sub": "Sedm firem od roku 2022",
+          "sub": "",
           "href": "/resume"
         },
         {
           "icon": "@",
           "label": "Kontakt",
-          "sub": "Part-time na IČO, zhruba 10 hodin týdně",
+          "sub": "",
           "href": "/contact"
         }
       ],
       "codeLabel": "HTTP {status}"
     },
     "blog": {
-      "label": "Psaní",
+      "label": "Články",
       "heading": "Blog.",
       "lead": "Články o DevOps, infrastruktuře a vývoji s AI agenty ze systémů, které provozuju v produkci.",
-      "feedDescription": "DevOps, infrastruktura a vývoj s AI agenty, píše Jan Komínek, fullstack engineer z Prahy.",
+      "feedDescription": "DevOps, infrastruktura a vývoj s AI agenty, píše Jan Komínek, fullstack vývojář z Prahy.",
       "minutesLong": "min čtení",
       "backLabel": "← Všechny články",
       "tocLabel": "Na této stránce",
       "shareLabel": "Bylo to užitečné?",
-      "shareText": "Pošlete to někomu, komu to pomůže, nebo sledujte nové články přes RSS.",
+      "shareText": "Pošlete to někomu, komu to pomůže.",
       "readLabel": "Číst článek",
       "copyLabel": "kopírovat",
       "copiedLabel": "zkopírováno",
@@ -655,7 +650,7 @@
         "label": "Od nuly",
         "title": "Nový produkt od nuly",
         "description": "Od nápadu do produkce. Převezmu stack, dodám MVP a nasadím ho. Platformu pro nabíjení elektroaut jsem dostal od prázdného repozitáře ke spuštění za pět měsíců.",
-        "chips": ["Architecture", "Full-stack", "DevOps"],
+        "chips": ["Architecture", "Fullstack", "DevOps"],
         "topic": "new_product",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Začít nový produkt"
@@ -665,7 +660,7 @@
         "label": "Záchrana",
         "title": "Rychle opravit, co nefunguje",
         "description": "Najdu příčinu, stabilizuju a nastavím pipeline, aby se váš tým zase pohnul.",
-        "chips": ["Refactor", "CI / CD", "Docker"],
+        "chips": ["Refactoring", "CI / CD", "Docker"],
         "topic": "fix_app",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Nechat opravit aplikaci"
@@ -678,7 +673,7 @@
         "chips": ["Mentoring", "Code review", "System design"],
         "topic": "join_team",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
-        "ctaLabel": "Přidat seniora do týmu"
+        "ctaLabel": "Posílit tým"
       }
     ],
     "testimonials": [
@@ -714,7 +709,7 @@
         "card": {
           "show": true,
           "size": "featured",
-          "badge": "Vlajková loď",
+          "badge": "",
           "year": "2026",
           "meta": "Vlastní produkt / Zakladatel",
           "description": "Český SaaS na kontrolu e-shopů, který celý vlastním: produkt, byznys, architekturu i provoz. Postavený s AI agenty, od prvního commitu do produkce za 61 dní.",
@@ -725,7 +720,7 @@
         "lede": "Samoobslužný SaaS, který zkontroluje český e-shop proti pravidlům, jež musí dodržovat, a srozumitelně vysvětlí, co opravit. Je to můj vlastní byznys: vlastním produkt, architekturu i každé rozhodnutí a postavil jsem ho s AI agenty.",
         "role": "Zakladatel, produkt a vývoj",
         "timeline": "srpen 2026 – dosud",
-        "sector": "Compliance · Český e-commerce",
+        "sector": "Compliance · České e-shopy",
         "impact": [
           {
             "label": "Spuštění",
@@ -750,7 +745,7 @@
         ],
         "contributions": [
           {
-            "title": "Produkt, byznys a značka",
+            "title": "Produkt, obchod a značka",
             "body": "Nastavil jsem bezplatnou kontrolu jako vstup, navrhl placenou kontrolu s platbami přes Stripe a vracením peněz a postavil značku, veřejné příručky, kalkulačku 30 dní i přehled změn v pravidlech, které e-shopy přivádějí.",
             "image": "ohlidame-calculator-hd2",
             "path": "~/projects/ohlidame/price-calculator"
@@ -770,7 +765,7 @@
             "body": "Claude Code a OpenAI Codex fungovaly jako vývojářský tým. Slovník domény, 61 záznamů rozhodnutí a pravidla pro každý balíček je drží v jedné linii. Já určuju směr, kontroluju a za výsledek odpovídám."
           },
           {
-            "title": "Testovací strategie",
+            "title": "Testování",
             "body": "Smyšlený Testovací e-shop se 75 variantami, konformní sada a Playwright cesty proti produkčním obrazům. Testovacího kódu je víc než produktového.",
             "image": "ohlidame-shop-hd",
             "path": "~/projects/ohlidame/test-shop"
@@ -898,7 +893,7 @@
             "sync": "Synchronní volání",
             "async": "Asynchronní kontrola přes BullMQ"
           },
-          "observability": "Observabilita: Alloy → Prometheus a Loki → Grafana. Alertmanager → Discord. Umami na analytiku.",
+          "observability": "Monitoring: Alloy → Prometheus a Loki → Grafana. Alertmanager → Discord. Umami na analytiku.",
           "caption": "Monorepo v pnpm a Turborepu na jednom VPS. API založí kontrolu a hned odpoví. Scraper worker projde konečný plán a vrátí důkazy přes autentizovaný ingest a čisté moduly s pravidly z nich udělají výsledky, takže žádné pravidlo nesahá na síť.",
           "textAlternative": "Prohlížeče přistupují k webu v Next.js a webhooky ze Stripe jsou připravené pro placenou kontrolu, obojí přes Traefik do Express API. API volá čisté moduly s pravidly, čte a zapisuje do MySQL a řadí kontroly do fronty v Redisu. Scraper workery berou úlohy z Redisu, čtou veřejné e-shopy a vracejí důkazy."
         },
@@ -960,7 +955,7 @@
           {
             "label": "Spuštění",
             "value": "5 měsíců",
-            "sub": "Od prázdného repa ke spuštění"
+            "sub": "Od prázdného repozitáře ke spuštění"
           },
           {
             "label": "Platby",
@@ -974,18 +969,20 @@
           }
         ],
         "challenge": [
-          "IONT tech potřeboval tři produkty, které fungují jako jeden: veřejnou aplikaci, kde řidič najde nabíječku a zaplatí, platební bránu certifikovanou ČSOB, která s nabíječkou komunikuje v reálném čase, a administraci, která běží offline přímo v každé jednotce. Jako jediný fullstack engineer jsem to spolu s týmem firmwaru dotáhl od prázdného repozitáře až ke spuštění."
+          "IONT tech potřeboval tři produkty, které fungují jako jeden: veřejnou aplikaci, kde řidič najde nabíječku a zaplatí, platební bránu certifikovanou ČSOB, která s nabíječkou komunikuje v reálném čase, a administraci, která běží offline přímo v každé jednotce. Jako jediný fullstack vývojář jsem to spolu s firmwarovým týmem dotáhl od prázdného repozitáře až ke spuštění."
         ],
         "contributions": [
           {
             "title": "Veřejná aplikace pro nabíjení",
             "body": "Aplikace ve SvelteKitu, kde řidič najde nabíječku, autorizuje ji a sleduje nabíjení živě. Navržená primárně pro mobil.",
-            "image": "iont-phones-hd",
-            "path": "~/projects/iont_info/mobile"
+            "image": "iont-driver-hd",
+            "path": "~/projects/iont_platform/driver-app"
           },
           {
             "title": "Platební brána",
-            "body": "Certifikovaná integrace ČSOB s komunikací s nabíječkou v reálném čase, postavená s týmem firmwaru tak, aby splnila požadavky finanční regulace."
+            "body": "Certifikovaná integrace ČSOB s komunikací s nabíječkou v reálném čase, postavená s firmwarovým týmem tak, aby splnila požadavky finanční regulace.",
+            "image": "iont-charge-hd",
+            "path": "~/projects/iont_charge"
           },
           {
             "title": "Administrace v zařízení",
@@ -994,7 +991,7 @@
             "path": "~/projects/iont_platform/admin-panel"
           },
           {
-            "title": "Infrastruktura a dodávka",
+            "title": "Infrastruktura a nasazování",
             "body": "Navrhl a nasadil jsem celé prostředí jako mikroslužby v Docker Swarmu, včetně CI/CD pipeline a správy linuxových serverů."
           }
         ],
@@ -1005,24 +1002,9 @@
         },
         "gallery": [
           {
-            "path": "~/projects/iont_info/landing",
-            "image": "iont-landing-hd",
-            "caption": "Veřejná úvodní stránka sítě."
-          },
-          {
-            "path": "~/projects/iont_charge",
-            "image": "iont-charge-hd",
-            "caption": "Probíhající nabíjení: energie, čas a cena."
-          },
-          {
             "path": "~/projects/iont_admin",
             "image": "iont-admin-hd",
             "caption": "Administrace běží v nabíječce i bez internetu."
-          },
-          {
-            "path": "~/projects/iont_platform/driver-app",
-            "image": "iont-driver-hd",
-            "caption": "Nabíjení, zásuvky, karty RFID a časovače v aplikaci."
           },
           {
             "path": "~/projects/iont_platform/hardware",
@@ -1048,7 +1030,7 @@
           "size": "featured",
           "year": "2025–2026",
           "meta": "CORAC Engineering / Senior frontend",
-          "description": "Ověřování hash chainu přímo v prohlížeči, grafy dodavatelského řetězce v D3.js a zero-trust přihlašování pro citlivou pipeline dat z pozorování Země. Jediný frontend engineer.",
+          "description": "Ověřování řetězce hashů přímo v prohlížeči, grafy dodavatelského řetězce v D3.js a zero-trust přihlašování pro citlivou pipeline dat z pozorování Země. Jediný frontend vývojář.",
           "chips": ["Vue 3", "D3.js", "AWS Cognito", "Vite"]
         },
         "kicker": "CORAC Engineering · 2025–2026",
@@ -1056,15 +1038,15 @@
         "lede": "Zero-trust platforma pro ověřování původu dat z pozorování Země. Původ a integritu souborů ověřuje v prohlížeči, aniž by se citlivé soubory kamkoli přenášely.",
         "role": "Senior Frontend Engineer",
         "timeline": "duben 2025 – srpen 2026",
-        "sector": "GovTech · Aerospace",
+        "sector": "GovTech · Letectví a kosmonautika",
         "impact": [
-          { "label": "Frontend", "value": "Sám", "sub": "Jediný frontend engineer" },
+          { "label": "Frontend", "value": "Sám", "sub": "Jediný frontend vývojář" },
           { "label": "Integrita", "value": "SHA-512", "sub": "Ověřuje se v prohlížeči" },
           { "label": "Citlivé soubory", "value": "Neposílají se", "sub": "Kontrolují se jen jejich hashe" }
         ],
         "challenge": [
           "Data z pozorování Země jsou citlivá a obrovská. Poskytovatelé i odběratelé potřebují ověřit, že s nimi mezi sběrem, zpracováním a doručením nikdo nemanipuloval, jenže samotné soubory často nesmí opustit svou síť.",
-          "DeepTrace to řeší ověřováním na straně klienta: prohlížeč stáhne kryptografický hash chain, sestaví z něj graf původu a každý krok ověří proti důvěryhodným zdrojům, aniž by provozovatel kdy držel surová data.",
+          "DeepTrace to řeší ověřováním na straně klienta: prohlížeč stáhne kryptografický řetězec hashů, sestaví z něj graf původu a každý krok ověří proti důvěryhodným zdrojům, aniž by provozovatel kdy držel surová data.",
           "Technologie vyrostla z projektu SITH, demonstračního projektu v programu Business Applications Evropské kosmické agentury, který CORAC Engineering vedl jako hlavní dodavatel."
         ],
         "contributions": [
@@ -1073,14 +1055,14 @@
             "body": "Interaktivní silově řízený graf původu dat. Každý uzel je krok zpracování, hrany jsou transformace ověřené hashem. Umí zoom, posun a zvýraznění podle dotazu."
           },
           {
-            "title": "Ověřovač hash chainu v prohlížeči",
+            "title": "Ověření řetězce hashů v prohlížeči",
             "body": "Kryptografická kontrola integrity čistě v prohlížeči. Projde řetězec od listu ke kořeni, ověří každý SHA-512 hash proti důvěryhodné kotvě a pozměněný článek označí s přesnou diagnostikou.",
             "image": "deeptrace-verify-hd",
             "path": "~/projects/deeptrace/verification"
           },
           {
             "title": "Zero-trust přihlašování přes Cognito",
-            "body": "OAuth flow přes AWS Cognito, přístupové tokeny se nikdy nedostanou na server. Oddělená oprávnění pro poskytovatele a odběratele dat, citlivé operace hlídá ověření hash chainu na úrovni relace."
+            "body": "OAuth flow přes AWS Cognito, přístupové tokeny se nikdy nedostanou na server. Oddělená oprávnění pro poskytovatele a odběratele dat, citlivé operace hlídá ověření řetězce hashů na úrovni relace."
           },
           {
             "title": "Stack Vue 3 + Vite + Shadcn",
@@ -1112,7 +1094,7 @@
         "card": {
           "show": true,
           "size": "featured",
-          "badge": "Živě",
+          "badge": "V provozu",
           "year": "2025",
           "meta": "Vlastní produkt / Autor a správce",
           "description": "Rozvrhovač předmětů pro studenty VŠE, běží na kreditozrouti.cz. Vytvořil jsem ho a provozuju sám, s monitoringem, alertingem a nasazováním na jedno kliknutí.",
@@ -1131,13 +1113,13 @@
             "sub": "Dokončili průvodce nastavením"
           },
           {
-            "label": "Onboarding",
+            "label": "Dokončili nastavení",
             "value": "37 %",
             "sub": "Ze 742 návštěvníků, červen až prosinec 2026"
           },
           {
             "label": "Stav",
-            "value": "Živě",
+            "value": "V provozu",
             "sub": "Monitorované, nasazení na klik"
           }
         ],
@@ -1273,7 +1255,7 @@
             "sync": "Synchronní volání",
             "async": "Asynchronní obnova přes BullMQ"
           },
-          "observability": "Observabilita: Alloy → Prometheus a Loki → Grafana. Alertmanager → Discord. Analytika přes Umami.",
+          "observability": "Monitoring: Alloy → Prometheus a Loki → Grafana. Alertmanager → Discord. Analytika přes Umami.",
           "caption": "Monorepo na pnpm a Turborepu. Každý zápis do databáze dělá API. Scraper InSIS jen stahuje a parsuje a výsledky vrací přes frontu, takže pomalý univerzitní server nikdy nezablokuje studentovo hledání. MCP server čte stejná data z MySQL pro AI klienty.",
           "textAlternative": "Prohlížeč načte aplikaci ve Vue a přes Traefik volá API. API čte a zapisuje MySQL a úlohy pro scraper řadí do fronty v Redisu. Scraper worker si úlohy z Redisu bere, stahuje stránky předmětů z InSISu a výsledky vrací přes Redis. AI klienti se přes Traefik dostanou k samostatnému MCP serveru, který MySQL jen čte."
         },
@@ -1346,12 +1328,12 @@
           },
           {
             "label": "Stav",
-            "value": "Staging",
+            "value": "Před spuštěním",
             "sub": "Stěhuje se na doménu klienta"
           }
         ],
         "challenge": [
-          "KMK family business vede účetnictví malým a středním firmám od roku 2013. Potřebovala stránku, která řekne, co firma dělá, pro koho a jak spolupráce začíná, a kterou klient změní bez volání vývojáři.",
+          "Firma KMK family business vede účetnictví malým a středním firmám od roku 2013. Potřebovala stránku, která řekne, co firma dělá, pro koho a jak spolupráce začíná, a kterou klient změní bez volání vývojáři.",
           "Účetní vidí firmu přes její doklady, a tak ji ukazuje i web. Úvod tvoří účtenka z pekárny, dodací list, faktura od truhláře a vstupenka na prohlídku a každý doklad vede na svůj obor."
         ],
         "contributions": [
@@ -1427,7 +1409,7 @@
           { "label": "Milník týmu", "value": "Všichni zákazníci", "sub": "Na nové verzi, leden 2026" }
         ],
         "challenge": [
-          "Do Intedatu jsem nastoupil jako junior na začátku vysoké a vyrostl v engineera, na kterého se produktový tým spoléhal od začátku do konce. Dodával jsem funkce od frontendu v Nuxtu přes backend v AdonisJS po PostgreSQL a Redis a byl jediným kontaktním bodem pro produktové stakeholdery.",
+          "Do Intedatu jsem nastoupil jako junior na začátku vysoké a vyrostl ve vývojáře, na kterého se produktový tým spoléhal od začátku do konce. Dodával jsem funkce od frontendu v Nuxtu přes backend v AdonisJS po PostgreSQL a Redis a byl jediným kontaktním bodem pro produktové stakeholdery.",
           "Intedat pomáhá firmám najít nové firemní zákazníky a oslovit je. V lednu 2026, v době mého působení v týmu, přešli všichni zákazníci na novou verzi aplikace."
         ],
         "contributions": [
@@ -1437,7 +1419,7 @@
           },
           {
             "title": "Přestavba vyhledávání",
-            "body": "Přestavěl jsem vyhledávání nad velkými datasety na Elasticsearch a vyladil relevanci i odezvu.",
+            "body": "Přestavěl jsem vyhledávání nad velkým objemem dat na Elasticsearchi a vyladil relevanci i odezvu.",
             "image": "intedat-global-search-hd",
             "path": "~/projects/intedat/search"
           },
@@ -1496,13 +1478,13 @@
             "body": "Celý stav tabulky jde exportovat a znovu načíst jako JSON, takže zálohy, přenos práce mezi zařízeními i sdílení s kolegy fungují bez serverové databáze."
           },
           {
-            "title": "UI pro auditory",
+            "title": "Rozhraní pro auditory",
             "body": "Postavené na komponentách Shadcn a reaktivitě Vue.js, aby auditoři měli rychlé a nerušivé rozhraní pro práci s velkými daty analýzy rizik.",
             "image": "scorecard-thumbnail-hd",
             "path": "~/projects/corac_scorecard/treatments"
           },
           {
-            "title": "Standardizace vývoje",
+            "title": "Jednotná pravidla kódu",
             "body": "Zavedl jsem striktní konfiguraci ESLintu a Prettieru spolu s pnpm a Vite, aby byl kód jednotný, udržovatelný a snadno rostl."
           }
         ],
@@ -1522,7 +1504,7 @@
         },
         "kicker": "Open source · od roku 2023",
         "title": "Disenchantment.",
-        "lede": "Plugin do Minecraftu, který znovu vymýšlí kovadlinu: hráči mohou z předmětů odebírat a získávat zpět enchanty, což přidává hloubku práci s inventářem. Pro verze 1.18 až 26.x.",
+        "lede": "Plugin do Minecraftu, který znovu vymýšlí kovadlinu: hráči mohou z předmětů odebírat a získávat zpět očarování, což přidává hloubku práci s inventářem. Pro verze 1.18 až 26.x.",
         "role": "Autor a správce",
         "timeline": "červen 2023 – dosud",
         "sector": "Hry · Plugin do Minecraftu",
@@ -1541,27 +1523,27 @@
             "liveSub": "SpigotMC a Modrinth, aktualizuje se denně"
           },
           {
-            "label": "Zdroj",
+            "label": "Licence",
             "value": "MIT",
             "sub": "Open source na GitHubu"
           }
         ],
         "challenge": [
-          "Disenchantment je plugin do Minecraftu v Javě nad Spigot API, který řeší dlouholeté omezení vanilla hry: enchant jde z předmětu smazat, ale zpátky ho nikdy nedostanete. Plugin přidává mechaniku, díky které hráči přes přepracovanou kovadlinu enchanty z předmětů odeberou a získají zpět, což práci s předměty dává skutečnou strategickou hloubku. Je postavený s důrazem na kompatibilitu a výkon, běží na verzích 1.18–26.x na Spigotu, Paperu i Folii, nevyžaduje žádný další plugin a je open source na [GitHubu](https://github.com/H7KZ/Disenchantment). Ke stažení je na [SpigotMC](https://www.spigotmc.org/resources/110741/) a [Modrinthu](https://modrinth.com/plugin/disenchantment)."
+          "Disenchantment je plugin do Minecraftu v Javě nad Spigot API, který řeší dlouholeté omezení vanilla hry: očarování jde z předmětu smazat, ale zpátky ho nikdy nedostanete. Plugin přidává mechaniku, díky které hráči přes přepracovanou kovadlinu očarování z předmětů odeberou a získají zpět, což práci s předměty dává skutečnou strategickou hloubku. Je postavený s důrazem na kompatibilitu a výkon, běží na verzích 1.18–26.x na Spigotu, Paperu i Folii, nevyžaduje žádný další plugin a je open source na [GitHubu](https://github.com/H7KZ/Disenchantment). Ke stažení je na [SpigotMC](https://www.spigotmc.org/resources/110741/) a [Modrinthu](https://modrinth.com/plugin/disenchantment)."
         ],
         "contributions": [
           {
             "title": "Vylepšená kovadlina",
-            "body": "Přepracoval jsem vanilla kovadlinu tak, aby šlo enchanty odebírat a získávat zpět, a hráči tak mají jemnou kontrolu nad předměty i strategií enchantů. Verze 6.6 přidala režim mazání, získání enchantů na brusu a menu pro hráče na Bedrocku.",
+            "body": "Přepracoval jsem vanilla kovadlinu tak, aby šlo očarování odebírat a získávat zpět, a hráči tak mají jemnou kontrolu nad předměty i strategií očarování. Verze 6.6 přidala režim mazání, získání očarování na brusu a menu pro hráče na Bedrocku.",
             "image": "disenchantment-compare-hd",
             "path": "~/projects/disenchantment/compare"
           },
           {
-            "title": "Kompatibilita napříč verzemi",
+            "title": "Mnoho verzí Minecraftu",
             "body": "Zajistil jsem bezproblémovou kompatibilitu s Minecraftem 1.18 až 26.x bez dalších povinných pluginů, takže plugin běží na starších i aktuálních serverech."
           },
           {
-            "title": "Vlastní GUI a příkazy",
+            "title": "Nabídky a příkazy",
             "body": "Vytvořil jsem přívětivá rozhraní inventáře a herní příkazy s oprávněními a podrobnou zpětnou vazbou pro hráče.",
             "image": "disenchantment-gui-hd",
             "path": "~/projects/disenchantment/admin-gui"
@@ -1615,7 +1597,7 @@
         "lede": "Veřejný server, díky kterému AI asistenti odpovídají na otázky ke studiu na VŠE: předměty, rozvrhy, studijní plány a studijní oddělení. Nevyžaduje přihlášení, nevidí ničí známky ani zápis a běží od prosince 2026.",
         "role": "Autor a správce",
         "timeline": "srpen 2026 – dosud",
-        "sector": "EdTech · Vysoké školy",
+        "sector": "EdTech · Vysoké školství",
         "impact": [
           {
             "label": "Nástroje",
@@ -1968,7 +1950,7 @@
           "dates": "září 2026 – dosud",
           "role": "Fullstack Engineer",
           "organization": "VEROC Group · Na volné noze · Na dálku",
-          "description": "Fullstack engineer na volné noze na dvou produktech VEROC Group: uzo.com a upcomers.com (financování traderů).",
+          "description": "Fullstack vývojář na volné noze na dvou produktech VEROC Group: uzo.com a upcomers.com (financování traderů).",
           "chips": ["TypeScript", "Node.js", "React", "Tailwind"]
         },
         {
@@ -1977,10 +1959,10 @@
           "duration": "1 rok 5 měs.",
           "role": "Senior Frontend Engineer",
           "organization": "CORAC Engineering · Na volné noze · Na dálku",
-          "description": "Jediný frontend engineer na DeepTrace, platformě, kde poskytovatelé i odběratelé ověří původ a integritu dat z pozorování Země, aniž by se soubory kamkoli přenášely.",
+          "description": "Jediný frontend vývojář na DeepTrace, platformě, kde poskytovatelé i odběratelé ověří původ a integritu dat z pozorování Země, aniž by se soubory kamkoli přenášely.",
           "highlights": [
             "Navrhl jsem interaktivní vizualizaci původu v D3.js, která sleduje vznik souboru a každý krok jeho zpracování",
-            "Implementoval jsem ověřování hash chainu v prohlížeči, takže data se ověří bez nutnosti věřit serveru",
+            "Implementoval jsem ověřování řetězce hashů v prohlížeči, takže data se ověří bez nutnosti věřit serveru",
             "Zapojil jsem AWS Cognito (OAuth) pro přihlašování čistě na straně klienta nad Vue 3, Vite a Shadcn UI"
           ],
           "chips": ["Vue 3", "TypeScript", "D3.js", "AWS Cognito", "Vite", "pnpm"],
@@ -1995,7 +1977,7 @@
           "description": "Fullstack datová platforma stavěná na škálování, rychlé vyhledávání a spolehlivou infrastrukturu. Jediný kontaktní bod pro produktové stakeholdery.",
           "highlights": [
             "Dodával jsem funkce od A do Z, od frontendu v Nuxtu přes backend v AdonisJS po PostgreSQL a Redis",
-            "Přestavěl jsem vyhledávání nad velkými datasety na Elasticsearch a vyladil relevanci i odezvu dotazů",
+            "Přestavěl jsem vyhledávání nad velkým objemem dat na Elasticsearchi a vyladil relevanci i odezvu dotazů",
             "Měl jsem na starosti CI/CD pipeline a linuxovou infrastrukturu na DigitalOcean pod produkcí"
           ],
           "chips": ["Node.js", "TypeScript", "Nuxt", "AdonisJS", "PostgreSQL", "Elasticsearch"],
@@ -2007,11 +1989,11 @@
           "duration": "1 rok 2 měs.",
           "role": "Fullstack Engineer",
           "organization": "IONT tech · Na volné noze · Na dálku",
-          "description": "Jako jediný fullstack engineer jsem dovedl platformu pro správu nabíječek elektroaut od holé infrastruktury až k ostrým platbám.",
+          "description": "Jako jediný fullstack vývojář jsem dovedl platformu pro správu nabíječek elektroaut od holé infrastruktury až k ostrým platbám.",
           "highlights": [
             "Dodal jsem veřejnou aplikaci pro nabíjení s online platbami a vzdálenou autorizací nabíječek a k ní administraci pro provozovatele",
-            "Navrhl a od nuly nasadil celé prostředí jako mikroslužby v Docker Swarmu na IaaS",
-            "Spolu s týmem hardwaru a firmwaru postavil systém pro automatickou distribuci firmwaru"
+            "Navrhl jsem a od nuly nasadil celé prostředí jako mikroslužby v Docker Swarmu na IaaS",
+            "S hardwarovým a firmwarovým týmem jsem postavil systém pro automatickou distribuci firmwaru"
           ],
           "chips": ["SvelteKit", "Fastify", "TypeScript", "Docker Swarm", "MongoDB", "Redis"],
           "href": "/projects/iont_platform"
@@ -2052,8 +2034,8 @@
           "dates": "srpen 2026 – dosud",
           "duration": "běží",
           "role": "Ohlídáme · zakladatel a jediný vlastník",
-          "organization": "ohlidame.cz · Český e-commerce",
-          "description": "Samoobslužný SaaS, který zkontroluje veřejné stránky e-shopu proti vybraným povinnostem, srozumitelně a bez právničiny. Vlastním produkt, byznys, architekturu i provoz. Není napojené na ČOI.",
+          "organization": "ohlidame.cz · České e-shopy",
+          "description": "Samoobslužný SaaS, který zkontroluje veřejné stránky e-shopu proti vybraným povinnostem, srozumitelně a bez právničiny. Vlastním produkt, byznys, architekturu i provoz. Není napojený na ČOI.",
           "highlights": [
             "Od prvního commitu do produkce za 61 dní, s AI agenty: do prosince 2026 má Clauda jako spoluautora 1 888 z 2 148 commitů",
             "Jeden crawler a jedenáct modulů s pravidly, hranici mezi nimi hlídá CI",
@@ -2098,9 +2080,9 @@
           "order": 2,
           "dates": "říjen 2025 – únor 2026",
           "duration": "5 měs.",
-          "role": "Lead Backend Engineer a DevOps architekt",
+          "role": "Vedoucí backendu a DevOps architekt",
           "organization": "Diář FISáka · VŠE · Tým 5 lidí",
-          "description": "Jako tech lead jsem vedl 4 vývojáře. Nastavil agilní workflow, strategii větvení v Gitu a pravidla code review a napsal technickou dokumentaci, podle které tým pracuje.",
+          "description": "Jako tech lead jsem vedl 4 vývojáře. Nastavil jsem agilní workflow, strategii větvení v Gitu a pravidla code review a napsal technickou dokumentaci, podle které tým pracuje.",
           "highlights": [
             "Navrhl jsem kontejnerovou infrastrukturu na VPS u Hetzneru s Dockerem, Traefikem a Cloudflare",
             "Postavil jsem REST API v Node.js s asynchronními workery v BullMQ a Redisu",
@@ -2171,10 +2153,10 @@
       {
         "slug": "now",
         "language": "both",
-        "label": "Právě teď",
+        "label": "",
         "title": "Na čem teď pracuju.",
         "lede": "Práce pro klienty, dva vlastní produkty a jedna třída. Stránka se mění podle toho, co zrovna dělám.",
-        "ctaLabel": "Začít projekt",
+        "ctaLabel": "",
         "ctaHref": "/contact",
         "showNow": true,
         "metaDescription": "Na čem Jan Komínek právě pracuje: práce pro klienty, Ohlídáme, Kreditožrouti a výuka."
@@ -2196,7 +2178,7 @@
           "Agenti píšou rychleji, než stíhám číst. Úzkým hrdlem je tedy kontrola a změny držím malé. A když se nikdo nezeptá na příčinu, opravují jen příznaky. Ptát se je pořád moje práce."
         ],
         "projectsHeading": "Takhle vzniklo",
-        "projects": ["ohlidame", "kreditozrouti", "proofstone"],
+        "projects": ["ohlidame", "proofstone"],
         "metaDescription": "Jak Jan Komínek vyvíjí software s AI agenty: co dělají oni, co zůstává na něm a jaká pravidla drží kvalitu."
       },
       {
@@ -2207,7 +2189,7 @@
         "lede": "Pomáhám českým firmám a zakladatelům dostat do provozu první verzi produktu, nebo opravit aplikaci, na které se vývoj zastavil. Mluvíte přímo s tím, kdo ji píše.",
         "ctaLabel": "Popsat projekt",
         "ctaHref": "/contact",
-        "showServices": true,
+        "showServices": false,
         "content": [
           "## Kdy dává smysl se ozvat",
           "- Máte nápad na produkt, ale ne tým, který by ho postavil.\n- Aplikace běží, jenže každá úprava rozbije něco jiného.\n- Vývojář odešel a nikdo neví, jak se aplikace nasazuje.\n- Tým potřebuje zkušeného vývojáře na část týdne.",
