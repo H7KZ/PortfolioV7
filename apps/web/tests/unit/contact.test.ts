@@ -2,7 +2,10 @@ import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createApp, toNodeListener } from 'h3'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import * as store from '../../server/utils/contact-store'
 import { runtimeConfig } from './setup'
+
+vi.mock('../../server/utils/contact-store', { spy: true })
 
 type Row = Record<string, unknown>
 
@@ -198,6 +201,14 @@ it('stores five messages of one visitor in ten minutes; mistakes and failures do
 	expect(await sendForm(values)).toMatchObject({ status: 303, location: '/contact?error=rate_limited' })
 	expect(rows).toHaveLength(5)
 	expect(logged().at(-1)).toBe('contact.refused status=429 reason=too_many_messages')
+})
+
+it('counts a message whose fate is unknown, because it may be stored', async () => {
+	for (let i = 0; i < 5; i++) {
+		vi.mocked(store.storeSubmission).mockResolvedValueOnce({ outcome: 'unknown', reason: 'timeout' })
+		expect(await sendJson({ values })).toMatchObject({ status: 503, json: { ok: false, code: 'unavailable' } })
+	}
+	expect(await sendJson({ values })).toMatchObject({ status: 429, json: { ok: false, code: 'rate_limited' } })
 })
 
 it('stores no more than five when they all come at once', async () => {
