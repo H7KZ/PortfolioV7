@@ -29,7 +29,7 @@ const collapsible = computed(() => (!entry.current || entry.kind === 'education'
 			</span>
 			<span class="w-0.5 flex-1 bg-line-strong group-last:hidden"></span>
 		</div>
-		<div class="flex min-w-0 flex-1 flex-col items-start gap-2.5 pb-12 group-last:pb-0">
+		<div class="flex min-w-0 flex-1 flex-col items-start gap-2.5 pb-12 wrap-anywhere group-last:pb-0">
 			<p class="type-mono-s text-mute">
 				{{ entry.dates
 				}}<template v-if="entry.duration"><span aria-hidden="true"> · </span><span class="sr-only">, </span>{{ entry.duration }}</template>

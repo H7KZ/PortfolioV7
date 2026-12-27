@@ -60,36 +60,36 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 <template>
 	<div>
 		<section
-			class="site-container grid grid-cols-1 gap-y-[22px] pt-12 pb-10 md:grid-cols-[minmax(0,1fr)_300px] md:grid-rows-[auto_auto_auto_auto_auto_1fr] md:gap-x-8 md:gap-y-0 md:pt-18 md:pb-14 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-none lg:items-center lg:gap-x-12 lg:gap-y-0 lg:pt-24 lg:pb-16"
+			class="site-container grid grid-cols-1 gap-y-[22px] pt-12 pb-10 md:grid-cols-[minmax(0,1fr)_300px] md:grid-rows-[auto_auto_auto_auto_auto_1fr] md:gap-x-8 md:gap-y-0 md:pt-18 md:pb-14 lg:pt-24 lg:pb-16 roomy:grid-cols-[minmax(0,1fr)_380px] roomy:grid-rows-none roomy:items-center roomy:gap-x-12"
 		>
-			<div class="contents lg:flex lg:flex-col lg:items-start lg:gap-7">
-				<p v-if="page.eyebrowCommand" class="type-mono-s break-words whitespace-pre-wrap text-mute md:col-span-2 md:mb-[26px] lg:col-auto lg:mb-0">
+			<div class="contents roomy:flex roomy:flex-col roomy:items-start roomy:gap-7">
+				<p v-if="page.eyebrowCommand" class="type-mono-s break-words whitespace-pre-wrap text-mute md:col-span-2 md:mb-[26px] roomy:col-auto roomy:mb-0">
 					<span class="text-accent" aria-hidden="true">$ </span
 					><template v-if="page.eyebrowCommandShort"
 						><span class="md:hidden">{{ page.eyebrowCommandShort }}</span
 						><span class="hidden md:inline">{{ page.eyebrowCommand }}</span></template
 					><template v-else>{{ page.eyebrowCommand }}</template>
 				</p>
-				<h1 class="type-display-xl md:col-span-2 md:mb-[26px] lg:col-auto lg:mb-0">
+				<h1 class="type-display-xl md:col-span-2 md:mb-[26px] roomy:col-auto roomy:mb-0">
 					<template v-for="line in headlineLines.lines" :key="line">{{ line }}<br /></template>{{ headlineLines.lead
 					}}<span :class="headlineLines.lines.length ? 'text-accent' : undefined">{{ headlineLines.accent }}</span>
 				</h1>
-				<p class="max-w-[600px] type-body-l text-ink-soft md:col-start-1 md:mb-7 lg:col-auto lg:mb-0">{{ page.valueProp }}</p>
-				<div class="flex flex-col gap-3 md:col-start-1 md:mb-7 lg:col-auto lg:mb-0 lg:flex-row">
-					<UiButton block class="lg:w-auto" :to="href(page.primaryCta.href)">{{ page.primaryCta.label }}</UiButton>
-					<UiButton block kind="secondary" class="lg:w-auto" :to="href(page.secondaryCta.href)">{{ page.secondaryCta.label }}</UiButton>
+				<p class="max-w-[600px] type-body-l text-ink-soft md:col-start-1 md:mb-7 roomy:col-auto roomy:mb-0">{{ page.valueProp }}</p>
+				<div class="flex flex-col gap-3 md:col-start-1 md:mb-7 roomy:col-auto roomy:mb-0 roomy:flex-row">
+					<UiButton block class="roomy:w-auto" :to="href(page.primaryCta.href)">{{ page.primaryCta.label }}</UiButton>
+					<UiButton block kind="secondary" class="roomy:w-auto" :to="href(page.secondaryCta.href)">{{ page.secondaryCta.label }}</UiButton>
 				</div>
 			</div>
 
 			<figure
-				class="relative m-0 h-[340px] w-full overflow-hidden rounded-lg border border-line bg-surface md:col-start-2 md:row-span-4 md:row-start-3 md:h-[400px] md:self-start lg:row-span-1 lg:row-start-auto lg:h-[520px] lg:self-auto"
+				class="relative m-0 h-[340px] w-full overflow-hidden rounded-lg border border-line bg-surface md:col-start-2 md:row-span-4 md:row-start-3 md:h-[400px] md:self-start roomy:row-span-1 roomy:row-start-auto roomy:h-[520px] roomy:self-auto"
 			>
-				<div class="absolute top-[-64px] left-1/2 aspect-[380/603] w-[330px] -translate-x-1/2 md:top-[-34px] md:w-[300px] lg:top-[-43px] lg:w-[380px]">
+				<div class="absolute top-[-64px] left-1/2 aspect-[380/603] w-[330px] -translate-x-1/2 md:top-[-34px] md:w-[300px] roomy:top-[-43px] roomy:w-[380px]">
 					<ResponsiveImage v-if="portrait" :image="portrait" priority :sizes="PORTRAIT_SIZES" img-class="object-top" />
 				</div>
 				<figcaption
 					v-if="caption?.user"
-					class="absolute bottom-[13px] left-[13px] flex items-center gap-2 rounded-sm border border-line-strong bg-bg px-3 py-[9px] type-mono-s whitespace-nowrap lg:bottom-[15px] lg:left-[15px] lg:px-3.5 lg:py-2.5"
+					class="absolute bottom-[13px] left-[13px] flex flex-wrap items-center gap-x-2 rounded-sm border border-line-strong bg-bg px-3 py-[9px] type-mono-s lg:bottom-[15px] lg:left-[15px] lg:px-3.5 lg:py-2.5"
 				>
 					<span class="text-accent">{{ caption.user }}</span>
 					<span v-if="caption.path" class="hidden text-mute lg:inline">{{ caption.path }}</span>
@@ -99,8 +99,8 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 		</section>
 
 		<section v-if="nowItems.length || page.availability.detail" class="site-container pb-(--section-gap)" aria-labelledby="now-label">
-			<div class="flex flex-col gap-4 border-y border-line py-6 lg:flex-row lg:gap-12 lg:py-8">
-				<div class="flex flex-col items-start gap-3 lg:w-[300px] lg:shrink-0">
+			<div class="flex flex-col gap-4 border-y border-line py-6 lg:py-8 roomy:flex-row roomy:gap-12">
+				<div class="flex flex-col items-start gap-3 roomy:w-[300px] roomy:shrink-0">
 					<h2 id="now-label" class="m-0 flex">
 						<UiStatus tone="live">{{ page.now.label }}</UiStatus>
 					</h2>
@@ -112,7 +112,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 						>{{ page.now.moreLabel }}<ArrowGlyph
 					/></NuxtLink>
 				</div>
-				<NowList v-if="nowItems.length" :items="nowItems" class="lg:flex-1" />
+				<NowList v-if="nowItems.length" :items="nowItems" class="roomy:flex-1" />
 			</div>
 		</section>
 
@@ -125,12 +125,12 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 				featured
 				@open="track('project-open', { project: featured.slug })"
 			/>
-			<ul v-if="others.length" class="-mt-3 grid list-none gap-4 p-0 md:-mt-5 md:grid-cols-2 lg:-mt-4 lg:grid-cols-3 lg:gap-6">
+			<ul v-if="others.length" class="-mt-3 grid list-none gap-4 p-0 md:-mt-5 lg:-mt-4 lg:gap-6 wide:grid-cols-2 roomy:grid-cols-3">
 				<li
 					v-for="(project, index) in others"
 					:key="project.slug"
 					class="min-w-0"
-					:class="index === others.length - 1 && others.length % 2 ? 'md:max-lg:col-span-2' : ''"
+					:class="index === others.length - 1 && others.length % 2 ? 'wide:col-span-2 roomy:col-span-1' : ''"
 				>
 					<ProjectCard :project="project" :link-label="page.readCaseStudyLabel" @open="track('project-open', { project: project.slug })" />
 				</li>
@@ -138,8 +138,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 		</section>
 
 		<section v-if="data.services.length" id="services" :class="SECTION">
-			<SectionHeader :heading="page.services.heading" :sub="page.services.sub" />
-			<ServiceList :services="data.services" />
+			<ServiceList :services="data.services" :header="page.services" />
 			<NuxtLink
 				v-if="page.services.moreLabel && page.services.moreHref"
 				:to="href(page.services.moreHref)"
@@ -151,7 +150,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 		<section v-if="data.testimonials.length" :class="SECTION">
 			<SectionHeader :heading="page.testimonials.heading" :sub="page.testimonials.sub" />
 			<ClientQuote v-if="leadQuote" v-bind="quoteProps(leadQuote)" large class="lg:py-2" />
-			<div v-if="otherQuotes.length" class="grid gap-9 pb-4 lg:grid-cols-2 lg:gap-12 lg:pt-4">
+			<div v-if="otherQuotes.length" class="grid gap-9 pb-4 lg:gap-12 lg:pt-4 roomy:grid-cols-2">
 				<ClientQuote v-for="testimonial in otherQuotes" :key="testimonial.id" v-bind="quoteProps(testimonial)" />
 			</div>
 			<a
@@ -159,7 +158,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 				:href="recommendations.href"
 				target="_blank"
 				rel="noopener"
-				class="-mt-[15px] inline-flex min-h-target items-center self-start type-mono-s text-accent underline underline-offset-[3px] transition-colors duration-150 ease-(--ease) hover:text-accent-hover md:-mt-[23px] lg:-mt-[27px] [&>span[aria-hidden]]:inline-block"
+				class="-mt-[15px] self-start py-3 type-mono-s wrap-anywhere text-accent underline underline-offset-[3px] transition-colors duration-150 ease-(--ease) hover:text-accent-hover md:-mt-[23px] lg:-mt-[27px] [&>span[aria-hidden]]:inline-block"
 				@click="trackLink(recommendations.href)"
 				><GlyphLabel :text="recommendations.text" new-tab
 			/></a>

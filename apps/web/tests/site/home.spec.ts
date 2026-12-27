@@ -79,13 +79,13 @@ test.describe('right now', () => {
 })
 
 test.describe('services', () => {
-	test('say a shared price once, above the cards, and leave out chips and labels', async ({ page }) => {
-		const data = await openChanged(page, ({ services }) => {
+	test('say a shared price once, under the intro, and leave out chips and labels', async ({ page }) => {
+		await openChanged(page, ({ services }) => {
 			for (const service of services) Object.assign(service, { price: 'One price for all', label: 'A label', chips: ['A chip'] })
 		})
-		const price = services(page).getByText('One price for all')
-		await expect(price).toHaveCount(1)
-		expect((await box(price)).y).toBeLessThan((await box(services(page).getByRole('heading', { name: data.services[0]!.title }))).y)
+		await expect(services(page).getByText('One price for all')).toHaveCount(1)
+		// The block with the heading ends with a line; the price stands above it.
+		await expect(services(page).locator('div:has(> h2)').getByText('One price for all')).toBeVisible()
 		await expect(services(page).getByText(/^A (label|chip)$/)).toHaveCount(0)
 	})
 

@@ -9,7 +9,7 @@ const { title, description, price, ctaLabel, ctaHref } = defineProps<{
 </script>
 
 <template>
-	<article class="flex h-full flex-col items-start gap-3 rounded-lg border border-line bg-surface p-[22px] lg:gap-3.5 lg:p-7">
+	<article class="flex h-full flex-col items-start gap-3 rounded-lg border border-line bg-surface p-[22px] wrap-anywhere lg:gap-3.5 lg:p-7">
 		<h3 class="type-h3 text-ink">{{ title }}</h3>
 		<p class="type-body text-ink-soft">{{ description }}</p>
 		<div v-if="price || ctaLabel" class="mt-auto flex w-full flex-col gap-1 pt-2">
