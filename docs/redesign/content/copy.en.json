@@ -38,6 +38,10 @@
       "mobileMenu": {
         "extraItems": [
           {
+            "label": "Services",
+            "href": "/#services"
+          },
+          {
             "label": "Contact",
             "href": "/contact"
           }
@@ -65,7 +69,7 @@
           "href": "/contact"
         },
         "secondaryCta": {
-          "label": "Book a 30-min call",
+          "label": "Book a free 30-min call",
           "action": "cal"
         },
         "terminal": {
@@ -80,19 +84,6 @@
               "key": "linkedin",
               "value": "/in/jan-kominek",
               "href": "https://www.linkedin.com/in/jan-kominek"
-            },
-            {
-              "key": "call",
-              "value": "30 min, free"
-            },
-            {
-              "key": "reply",
-              "value": "< 24 h on weekdays"
-            },
-            {
-              "key": "status",
-              "value": "open to part-time B2B",
-              "live": true
             }
           ]
         }
@@ -140,7 +131,7 @@
     "home": {
       "hero": {
         "eyebrowCommand": "whoami  # Jan Komínek · freelance fullstack engineer · Prague, CZ",
-        "eyebrowCommandShort": "whoami  # Prague, CZ",
+        "eyebrowCommandShort": "whoami  # Jan Komínek · Prague",
         "headline": "From empty repo\nto production.",
         "valueProp": "I build web products for founders and small teams, and repair the ones that got stuck. One person answers for all of it: the design, the code, the launch and the servers after it. Seven companies and 12+ shipped projects since 2022.",
         "primaryCta": {
@@ -155,7 +146,7 @@
         "portraitCaption": {
           "user": "jan@prague",
           "path": "~",
-          "note": "shipping since 2022"
+          "note": ""
         }
       },
       "now": {
@@ -194,16 +185,16 @@
         "updated": "Updated December 2026"
       },
       "work": {
-        "heading": "Built end-to-end.\nDeployed in production.",
-        "sub": "Four case studies: what was needed, what I owned and how it works.",
+        "heading": "Selected work.",
+        "sub": "",
         "readCaseStudyLabel": "Read case study"
       },
       "more": {
         "heading": "More work.",
-        "sub": "Current client work, a longer engagement, open source and my thesis.",
+        "sub": "",
         "items": [
           {
-            "meta": "VEROC Group · Now",
+            "meta": "VEROC Group · since 2026",
             "title": "uzo.com",
             "description": "Fullstack engineer on a VEROC Group product.",
             "linkLabel": "uzo.com ↗",
@@ -211,7 +202,7 @@
             "external": true
           },
           {
-            "meta": "VEROC Group · Now",
+            "meta": "VEROC Group · since 2026",
             "title": "upcomers.com",
             "description": "Fullstack engineer on the group's trader funding product.",
             "linkLabel": "upcomers.com ↗",
@@ -219,7 +210,7 @@
             "external": true
           },
           {
-            "meta": "KMK family · 2026",
+            "meta": "Client website · 2026",
             "title": "KMK family",
             "description": "Website of a family accounting firm: research, design, a custom WordPress theme and hosting.",
             "linkLabel": "Read case study",
@@ -266,7 +257,7 @@
           {
             "meta": "VŠE · Team of five · 2025–2026",
             "title": "Diář FISáka",
-            "description": "Tech lead of four developers on a university platform and set its workflow, review standards and infrastructure.",
+            "description": "Led four developers on a university platform and set its workflow, review standards and infrastructure.",
             "linkLabel": "See résumé",
             "href": "/resume#leadership",
             "kind": "open"
@@ -328,7 +319,7 @@
         {
           "label": "Since",
           "value": "2022",
-          "sub": "Shipping in production",
+          "sub": "Building for companies",
           "style": "number"
         },
         {
@@ -346,24 +337,24 @@
         {
           "label": "Status",
           "value": "Available",
-          "sub": "Part-time B2B · ~10 h/week",
+          "sub": "Freelance · ~10 h/week",
           "style": "accent"
         }
       ],
       "experience": {
-        "heading": "Where I've been shipping.",
-        "sub": "Newest first."
+        "heading": "Where I've worked.",
+        "sub": ""
       },
       "ownProduct": {
         "heading": "Products I run myself.",
-        "sub": "Live, maintained, and still growing between contracts."
+        "sub": ""
       },
       "leadership": {
         "heading": "Leading and teaching.",
-        "sub": "Where I set the direction for a team or a classroom."
+        "sub": ""
       },
       "education": {
-        "heading": "Formal training."
+        "heading": "Education."
       },
       "skills": {
         "heading": "Stack.",
@@ -398,6 +389,10 @@
         {
           "title": "Craft & tools",
           "skills": ["Git*", "Figma*", "Agile / Scrum", "Code review", "System architecture", "Mentoring", "Playwright E2E", "Claude Code"]
+        },
+        {
+          "title": "Spoken languages",
+          "skills": ["Czech · native", "English · full professional"]
         }
       ],
       "skillsNote": "A trailing * marks primary: true (the accent dot), read from Figma 1082:1076 > Stack columns. Strip the * when seeding.",
@@ -405,18 +400,18 @@
       "showLessLabel": "Hide details"
     },
     "contact": {
-      "label": "Part-time B2B",
+      "label": "Freelance",
       "heading": "Let's work\ntogether.",
       "intro": "Available for part-time B2B work, around 10 hours a week, hybrid in Prague (on-site Thursdays and Fridays) or fully remote. I reply within 24 hours on weekdays.",
-      "emailLabel": "Email direct",
+      "emailLabel": "Email me",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
-      "linkedinSub": "500+ connections · 6 recommendations",
+      "linkedinSub": "/in/jan-kominek",
       "bookCallLabel": "Book a 30-min call",
-      "bookCallSub": "Free discovery chat",
+      "bookCallSub": "Free, no obligation",
       "includeLabel": "What to include",
       "includeText": "Briefly: the problem, expected scale, current team and stack, timeline, and budget range. The more concrete, the faster I can say “yes, and here’s how” or “not the right fit, try X”.",
-      "briefTitle": "Project brief",
+      "briefTitle": "Tell me about your project",
       "briefStep": "3 required fields",
       "briefSentLabel": "sent",
       "skipFormLabel": "Prefer to skip the form?",
@@ -434,9 +429,9 @@
       },
       "message": {
         "label": "Message *",
-        "placeholder": "Describe your project: the problem, the stack, the timeline…",
-        "placeholderShort": "The problem, the stack, the timeline…",
-        "hint": "Worth mentioning: the problem, the expected scale, your team and stack, and the timeline."
+        "placeholder": "",
+        "placeholderShort": "",
+        "hint": "Useful to know: the problem, how big it should be, your team and technology if you have any, and the deadline."
       },
       "budget": {
         "label": "Expected budget",
@@ -491,11 +486,11 @@
           },
           {
             "key": "webApp",
-            "label": "Web App"
+            "label": "Web app"
           },
           {
             "key": "ecommerce",
-            "label": "E-commerce"
+            "label": "Online shop"
           },
           {
             "key": "saas",
@@ -503,42 +498,42 @@
           },
           {
             "key": "api",
-            "label": "API Development"
+            "label": "API development"
           },
           {
             "key": "mobileApp",
-            "label": "Mobile App (Web-based)"
+            "label": "Mobile app (web-based)"
           },
           {
             "key": "desktopApp",
-            "label": "Desktop App (Web-based)"
+            "label": "Desktop app (web-based)"
           },
           {
             "key": "admin",
-            "label": "Dashboard/Admin Panel"
+            "label": "Dashboard or admin panel"
           },
           {
             "key": "landingPage",
-            "label": "Landing Page"
+            "label": "Landing page"
           },
           {
             "key": "other",
-            "label": "Other (Describe in Message)"
+            "label": "Other (describe in the message)"
           }
         ]
       },
       "advancedLabel": "More information (optional)",
-      "advancedHint": "company, deadline, hosting",
+      "advancedHint": "company, deadline",
       "privacyNote": "Stored on my own server, deleted after 12 months.",
-      "sendLabel": "Send brief",
+      "sendLabel": "Send message",
       "sendingLabel": "Sending…",
       "success": {
-        "title": "Thanks, {name}. Your brief is in.",
-        "titleNoName": "Thanks. Your brief is in.",
+        "title": "Thanks, your message is in.",
+        "titleNoName": "Thanks, your message is in.",
         "body": "I reply within 24 hours on weekdays, from contact@jankominek.com. If it's urgent, book a call and skip the wait.",
-        "sendAnotherLabel": "Send another brief"
+        "sendAnotherLabel": "Send another message"
       },
-      "errorMessage": "The brief didn't send. Check your connection and try again, or email contact@jankominek.com.",
+      "errorMessage": "The message didn't send. Check your connection and try again, or email contact@jankominek.com.",
       "validation": {
         "summaryOne": "One field needs a fix before this can send: {fields}.",
         "summaryMany": "{count} fields need a fix before this can send: {fields}.",
@@ -571,19 +566,19 @@
         {
           "icon": "~/",
           "label": "Selected work",
-          "sub": "Case studies from EV charging to Earth Observation",
+          "sub": "",
           "href": "/#work"
         },
         {
           "icon": "cv",
           "label": "Résumé",
-          "sub": "Seven companies since 2022",
+          "sub": "",
           "href": "/resume"
         },
         {
           "icon": "@",
           "label": "Contact",
-          "sub": "Part-time B2B, around 10 hours a week",
+          "sub": "",
           "href": "/contact"
         }
       ],
@@ -598,7 +593,7 @@
       "backLabel": "← All posts",
       "tocLabel": "On this page",
       "shareLabel": "Found this useful?",
-      "shareText": "Share it with someone who'd benefit, or follow new posts via RSS.",
+      "shareText": "Share it with someone who'd benefit.",
       "readLabel": "Read the post",
       "copyLabel": "copy",
       "copiedLabel": "copied",
@@ -654,7 +649,7 @@
         "label": "From scratch",
         "title": "Ship a new product from scratch",
         "description": "Idea to production. I own the stack, ship the MVP, and deploy it. I took an EV charging platform from an empty repository to public launch in five months.",
-        "chips": ["Architecture", "Full-stack", "DevOps"],
+        "chips": ["Architecture", "Fullstack", "DevOps"],
         "topic": "new_product",
         "price": "Price set after a free 30-min call",
         "ctaLabel": "Start a new product"
@@ -664,7 +659,7 @@
         "label": "Rescue",
         "title": "Fix what's broken, fast",
         "description": "Diagnose, stabilize, and set up the pipelines so your team can move again.",
-        "chips": ["Refactor", "CI / CD", "Docker"],
+        "chips": ["Refactoring", "CI / CD", "Docker"],
         "topic": "fix_app",
         "price": "Price set after a free 30-min call",
         "ctaLabel": "Get it repaired"
@@ -713,7 +708,7 @@
         "card": {
           "show": true,
           "size": "featured",
-          "badge": "Flagship",
+          "badge": "",
           "year": "2026",
           "meta": "Own product / Founder",
           "description": "A Czech compliance SaaS I own end to end: product, business, architecture and operations. Built with AI agents, from first commit to production in 61 days.",
@@ -978,13 +973,15 @@
         "contributions": [
           {
             "title": "Public charging app",
-            "body": "SvelteKit app where drivers find a charger, authorise it and follow the session live, designed mobile-first.",
-            "image": "iont-phones-hd",
-            "path": "~/projects/iont_info/mobile"
+            "body": "SvelteKit app where drivers find a charger, authorize it and follow the session live, designed mobile-first.",
+            "image": "iont-driver-hd",
+            "path": "~/projects/iont_platform/driver-app"
           },
           {
             "title": "Payment gateway",
-            "body": "Certified ČSOB integration with real-time charger communication, built with the firmware team to meet financial compliance requirements."
+            "body": "Certified ČSOB integration with real-time charger communication, built with the firmware team to meet financial compliance requirements.",
+            "image": "iont-charge-hd",
+            "path": "~/projects/iont_charge"
           },
           {
             "title": "On-device admin panel",
@@ -1004,24 +1001,9 @@
         },
         "gallery": [
           {
-            "path": "~/projects/iont_info/landing",
-            "image": "iont-landing-hd",
-            "caption": "The public landing page of the network."
-          },
-          {
-            "path": "~/projects/iont_charge",
-            "image": "iont-charge-hd",
-            "caption": "A running session: energy, time and price."
-          },
-          {
             "path": "~/projects/iont_admin",
             "image": "iont-admin-hd",
             "caption": "The panel runs on the charger, without internet access."
-          },
-          {
-            "path": "~/projects/iont_platform/driver-app",
-            "image": "iont-driver-hd",
-            "caption": "Sessions, connectors, RFID cards and timers in the app."
           },
           {
             "path": "~/projects/iont_platform/hardware",
@@ -1122,7 +1104,7 @@
         "lede": "A course scheduler for VŠE students, live at kreditozrouti.cz. I created it and run it alone, from the InSIS scraping to the deployments. The numbers are modest on purpose: it quietly saves a few students their semester, every day.",
         "role": "Creator & Sole Maintainer",
         "timeline": "Sep 2025 – present",
-        "sector": "EdTech · Higher Education",
+        "sector": "EdTech · Higher education",
         "impact": [
           {
             "label": "Students",
@@ -1130,7 +1112,7 @@
             "sub": "Finished the setup wizard"
           },
           {
-            "label": "Onboarding",
+            "label": "Finished the setup",
             "value": "37%",
             "sub": "Of 742 visitors, Jun to Dec 2026"
           },
@@ -1345,7 +1327,7 @@
           },
           {
             "label": "Status",
-            "value": "Staging",
+            "value": "Before launch",
             "sub": "Moving to the client’s domain"
           }
         ],
@@ -1524,7 +1506,7 @@
         "lede": "A Minecraft plugin that reimagines the anvil, letting players remove and recover enchantments from items for deeper inventory strategy across versions 1.18 to 26.x.",
         "role": "Creator and maintainer",
         "timeline": "Jun 2023 – present",
-        "sector": "Gaming · Minecraft Plugin",
+        "sector": "Gaming · Minecraft plugin",
         "impact": [
           {
             "label": "Versions",
@@ -1540,7 +1522,7 @@
             "liveSub": "SpigotMC and Modrinth, updated daily"
           },
           {
-            "label": "Source",
+            "label": "License",
             "value": "MIT",
             "sub": "Open source on GitHub"
           }
@@ -1611,7 +1593,7 @@
         },
         "kicker": "Bachelor thesis · 2026",
         "title": "InSIS MCP.",
-        "lede": "A public server that lets AI assistants answer questions about studying at VŠE: courses, timetables, study plans and study offices. It needs no sign-in, cannot see anyone's grades or enrolment, and has been live since December 2026.",
+        "lede": "A public server that lets AI assistants answer questions about studying at VŠE: courses, timetables, study plans and study offices. It needs no sign-in, cannot see anyone's grades or enrollment, and has been live since December 2026.",
         "role": "Author and maintainer",
         "timeline": "Aug 2026 – present",
         "sector": "EdTech · Higher education",
@@ -1639,7 +1621,7 @@
         "contributions": [
           {
             "title": "Six tools",
-            "body": "Course search, course detail, timetables, study programmes, study plans and study offices. One tool for each kind of question, and all of them only read. The server returns structured data together with a text the assistant can work with."
+            "body": "Course search, course detail, timetables, study programs, study plans and study offices. One tool for each kind of question, and all of them only read. The server returns structured data together with a text the assistant can work with."
           },
           {
             "title": "Gaps said out loud",
@@ -2147,7 +2129,7 @@
           "highlights": [
             "Network security, computer forensics and system administration",
             "Designed and built a functional CPU from scratch in Assembly (Logisim Evolution)",
-            "Final thesis: a full-stack e-commerce store, covering DevOps and CI/CD"
+            "Final thesis: a fullstack e-commerce store, covering DevOps and CI/CD"
           ]
         }
       ]
@@ -2170,10 +2152,10 @@
       {
         "slug": "now",
         "language": "both",
-        "label": "Now",
+        "label": "",
         "title": "What I am working on.",
         "lede": "Client work, two products of my own and a classroom. This page changes when the work does.",
-        "ctaLabel": "Start a project",
+        "ctaLabel": "",
         "ctaHref": "/contact",
         "showNow": true,
         "metaDescription": "What Jan Komínek is working on right now: client work, Ohlídáme, Kreditožrouti and teaching."
@@ -2195,7 +2177,7 @@
           "Agents write faster than I can read, so review is the bottleneck and I keep changes small. They also fix symptoms if nobody asks what the cause is. That part is still my job."
         ],
         "projectsHeading": "Built this way",
-        "projects": ["ohlidame", "kreditozrouti", "proofstone"],
+        "projects": ["ohlidame", "proofstone"],
         "metaDescription": "How Jan Komínek builds software with AI agents: what they do, what stays with him, and the rules that keep the quality up."
       },
       {

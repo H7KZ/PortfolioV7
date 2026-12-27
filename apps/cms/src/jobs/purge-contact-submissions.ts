@@ -16,7 +16,9 @@ export const purgeContactSubmissions: TaskConfig<{ input: object; output: { dele
 		})
 
 		const deleted = result.docs.length
-		if (deleted > 0) req.payload.logger.info(`contact.retention_purged deleted=${deleted}`)
+		const failed = result.errors.length
+		req.payload.logger.info(`contact.retention_purged deleted=${deleted} failed=${failed}`)
+		if (failed > 0) throw new Error(`${failed} of ${deleted + failed} expired messages could not be deleted`)
 		return { output: { deleted } }
 	}
 }
