@@ -3,8 +3,11 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import { isolateObjectProperty, type PayloadRequest } from 'payload'
 import { renderRichText } from './render'
 
-/** The collections and globals with a `content` field; each keeps its versions in a table of its own. */
-const TABLES = ['projects', 'posts', 'pages', 'privacy', 'terms'].flatMap(name => [
+/** The collections and globals with a `content` field and its stored HTML. */
+export const WITH_STORED_HTML = ['projects', 'posts', 'pages', 'privacy', 'terms']
+
+/** Each keeps its versions in a table of its own. */
+const TABLES = WITH_STORED_HTML.flatMap(name => [
 	{ table: `${name}_locales`, prefix: '' },
 	{ table: `_${name}_v_locales`, prefix: 'version_' }
 ])
