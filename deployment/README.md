@@ -24,7 +24,7 @@ Each target directory holds `networks.yml`, `volumes.yml` and `docker-compose.<t
 
 ## Networks and volumes
 
-All networks and volumes are external with fixed names and are created by the toolkit during the deploy that first needs them. Toolkit creates only names starting with the slug `portfolio-`: `portfolio-cms-network`, `portfolio-internal-network`, `portfolio-postgres-volume`, `portfolio-uploads-volume`, and `portfolio-ops-network` when it is missing. Normally Infrastructure's Traefik created that one before, because it joins it to reach the CMS and Adminer. `public-network` is the one shared name: Infrastructure's Traefik creates it. Renaming a populated volume orphans its data.
+All networks and volumes are external with fixed names and are created by the toolkit during the deploy that first needs them. Toolkit creates only names starting with the slug `portfolio-`: `portfolio-cms-network`, `portfolio-internal-network`, `portfolio-postgres-volume`, `portfolio-uploads-volume`, `portfolio-content-volume` (the web's copy of the published content; needs no backup), and `portfolio-ops-network` when it is missing. Normally Infrastructure's Traefik created that one before, because it joins it to reach the CMS and Adminer. `public-network` is the one shared name: Infrastructure's Traefik creates it. Renaming a populated volume orphans its data.
 
 ## Host singletons
 

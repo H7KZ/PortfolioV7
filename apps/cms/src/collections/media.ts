@@ -4,6 +4,7 @@ import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
 import { config } from '../config'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
+import { deleteVariants, prepareUpload, refreshUses, refuseWhenUsed, saveVariants } from '../media/hooks'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -12,7 +13,8 @@ export const Media: CollectionConfig = {
 	admin: {
 		group: 'Content',
 		useAsTitle: 'filename',
-		description: 'Images and files. Served on the website at /media/<filename>.'
+		description:
+			'Images and files. Every file is public at /media/<filename> as soon as it is uploaded, even when no page uses it yet. Location and camera data are removed from pictures.'
 	},
 	access: {
 		read: canReadContent,
@@ -22,11 +24,17 @@ export const Media: CollectionConfig = {
 	},
 	upload: {
 		staticDir: config.mediaDir || path.resolve(dirname, '../../media'),
-		mimeTypes: ['image/*', 'application/pdf', 'video/mp4']
+		mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', 'application/pdf', 'video/mp4'],
+		// A crop rewrites the file under its old address, where browsers and the edge keep the old picture, and a pasted address skips the checks.
+		crop: false,
+		pasteURL: false
 	},
 	hooks: {
-		afterChange: [revalidateCollectionAfterChange],
-		afterDelete: [revalidateCollectionAfterDelete]
+		beforeOperation: [prepareUpload],
+		beforeChange: [saveVariants],
+		afterChange: [refreshUses, revalidateCollectionAfterChange],
+		beforeDelete: [refuseWhenUsed],
+		afterDelete: [deleteVariants, revalidateCollectionAfterDelete]
 	},
 	fields: [
 		{
@@ -40,7 +48,7 @@ export const Media: CollectionConfig = {
 			type: 'json',
 			admin: {
 				readOnly: true,
-				description: 'Other encodings of this image (AVIF, 800 px wide) uploaded alongside it. The site offers them to browsers that support them.'
+				description: 'Smaller copies of this image, made when it is uploaded or replaced. The site offers them to small screens.'
 			}
 		},
 		{

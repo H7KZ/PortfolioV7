@@ -1,4 +1,4 @@
-import { BlocksFeature, CodeBlock, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, CodeBlock, FixedToolbarFeature, lexicalEditor, LinkFeature } from '@payloadcms/richtext-lexical'
 import type { Block, Field } from 'payload'
 import { CODE_LANGUAGES, renderedHtmlHook } from './render'
 
@@ -19,7 +19,13 @@ const codeWithFilename: Block = {
 }
 
 export const editor = lexicalEditor({
-	features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature(), BlocksFeature({ blocks: [codeWithFilename] })]
+	// The stored HTML has no address for a link to a document and no picture of one, so the editor only offers what the site can show.
+	features: ({ defaultFeatures }) => [
+		...defaultFeatures.filter(({ key }) => key !== 'relationship' && key !== 'link'),
+		LinkFeature({ enabledCollections: [] }),
+		FixedToolbarFeature(),
+		BlocksFeature({ blocks: [codeWithFilename] })
+	]
 })
 
 export function richTextWithHtml(name: string, options: { required?: boolean; label?: string } = {}): Field[] {
@@ -36,6 +42,8 @@ export function richTextWithHtml(name: string, options: { required?: boolean; la
 			name: `${name}Html`,
 			type: 'textarea',
 			localized: true,
+			// Markup is several times longer than its text, and nobody could shorten a field they cannot see.
+			maxLength: 2_000_000,
 			admin: { hidden: true },
 			hooks: { beforeChange: [renderedHtmlHook(name)] }
 		}

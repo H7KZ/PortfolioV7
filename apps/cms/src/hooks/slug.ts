@@ -1,0 +1,59 @@
+import { isolateObjectProperty, type CollectionBeforeChangeHook, type PayloadRequest, type TextFieldSingleValidation } from 'payload'
+import { text as validateText } from 'payload/shared'
+import { isBuiltIn, normalizeAddress, slugProblem } from './addresses'
+
+type SlugCollection = 'pages' | 'posts' | 'projects'
+
+const PREFIX: Record<SlugCollection, string> = { pages: '/', posts: '/blog/', projects: '/projects/' }
+
+/** The slug visitors use now, or null while the document is not published. The newest version may be a draft, so only the document itself knows. */
+async function publishedSlug(req: PayloadRequest, collection: SlugCollection, id: number | string): Promise<string | null> {
+	const doc = await req.payload.findByID({
+		collection,
+		id,
+		depth: 0,
+		draft: false,
+		trash: true,
+		disableErrors: true,
+		select: { slug: true, _status: true },
+		// The Local API writes its own locale into the request it is given.
+		req: isolateObjectProperty(req, ['locale', 'fallbackLocale'])
+	})
+	return doc?._status === 'published' ? (doc.slug as string) : null
+}
+
+/** An address from before this rule stays valid until it is changed, otherwise nothing else in that document could be saved. */
+export const validateSlug: TextFieldSingleValidation = async (value, options) => {
+	const valid = validateText(value, options)
+	if (valid !== true) return valid
+	const collection = options.collectionSlug as SlugCollection
+	const problem = slugProblem(value!, collection)
+	if (!problem) return true
+	const isUnchanged = options.id !== undefined && (await publishedSlug(options.req, collection, options.id)) === value
+	return isUnchanged || problem
+}
+
+/**
+ * Keeps old links alive when a published document gets another slug. The redirect is temporary, because a browser remembers a permanent
+ * one even after the slug is changed back. A row at the address the document takes is removed: it would hide the document or close a loop.
+ */
+export const redirectOldSlug: CollectionBeforeChangeHook = async ({ collection, data, originalDoc, req }) => {
+	const slug = data.slug as string | undefined
+	const kind = collection.slug as SlugCollection
+	if (data._status !== 'published' || data.deletedAt || !slug || slugProblem(slug, kind)) return data
+
+	const before = originalDoc?.id ? await publishedSlug(req, kind, originalDoc.id) : null
+	if (before === slug) return data
+
+	const own = isolateObjectProperty(req, ['locale', 'fallbackLocale'])
+	const to = `${PREFIX[kind]}${slug}`
+	await req.payload.delete({ collection: 'redirects', where: { from: { in: [to, `/cs${to}`] } }, req: own })
+
+	const from = before && normalizeAddress(`${PREFIX[kind]}${before}`)
+	if (!from || from === to || isBuiltIn(from)) return data
+	const { docs } = await req.payload.find({ collection: 'redirects', where: { from: { equals: from } }, limit: 1, depth: 0, req: own })
+	const row = { from, to, permanent: false }
+	if (docs[0]) await req.payload.update({ collection: 'redirects', id: docs[0].id, data: row, req: own })
+	else await req.payload.create({ collection: 'redirects', data: row, req: own })
+	return data
+}

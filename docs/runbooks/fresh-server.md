@@ -81,15 +81,15 @@ This installs `/usr/local/libexec/toolkit-run-bundle` and the deploy user's sing
 
 Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environment `production`, with the values listed in [Secrets and config](secrets-and-config.md). Allow only the branch `main` to deploy to that environment.
 
-When moving or rebuilding a server, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRINT`, now: the next step deploys to the server they name. The old server keeps serving until the DNS cutover, but no workflow reaches it any more. Every application secret stays the same: the API keys in the restored database only work with the original `PAYLOAD_SECRET`. GitHub never shows a stored secret; if one has to be entered again, take it from [its second home](secrets-and-config.md#second-home-of-the-secrets).
+When moving or rebuilding a server, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRINT`, now: the next step deploys to the server they name. The old server keeps serving until the DNS cutover, but no workflow reaches it any more. Every application secret stays the same. GitHub never shows a stored secret; if one has to be entered again, take it from [its second home](secrets-and-config.md#second-home-of-the-secrets).
 
 ## 5. Deploy in this order (GitHub)
 
 Run each workflow from the Actions tab and wait for it to finish before the next.
 
 1. **Host Sync** (`host-sync.yml`). Deploy runs it too; alone first, it surfaces missing secrets early.
-2. **Deploy** with `environment` `production`. Builds web and CMS images and starts Postgres, CMS, web and Adminer. **On an empty server this run ends red, and that is expected**: the last check asks for the home page, and a CMS without content and API keys cannot serve it. The error must be exactly `health did not qualify release (local: https://jankominek.com/)`; anything else is a real problem ([Troubleshooting](troubleshooting.md)). The containers keep running. Note the release ID from the run summary.
-3. Fill the CMS: [step 6](#6-fill-the-cms).
+2. **Deploy** with `environment` `production`. Builds web and CMS images and starts Postgres, CMS, web and Adminer. **On an empty server this run ends red, and that is expected**: the web stays `unhealthy` until the CMS has content, because it has nothing to show. The containers keep running. Note the release ID from the run summary.
+3. Fill the CMS: [step 6](#6-fill-the-cms). The web then turns healthy by itself within two minutes.
 4. **Rollback** with `operation` `activate` and `release_id` that ID. It must end green. Only now does the server have a `current` release, so only now do the boot reconcile and the backup before each deploy work.
 
 The check asks this server's own Traefik under the real hostname, so DNS does not have to point here yet. The certificate must be valid: Infrastructure's Traefik gets it through Cloudflare's DNS, also before the cutover.

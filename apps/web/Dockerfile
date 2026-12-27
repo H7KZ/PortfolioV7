@@ -34,6 +34,8 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
 COPY --from=builder --chown=web:web /app/apps/web/.output ./.output
+# A new volume takes its owner from this folder.
+RUN mkdir -p /data/content && chown web:web /data/content
 ARG APP_VERSION=unknown
 ARG GIT_SHA=unknown
 ENV APP_VERSION=$APP_VERSION GIT_SHA=$GIT_SHA
