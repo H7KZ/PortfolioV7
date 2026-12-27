@@ -139,8 +139,8 @@ export default defineEventHandler(async event => {
 		},
 		Math.max(deadline, Date.now() + MIN_STORE_MS)
 	)
-	if (outcome !== 'stored') giveBack()
-	if (outcome === 'refused' || outcome === 'unavailable') return refuse(503, 'unavailable', reason)
+	if (outcome !== 'stored' && outcome !== 'unknown') giveBack()
+	if (outcome !== 'stored' && outcome !== 'duplicate') return refuse(503, 'unavailable', reason)
 
 	return isForm ? backToPage('sent=1') : { ok: true }
 })
