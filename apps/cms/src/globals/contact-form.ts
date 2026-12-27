@@ -1,4 +1,5 @@
 import type { ArrayField, Field } from 'payload'
+import { OPTION_KEY_MAX } from '@portfolio/content/limits'
 import { group, text, textarea } from '../fields'
 import { defineGlobal } from './define'
 
@@ -14,7 +15,7 @@ function options(required = true): ArrayField {
 		fields: [
 			{
 				type: 'row',
-				fields: [{ name: 'key', type: 'text', required }, text('label', { required })]
+				fields: [{ name: 'key', type: 'text', required, maxLength: required ? OPTION_KEY_MAX : undefined }, text('label', { required })]
 			}
 		]
 	}
