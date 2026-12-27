@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import Icons from 'unplugin-icons/vite'
+import { csp } from './server/utils/csp'
 
 export default defineNuxtConfig({
 	compatibilityDate: '2026-09-01',
@@ -64,6 +65,7 @@ export default defineNuxtConfig({
 		detectBrowserLanguage: {
 			useCookie: true,
 			cookieKey: 'locale',
+			cookieSecure: true,
 			redirectOn: 'root',
 			alwaysRedirect: false
 		},
@@ -93,11 +95,26 @@ export default defineNuxtConfig({
 	},
 
 	routeRules: {
-		'/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } },
-		'/favicon.ico': { headers: { 'x-content-type-options': 'nosniff' } },
-		'/favicon.png': { headers: { 'x-content-type-options': 'nosniff' } },
-		'/favicon/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } },
-		'/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } }
+		// A rule and not a middleware, because it also covers files, redirects and errors.
+		'/**': {
+			headers: {
+				'x-content-type-options': 'nosniff',
+				'x-frame-options': 'DENY',
+				'x-xss-protection': '0',
+				'referrer-policy': 'strict-origin-when-cross-origin',
+				'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+				'cross-origin-opener-policy': 'same-origin'
+			}
+		},
+		'/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+		// These names never change, so a new icon has to reach a returning visitor by itself.
+		'/favicon/**': { headers: { 'cache-control': 'public, max-age=86400' } },
+		'/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }
+	},
+
+	// Pages replace this policy with one that names their own scripts (server/plugins/csp.ts). The dev server needs scripts that no policy knows.
+	$production: {
+		routeRules: { '/**': { headers: { 'content-security-policy': csp() } } }
 	},
 
 	vite: {
