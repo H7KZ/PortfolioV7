@@ -1,7 +1,8 @@
 import type { CollectionConfig } from 'payload'
+import { normalizePath } from '@portfolio/content/addresses'
 import { canReadContent, isAdmin } from '../access'
 import { config } from '../config'
-import { normalizeAddress, redirectFromProblem, redirectToProblem } from '../hooks/addresses'
+import { redirectFromProblem, redirectToProblem } from '../hooks/addresses'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 
 export const Redirects: CollectionConfig = {
@@ -29,8 +30,8 @@ export const Redirects: CollectionConfig = {
 			required: true,
 			unique: true,
 			index: true,
-			hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? normalizeAddress(value) : value)] },
-			validate: (value: string | null | undefined) => redirectFromProblem(normalizeAddress(value ?? '')) ?? true,
+			hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? normalizePath(value) : value)] },
+			validate: (value: string | null | undefined) => redirectFromProblem(normalizePath(value ?? '')) ?? true,
 			admin: { description: 'Old address without the domain, for example /old-page. Stored in small letters, without a query and a slash at the end.' }
 		},
 		{
@@ -39,7 +40,7 @@ export const Redirects: CollectionConfig = {
 			required: true,
 			hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim() : value)] },
 			validate: (value: string | null | undefined, { siblingData }: { siblingData: { from?: string | null } }) =>
-				redirectToProblem(value ?? '', normalizeAddress(siblingData.from ?? ''), config.siteUrl) ?? true,
+				redirectToProblem(value ?? '', normalizePath(siblingData.from ?? ''), config.siteUrl) ?? true,
 			admin: { description: 'A page of this site, for example /resume, or a full https:// address.' }
 		},
 		// Browsers keep a permanent redirect for good, also after the row is changed or deleted.
