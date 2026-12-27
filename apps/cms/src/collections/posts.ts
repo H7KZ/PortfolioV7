@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { slug, text, textarea } from '../fields'
+import { day, drafts, slug, text, textarea } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
@@ -27,7 +27,8 @@ export const Posts: CollectionConfig = {
 		defaultColumns: ['title', 'slug', 'date', '_status'],
 		preview: (doc, { locale }) => previewUrl(`/blog/${doc.slug as string}`, locale)
 	},
-	versions: { drafts: true, maxPerDoc: 25 },
+	trash: true,
+	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
 		read: canReadContent,
 		create: isAdmin,
@@ -38,9 +39,7 @@ export const Posts: CollectionConfig = {
 	hooks: {
 		beforeChange: [
 			({ data }) => {
-				if (!data.readingTime && data.content) {
-					data.readingTime = Math.max(1, Math.round(countWords(data.content.root) / WORDS_PER_MINUTE))
-				}
+				if (data.content?.root) data.readingTime = Math.max(1, Math.round(countWords(data.content.root) / WORDS_PER_MINUTE))
 				return data
 			}
 		],
@@ -49,16 +48,18 @@ export const Posts: CollectionConfig = {
 	},
 	fields: [
 		slug,
-		{ name: 'date', type: 'date', required: true, admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } } },
+		day('date', { required: true, defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar' } }),
+		day('updatedOn', { admin: { position: 'sidebar', description: 'Set it when the text really changed. Shown next to the date.' } }),
 		{ name: 'author', type: 'text', defaultValue: 'Jan Komínek', admin: { position: 'sidebar' } },
 		{
 			name: 'readingTime',
 			type: 'number',
-			admin: { position: 'sidebar', description: 'Minutes. Leave empty to calculate from the text.' }
+			localized: true,
+			admin: { position: 'sidebar', readOnly: true, description: 'Minutes, counted from the text of this language on every save.' }
 		},
 		text('title', { required: true }),
 		textarea('description'),
-		{ name: 'tags', type: 'text', hasMany: true },
+		{ name: 'tags', type: 'text', hasMany: true, localized: true },
 		{ name: 'thumbnail', type: 'upload', relationTo: 'media' },
 		{
 			name: 'relatedProject',
@@ -70,11 +71,7 @@ export const Posts: CollectionConfig = {
 		{
 			name: 'legacyMarkdown',
 			type: 'textarea',
-			admin: {
-				readOnly: true,
-				description: 'Original V6 markdown, kept so nothing from the old site is lost. Not shown on the website.',
-				condition: data => Boolean(data?.legacyMarkdown)
-			}
+			admin: { hidden: true }
 		}
 	]
 }

@@ -52,6 +52,11 @@ export function initialContactValues(): ContactFormValues {
 	}
 }
 
+/** What a visitor can pick in a field. A row the CMS holds without a key or a label is left out. */
+export function choices(config: ContactFormConfig, field: SingleSelect | MultiSelect): { key: string; label: string }[] {
+	return (config[field]?.options ?? []).flatMap(({ key, label }) => (key && label ? [{ key, label }] : []))
+}
+
 /** The pattern of Payload's own email field, so the form never accepts an address the CMS then refuses. */
 const EMAIL =
 	/^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i
@@ -114,14 +119,15 @@ export function contactFieldErrors(error: z.ZodError): ContactFormErrors {
 
 /** The optional selections as the labels the visitor saw, so a stored submission stays readable after options change. A key without a label stays a key. */
 export function describeSelections(values: ContactFormValues, config: ContactFormConfig): Record<string, string | string[]> {
-	const label = (field: SingleSelect | MultiSelect, key: string): string => config[field]?.options?.find(option => option.key === key)?.label ?? key
+	const name = (field: SingleSelect | MultiSelect): string => config[field]?.label ?? field
+	const label = (field: SingleSelect | MultiSelect, key: string): string => choices(config, field).find(option => option.key === key)?.label ?? key
 	const details: Record<string, string | string[]> = {}
 
 	for (const field of SINGLE_SELECTS) {
-		if (values[field]) details[config[field]?.label ?? field] = label(field, values[field])
+		if (values[field]) details[name(field)] = label(field, values[field])
 	}
 	for (const field of MULTI_SELECTS) {
-		if (values[field].length > 0) details[config[field]?.label ?? field] = values[field].map(key => label(field, key))
+		if (values[field].length > 0) details[name(field)] = values[field].map(key => label(field, key))
 	}
 	return details
 }

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { slug, text, textarea } from '../fields'
+import { drafts, slug, text, textarea } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
@@ -14,7 +14,8 @@ export const Pages: CollectionConfig = {
 		description: 'Single pages at /<slug>, such as Now. Slugs of built-in pages (resume, blog, contact, privacy, terms) are taken.',
 		preview: (doc, { locale }) => previewUrl(`/${doc.slug as string}`, locale)
 	},
-	versions: { drafts: true, maxPerDoc: 25 },
+	trash: true,
+	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
 		read: canReadContent,
 		create: isAdmin,

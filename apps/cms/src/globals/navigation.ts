@@ -5,8 +5,9 @@ export const Navigation = defineGlobal({
 	slug: 'navigation',
 	label: 'Navigation',
 	group: 'Layout',
+	previewPath: '/',
 	fields: [
-		{ name: 'monogram', type: 'text', required: true, defaultValue: 'J', admin: { description: 'V6 only, not shown since V7.' } },
+		{ name: 'monogram', type: 'text', defaultValue: 'J', admin: { hidden: true } },
 		{ name: 'wordmark', type: 'text', admin: { description: 'Text logo in the top left, e.g. jankominek.com.' } },
 		text('navLabel', { admin: { description: 'Accessible name of the main navigation landmark.' } }),
 		text('homeLabel', { required: true, admin: { description: 'Accessible label of the monogram link.' } }),
@@ -52,6 +53,7 @@ export const Navigation = defineGlobal({
 				text('darkThemeLabel', { admin: { description: 'Accessible name of the theme button on the light theme.' } })
 			]
 		},
+		text('languageLabel', { admin: { description: 'Name of the language switch, read by screen readers. One word, e.g. Language.' } }),
 		text('currentLabel', { admin: { description: 'Marker next to the current page in the mobile menu.' } }),
 		group('languageNames', [{ type: 'row', fields: [text('en'), text('cs')] }], {
 			admin: { description: 'Names in the language switcher, each written in its own language.' }

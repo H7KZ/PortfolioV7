@@ -1,4 +1,4 @@
-import type { Field } from 'payload'
+import type { ArrayField, Field } from 'payload'
 import { group, text, textarea } from '../fields'
 import { defineGlobal } from './define'
 
@@ -6,30 +6,26 @@ function input(name: string, label: string): Field {
 	return group(name, [{ type: 'row', fields: [text('label', { required: true }), text('placeholder')] }], { label })
 }
 
-const options: Field = {
-	name: 'options',
-	type: 'array',
-	admin: { description: 'The key is stored with each submission and must stay stable; the label is what visitors see.' },
-	fields: [
-		{
-			type: 'row',
-			fields: [{ name: 'key', type: 'text', required: true }, text('label', { required: true })]
-		}
-	]
+function options(required = true): ArrayField {
+	return {
+		name: 'options',
+		type: 'array',
+		admin: { description: 'The key is stored with each submission and must stay stable; the label is what visitors see.' },
+		fields: [
+			{
+				type: 'row',
+				fields: [{ name: 'key', type: 'text', required }, text('label', { required })]
+			}
+		]
+	}
 }
 
-function select(name: string, label: string): Field {
-	return group(name, [{ type: 'row', fields: [text('label', { required: true }), text('emptyOption', { required: true })] }, options], {
-		label,
-		admin: { description: 'Single choice.' }
-	})
-}
-
-function multiSelect(name: string, label: string): Field {
-	return group(name, [{ type: 'row', fields: [text('label', { required: true }), text('placeholder')] }, options], {
-		label,
-		admin: { description: 'Multiple choice.' }
-	})
+/**
+ * Groups of the longer form that the site no longer offers. The columns stay, because old submissions were made from them. Nothing in a hidden
+ * group is required: an empty one would stop every save with an error nobody can see.
+ */
+function hiddenChoice(name: string, extra: 'emptyOption' | 'placeholder'): Field {
+	return group(name, [text('label'), text(extra), options(false)], { admin: { hidden: true } })
 }
 
 export const ContactForm = defineGlobal({
@@ -54,6 +50,9 @@ export const ContactForm = defineGlobal({
 							],
 							{ label: 'Message' }
 						),
+						text('topicLine', {
+							admin: { description: 'Line above the message when the visitor came from a service card. {topic} becomes the chosen option.' }
+						}),
 						group(
 							'budget',
 							[
@@ -65,25 +64,14 @@ export const ContactForm = defineGlobal({
 									]
 								},
 								{
-									...options,
+									...options(),
 									admin: { description: 'Preset ranges shown as chips. The key is stored with each submission and must stay stable.' }
 								},
-								{
-									type: 'row',
-									fields: [
-										{
-											name: 'currency',
-											type: 'text',
-											required: true,
-											defaultValue: '€',
-											admin: { description: 'V6 slider, not shown since V7.' }
-										},
-										{ name: 'min', type: 'number', required: true, defaultValue: 1000 },
-										{ name: 'max', type: 'number', required: true, defaultValue: 25000 },
-										{ name: 'step', type: 'number', required: true, defaultValue: 250 },
-										{ name: 'default', type: 'number', required: true, defaultValue: 2500 }
-									]
-								}
+								{ name: 'currency', type: 'text', defaultValue: '€', admin: { hidden: true } },
+								{ name: 'min', type: 'number', defaultValue: 1000, admin: { hidden: true } },
+								{ name: 'max', type: 'number', defaultValue: 25000, admin: { hidden: true } },
+								{ name: 'step', type: 'number', defaultValue: 250, admin: { hidden: true } },
+								{ name: 'default', type: 'number', defaultValue: 2500, admin: { hidden: true } }
 							],
 							{ label: 'Budget' }
 						),
@@ -101,23 +89,33 @@ export const ContactForm = defineGlobal({
 					label: 'More information',
 					fields: [
 						input('company', 'Company'),
-						select('projectType', 'Project type'),
-						multiSelect('features', 'Features'),
-						multiSelect('technologies', 'Technologies'),
-						multiSelect('assets', 'Assets'),
-						multiSelect('audiences', 'Audiences'),
-						select('hosting', 'Hosting'),
-						select('support', 'Support'),
-						multiSelect('legals', 'Legal'),
+						group(
+							'projectType',
+							[{ type: 'row', fields: [text('label', { required: true }), text('emptyOption', { required: true })] }, options()],
+							{
+								label: 'Services a visitor can come from',
+								admin: {
+									description:
+										'A service card opens the form with one of these chosen. The card names it by its key (Services, field Topic), so keep the keys stable.'
+								}
+							}
+						),
+						hiddenChoice('features', 'placeholder'),
+						hiddenChoice('technologies', 'placeholder'),
+						hiddenChoice('assets', 'placeholder'),
+						hiddenChoice('audiences', 'placeholder'),
+						hiddenChoice('hosting', 'emptyOption'),
+						hiddenChoice('support', 'emptyOption'),
+						hiddenChoice('legals', 'placeholder'),
 						group('deadline', [text('label', { required: true })], { label: 'Deadline' }),
-						select('priority', 'Priority')
+						hiddenChoice('priority', 'emptyOption')
 					]
 				},
 				{
 					label: 'Messages',
 					fields: [
 						{ type: 'row', fields: [text('sendLabel', { required: true }), text('sendingLabel', { required: true })] },
-						text('successMessage', { required: true, admin: { description: 'V6 only, not shown since V7.' } }),
+						text('successMessage', { admin: { hidden: true } }),
 						group(
 							'success',
 							[
@@ -157,7 +155,7 @@ export const ContactForm = defineGlobal({
 								text('tooLong', { required: true }),
 								text('invalidOption', { required: true }),
 								text('invalidDate', { required: true }),
-								text('budgetRange', { required: true, admin: { description: 'V6 only, not shown since V7.' } })
+								text('budgetRange', { admin: { hidden: true } })
 							],
 							{ label: 'Validation messages' }
 						)
