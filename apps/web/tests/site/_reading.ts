@@ -26,18 +26,24 @@ export const unreadable = (page: Page, root = 'body'): Promise<string[]> =>
 			const text = node.textContent!.trim().slice(0, 40)
 			if (!text || parent.closest('.sr-only, script, style, noscript') || !parent.checkVisibility({ visibilityProperty: true })) continue
 
+			// A frame of one pixel is how text only for screen readers is hidden, with or without the class.
+			let hidden = false
 			const frames: { box: DOMRect; x: string; y: string; ellipsis: boolean; logo: boolean }[] = []
 			for (let up: HTMLElement | null = parent; up && up !== document.body; up = up.parentElement) {
 				const style = getComputedStyle(up)
 				if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+				const box = up.getBoundingClientRect()
+				if (box.width <= 1 && box.height <= 1) hidden = true
 				frames.push({
-					box: up.getBoundingClientRect(),
+					box,
 					x: style.overflowX,
 					y: style.overflowY,
 					ellipsis: style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none',
 					logo: up.matches('header a > span')
 				})
 			}
+
+			if (hidden) continue
 
 			const range = document.createRange()
 			range.selectNodeContents(node)

@@ -1,4 +1,6 @@
 const KEY = 'contact-draft'
+/** Set while the browser itself sends the form, so the next page can tell a message just sent from an old address that says so. */
+const SENDING_KEY = 'contact-sending'
 const SAVE_DELAY_MS = 300
 
 export const CONTACT_FORM_ID = 'contact-form'
@@ -8,12 +10,15 @@ export type ContactDraft = Record<string, string>
 
 /**
  * Runs in the page before the app starts, which can take seconds on a slow phone. It fills the form in before an empty one can be
- * seen, and keeps what was typed when the visitor sends or leaves too early. Without a form the message has just been sent.
+ * seen, and keeps what was typed when the visitor sends or leaves too early. A page without the form says the message was sent, and
+ * the draft goes only when this tab really sent it.
  * Saving on submit too is needed: Firefox lost what was written while leaving when a page that is not ours answered the form.
  */
 const EARLY_SCRIPT = `(()=>{try{
 const s=sessionStorage,f=document.getElementById('${CONTACT_FORM_ID}');
-if(!f)return s.removeItem('${KEY}');
+const sending=s.getItem('${SENDING_KEY}');
+s.removeItem('${SENDING_KEY}');
+if(!f)return sending&&s.removeItem('${KEY}');
 const d=JSON.parse(s.getItem('${KEY}'))||{};
 for(const e of f.elements){
 if(!e.name||!d[e.name])continue;
@@ -25,7 +30,8 @@ if(!f.isConnected)return;
 const v=Object.fromEntries(new FormData(f));
 if(v.fullName||v.email||v.message)s.setItem('${KEY}',JSON.stringify(v))
 }catch{}};
-addEventListener('submit',save);addEventListener('pagehide',save)
+addEventListener('submit',e=>{save();try{e.defaultPrevented||s.setItem('${SENDING_KEY}','1')}catch{}});
+addEventListener('pagehide',save)
 }catch{}})()`
 
 function stored(): ContactDraft {
