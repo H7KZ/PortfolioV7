@@ -20,9 +20,9 @@ const toc = computed(() => page.toc.filter(item => split.value.body.includes(`id
 
 <template>
 	<article class="site-container pt-9 pb-[72px] md:pt-14 md:pb-24 lg:pt-16 lg:pb-36">
-		<div class="lg:flex lg:items-start lg:gap-[120px]">
+		<div class="roomy:flex roomy:items-start roomy:gap-[120px]">
 			<TocBox rail :label="page.tocLabel" :items="toc" />
-			<div class="flex max-w-[800px] min-w-0 flex-col gap-[18px] lg:flex-1 lg:gap-[22px]">
+			<div class="flex max-w-[800px] min-w-0 flex-col gap-[18px] lg:gap-[22px] roomy:flex-1">
 				<p v-if="page.label" class="type-mono-label text-mute">{{ page.label }}</p>
 				<h1 class="type-display-l">
 					{{ title.plain }}<span class="text-accent">{{ title.accent }}</span>

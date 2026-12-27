@@ -1,6 +1,6 @@
 import type { LaunchOptions, Page } from '@playwright/test'
 import { unreadable } from './_reading'
-import { NOT_FOUND } from './_routes'
+import { LOCALES, localized, NOT_FOUND } from './_routes'
 import { expect, open, test as base } from './_test'
 
 /**
@@ -23,7 +23,10 @@ const test = base.extend<object, object>({
 
 test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no setting for the text size; navigation.spec.ts enlarges it there')
 
-/** Pages whose own content holds with large text. The home page, the résumé, contact, both posts and most case studies are not there yet. */
+const POSTS = ['/blog/traefik_with_cloudflare_inside_docker_simplified', '/blog/ohlidame_61_days_with_ai_agents'].flatMap(post =>
+	LOCALES.map(locale => localized(post, locale))
+)
+/** Pages whose own content holds with large text. The home page, the résumé, contact and most case studies are not there yet. */
 const PAGES = [
 	'/now',
 	'/cs/now',
@@ -31,7 +34,10 @@ const PAGES = [
 	'/cs/ai-workflow',
 	'/blog',
 	'/cs/blog',
+	...POSTS,
 	'/privacy',
+	'/cs/privacy',
+	'/terms',
 	'/cs/terms',
 	'/cs/vyvoj-aplikaci',
 	'/projects/proofstone',
@@ -69,6 +75,16 @@ for (const path of PAGES)
 			await expect.soft(page.locator('main h1')).toBeVisible()
 			expect.soft(await sideways(page), `sideways scroll at ${width}`).toBeLessThanOrEqual(0)
 			expect.soft(await unreadable(page), `unreadable at ${width}`).toEqual([])
+		}
+	})
+
+for (const path of POSTS)
+	test(`${path} keeps the words of the share box whole`, async ({ page }) => {
+		await open(page, path)
+		for (const width of WIDTHS) {
+			await page.setViewportSize({ width, height: 900 })
+			const words = await linesPerWord(page, 'main aside h2')
+			expect(Object.entries(words).filter(([, lines]) => lines > 1), `at ${width}`).toEqual([])
 		}
 	})
 

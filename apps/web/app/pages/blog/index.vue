@@ -30,7 +30,7 @@ useSeo(() => ({
 	image: page.value.meta?.image,
 	type: 'website'
 }))
-const CARD_SIZES = '(min-width: 1024px) 360px, 100vw'
+const CARD_SIZES = '(min-width: 64rem) 360px, 100vw'
 const firstImage = computed(() => cards.value.find(card => card.image)?.image ?? null)
 
 useHead(() => ({
@@ -50,23 +50,23 @@ useHead(() => ({
 			<p v-if="page.lead" class="type-body-l text-ink-soft">{{ page.lead }}</p>
 		</header>
 
-		<ul class="flex list-none flex-col gap-5 p-0 lg:gap-0 lg:border-t lg:border-line">
+		<ul class="flex list-none flex-col gap-5 p-0 roomy:gap-0 roomy:border-t roomy:border-line">
 			<li v-for="{ post, image, day, facts, tags, lang } in cards" :key="post.slug">
 				<article
-					class="group relative flex flex-col gap-3.5 overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 ease-(--ease) hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus lg:flex-row lg:gap-10 lg:overflow-visible lg:rounded-none lg:border-0 lg:border-b lg:bg-transparent lg:py-10 lg:hover:border-line"
+					class="group relative flex flex-col gap-3.5 overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 ease-(--ease) hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus roomy:flex-row roomy:gap-10 roomy:overflow-visible roomy:rounded-none roomy:border-0 roomy:border-b roomy:bg-transparent roomy:py-10 roomy:hover:border-line"
 				>
 					<div
 						v-if="image"
-						class="h-[200px] w-full shrink-0 overflow-hidden md:h-[320px] lg:order-3 lg:h-auto lg:w-[360px] lg:self-start lg:rounded-md lg:border lg:border-line"
+						class="h-[200px] w-full shrink-0 overflow-hidden md:h-[320px] roomy:order-3 roomy:h-auto roomy:w-[360px] roomy:self-start roomy:rounded-md roomy:border roomy:border-line"
 					>
 						<ResponsiveImage :image="image" alt="" :priority="image === firstImage" :sizes="CARD_SIZES" img-class="h-full w-full object-cover" />
 					</div>
-					<div class="hidden w-40 shrink-0 flex-col gap-1.5 type-mono-s lg:flex">
+					<div class="hidden w-40 shrink-0 flex-col gap-1.5 type-mono-s whitespace-nowrap roomy:flex">
 						<time :datetime="post.date" class="text-ink-soft">{{ day }}</time>
 						<span v-for="fact in facts" :key="fact" class="text-faint">{{ fact }}</span>
 					</div>
-					<div class="flex min-w-0 flex-1 flex-col gap-3 px-5 pt-1 pb-[22px] md:px-7 md:pb-7 lg:gap-3.5 lg:p-0">
-						<p class="type-mono-s text-mute lg:hidden">
+					<div class="flex min-w-0 flex-1 flex-col gap-3 px-5 pt-1 pb-[22px] md:px-7 md:pb-7 roomy:gap-3.5 roomy:p-0">
+						<p class="type-mono-s text-mute roomy:hidden">
 							<time :datetime="post.date">{{ day }}</time><template v-for="fact in facts" :key="fact"> · {{ fact }}</template>
 						</p>
 						<h2 class="type-h2 text-ink" :lang="lang">

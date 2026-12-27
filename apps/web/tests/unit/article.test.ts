@@ -43,9 +43,9 @@ describe('dates of a post', () => {
 	const post = { updatedOn: '2026-12-24T00:00:00.000Z', readingTime: 8 }
 
 	it('writes the update as a month in both languages', () => {
-		expect(postFacts(post, { updatedLabel: 'updated', minutesLong: 'min read' }, 'en')).toEqual(['updated\u00a0Dec\u00a02026', '8\u00a0min read'])
+		expect(postFacts(post, { updatedLabel: 'updated', minutesLong: 'min read' }, 'en')).toEqual(['updated Dec\u00a02026', '8\u00a0min read'])
 		expect(postFacts(post, { updatedLabel: 'aktualizováno', minutesLong: 'min čtení' }, 'cs')).toEqual([
-			'aktualizováno\u00a012/2026',
+			'aktualizováno 12/2026',
 			'8\u00a0min čtení'
 		])
 	})

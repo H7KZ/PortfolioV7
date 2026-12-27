@@ -46,7 +46,7 @@ onBeforeUnmount(() => {
 	<nav
 		v-if="rail && label && items.length"
 		:aria-labelledby="labelId"
-		class="sticky top-24 order-last hidden w-[280px] shrink-0 flex-col items-start gap-3 rounded-md border border-line bg-surface p-5 lg:flex print:hidden"
+		class="sticky top-24 order-last hidden w-[280px] shrink-0 flex-col items-start gap-3 rounded-md border border-line bg-surface p-5 roomy:flex print:hidden!"
 	>
 		<p :id="labelId" class="type-mono-label text-mute">{{ label }}</p>
 		<a
@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
 			>{{ item.text }}</a
 		>
 	</nav>
-	<nav v-else-if="label && items.length" :aria-labelledby="labelId" class="rounded-md border border-line bg-surface lg:hidden print:hidden">
+	<nav v-else-if="label && items.length" :aria-labelledby="labelId" class="rounded-md border border-line bg-surface roomy:hidden print:hidden">
 		<!-- Sent open for visitors without JavaScript. With it, the list is hidden before the first paint, so nothing jumps when the box folds. -->
 		<details :open="!mounted" class="group">
 			<summary

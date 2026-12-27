@@ -77,9 +77,15 @@ async function copyCode({ target }: MouseEvent): Promise<void> {
 		window.getSelection()?.selectAllChildren(code)
 		return
 	}
-	const { copyLabel, copiedLabel } = page.value
-	button.textContent = copiedLabel || copyLabel || ''
-	confirmCopy(button.textContent, () => (button.textContent = copyLabel ?? ''))
+	const file = button.previousElementSibling?.textContent ?? ''
+	const show = (label: string) => {
+		button.textContent = label
+		button.setAttribute('aria-label', `${label} ${file}`)
+	}
+	const copyLabel = page.value.copyLabel ?? ''
+	const copiedLabel = page.value.copiedLabel || copyLabel
+	show(copiedLabel)
+	confirmCopy(copiedLabel, () => show(copyLabel))
 }
 
 useSeo(() => ({
@@ -124,9 +130,9 @@ useHead(() => ({
 
 <template>
 	<article class="site-container pt-9 pb-[72px] md:pt-14 md:pb-24 lg:pt-16 lg:pb-36">
-		<div class="lg:flex lg:items-start lg:gap-[120px]">
+		<div class="roomy:flex roomy:items-start roomy:gap-[120px]">
 			<TocBox rail :label="page.tocLabel" :items="data.toc" :lang="contentLang" />
-			<div class="flex max-w-[800px] min-w-0 flex-col gap-[18px] lg:flex-1 lg:gap-[22px]">
+			<div class="flex max-w-[800px] min-w-0 flex-col gap-[18px] lg:gap-[22px] roomy:flex-1">
 				<NuxtLink
 					v-if="page.backLabel"
 					:to="href('/blog')"
@@ -158,7 +164,7 @@ useHead(() => ({
 				<div v-if="body.rest" class="post-body prose-site [--measure:42.5rem]" :lang="contentLang" @click="copyCode" v-html="body.rest"></div>
 
 				<aside class="flex flex-wrap items-center gap-4 rounded-md border border-line bg-surface p-[21px] sm:p-6 print:hidden">
-					<div class="flex min-w-0 flex-[1_1_220px] flex-col gap-1">
+					<div class="flex min-w-0 flex-[1_1_13.75rem] flex-col gap-1">
 						<h2 class="type-h4 text-ink">{{ shareTitle }}</h2>
 						<p v-if="page.shareText" class="type-body-s text-mute">{{ page.shareText }}</p>
 					</div>
@@ -178,14 +184,14 @@ useHead(() => ({
 					:label="page.relatedProjectLabel"
 					:title="data.project.title"
 					:to="href(`/projects/${data.project.slug}`)"
-					class="[&>span:first-child]:text-mute"
+					class="wrap-anywhere [&>span:first-child]:text-mute"
 				/>
 				<NextRow
 					v-if="data.next?.title && page.nextPostLabel"
 					:label="page.nextPostLabel"
 					:title="data.next.title"
 					:to="href(`/blog/${data.next.slug}`)"
-					class="[&>span:first-child]:text-mute"
+					class="wrap-anywhere [&>span:first-child]:text-mute"
 				/>
 			</div>
 		</div>

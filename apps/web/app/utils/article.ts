@@ -18,7 +18,7 @@ export function postFacts(
 	if (post.updatedOn && page.updatedLabel) {
 		// Czech writes a month beside other text as a number: 12/2026.
 		const month = formatDate(post.updatedOn, locale, { month: locale === 'en' ? 'short' : 'numeric', year: 'numeric', timeZone: 'UTC' })
-		facts.push(`${page.updatedLabel}\u00a0${month}`)
+		facts.push(`${page.updatedLabel} ${month}`)
 	}
 	if (post.readingTime) facts.push(`${post.readingTime}\u00a0${page.minutesLong}`)
 	return facts
