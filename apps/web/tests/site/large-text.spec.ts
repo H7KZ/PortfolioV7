@@ -1,9 +1,7 @@
 import type { LaunchOptions, Locator, Page } from '@playwright/test'
 import { unreadable } from './_reading'
-import { NOT_FOUND } from './_routes'
-import { test as base, expect, open } from './_test'
 import { LOCALES, localized, NOT_FOUND } from './_routes'
-import { expect, open, test as base } from './_test'
+import { test as base, expect, open } from './_test'
 
 /**
  * The text size a visitor sets in the browser, twice the normal one. Media queries follow this setting and ignore a size that a page sets on
@@ -110,13 +108,18 @@ for (const path of ['/projects/kreditozrouti', '/cs/projects/kreditozrouti'])
 		await expect(section.locator('[data-edge-label]').first()).toBeVisible()
 		expect(await unreadable(page, 'section[aria-labelledby="architecture"]')).toEqual([])
 		expect(await sideways(page)).toBeLessThanOrEqual(0)
+	})
+
 for (const path of POSTS)
 	test(`${path} keeps the words of the share box whole`, async ({ page }) => {
 		await open(page, path)
 		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 900 })
-			const words = await linesPerWord(page, 'main aside h2')
-			expect(Object.entries(words).filter(([, lines]) => lines > 1), `at ${width}`).toEqual([])
+			const words = await linesPerWord(page.locator('main aside h2'))
+			expect(
+				Object.entries(words).filter(([, lines]) => lines > 1),
+				`at ${width}`
+			).toEqual([])
 		}
 	})
 
