@@ -40,7 +40,7 @@ const title = computed(() => {
 						kind="secondary"
 						:href="calUrl"
 						external
-						class="max-lg:w-full"
+						class="max-lg:w-full max-lg:px-4"
 						@click="track('book-call', { from: 'contact-cta' })"
 					>
 						<GlyphLabel :text="cta.secondaryCtaLabel" new-tab />

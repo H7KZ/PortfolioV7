@@ -122,10 +122,14 @@ test.describe('header', () => {
 		await expect(header(page)).not.toBeInViewport()
 	})
 
-	test('shows a readable skip link', async ({ page }) => {
+	test('shows a readable skip link', async ({ page, browserName }) => {
 		await open(page, '/')
-		await page.keyboard.press('Tab')
-		const box = await page.locator('a[href="#main"]').boundingBox()
+		const link = page.locator('a[href="#main"]')
+		// Safari leaves links out of the Tab order until the visitor changes a setting.
+		if (browserName === 'webkit') await link.focus()
+		else await page.keyboard.press('Tab')
+		await expect(link).toBeFocused()
+		const box = await link.boundingBox()
 		expect(box!.height).toBeGreaterThan(35)
 	})
 })
@@ -162,12 +166,14 @@ test.describe('page change', () => {
 		await scrollTo(page, 2000)
 		await page.evaluate(() => {
 			const old = document.querySelector('main h1')
-			const watch = () => {
+			const observer = new MutationObserver(() => {
 				const now = document.querySelector('main h1')
-				if (now && now !== old) (window as unknown as { first: number }).first = window.scrollY
-				else requestAnimationFrame(() => setTimeout(watch))
-			}
-			watch()
+				if (!now || now === old) return
+				observer.disconnect()
+				// The timer runs after the first frame that shows the new page, so this is the place a visitor sees first.
+				requestAnimationFrame(() => setTimeout(() => ((window as unknown as { first: number }).first = window.scrollY)))
+			})
+			observer.observe(document.body, { childList: true, subtree: true })
 		})
 		await header(page).locator('a[href="/resume"]').first().click()
 		await expect.poll(() => page.evaluate(() => (window as unknown as { first?: number }).first)).toBe(0)
@@ -297,6 +303,13 @@ test.describe('theme', () => {
 })
 
 test.describe('contact block and buttons', () => {
+	test('the button for a call keeps to one line on a phone', async ({ page }) => {
+		await page.setViewportSize(PHONE)
+		await open(page, '/cs')
+		const call = page.locator('section[aria-labelledby="contact-cta-title"] a[target="_blank"]').first()
+		expect((await call.boundingBox())!.height).toBe(48)
+	})
+
 	test('links are tall enough for a finger and lead somewhere', async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 700 })
 		await open(page, '/')
