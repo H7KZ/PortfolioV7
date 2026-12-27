@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { HomeData } from '#shared/types/content'
 
-const { services } = defineProps<{ services: HomeData['services'] }>()
+const { services, header } = defineProps<{
+	services: HomeData['services']
+	/** Texts above the cards. A page that draws its own header leaves them out. */
+	header?: Pick<HomeData['page']['services'], 'heading' | 'sub'>
+}>()
 
 const href = useHref()
 
@@ -14,18 +18,19 @@ function contactLink(topic: string | null | undefined): string {
 </script>
 
 <template>
-	<div>
-		<p v-if="sharedPrice" class="mb-5 type-body-medium text-ink lg:mb-6">{{ sharedPrice }}</p>
-		<ul class="grid list-none gap-3 p-0 lg:grid-cols-3 lg:gap-6">
-			<li v-for="service in services" :key="service.id" class="min-w-0">
-				<EngagementCard
-					:title="service.title"
-					:description="service.description"
-					:price="sharedPrice ? null : service.price"
-					:cta-label="service.ctaLabel"
-					:cta-href="contactLink(service.topic)"
-				/>
-			</li>
-		</ul>
-	</div>
+	<SectionHeader v-if="header" :heading="header.heading" :sub="header.sub">
+		<p v-if="sharedPrice" class="type-body-medium text-ink">{{ sharedPrice }}</p>
+	</SectionHeader>
+	<p v-else-if="sharedPrice" class="mb-5 type-body-medium text-ink lg:mb-6">{{ sharedPrice }}</p>
+	<ul class="grid list-none gap-3 p-0 lg:gap-6 roomy:grid-cols-3">
+		<li v-for="service in services" :key="service.id" class="min-w-0">
+			<EngagementCard
+				:title="service.title"
+				:description="service.description"
+				:price="sharedPrice ? null : service.price"
+				:cta-label="service.ctaLabel"
+				:cta-href="contactLink(service.topic)"
+			/>
+		</li>
+	</ul>
 </template>

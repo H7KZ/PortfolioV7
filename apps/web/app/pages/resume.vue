@@ -22,6 +22,9 @@ function entries(kind: string) {
 	return data.value.experience.filter(entry => entry.kind === kind)
 }
 
+/** Two columns, or one where large text leaves no room for two. */
+const COLUMNS = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8rem,40%)),1fr))]'
+
 const sections = computed(() => SECTIONS.filter(({ kind }) => entries(kind).length))
 /** The last group gets a row of its own when it would stand alone in it. */
 const skillGroups = computed(() =>
@@ -60,13 +63,14 @@ useSeo(() => ({
 
 		<div v-if="page.impact?.length" class="site-container pb-(--section-gap)">
 			<dl
-				class="grid grid-cols-2 gap-x-3 gap-y-3.5 md:gap-y-3 lg:grid-cols-(--cols) lg:gap-6"
+				:class="COLUMNS"
+				class="gap-x-3 gap-y-3.5 md:gap-y-3 lg:gap-6 roomy:grid-cols-(--cols)"
 				:style="{ '--cols': `repeat(${Math.min(page.impact.length, 4)}, minmax(0, 1fr))` }"
 			>
 				<StatTile
 					v-for="item in page.impact"
 					:key="item.id ?? item.label"
-					class="max-lg:last:odd:col-span-2"
+					class="last:odd:col-span-full roomy:last:odd:col-auto"
 					:label="item.label"
 					:value="item.value"
 					:sub="item.sub"
@@ -96,7 +100,7 @@ useSeo(() => ({
 
 		<section class="site-container pb-(--section-gap)" aria-labelledby="skills-heading">
 			<SectionHeader id="skills-heading" :heading="page.skills.heading" :sub="page.skills.sub" />
-			<div class="grid grid-cols-2 gap-x-4 gap-y-6 pt-7 md:pt-9 lg:grid-cols-4 lg:gap-x-6 lg:pt-12">
+			<div :class="COLUMNS" class="gap-x-4 gap-y-6 pt-7 md:pt-9 lg:gap-x-6 lg:pt-12 roomy:grid-cols-4">
 				<div
 					v-for="group in skillGroups"
 					:key="group.id ?? group.title"

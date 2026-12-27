@@ -6,7 +6,7 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const { chromium } = createRequire(`${here}../../../apps/web/package.json`)('@playwright/test')
 
 // A new version needs a new name: the seed keeps a file it already has. Change it in seed-v7.ts (CV_FILE, CV_FILE_CS) too.
-const OUTPUTS = { 'cv.html': 'jan-kominek-cv-2026-12.pdf', 'cv.cs.html': 'jan-kominek-cv-2026-12-cs.pdf' }
+const OUTPUTS = { 'cv.html': 'jan-kominek-cv-2026-12-27.pdf', 'cv.cs.html': 'jan-kominek-cv-2026-12-27-cs.pdf' }
 
 const browser = await chromium.launch()
 const page = await browser.newPage()

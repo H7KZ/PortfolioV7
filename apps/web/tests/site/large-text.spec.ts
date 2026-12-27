@@ -23,8 +23,12 @@ const test = base.extend<object, object>({
 
 test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no setting for the text size; navigation.spec.ts enlarges it there')
 
-/** Pages whose own content holds with large text. The home page, the résumé, contact, both posts and most case studies are not there yet. */
+/** Pages whose own content holds with large text. Contact, both posts and most case studies are not there yet. */
 const PAGES = [
+	'/',
+	'/cs',
+	'/resume',
+	'/cs/resume',
 	'/now',
 	'/cs/now',
 	'/ai-workflow',
