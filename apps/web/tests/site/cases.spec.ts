@@ -36,11 +36,11 @@ const box = async (locator: Locator) => (await locator.boundingBox())!
 const firstZoom = (page: Page) => page.getByRole('link', { name: /^Open full size/ }).first()
 const drawing = (page: Page) => page.locator('section[aria-labelledby="architecture"] ol')
 
-/** Label left, value right of it on the same line. */
-async function expectRow(term: Locator, value: Locator): Promise<void> {
-	const [left, right] = [await box(term), await box(value)]
+/** Label left, value right of it. The value of a result stands in the middle of its label and small text, so it is compared with the row. */
+async function expectRow(row: Locator): Promise<void> {
+	const [whole, left, right] = [await box(row), await box(row.locator('dt')), await box(row.locator('dd').first())]
 	expect(right.x).toBeGreaterThanOrEqual(left.x + left.width)
-	expect(right.y).toBeLessThan(left.y + left.height)
+	expect(right.y).toBeLessThan(whole.y + whole.height / 2)
 }
 
 test.describe('intro', () => {
@@ -68,7 +68,7 @@ test.describe('intro', () => {
 			await page.setViewportSize(viewport)
 			await open(page, '/projects/kmk_family')
 			for (const list of await page.locator('article dl').all()) {
-				for (const row of await list.locator('> div').all()) await expectRow(row.locator('dt'), row.locator('dd').first())
+				for (const row of await list.locator('> div').all()) await expectRow(row)
 			}
 		})
 	}
@@ -204,11 +204,22 @@ test.describe('enlarged picture', () => {
 		expect(right).toBeGreaterThan(screen)
 	})
 
-	test('opens at the important part set in the CMS', async ({ page }) => {
-		await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.thumbnail as object, { focalX: 70, focalY: 50 }))
+	test('opens in the middle on a desktop as well', async ({ page }) => {
+		await page.setViewportSize(DESKTOP)
+		await open(page, '/projects/ohlidame')
 		await firstZoom(page).click()
-		await expect.poll(async () => (await view(page)).middle).toBeCloseTo(0.7, 1)
+		await expect.poll(async () => (await view(page)).middle).toBeCloseTo(0.5, 1)
+		expect((await view(page)).centre).toBeCloseTo(0.5, 1)
 	})
+
+	for (const viewport of [PHONE, DESKTOP]) {
+		test(`opens at the important part set in the CMS at ${viewport.width}`, async ({ page }) => {
+			await page.setViewportSize(viewport)
+			await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.thumbnail as object, { focalX: 70, focalY: 50 }))
+			await firstZoom(page).click()
+			await expect.poll(async () => (await view(page)).middle).toBeCloseTo(0.7, 1)
+		})
+	}
 
 	for (const viewport of [{ width: 768, height: 1024 }, DESKTOP, { width: 1920, height: 1080 }]) {
 		test(`is clearly larger than on the page at ${viewport.width}`, async ({ page }) => {
@@ -233,13 +244,24 @@ test.describe('enlarged picture', () => {
 			await expect(page.getByRole('dialog')).toHaveCount(0)
 			await expect(page).toHaveURL(/\/projects\/ohlidame$/)
 			await expect(zoom).toBeFocused()
-			// The browser restores a place after the entry changed, so a jump would come late.
+			// The router and the browser scroll after the entry changed, so a jump would come late.
 			await page.waitForTimeout(300)
 			expect(Math.abs((await page.evaluate(() => scrollY)) - place)).toBeLessThan(2)
 		}
 		// No entry is left behind: the next Back leaves the page.
 		await page.goBack()
 		await expect(page).not.toHaveURL(/ohlidame/)
+	})
+
+	test('a jump further back leaves the page', async ({ page }) => {
+		await openChanged(page, 'ohlidame', () => {})
+		await firstZoom(page).click()
+		await expect(page.getByRole('dialog')).toBeVisible()
+		await page.evaluate(() => history.go(-2))
+		await expect(page).toHaveURL(/\/privacy$/)
+		await expect(page.locator('main article dl')).toHaveCount(0)
+		await expect(page.getByRole('dialog')).toHaveCount(0)
+		await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden')
 	})
 
 	test('is described once', async ({ page }) => {
@@ -274,8 +296,8 @@ test.describe('video', () => {
 	})
 
 	test('goes back to the picture and says so when it does not load', async ({ page }) => {
-		await page.route('**/*.mp4', route => route.fulfill({ status: 404 }))
-		await open(page, '/projects/ohlidame')
+		// A wrong address, because WebKit loads a video past the routes of a test.
+		await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.video as object, { url: '/media/missing.mp4' }))
 		await page.getByRole('button', { name: 'Play the tour' }).click()
 		await expect(page.getByRole('button', { name: "Video didn't load" })).toBeVisible()
 		await expect(page.locator('video')).toHaveCount(0)

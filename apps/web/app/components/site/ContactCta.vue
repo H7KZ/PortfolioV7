@@ -48,7 +48,10 @@ const title = computed(() => {
 				</div>
 			</div>
 
-			<dl v-if="rows.length" class="m-0 w-full border-t border-line pt-5 type-mono-s roomy:w-[400px] roomy:shrink-0 roomy:border-t-0 roomy:border-l roomy:pt-0 roomy:pl-10">
+			<dl
+				v-if="rows.length"
+				class="m-0 w-full border-t border-line pt-5 type-mono-s roomy:w-[400px] roomy:shrink-0 roomy:border-t-0 roomy:border-l roomy:pt-0 roomy:pl-10"
+			>
 				<div v-for="row in rows" :key="row.id ?? row.key" class="flex flex-wrap items-center">
 					<dt class="w-20 text-faint lg:w-22">{{ row.key }}</dt>
 					<dd class="m-0 min-w-0 [overflow-wrap:anywhere]">
