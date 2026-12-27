@@ -1,6 +1,6 @@
 # Secrets and config
 
-Use this to create, rotate or audit anything the workflows and the server need. Names only; values never go in Git, in chat or in a workflow log. Generate random values with `openssl rand -base64 32` (**local**). The release renderer rejects dollars, backticks, single quotes, backslashes and line breaks in every value.
+Use this to create, rotate or audit anything the workflows and the server need. Names only; values never go in Git, in chat or in a workflow log. Generate random values with `openssl rand -base64 32` (**local**), but `POSTGRES_PASSWORD` with `openssl rand -hex 32`: it becomes part of a URL, where `/`, `+`, `@`, `:`, `?`, `#` and `%` have a meaning. The release renderer rejects dollars, backticks, single quotes, backslashes and line breaks in every value.
 
 Repository-level secrets and variables are visible to every environment. Environment-level ones exist only for the selected target; create the GitHub Environment `production` and allow all deployment branches, so the target can be deployed from any workflow ref.
 
@@ -31,7 +31,24 @@ The `BACKUP_*`, `HC_PING_KEY` and `ALERT_DISCORD_WEBHOOK_URL` values are set for
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `production` | `PROJECT=prod`, `DOMAIN=jankominek.com`, `CMS_DOMAIN=cms.jankominek.com`, `UMAMI_WEBSITE_ID` (the website id in the shared Umami, kept from before the move) | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`, `REVALIDATE_SECRET`, `CMS_READ_API_KEY`, `CMS_CONTACT_API_KEY`, `OPS_BASIC_AUTH`, optional `DISCORD_WEBHOOK_URL` |
 
-When restoring or moving a server keep every value identical: Payload indexes API keys with `PAYLOAD_SECRET`, and the restored databases use the original passwords.
+When restoring or moving a server keep every value identical. `PAYLOAD_SECRET` is the one that must not change: Payload finds API keys through it, so with another value the web cannot sign in and the site answers 500. The database name, user and password are set when Postgres first starts on an empty volume, and a restore does not bring the old ones back.
+
+### Second home of the secrets
+
+GitHub never shows a stored secret again, so it is not a copy. Keep every name of the `production` row above, and the `SSH_*` ones, in the owner's password manager as well, and change both in the same minute. The backup keys and the age private key are there already ([Backups](backups.md)); without them no backup can be read.
+
+Check once, and after every new secret (**local**): each name these print has an entry in the password manager.
+
+```bash
+gh secret list --env production && gh variable list --env production
+gh secret list && gh variable list
+```
+
+If a value is missing there and the server still runs, read it from the running release (**VPS as root**):
+
+```bash
+cat /home/deploy/portfolio/versions/production/current/production/.env
+```
 
 The mapping from names to the private release dotenv is in [`deployment/prepare-release.py`](../../deployment/prepare-release.py); the pass-through list is in [`.github/workflows/_deploy.yml`](../../.github/workflows/_deploy.yml). A new setting needs both ([Add a service](add-a-service.md)).
 
@@ -52,7 +69,16 @@ Application runtime secrets live only in the GitHub Environments and in the priv
 
 `OPS_BASIC_AUTH` is one or more bcrypt htpasswd entries (`htpasswd -nbB admin '<password>'`, comma-separated, **local**) that Traefik's basic auth requires on every `/ops/*` router (Adminer), on top of Cloudflare Access. The release renderer checks the format and the deploy refuses to start without it.
 
-Database passwords (`POSTGRES_*`) are used at first database creation; changing them later also needs `ALTER USER` inside the database, otherwise the app cannot connect.
+`POSTGRES_PASSWORD` is only read when the database is created, so a new one must also be set in the database:
+
+1. Put the new value into GitHub and the password manager.
+2. **VPS as deploy user:** set it in the database. It asks for the value twice. From here until step 3 is done the CMS cannot open new connections, so go on at once.
+
+   ```bash
+   docker exec -it portfolio-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\\password"'
+   ```
+
+3. Run **Deploy**. A later rollback to a release from before brings the old password back into the CMS; repeat step 2 with the old value then.
 
 ## Verify
 

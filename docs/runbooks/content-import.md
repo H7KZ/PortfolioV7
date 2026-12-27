@@ -24,9 +24,11 @@ DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433/<db> PAYLOAD_SECRET=<p
 Transfer the generated media to the CMS volume, then restart the production web so it drops cached content. Each web container keeps its own cache, so when `portfolio-web-1` is healthy again, restart `portfolio-web-2` too:
 
 ```bash
-scp -r .scratch/media <vps>:~/portfolio/seed-media
-ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && docker restart portfolio-web-1'
+tar -C .scratch/media -cf - . | ssh <vps> 'docker exec -i portfolio-cms-1 tar -C /data/media -xf -'
+ssh <vps> 'docker restart portfolio-web-1'
 ```
+
+Nothing is left on the server. A folder from an older version of this step can go: `ssh <vps> 'rm -rf ~/portfolio/seed-media'`.
 
 Confirm that the records and media appear in Payload. After deploying production, check representative English and Czech pages, projects, posts, media, old URL redirects, and the CV there. Save an edit in the CMS and confirm the site refreshes its cache. Repeat the public checks after the apex cutover, following the [fresh-server sequence](fresh-server.md#5-deploy-in-this-order-github).
 

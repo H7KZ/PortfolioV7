@@ -54,21 +54,22 @@ Same names, order and defaults as the other repositories (see the [repository st
 3. Host Sync brings the VPS in line with the pin and `toolkit.conf` ([below](#host-sync)).
 4. Resolve images: digests from `digests`, or `<environment>-<SHA>` (or `image_tag`) in GHCR; build the ones that are missing, or all with `mode` `build`. New builds carry `<environment>-<full SHA>` and the release version.
 5. `_deploy.yml` verifies the toolkit pin on the controller and on the shipped copy, runs `deployment/prepare-release.py` to render the private dotenv, manifest and archive of tracked `deployment/` files, uploads them to `~/portfolio/incoming/<release-id>`, and runs `bash incoming/deployment/toolkit release <operation> <target>` as the deploy user.
-6. Toolkit takes the repository lock, extracts the immutable snapshot `~/portfolio/versions/<target>/<release-id>/`, uses images already on the host (pulls only missing digests), creates missing `portfolio-*` networks and volumes, applies Compose, waits for health through the host's own Traefik (`127.0.0.1:443` with the real hostname), and only then moves `current` and `previous`. A failed gate re-applies `current` and fails the run (`rolled back automatically`). Images of the newest three snapshots plus `current` and `previous` stay on the host.
+6. When a release is already running, toolkit first takes a full backup ([Backups](backups.md)) and [stops if it fails](troubleshooting.md#a-deploy-stops-because-the-backup-failed). Then it takes the repository lock, extracts the immutable snapshot `~/portfolio/versions/<target>/<release-id>/`, uses images already on the host (pulls only missing digests), creates missing `portfolio-*` networks and volumes, applies Compose, waits for health through the host's own Traefik (`127.0.0.1:443` with the real hostname), and only then moves `current` and `previous`. A failed gate re-applies `current` and fails the run (`rolled back automatically`). Images of the newest three snapshots plus `current` and `previous` stay on the host.
 
 Release IDs are the release version (CalVer `YYYY.MM.DD-<run number>` of the Deploy run; a rerun attempt appends `.<attempt>`). Images are tagged with it and deployed as `name:version@sha256:digest`, so `docker ps` shows the version. After a successful production `deploy`, job `release` tags the source commit `v<version>` and publishes a GitHub Release whose notes `deployment/release-notes.py` groups from the Conventional Commits since the previous `v*` tag (only that job has `contents: write`). A staged release activated later through Rollback gets no tag. Mechanics, locks, hooks and failure behaviour: the [Toolkit deployment contract](https://github.com/H7KZ/Toolkit/tree/main/toolkit/contracts/deployment-release-v1.md).
 
-Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the running CMS database into `~/portfolio/dumps/` before new containers start. Dumps are never pruned automatically. The CMS applies Payload migrations when it starts, and an image rollback does not undo them ([restore a dump](rollback-and-recovery.md#restore-a-cms-migration-dump)).
+Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the running CMS database into `~/portfolio/dumps/` before new containers start, then deletes dumps older than 30 days except the newest three. The CMS applies Payload migrations when it starts, and an image rollback does not undo them ([restore a dump](rollback-and-recovery.md#restore-a-cms-migration-dump)).
 
 ## Stage, then activate
 
-`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it when public health URLs cannot answer yet, for example before a DNS cutover.
+`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it to have everything on the server before a short switch, for example for a [Postgres upgrade](dependency-updates.md#postgres-patch-upgrade). A DNS cutover does not need it: the health check asks the server's own Traefik.
 
 ## Practical recipes
 
 - **Ship to production**: Deploy, `environment` `production`, `ref` a commit on `main`, `mode` `reuse` (no rebuild when the images exist).
 - **Redeploy exact images**: `mode` `existing` with `digests` from the earlier run's summary.
-- **Change Adminer or Postgres**: Deploy production. Third-party images (Postgres, Adminer) are pinned by digest in the Compose file.
+- **Change Adminer**: Deploy production. Third-party images are pinned by digest in the Compose file.
+- **Change Postgres** (image or settings): a normal deploy does not do it, see [Postgres patch upgrade](dependency-updates.md#postgres-patch-upgrade).
 
 A source ref older than the toolkit 0.11 migration has no `deployment/toolkit` and cannot be deployed or restored through these workflows.
 
