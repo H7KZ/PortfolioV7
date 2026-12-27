@@ -1,1 +1,1 @@
-export default defineEventHandler(event => content(event).contact(readLocale(event), isDraft(event)))
+export default defineEventHandler(event => content().contact(readLocale(event), isPreview(event)))

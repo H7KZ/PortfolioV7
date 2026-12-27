@@ -1,1 +1,1 @@
-export default defineEventHandler(event => content(event).resume(readLocale(event), isDraft(event)))
+export default defineEventHandler(event => content().resume(readLocale(event), isPreview(event)))
