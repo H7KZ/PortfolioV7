@@ -63,14 +63,17 @@ jobs:
   runner:
     name: Pick runner
     uses: ./.github/workflows/_runner.yml
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   source:
     name: Resolve source
     uses: ./.github/workflows/_resolve.yml
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
     with:
       ref: ${{ inputs.ref }}
+      require-main: true
 
   verify:
     name: Verify code
@@ -79,7 +82,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/verify.yml
-    secrets: inherit
     with:
       ref: ${{ needs.source.outputs.sha }}
 
@@ -164,7 +166,8 @@ jobs:
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
       no_cache: ${{ inputs.no_cache }}
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   build-cms:
     name: Build CMS image
@@ -181,7 +184,8 @@ jobs:
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
       no_cache: ${{ inputs.no_cache }}
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   host-sync:
     name: Sync host
@@ -191,6 +195,7 @@ jobs:
     uses: ./.github/workflows/host-sync.yml
     with:
       ref: ${{ needs.source.outputs.sha }}
+    # Not by name: these jobs take their secrets from the environment, which a caller cannot pass on.
     secrets: inherit
 
   deploy:
@@ -211,6 +216,7 @@ jobs:
       operation: ${{ inputs.operation }}
       web_digest: ${{ needs.resolve-images.outputs.web_digest || needs.build-web.outputs.image_digest }}
       cms_digest: ${{ needs.resolve-images.outputs.cms_digest || needs.build-cms.outputs.image_digest }}
+    # Not by name: these jobs take their secrets from the environment, which a caller cannot pass on.
     secrets: inherit
 
   release:
@@ -225,6 +231,7 @@ jobs:
       - name: Checkout controller with history and tags
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Ensure the GitHub CLI
         run: bash deployment/scripts/ensure-gh.sh
