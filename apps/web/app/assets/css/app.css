@@ -105,6 +105,8 @@
 @custom-variant wide (@media (width >= 48rem));
 @custom-variant narrow (@media (width < 48rem));
 @custom-variant roomy (@media (width >= 64rem));
+/* Room for a label and its value side by side; with less, as on a phone with large text, they stand under each other. */
+@custom-variant phone (@media (20rem <= width < 48rem));
 
 @media (min-width: 768px) {
 	:root {

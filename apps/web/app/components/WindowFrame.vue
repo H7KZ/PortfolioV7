@@ -71,20 +71,21 @@ const imageShape = computed(() => (!ratio && image.width && image.height ? `${im
 
 <template>
 	<div class="overflow-hidden rounded-lg border border-line bg-surface">
-		<div class="flex items-center gap-[7px] border-b border-line px-3 py-2.5 lg:gap-2 lg:px-4 lg:py-3">
+		<!-- The path takes only the room that is left, so the button moves to a line of its own when large text fills the bar. -->
+		<div class="flex flex-wrap items-center gap-[7px] border-b border-line px-3 py-2.5 lg:gap-2 lg:px-4 lg:py-3">
 			<span v-for="dot in 3" aria-hidden="true" :key="dot" class="h-2 w-2 shrink-0 rounded-full bg-line-strong lg:h-2.5 lg:w-2.5"></span>
 			<span class="hidden h-px w-2 shrink-0 lg:block" aria-hidden="true"></span>
 			<template v-if="path">
-				<span v-if="compactPath !== path" aria-hidden="true" class="truncate type-mono-s text-faint md:hidden">{{ compactPath }}</span>
-				<span aria-hidden="true" class="truncate type-mono-s text-faint" :class="{ 'hidden md:inline': compactPath !== path }">{{ path }}</span>
+				<span v-if="compactPath !== path" aria-hidden="true" class="flex-1 truncate type-mono-s text-faint md:hidden">{{ compactPath }}</span>
+				<span aria-hidden="true" class="flex-1 truncate type-mono-s text-faint" :class="{ 'hidden md:inline': compactPath !== path }">{{ path }}</span>
 			</template>
 			<button
 				v-if="video && playLabel && pauseLabel"
 				type="button"
-				class="js-only tap-target -my-1 ml-auto inline-flex shrink-0 items-center gap-2 rounded-sm border border-transparent bg-accent px-[9px] py-[3px] type-mono-s text-accent-ink transition-colors duration-150 ease-(--ease) hover:bg-accent-hover"
+				class="js-only tap-target -my-1 ml-auto inline-flex max-w-full shrink-0 items-center gap-2 rounded-sm border border-transparent bg-accent px-[9px] py-[3px] type-mono-s text-accent-ink transition-colors duration-150 ease-(--ease) hover:bg-accent-hover"
 				@click="togglePlay"
 			>
-				<svg class="size-2.5" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+				<svg class="size-2.5 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
 					<path v-if="playing" d="M2 1h3v10H2zM7 1h3v10H7z" />
 					<path v-else d="M2 .8 11 6 2 11.2z" />
 				</svg>
