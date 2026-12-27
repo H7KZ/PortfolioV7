@@ -69,7 +69,7 @@
           "href": "/contact"
         },
         "secondaryCta": {
-          "label": "Book a 30-min call",
+          "label": "Book a free 30-min call",
           "action": "cal"
         },
         "terminal": {
@@ -84,19 +84,6 @@
               "key": "linkedin",
               "value": "/in/jan-kominek",
               "href": "https://www.linkedin.com/in/jan-kominek"
-            },
-            {
-              "key": "call",
-              "value": "30 min, free"
-            },
-            {
-              "key": "reply",
-              "value": "< 24 h on weekdays"
-            },
-            {
-              "key": "status",
-              "value": "open to part-time B2B",
-              "live": true
             }
           ]
         }
@@ -144,7 +131,7 @@
     "home": {
       "hero": {
         "eyebrowCommand": "whoami  # Jan Komínek · freelance fullstack engineer · Prague, CZ",
-        "eyebrowCommandShort": "whoami  # Prague, CZ",
+        "eyebrowCommandShort": "whoami  # Jan Komínek · Prague",
         "headline": "From empty repo\nto production.",
         "valueProp": "I build web products for founders and small teams, and repair the ones that got stuck. One person answers for all of it: the design, the code, the launch and the servers after it. Seven companies and 12+ shipped projects since 2022.",
         "primaryCta": {
@@ -159,7 +146,7 @@
         "portraitCaption": {
           "user": "jan@prague",
           "path": "~",
-          "note": "shipping since 2022"
+          "note": ""
         }
       },
       "now": {
@@ -198,13 +185,13 @@
         "updated": "Updated December 2026"
       },
       "work": {
-        "heading": "Built end-to-end.\nDeployed in production.",
-        "sub": "Four case studies: what was needed, what I owned and how it works.",
+        "heading": "Selected work.",
+        "sub": "",
         "readCaseStudyLabel": "Read case study"
       },
       "more": {
         "heading": "More work.",
-        "sub": "Current client work, a longer engagement, open source and my thesis.",
+        "sub": "",
         "items": [
           {
             "meta": "VEROC Group · Now",
@@ -356,15 +343,15 @@
       ],
       "experience": {
         "heading": "Where I've been shipping.",
-        "sub": "Newest first."
+        "sub": ""
       },
       "ownProduct": {
         "heading": "Products I run myself.",
-        "sub": "Live, maintained, and still growing between contracts."
+        "sub": ""
       },
       "leadership": {
         "heading": "Leading and teaching.",
-        "sub": "Where I set the direction for a team or a classroom."
+        "sub": ""
       },
       "education": {
         "heading": "Formal training."
@@ -415,7 +402,7 @@
       "emailLabel": "Email direct",
       "emailSub": "contact@jankominek.com",
       "linkedinLabel": "LinkedIn",
-      "linkedinSub": "500+ connections · 6 recommendations",
+      "linkedinSub": "/in/jan-kominek",
       "bookCallLabel": "Book a 30-min call",
       "bookCallSub": "Free discovery chat",
       "includeLabel": "What to include",
@@ -438,8 +425,8 @@
       },
       "message": {
         "label": "Message *",
-        "placeholder": "Describe your project: the problem, the stack, the timeline…",
-        "placeholderShort": "The problem, the stack, the timeline…",
+        "placeholder": "",
+        "placeholderShort": "",
         "hint": "Worth mentioning: the problem, the expected scale, your team and stack, and the timeline."
       },
       "budget": {
@@ -575,19 +562,19 @@
         {
           "icon": "~/",
           "label": "Selected work",
-          "sub": "Case studies from EV charging to Earth Observation",
+          "sub": "",
           "href": "/#work"
         },
         {
           "icon": "cv",
           "label": "Résumé",
-          "sub": "Seven companies since 2022",
+          "sub": "",
           "href": "/resume"
         },
         {
           "icon": "@",
           "label": "Contact",
-          "sub": "Part-time B2B, around 10 hours a week",
+          "sub": "",
           "href": "/contact"
         }
       ],
@@ -602,7 +589,7 @@
       "backLabel": "← All posts",
       "tocLabel": "On this page",
       "shareLabel": "Found this useful?",
-      "shareText": "Share it with someone who'd benefit, or follow new posts via RSS.",
+      "shareText": "Share it with someone who'd benefit.",
       "readLabel": "Read the post",
       "copyLabel": "copy",
       "copiedLabel": "copied",
@@ -717,7 +704,7 @@
         "card": {
           "show": true,
           "size": "featured",
-          "badge": "Flagship",
+          "badge": "",
           "year": "2026",
           "meta": "Own product / Founder",
           "description": "A Czech compliance SaaS I own end to end: product, business, architecture and operations. Built with AI agents, from first commit to production in 61 days.",
@@ -2174,10 +2161,10 @@
       {
         "slug": "now",
         "language": "both",
-        "label": "Now",
+        "label": "",
         "title": "What I am working on.",
         "lede": "Client work, two products of my own and a classroom. This page changes when the work does.",
-        "ctaLabel": "Start a project",
+        "ctaLabel": "",
         "ctaHref": "/contact",
         "showNow": true,
         "metaDescription": "What Jan Komínek is working on right now: client work, Ohlídáme, Kreditožrouti and teaching."
