@@ -302,7 +302,27 @@ test.describe('the way to the button', () => {
 		expect(left.y).toBeLessThan(500)
 	})
 
-	test('goes on with Enter until every required field has text', async ({ page }) => {
+	test('never breaks the heading inside a word', async ({ page }) => {
+		await open(page, '/cs/contact')
+		for (const width of [320, 1024, 1100, 1280]) {
+			await page.setViewportSize({ width, height: 900 })
+			const broken = await page.locator('h1').evaluate(heading => {
+				const words: string[] = []
+				const texts = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+				for (let node = texts.nextNode(); node; node = texts.nextNode())
+					for (const { 0: word, index } of node.textContent!.matchAll(/\S+/g)) {
+						const range = document.createRange()
+						range.setStart(node, index)
+						range.setEnd(node, index + word.length)
+						if (new Set([...range.getClientRects()].map(rect => rect.top)).size > 1) words.push(word)
+					}
+				return words
+			})
+			expect(broken, `at ${width}`).toEqual([])
+		}
+	})
+
+	test('goes on with Enter until every required field has text',async ({ page }) => {
 		const sent = await answer(page, OK)
 		await open(page, '/contact')
 		await field(page, 'fullName').fill(VISITOR.fullName)
@@ -383,6 +403,7 @@ test.describe('when it goes wrong', () => {
 		await fill(page)
 		await submit(page).click()
 		await expect(alert(page)).toBeFocused()
+		await expect(alert(page)).toBeInViewport()
 		await expect(alert(page)).toContainText(form.errorMessage)
 		await expectFilled(page)
 		const href = await alert(page).getByRole('link', { name: ADDRESS }).getAttribute('href')

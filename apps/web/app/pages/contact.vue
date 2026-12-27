@@ -27,10 +27,10 @@ const headingFlat = computed(() => headingPlain.value.replace(/\s*\n\s*/g, ' '))
 <template>
 	<!-- On phones the form comes before the other ways to write. On desktop it stands beside both. -->
 	<div
-		class="site-container pb-(--section-gap) lg:grid lg:grid-cols-[minmax(0,1fr)_560px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-6 lg:pt-18 lg:pb-36"
+		class="site-container pb-(--section-gap) lg:grid lg:grid-cols-[minmax(min-content,1fr)_minmax(0,560px)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-6 lg:pt-18 lg:pb-36"
 	>
 		<div class="flex flex-col gap-4 pt-9 pb-6 md:gap-5 md:pt-14 md:pb-8 lg:gap-6 lg:pt-0 lg:pb-0">
-			<h1 class="type-display-l">
+			<h1 class="type-display-l wrap-break-word">
 				<span class="whitespace-pre-line max-lg:hidden">{{ headingPlain }}</span><span class="lg:hidden">{{ headingFlat }}</span
 				><span v-if="headingPeriod" class="text-accent">.</span>
 			</h1>
