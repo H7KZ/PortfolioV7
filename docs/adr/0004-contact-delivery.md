@@ -13,7 +13,7 @@ A message from a possible client is the most valuable thing the site receives. I
 - **The web waits for the CMS.** When the CMS does not answer or fails, the web repeats the request with the same `submissionId` for about 15 seconds, which covers a short restart of the CMS or the database.
 - **The row is also the queue.** `notifiedAt` is empty until Discord accepted the notice. The job `notifyContact` runs every minute, takes the oldest waiting rows, at most ten, and stops at the first failure. The next minute is the retry, for as long as it takes. A crash between the notice and `notifiedAt` sends the notice twice.
 - **The notice holds the admin link and nothing the visitor wrote.** Personal data stays in the CMS, where it is deleted after 12 months.
-- **Silence is the alarm.** After a run with no message waiting longer than 15 minutes the job pings Healthchecks. Whatever breaks (Discord, the webhook, the job, the CMS, Postgres, the server), the pings stop and Healthchecks writes to the owner.
+- **Silence is the alarm.** After a run with no message waiting longer than 15 minutes the job asks every web whether its content is complete and fresh ([ADR 0003](0003-content-store.md)), and then pings Healthchecks. The messages always go first, and a web gets three seconds to answer. Whatever breaks (Discord, the webhook, the job, the CMS, Postgres, a web, the server), the pings stop and Healthchecks writes to the owner.
 - **Spam is marked, never dropped.** A filled honeypot sets `possibleSpam`.
 - **One place for each key.** The CMS gives its two website accounts the API keys from its environment at every start, so the web and the CMS cannot disagree after a rotation. Any other key of the same two roles ends then.
 
