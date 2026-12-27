@@ -363,7 +363,7 @@
       },
       "skillGroups": [
         {
-          "title": "Jazyky a frameworky",
+          "title": "Programovací jazyky a frameworky",
           "skills": [
             "TypeScript*",
             "Vue.js*",
