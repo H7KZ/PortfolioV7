@@ -5,6 +5,7 @@
 #              /etc/toolkit/portfolio.env rendered from GitHub secrets, and the first backup that
 #              enables the backup timer. Runs on every change to those files, before every deploy
 #              (workflow_call) and by hand. The toolkit refuses deploys on an unsynced host.
+#              Runs from main only, for a commit on main.
 # Trigger: push to main (toolkit pin, toolkit.conf, backup components), workflow_call, manual
 # ==============================================================================
 
@@ -42,13 +43,15 @@ jobs:
   runner:
     name: Pick runner
     uses: ./.github/workflows/_runner.yml
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   sync:
     name: Sync host
     needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 30
+    environment: production
     concurrency:
       group: deploy-host-sync
       cancel-in-progress: false
@@ -62,7 +65,16 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+      # Runs before any code of the checked out ref: the host only takes what is on main.
+      - name: Require main
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo '::error::Host Sync requires the workflow to run from main.'; exit 1; }
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main || { echo '::error::Host Sync requires a source commit on main.'; exit 1; }
       - name: Verify toolkit pin
         run: bash deployment/toolkit verify
       - name: Build packet
