@@ -1,6 +1,7 @@
-import sharp from 'sharp'
-import { describe, expect, it } from 'vitest'
-import { fileKind, preparePicture } from '../../src/media/picture'
+import sharp, { type Sharp } from 'sharp'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fileKind, preparePicture, sharpInTurn } from '../../src/media/picture'
+import config from '../../src/payload.config'
 
 const plain = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: '#357' } })
 
@@ -71,6 +72,23 @@ describe('a picture on upload', () => {
 		}
 	})
 
+	it.each([
+		['png', 7100, 7100, /has 51 megapixels\. The most for PNG is 50/],
+		['webp', 5100, 5000, /has 26 megapixels\. The most for WEBP is 25/],
+		['avif', 3400, 3000, /has 11 megapixels\. The most for AVIF is 10/]
+	] as const)('is refused when a %s is too large for the memory of the CMS', async (format, width, height, message) => {
+		const large = await plain(width, height).toFormat(format, { effort: 1 }).toBuffer()
+		await expect(preparePicture(large)).rejects.toThrow(message)
+	})
+
+	it('counts every frame of an animation', async () => {
+		const frame = (step: number) => ({ create: { width: 1000, height: 1000, channels: 3 as const, background: { r: step * 9, g: 0, b: 0 } } })
+		const long = await sharp(Array.from({ length: 26 }, (_, step) => frame(step)) as never, { join: { animated: true } })
+			.gif({ effort: 1 })
+			.toBuffer()
+		await expect(preparePicture(long)).rejects.toThrow(/has 26 megapixels\. The most for GIF is 25/)
+	})
+
 	it.each(['jpeg', 'png', 'webp', 'avif', 'gif'] as const)('is refused when a %s breaks off in the middle', async format => {
 		const noise = sharp({ create: { width: 300, height: 200, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 40 }, background: '#000' } })
 		const whole = await noise.toFormat(format).toBuffer()
@@ -100,18 +118,41 @@ describe('the kind of a file', () => {
 	})
 })
 
+/** The most pictures that were being read or written at the same moment. The counters of sharp are not exact while a job starts. */
+function watchSharp() {
+	let [now, most] = [0, 0]
+	for (const method of ['toBuffer', 'stats'] as const) {
+		const work = sharp.prototype[method] as (...args: unknown[]) => Promise<never>
+		vi.spyOn(sharp.prototype, method as 'stats').mockImplementation(async function (this: Sharp, ...args: unknown[]) {
+			most = Math.max(most, ++now)
+			try {
+				return await work.apply(this, args)
+			} finally {
+				now--
+			}
+		})
+	}
+	return () => most
+}
+
 describe('several pictures at once', () => {
+	afterEach(() => vi.restoreAllMocks())
+
 	it('are worked on one after another, also after a damaged one', async () => {
-		const photo = await phonePhoto()
-		let most = 0
-		const count = () => {
-			const { queue, process } = sharp.counters()
-			most = Math.max(most, queue + process)
-		}
-		sharp.queue.on('change', count)
-		const results = await Promise.allSettled([photo, photo.subarray(0, photo.length / 2), photo, photo].map(preparePicture))
-		sharp.queue.off('change', count)
+		const [photo, webp] = [await phonePhoto(), await plain(900, 600).webp().toBuffer()]
+		const most = watchSharp()
+		const results = await Promise.allSettled([photo, photo.subarray(0, photo.length / 2), webp, photo].map(preparePicture))
 		expect(results.map(({ status }) => status)).toEqual(['fulfilled', 'rejected', 'fulfilled', 'fulfilled'])
-		expect(most).toBe(1)
+		expect(most()).toBe(1)
+	})
+
+	it('also when Payload writes one of them anew', async () => {
+		const [photo, webp] = [await phonePhoto(), await plain(2000, 1500).webp().toBuffer()]
+		const most = watchSharp()
+		const rewrite = async () => sharpInTurn(webp, { animated: true }).rotate().toBuffer({ resolveWithObject: true })
+		const [, rewritten] = await Promise.all([preparePicture(photo), rewrite(), rewrite(), preparePicture(photo)])
+		expect(rewritten.info.width).toBe(2000)
+		expect(most()).toBe(1)
+		expect((await config).sharp).toBe(sharpInTurn)
 	})
 })

@@ -1,10 +1,18 @@
+import type { SharpDependency } from 'payload'
 import sharp, { type Metadata } from 'sharp'
 
 /** The widths the web asks for, see apps/web/app/utils/media.ts. */
 export const VARIANT_WIDTHS = [800, 1600] as const
 
-/** A turned photo is held in memory at full size, and the CMS has 768 MB. */
-const MAX_PIXELS = 100_000_000
+// The CMS has one processor: more threads make nothing faster there and only take memory, as does the cache.
+sharp.concurrency(1)
+sharp.cache(false)
+
+/**
+ * The most megapixels per format, all frames of an animation together. Measured with the 768 MB of the CMS: a picture of this size takes about
+ * 520 MB as JPEG and 400 MB as WebP or GIF, which are written twice. AVIF takes 40 MB for each megapixel.
+ */
+const MAX_MEGAPIXELS: Record<string, number> = { jpeg: 50, png: 50, webp: 25, gif: 25, avif: 10 }
 
 export type FileKind = 'picture' | 'pdf' | 'video'
 
@@ -42,20 +50,35 @@ export async function fileKind(data: Buffer): Promise<FileKind> {
 
 let last: Promise<unknown> = Promise.resolve()
 
-/** The picture without location, camera and other notes, standing upright, plus smaller WebP copies of it. */
-export function preparePicture(input: Buffer): Promise<{ data: Buffer; variants: Variant[] }> {
-	// One at a time: a large photo takes half of the memory the CMS has, and three at once would end it.
-	const result = last.then(() => prepare(input))
+/** One picture at a time: a large one takes most of the memory the CMS has, and several at once would end it. */
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+	const result = last.then(work)
 	last = result.catch(() => {})
 	return result
+}
+
+/** The sharp Payload gets. It writes WebP and GIF files anew by itself, and that has to wait for its turn too. */
+export const sharpInTurn: SharpDependency = (input, options) => {
+	const image = sharp(input, options)
+	const write = image.toBuffer.bind(image) as unknown as (options?: object) => Promise<unknown>
+	return Object.assign(image, { toBuffer: (options?: object) => inTurn(() => write(options)) })
+}
+
+/** The picture without location, camera and other notes, standing upright, plus smaller WebP copies of it. */
+export function preparePicture(input: Buffer): Promise<{ data: Buffer; variants: Variant[] }> {
+	return inTurn(() => prepare(input))
 }
 
 async function prepare(input: Buffer): Promise<{ data: Buffer; variants: Variant[] }> {
 	const metadata = await readMetadata(input)
 	const format = pictureFormat(metadata)
 	const isAnimated = (metadata.pages ?? 1) > 1
-	if (metadata.width * metadata.height > MAX_PIXELS) {
-		throw new FileProblem('This picture has more than 100 megapixels. Make it smaller and upload it again.')
+	const megapixels = (metadata.width * metadata.height * (metadata.pages ?? 1)) / 1_000_000
+	const most = MAX_MEGAPIXELS[format ?? ''] ?? 0
+	if (megapixels > most) {
+		throw new FileProblem(
+			`This picture has ${Math.ceil(megapixels)} megapixels. The most for ${format?.toUpperCase()} is ${most}, so make it smaller and upload it again.`
+		)
 	}
 
 	const open = () => sharp(input, { failOn: 'error', animated: isAnimated })
