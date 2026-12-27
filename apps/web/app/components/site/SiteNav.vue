@@ -39,7 +39,7 @@ watch(
 			<SiteLogo :name="navigation.wordmark ?? ''" @click="closeMenu(false)" />
 
 			<div class="flex shrink-0 items-center gap-3.5 md:gap-5 lg:gap-8">
-				<nav :aria-label="navigation.navLabel ?? undefined" class="max-md:hidden">
+				<nav :aria-label="navigation.navLabel ?? undefined" class="narrow:hidden">
 					<ul role="list" class="flex list-none items-center gap-5 p-0 lg:gap-7">
 						<li v-for="item in items" :key="item.id ?? item.href">
 							<UiLink :to="href(item.href)" :current="currentOf(item)">{{ item.label }}</UiLink>
@@ -51,7 +51,7 @@ watch(
 				<div
 					role="group"
 					:aria-label="navigation.languageLabel ?? undefined"
-					class="flex h-control-sm rounded-sm border border-line-strong max-md:hidden"
+					class="flex h-control-sm rounded-sm border border-line-strong narrow:hidden"
 				>
 					<NuxtLink
 						v-for="(code, index) in locales"
@@ -69,12 +69,12 @@ watch(
 				<ThemeToggle
 					:light-label="navigation.lightThemeLabel"
 					:dark-label="navigation.darkThemeLabel"
-					class="tap-target size-control-sm shrink-0 max-md:hidden"
+					class="tap-target size-control-sm shrink-0 narrow:hidden"
 				/>
 				<button
 					ref="menuButton"
 					type="button"
-					class="js-only grid size-target place-items-center rounded-md text-ink transition-colors duration-150 ease-(--ease) hover:bg-surface-2 md:hidden"
+					class="js-only grid size-target place-items-center rounded-md text-ink transition-colors duration-150 ease-(--ease) hover:bg-surface-2 wide:hidden"
 					:aria-expanded="menuOpen"
 					aria-controls="mobile-menu"
 					:aria-label="(menuOpen ? navigation.closeMenuLabel : navigation.toggleMenuLabel) ?? undefined"
@@ -89,7 +89,7 @@ watch(
 
 		<MobileMenu v-if="menuOpen && layout" :layout="layout" :menu-button="menuButton" @close="closeMenu()" />
 		<!-- Without JavaScript the menu button does nothing, so phones get the links as a plain list instead. -->
-		<nav :aria-label="navigation.navLabel ?? undefined" class="nojs-only site-container border-t border-line md:hidden">
+		<nav :aria-label="navigation.navLabel ?? undefined" class="nojs-only site-container border-t border-line wide:hidden">
 			<ul role="list" class="flex list-none flex-wrap gap-x-6 p-0">
 				<li v-for="item in items" :key="item.id ?? item.href">
 					<UiLink :to="href(item.href)" :current="currentOf(item)">{{ item.label }}</UiLink>

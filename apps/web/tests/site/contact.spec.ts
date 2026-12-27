@@ -29,9 +29,14 @@ async function expectFilled(page: Page): Promise<void> {
 	for (const [name, value] of Object.entries(VISITOR)) await expect(field(page, name)).toHaveValue(value)
 }
 
+interface Sent {
+	submissionId: string
+	values: Record<string, unknown>
+}
+
 /** Stands in for the server, so no test message is stored. Returns what the form sent. */
-async function answer(page: Page, ...answers: ({ status: number; json: unknown } | 'offline')[]): Promise<Record<string, any>[]> {
-	const sent: Record<string, any>[] = []
+async function answer(page: Page, ...answers: ({ status: number; json: unknown } | 'offline')[]): Promise<Sent[]> {
+	const sent: Sent[] = []
 	await page.route('**/api/contact', async route => {
 		sent.push(route.request().postDataJSON())
 		const next = answers.length > 1 ? answers.shift()! : answers[0]!
@@ -613,5 +618,22 @@ test('the heading of the form keeps its words together on the smallest phone', a
 			.locator('#brief-title')
 			.evaluate(title => title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight))
 		expect(Math.round(lines), path).toBeLessThanOrEqual(2)
+	}
+})
+
+test('the names of the fields in the error summary do not break over two lines', async ({ page }) => {
+	for (const width of [320, 768, 1280]) {
+		await page.setViewportSize({ width, height: 800 })
+		for (const path of ['/contact', '/cs/contact']) {
+			await open(page, path)
+			await submit(page).click()
+			await expect(alert(page)).toBeFocused()
+			const links = await alert(page)
+				.locator('a')
+				.evaluateAll(all => all.map(link => link.getClientRects().length))
+			expect(links, `${path} at ${width}`).toEqual([1, 1, 1])
+			const inside = await alert(page).evaluate(box => box.scrollWidth <= box.clientWidth)
+			expect(inside, `${path} at ${width}`).toBe(true)
+		}
 	}
 })

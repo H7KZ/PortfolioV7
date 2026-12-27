@@ -304,7 +304,7 @@ if (query.sent || query.error) {
 						<a
 							v-if="'field' in part && part.field"
 							:href="`#${fieldId(part.field)}`"
-							class="text-ink underline decoration-danger underline-offset-4"
+							class="whitespace-nowrap text-ink underline decoration-danger underline-offset-4"
 							@click.prevent="focusField(part.field)"
 							>{{ inlineLabel(part.field) }}</a><template v-else>{{ part.text }}</template>
 					</template>

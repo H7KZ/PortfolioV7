@@ -41,7 +41,7 @@ function setBackground(open: boolean): void {
 }
 
 /** From this width on the header shows the links itself and the panel is hidden, as after turning a phone. */
-const wide = import.meta.client ? window.matchMedia('(min-width: 768px)') : null
+const wide = import.meta.client ? window.matchMedia('(width >= 48rem)') : null
 const onWide = (event: MediaQueryListEvent) => event.matches && emit('close')
 
 onMounted(() => {
@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
 	<div
 		id="mobile-menu"
 		ref="panel"
-		class="absolute inset-x-0 top-[calc(100%+1px)] flex h-[calc(100dvh-100%-1px)] flex-col overflow-y-auto bg-bg px-5 pt-2 pb-8 md:hidden"
+		class="absolute inset-x-0 top-[calc(100%+1px)] flex h-[calc(100dvh-100%-1px)] flex-col overflow-y-auto bg-bg px-(--gutter) pt-2 pb-8 wide:hidden"
 	>
 		<nav :aria-label="navigation.navLabel ?? undefined">
 			<ul role="list" class="flex list-none flex-col gap-2 p-0 low:grid low:grid-cols-2 low:gap-x-6">
@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
 				:href="`mailto:${navigation.mobileMenu.email}`"
 				class="relative max-w-full type-mono-s wrap-anywhere text-mute no-underline after:absolute after:inset-x-0 after:-inset-y-3 hover:text-ink"
 				@click="trackLink('mailto:')"
-				>{{ navigation.mobileMenu.email }}</a
+				><MailAddress :address="navigation.mobileMenu.email" /></a
 			>
 		</div>
 	</div>
