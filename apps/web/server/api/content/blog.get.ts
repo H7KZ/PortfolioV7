@@ -1,1 +1,1 @@
-export default defineEventHandler(event => content(event).blog(readLocale(event), isDraft(event)))
+export default defineEventHandler(event => content().blog(readLocale(event), isPreview(event)))

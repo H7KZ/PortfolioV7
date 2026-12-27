@@ -3,7 +3,9 @@ import { text as validateText } from 'payload/shared'
 import { canReadContent, isAdmin } from '../access'
 import { accent, chips, day, drafts, group, href, inForm, list, order, rarely, slug, text, textarea, unused, withHint } from '../fields'
 import { czech, czechEndpoint } from '../hooks/content/translations'
+import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
+import { redirectOldSlug } from '../hooks/slug'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
 
@@ -37,6 +39,7 @@ export const Projects: CollectionConfig = {
 	defaultSort: 'order',
 	endpoints: [czechEndpoint],
 	hooks: {
+		beforeChange: [requireEnglishTitle, redirectOldSlug],
 		afterChange: [revalidateCollectionAfterChange],
 		afterDelete: [revalidateCollectionAfterDelete]
 	},

@@ -1,15 +1,16 @@
-function decoded(value: string): string | null {
+function decoded(value: string): string {
 	try {
 		return decodeURIComponent(value)
 	} catch {
-		return null
+		return ''
 	}
 }
 
-export default defineEventHandler(event => {
-	const filename = decoded(getRouterParam(event, 'path') ?? '')
-	if (!filename || filename.includes('/') || filename.includes('..') || filename.includes('\0')) {
-		throw createError({ statusCode: 404, statusMessage: 'Not Found' })
+export default defineEventHandler(async event => {
+	try {
+		await sendMedia(event, decoded(getRouterParam(event, 'path') ?? ''))
+	} catch (error) {
+		// The error page has 100 kB, and nobody reads it in place of a picture.
+		return sendNoContent(event, (error as { statusCode?: number }).statusCode ?? 500)
 	}
-	return proxyMedia(event, filename)
 })
