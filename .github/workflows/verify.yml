@@ -176,3 +176,8 @@ jobs:
         env:
           DATABASE_URI: postgres://ci:ci@127.0.0.1:5432/ci
         run: bash .github/scripts/check-schema.sh
+
+      - name: Test the contact messages on the real database
+        env:
+          TEST_DATABASE_SERVER: postgres://ci:ci@127.0.0.1:5432
+        run: pnpm test:unit --project cms-database
