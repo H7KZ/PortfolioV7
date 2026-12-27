@@ -582,7 +582,6 @@ html:not(.js) .js-only {
 	}
 
 	:where(a) {
-		font-weight: inherit;
 		color: var(--color-ink);
 		text-decoration: underline;
 		text-decoration-color: var(--color-control);
@@ -594,19 +593,9 @@ html:not(.js) .js-only {
 		text-decoration-color: var(--color-ink);
 	}
 
-	:where(ul, ol) {
-		padding: 0;
-		list-style: none;
-	}
-
 	:where(ol) {
 		padding-left: 1.625rem;
 		list-style: decimal;
-	}
-
-	:where(li) {
-		margin: 0;
-		padding: 0;
 	}
 
 	:where(li + li) {
@@ -639,7 +628,6 @@ html:not(.js) .js-only {
 	:where(code):not(pre code) {
 		font-family: var(--font-mono);
 		font-size: 0.88em;
-		font-weight: 400;
 		color: var(--color-accent);
 	}
 
@@ -648,18 +636,7 @@ html:not(.js) .js-only {
 		border: 1px solid var(--color-accent);
 		border-radius: var(--radius-md);
 		background: var(--color-accent-soft);
-		font-style: normal;
-		font-weight: 400;
 		color: var(--color-ink);
-	}
-
-	:where(blockquote p) {
-		margin: 0;
-	}
-
-	:where(code, blockquote p)::before,
-	:where(code, blockquote p)::after {
-		content: none;
 	}
 
 	:where(div:has(> img)) {
@@ -667,7 +644,6 @@ html:not(.js) .js-only {
 	}
 
 	:where(img) {
-		margin: 0;
 		border-radius: var(--radius-md);
 	}
 }
