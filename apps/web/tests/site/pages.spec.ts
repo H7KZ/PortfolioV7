@@ -30,8 +30,13 @@ for (const theme of THEMES) {
 				for (const width of WIDTHS) {
 					await page.setViewportSize({ width, height: 900 })
 					await expect.soft(page.locator('h1'), `h1 at ${width}`).toHaveCount(1)
-					const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-					expect.soft(overflow, `sideways scroll at ${width}`).toBeLessThanOrEqual(0)
+					// A resized window shows the picture of the old width for a moment, so the page gets time to settle.
+					await expect
+						.configure({ soft: true })
+						.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), {
+							message: `sideways scroll at ${width}`
+						})
+						.toBeLessThanOrEqual(0)
 					expect.soft(await axe(page), `axe at ${width}`).toEqual([])
 				}
 				expect.soft(problems, 'console').toEqual([])
