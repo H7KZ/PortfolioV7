@@ -29,6 +29,9 @@ export interface MediaView {
 	mimeType: string | null
 	width: number | null
 	height: number | null
+	/** The important part of the picture, in percent from the left and the top. */
+	focalX?: number | null
+	focalY?: number | null
 	/** Other encodings uploaded next to the file, as site URLs. */
 	formats: { avif: string | null; avif800: string | null; webp800: string | null; avif1600: string | null; webp1600: string | null }
 }
