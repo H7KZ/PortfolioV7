@@ -2,6 +2,8 @@ import type { LaunchOptions, Locator, Page } from '@playwright/test'
 import { unreadable } from './_reading'
 import { NOT_FOUND } from './_routes'
 import { test as base, expect, open } from './_test'
+import { LOCALES, localized, NOT_FOUND } from './_routes'
+import { expect, open, test as base } from './_test'
 
 /**
  * The text size a visitor sets in the browser, twice the normal one. Media queries follow this setting and ignore a size that a page sets on
@@ -23,7 +25,10 @@ const test = base.extend<object, object>({
 
 test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no setting for the text size; navigation.spec.ts enlarges it there')
 
-/** Pages whose own content holds with large text. The home page, the résumé, both posts and the switch on the privacy page are not there yet. */
+const POSTS = ['/blog/traefik_with_cloudflare_inside_docker_simplified', '/blog/ohlidame_61_days_with_ai_agents'].flatMap(post =>
+	LOCALES.map(locale => localized(post, locale))
+)
+/** Pages whose own content holds with large text. The home page and the résumé are not there yet. */
 const PAGES = [
 	'/now',
 	'/cs/now',
@@ -31,6 +36,10 @@ const PAGES = [
 	'/cs/ai-workflow',
 	'/blog',
 	'/cs/blog',
+	...POSTS,
+	'/privacy',
+	'/cs/privacy',
+	'/terms',
 	'/cs/terms',
 	'/cs/vyvoj-aplikaci',
 	'/projects/ohlidame',
@@ -101,6 +110,14 @@ for (const path of ['/projects/kreditozrouti', '/cs/projects/kreditozrouti'])
 		await expect(section.locator('[data-edge-label]').first()).toBeVisible()
 		expect(await unreadable(page, 'section[aria-labelledby="architecture"]')).toEqual([])
 		expect(await sideways(page)).toBeLessThanOrEqual(0)
+for (const path of POSTS)
+	test(`${path} keeps the words of the share box whole`, async ({ page }) => {
+		await open(page, path)
+		for (const width of WIDTHS) {
+			await page.setViewportSize({ width, height: 900 })
+			const words = await linesPerWord(page, 'main aside h2')
+			expect(Object.entries(words).filter(([, lines]) => lines > 1), `at ${width}`).toEqual([])
+		}
 	})
 
 for (const path of ['/now', '/cs/now']) {
