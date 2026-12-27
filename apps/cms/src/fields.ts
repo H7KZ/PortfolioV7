@@ -1,4 +1,4 @@
-import type { Field, GroupField, TextareaField, TextField } from 'payload'
+import type { DateField, Field, GroupField, TextareaField, TextField } from 'payload'
 
 export function text(name: string, options: Partial<TextField> = {}): TextField {
 	return { name, type: 'text', localized: true, ...options } as TextField
@@ -12,8 +12,18 @@ export function group(name: string, fields: Field[], options: Partial<GroupField
 	return { name, type: 'group', fields, ...options } as GroupField
 }
 
-export function sectionHeader(name: string, label?: string, withSub = true): GroupField {
-	return group(name, [text('label', { required: true }), text('heading', { required: true }), ...(withSub ? [textarea('sub')] : [])], { label })
+/** A day without a time, shown the way the rest of the admin writes dates. */
+export function day(name: string, options: Partial<DateField> = {}): DateField {
+	return { name, type: 'date', ...options, admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd. M. yyyy' }, ...options.admin } }
+}
+
+/** Drafts that save themselves while someone types, so a language switch or an expired session loses nothing. */
+export function drafts() {
+	return { autosave: { interval: 2000 } }
+}
+
+export function sectionHeader(name: string, label?: string, withSub = true, extra: Field[] = []): GroupField {
+	return group(name, [text('label', { required: true }), text('heading', { required: true }), ...(withSub ? [textarea('sub')] : []), ...extra], { label })
 }
 
 export function link(name: string, label?: string, required = true): GroupField {

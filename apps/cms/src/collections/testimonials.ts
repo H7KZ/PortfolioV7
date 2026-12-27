@@ -1,12 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { order, text, textarea } from '../fields'
+import { drafts, order, text, textarea } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 
 export const Testimonials: CollectionConfig = {
 	slug: 'testimonials',
 	admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'role', 'order'] },
-	versions: { drafts: true, maxPerDoc: 25 },
+	trash: true,
+	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
 		read: canReadContent,
 		create: isAdmin,
@@ -43,12 +44,13 @@ export const Testimonials: CollectionConfig = {
 				{
 					name: 'quoteLanguage',
 					type: 'select',
+					localized: true,
 					defaultValue: 'en',
 					options: [
 						{ label: 'English', value: 'en' },
 						{ label: 'Czech', value: 'cs' }
 					],
-					admin: { description: 'Language the quote is written in, so screen readers pronounce it correctly.' }
+					admin: { description: 'Language the quote is written in on this version of the site, so screen readers pronounce it correctly.' }
 				}
 			]
 		}
