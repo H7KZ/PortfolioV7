@@ -66,6 +66,7 @@ describe('missing Czech', () => {
 })
 
 it('says it in one line', () => {
-	expect(czechStatus([])).toBe('complete')
-	expect(czechStatus(['Title', 'Text on the card', 'SEO'])).toBe('missing title, text on the card, SEO')
+	expect(czechStatus({ missing: [], isWaiting: false })).toBe('complete')
+	expect(czechStatus({ missing: [], isWaiting: true })).toBe('complete, not published')
+	expect(czechStatus({ missing: ['Title', 'Text on the card', 'SEO'], isWaiting: false })).toBe('missing title, text on the card, SEO')
 })

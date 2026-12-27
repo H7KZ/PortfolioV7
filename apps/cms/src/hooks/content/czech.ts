@@ -9,6 +9,13 @@ interface LexicalNode {
 	text?: string
 }
 
+export interface Czech {
+	/** Labels of the texts without Czech. */
+	missing: string[]
+	/** All of it is written, but visitors still see English somewhere, because only English was published. */
+	isWaiting: boolean
+}
+
 const TEXTS = ['text', 'textarea', 'richText']
 
 function hasContent(value: unknown): boolean {
@@ -48,8 +55,9 @@ export function missingCzech(fields: Field[], doc: object): string[] {
 	return values.language === 'en' ? [] : [...new Set(gaps(fields, values))]
 }
 
-/** "complete" or "missing title, content". Abbreviations such as SEO keep their capitals. */
-export function czechStatus(missing: string[]): string {
+/** "complete", "complete, not published" or "missing title, content". Abbreviations such as SEO keep their capitals. */
+export function czechStatus({ missing, isWaiting }: Czech): string {
 	const names = missing.map(name => (/^\p{Lu}(?!\p{Lu})/u.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name))
-	return names.length ? `missing ${names.join(', ')}` : 'complete'
+	if (names.length) return `missing ${names.join(', ')}`
+	return isWaiting ? 'complete, not published' : 'complete'
 }

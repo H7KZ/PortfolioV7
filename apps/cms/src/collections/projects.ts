@@ -1,7 +1,7 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { text as validateText } from 'payload/shared'
 import { canReadContent, isAdmin } from '../access'
-import { accent, chips, day, drafts, group, href, inForm, list, order, rarely, slug, text, textarea, unused, withHint } from '../fields'
+import { accent, chips, day, drafts, group, href, inForm, list, order, PUBLISH_NOTE, rarely, slug, text, textarea, unused, withHint } from '../fields'
 import { czech, czechEndpoint } from '../hooks/content/translations'
 import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
@@ -25,7 +25,7 @@ export const Projects: CollectionConfig = {
 		group: 'Content',
 		useAsTitle: 'title',
 		defaultColumns: ['title', 'czech', 'order', 'date', '_status'],
-		description: 'Case studies and their cards on the home page. Shared headings are in Case study pages: shared texts.',
+		description: `Case studies and their cards on the home page. Shared headings are in Case study pages: shared texts. ${PUBLISH_NOTE}`,
 		preview: (doc, { locale }) => previewUrl(`/projects/${doc.slug as string}`, locale)
 	},
 	trash: true,

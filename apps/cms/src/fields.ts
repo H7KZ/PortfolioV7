@@ -4,6 +4,10 @@ import { validateSlug } from './hooks/slug'
 
 export const LINK_HINT = 'Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...'
 
+/** Ends the description of a list, right above its status column. */
+export const PUBLISH_NOTE =
+	'"Draft (has published version)" is normal after you publish one language: that language is on the site. What still waits is on the dashboard.'
+
 interface Hint {
 	/** Where the text shows on the site and how long it may be. */
 	hint?: string
