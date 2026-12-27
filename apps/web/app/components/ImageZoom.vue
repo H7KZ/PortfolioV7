@@ -20,6 +20,8 @@ async function show(): Promise<void> {
 	ownWidth.value = undefined
 	await nextTick()
 	if (!dialog.value || !link.value || !picture.value || !scroller.value) return
+	// The dialog gives the focus back to where it was, and Safari does not focus a link that is clicked.
+	link.value.focus({ preventScroll: true })
 	dialog.value.showModal()
 	document.documentElement.style.overflow = 'hidden'
 	// An entry of its own, so Back closes the picture instead of leaving the page.
