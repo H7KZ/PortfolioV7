@@ -28,7 +28,8 @@ RUN pnpm --filter @portfolio/web run build
 
 FROM node:${NODE_VERSION}-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runner
 WORKDIR /app
-RUN addgroup -S web && adduser -S web -G web
+# The server needs only node; npm would bring its own dependencies along.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx && addgroup -S web && adduser -S web -G web
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
