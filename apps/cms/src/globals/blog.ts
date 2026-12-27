@@ -5,6 +5,7 @@ export const Blog = defineGlobal({
 	slug: 'blog',
 	label: 'Blog page',
 	group: 'Pages',
+	previewPath: '/blog',
 	fields: [
 		{
 			type: 'tabs',
@@ -17,7 +18,13 @@ export const Blog = defineGlobal({
 						textarea('lead'),
 						text('readLabel', { admin: { description: 'Link label on each post card.' } }),
 						{ type: 'row', fields: [text('draftingLabel'), textarea('nextUpText')] },
-						text('minutesShort', { required: true, admin: { description: 'After the reading time in the list, e.g. MIN' } })
+						text('minutesShort', { admin: { hidden: true } }),
+						text('untranslatedNote', {
+							admin: {
+								description:
+									'Shown at a post that has no text in this language yet, in the list and above the post. One short sentence. Empty shows nothing.'
+							}
+						})
 					]
 				},
 				{
@@ -30,7 +37,17 @@ export const Blog = defineGlobal({
 						textarea('shareText', { required: true }),
 						text('shareOnXLabel', { required: true }),
 						text('shareOnLinkedInLabel'),
-						text('rssLabel', { required: true }),
+						text('rssLabel'),
+						text('updatedLabel', { admin: { description: 'Before the date a post was updated, next to its date. One word, e.g. updated.' } }),
+						{
+							type: 'row',
+							fields: [
+								text('copyLinkLabel', {
+									admin: { description: 'Button that copies the address of the post. Two or three words. Empty hides the button.' }
+								}),
+								text('copiedLinkLabel', { admin: { description: 'Button text for a moment after copying the address, e.g. Link copied.' } })
+							]
+						},
 						{
 							type: 'row',
 							fields: [

@@ -1,12 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { chips, order, text, textarea } from '../fields'
+import { chips, drafts, order, text, textarea } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 
 export const Services: CollectionConfig = {
 	slug: 'services',
-	admin: { group: 'Content', useAsTitle: 'title', defaultColumns: ['title', 'number', 'order'] },
-	versions: { drafts: true, maxPerDoc: 25 },
+	admin: { group: 'Content', useAsTitle: 'title', defaultColumns: ['title', 'order'] },
+	trash: true,
+	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
 		read: canReadContent,
 		create: isAdmin,
@@ -21,7 +22,7 @@ export const Services: CollectionConfig = {
 	fields: [
 		order,
 		text('label', { admin: { description: 'Status label on the card, e.g. "From scratch".' } }),
-		text('number', { required: true, admin: { description: 'V6 only, not shown since V7.' } }),
+		text('number', { admin: { hidden: true } }),
 		text('title', { required: true }),
 		textarea('description', { required: true }),
 		text('price', { admin: { description: 'e.g. "From 30,000 CZK a week". Leave empty to hide it.' } }),

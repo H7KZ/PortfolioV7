@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
 	buildContactSchema,
+	choices,
 	contactFieldErrors,
 	initialContactValues,
 	MESSAGE_MAX_LENGTH,
@@ -299,9 +300,9 @@ onMounted(() => {
 								:id="fieldId(field)"
 								:key="field"
 								v-model="form[field]"
-								:label="config[field].label"
-								:empty-option="config[field].emptyOption"
-								:options="config[field].options ?? []"
+								:label="config[field]?.label ?? ''"
+								:empty-option="config[field]?.emptyOption ?? ''"
+								:options="choices(config, field)"
 								:error="errors[field]"
 							/>
 						</div>
@@ -310,8 +311,8 @@ onMounted(() => {
 							:key="field"
 							v-model="form[field]"
 							:name="fieldId(field)"
-							:legend="config[field].label"
-							:options="config[field].options ?? []"
+							:legend="config[field]?.label ?? ''"
+							:options="choices(config, field)"
 						/>
 						<div class="md:w-1/2">
 							<UiField :id="fieldId('deadline')" v-model="form.deadline" type="date" :label="config.deadline.label" :error="errors.deadline" />

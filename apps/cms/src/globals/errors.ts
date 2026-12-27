@@ -8,7 +8,18 @@ export const Errors = defineGlobal({
 	fields: [
 		text('backLabel', { required: true }),
 		text('codeLabel', { admin: { description: 'Small status line, {status} becomes the HTTP status code.' } }),
-		text('fallbackMessage', { required: true }),
+		text('fallbackTitle', {
+			admin: { description: 'Heading of an error page whose status is not in the list below. A few words.' }
+		}),
+		text('fallbackMessage', { required: true, admin: { description: 'One or two sentences under that heading.' } }),
+		{
+			type: 'row',
+			fields: [
+				text('offlineTitle', { admin: { description: 'Heading shown when a page cannot load because the visitor has no connection. A few words.' } }),
+				text('offlineMessage', { admin: { description: 'One or two sentences under that heading.' } })
+			]
+		},
+		text('retryLabel', { admin: { description: 'Button that loads the page again after an error. Two words. Empty hides the button.' } }),
 		{
 			name: 'messages',
 			type: 'array',
@@ -27,7 +38,14 @@ export const Errors = defineGlobal({
 				{
 					type: 'row',
 					fields: [
-						{ name: 'icon', type: 'text', required: true },
+						{
+							name: 'icon',
+							type: 'text',
+							label: 'Two characters in the box',
+							required: true,
+							maxLength: 3,
+							admin: { description: 'e.g. cv, @ or ~/' }
+						},
 						text('label', { required: true }),
 						text('sub'),
 						{ name: 'href', type: 'text', required: true }

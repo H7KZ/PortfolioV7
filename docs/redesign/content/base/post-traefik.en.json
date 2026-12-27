@@ -2,7 +2,6 @@
   "slug": "traefik_with_cloudflare_inside_docker_simplified",
   "date": "2025-02-21T00:00:00.000Z",
   "author": "Jan Komínek",
-  "readingTime": 8,
   "title": "Traefik with Cloudflare inside Docker, simplified.",
   "description": "A step-by-step guide to wiring up Traefik as a reverse proxy with Cloudflare DNS challenge for automatic wildcard TLS, all inside Docker Compose. No NGINX, no manual cert renewals.",
   "tags": ["Traefik", "Cloudflare", "Docker"],
