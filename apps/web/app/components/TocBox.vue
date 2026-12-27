@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
 				:id="labelId"
 				class="flex min-h-target cursor-pointer list-none items-center gap-2 rounded-md px-[18px] type-mono-label text-mute [&::-webkit-details-marker]:hidden"
 			>
-				<span aria-hidden="true" class="text-accent before:content-['+'] group-open:before:content-['−']"></span>{{ label }}
+				<span aria-hidden="true" class="text-accent before:content-['+'] group-open:before:content-['\2212']"></span>{{ label }}
 			</summary>
 			<div class="px-[18px] pb-2.5" :class="mounted ? '' : 'nojs-only'">
 				<a
