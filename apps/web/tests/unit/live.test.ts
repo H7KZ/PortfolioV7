@@ -38,10 +38,11 @@ it('a live number is shown without its source, asked for once a day and never by
 	const web = await start()
 	expect(await impactOf(web)).toEqual([counted])
 	expect(cms.ofOutside()).toHaveLength(2)
+	vi.setSystemTime(Date.now() + 23 * HOUR)
 	await web.refresh()
 	await impactOf(web)
 	expect(cms.ofOutside()).toHaveLength(2)
-	vi.setSystemTime(Date.now() + 25 * HOUR)
+	vi.setSystemTime(Date.now() + 2 * HOUR)
 	await web.refresh()
 	expect(cms.ofOutside()).toHaveLength(4)
 })
@@ -76,9 +77,13 @@ it('an answer of more than a megabyte is not read to its end and not used', asyn
 	cms.outside['api.modrinth.com'] = () =>
 		new Response(
 			new ReadableStream({
+				// It ends, or a web without the limit would read until the computer has no memory left.
 				pull(controller) {
 					sent += 100_000
 					controller.enqueue(new Uint8Array(100_000).fill(32))
+					if (sent < 3_000_000) return
+					controller.enqueue(new TextEncoder().encode('{"downloads":90000}'))
+					controller.close()
 				}
 			})
 		)
