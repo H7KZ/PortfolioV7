@@ -451,14 +451,22 @@ function isKept(label: string, reason: string | null): boolean {
 	return reason !== null
 }
 
+async function isDocumentKept(collection: CollectionSlug, id: number, label: string): Promise<boolean> {
+	const read = async (draft: boolean) => (await payload.findByID({ collection, id, depth: 0, draft, trash: true, locale: 'all' })) as unknown as Json
+	return isKept(label, ownerKeeps(await read(false), await read(true)))
+}
+
+async function isGlobalKept(slug: GlobalSlug): Promise<boolean> {
+	const read = async (draft: boolean) => (await payload.findGlobal({ slug, depth: 0, draft, locale: 'all' })) as unknown as Json
+	const [visible, newest] = [await read(false), await read(true)]
+	// A global that was never saved has no date, and its default status says nothing about the owner.
+	return Boolean(visible.createdAt || newest.createdAt) && isKept(`global ${slug}`, ownerKeeps(visible, newest))
+}
+
 async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
 	if (checking) return compareLanguages(`global ${slug}`, payload.config.globals.find(global => global.slug === slug)!.flattenedFields, build)
 	const status = drafts ? { _status: 'published' } : {}
-	if (drafts) {
-		const [visible, newest] = (await Promise.all([false, true].map(draft => payload.findGlobal({ slug, depth: 0, draft })))) as [Json, Json]
-		// A global that was never saved has no date, and its default status says nothing about the owner.
-		if ((visible.createdAt || newest.createdAt) && isKept(`global ${slug}`, ownerKeeps(visible, newest))) return
-	}
+	if (drafts && (await isGlobalKept(slug))) return
 	let english: unknown = null
 	for (const locale of LOCALES) {
 		const stored = await payload.findGlobal({ slug, locale, depth: 0, fallbackLocale: false as never })
@@ -481,10 +489,7 @@ async function writeDocument(
 		compareLanguages(`${collection}/${label}`, payload.collections[collection].config.flattenedFields, build)
 		return id
 	}
-	if (id && collection !== 'media') {
-		const read = async (draft: boolean) => (await payload.findByID({ collection, id, depth: 0, draft, trash: true })) as unknown as Json
-		if (isKept(`${collection}/${label}`, ownerKeeps(await read(false), await read(true)))) return id
-	}
+	if (id && collection !== 'media' && (await isDocumentKept(collection, id, `${collection}/${label}`))) return id
 	let english: unknown = null
 	let docId = id
 	for (const locale of LOCALES) {
@@ -1222,11 +1227,6 @@ async function importPostCover(): Promise<void> {
 	}))
 }
 
-async function isPostKept(post: Json): Promise<boolean> {
-	const newest = await payload.findByID({ collection: 'posts', id: Number(post.id), depth: 0, draft: true })
-	return isKept(`posts/${String(post.slug)}`, ownerKeeps(post, newest as unknown as Json))
-}
-
 async function relatedProject(slug: string): Promise<number | null> {
 	const project = pick<Record<string, CopyPost>>('en', 'collections.posts')[slug]?.project
 	return project ? ((await findProject(project))?.id ?? null) : null
@@ -1275,7 +1275,12 @@ async function importTraefikCzech(): Promise<void> {
 	if (missing.length > 0) throw new Error(`Traefik post: no Czech text for ${missing.map(value => JSON.stringify(value.slice(0, 60))).join(', ')}`)
 	const stored = await payload.findByID({ collection: 'posts', id: post.id, locale: 'cs', depth: 0, draft: false, fallbackLocale: false as never })
 	const data = { title: translation.title, description: translation.description, content }
-	if ((await isPostKept(post)) || !report(`posts/${slug} text [cs]`, differences(stored, data)) || DRY_RUN) return
+	if (
+		(await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`)) ||
+		!report(`posts/${slug} text [cs]`, differences(stored, data)) ||
+		DRY_RUN
+	)
+		return
 	await payload.update({ collection: 'posts', id: post.id, locale: 'cs', data: { ...data, _status: 'published' } as never, depth: 0 })
 }
 
@@ -1457,7 +1462,7 @@ async function importPostText(): Promise<void> {
 		...(JSON.stringify(content) === JSON.stringify(post.content) ? [] : ['content (em dashes, code file names, corrections)']),
 		...(description === (post.description ?? '') ? [] : ['description (em dash)'])
 	]
-	if ((await isPostKept(post)) || !report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
+	if ((await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`)) || !report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
 	await payload.update({ collection: 'posts', id: post.id, locale: 'en', data: { content: content as never, description, _status: 'published' }, depth: 0 })
 }
 
@@ -1591,7 +1596,7 @@ async function importPrivacyFixes(): Promise<void> {
 			}
 			return Array.isArray(node.children) ? [{ ...node, children: node.children.flatMap(walk) }] : [node]
 		}
-		if (isKept('global privacy', ownerKeeps(stored, await payload.findGlobal({ slug: 'privacy', locale, depth: 0, draft: true })))) continue
+		if (await isGlobalKept('privacy')) continue
 		const content = { ...(stored.content as unknown as Json), root: walk((stored.content as unknown as Json).root)[0] }
 		if (pending.size > 0) throw new Error(`Privacy policy [${locale}]: no match for ${[...pending].join(' / ')}`)
 		if (

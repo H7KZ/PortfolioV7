@@ -19,10 +19,23 @@ describe('the seed', () => {
 
 	it('leaves alone what the owner unpublished, deleted or is still writing', () => {
 		expect(ownerKeeps({ _status: 'draft' }, { _status: 'draft' })).toBe('is not published')
-		expect(ownerKeeps({ _status: 'published' }, { _status: 'draft' })).toMatch(/has a draft/)
+		expect(ownerKeeps({ _status: 'published', title: { en: 'A' } }, { _status: 'draft', title: { en: 'B' } })).toMatch(/has a draft/)
 		expect(ownerKeeps({ _status: 'published', deletedAt: '2026-12-27' }, {})).toBe('is in the bin')
 		expect(ownerKeeps({ _status: 'published' }, { _status: 'published' })).toBeNull()
 		expect(ownerKeeps({}, {})).toBeNull()
+	})
+})
+
+describe('a document of which one language was published', () => {
+	const live = { _status: 'published', updatedAt: '1', title: { en: 'A' }, rows: [{ id: 'x', text: { en: 'One', cs: 'Jedna' } }] }
+	// Payload keeps a copy marked as a draft each time, also when nothing in it waits.
+	const copy = { ...live, _status: 'draft', updatedAt: '2', title: { en: 'A', cs: null } }
+
+	it('has no draft when the copy says the same', () => expect(ownerKeeps(live, copy)).toBeNull())
+	it('has one when the other language waits in it', () => {
+		expect(ownerKeeps(live, { ...copy, title: { en: 'A', cs: 'Rozepsané' } })).toMatch(/has a draft/)
+		expect(ownerKeeps(live, { ...copy, rows: [{ id: 'x', text: { en: 'One', cs: 'Dvě' } }] })).toMatch(/has a draft/)
+		expect(ownerKeeps(live, { ...copy, rows: [] })).toMatch(/has a draft/)
 	})
 })
 
