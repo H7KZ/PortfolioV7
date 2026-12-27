@@ -1,11 +1,16 @@
 export default defineEventHandler(async event => {
-	const { blog, site, posts } = await content().feed()
-	const author = site.name
-	const email = site.email
+	const { blog, site, posts: published } = await content().feed()
+	const { siteUrl } = useRuntimeConfig().public
+	const author = escapeXml(site.name)
+	const email = escapeXml(site.email)
+
+	// A post can be published with a Czech title only, and this feed is English.
+	const posts = published.filter(post => post.title?.trim() && Date.parse(post.date) > 0)
+	const newest = Math.max(...posts.map(post => Date.parse(post.date)))
 
 	const items = posts
 		.map(post => {
-			const url = `${site.siteUrl}/blog/${post.slug}`
+			const url = escapeXml(`${siteUrl}/blog/${post.slug}`)
 			const tags = (post.tags ?? []).filter(tag => tag !== 'EN')
 			const description = post.description ?? tags.join(', ')
 			const categories = tags.map(tag => `    <category>${escapeXml(tag)}</category>`).join('\n')
@@ -15,7 +20,7 @@ export default defineEventHandler(async event => {
     <guid isPermaLink="true">${url}</guid>
     <description>${escapeXml(description)}</description>
     <pubDate>${new Date(post.date).toUTCString()}</pubDate>
-    <author>${email} (${escapeXml(author)})</author>
+    <author>${email} (${author})</author>
 ${categories}
   </item>`
 		})
@@ -25,14 +30,13 @@ ${categories}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(blog.feedTitle)}</title>
-    <link>${site.siteUrl}/blog</link>
+    <link>${siteUrl}/blog</link>
     <description>${escapeXml(blog.feedDescription)}</description>
     <language>en</language>
-    <managingEditor>${email} (${escapeXml(author)})</managingEditor>
-    <webMaster>${email} (${escapeXml(author)})</webMaster>
-    <atom:link href="${site.siteUrl}/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-${items}
+    <managingEditor>${email} (${author})</managingEditor>
+    <webMaster>${email} (${author})</webMaster>
+    <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml"/>
+${posts.length > 0 ? `    <lastBuildDate>${new Date(newest).toUTCString()}</lastBuildDate>\n` : ''}${items}
   </channel>
 </rss>`
 
