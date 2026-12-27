@@ -3,6 +3,7 @@ import type { MediaView } from '#shared/types/content'
 
 const { image, openLabel, closeLabel } = defineProps<{ image: MediaView; openLabel: string; closeLabel?: string | null }>()
 
+const router = useRouter()
 const link = useTemplateRef<HTMLAnchorElement>('link')
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const scroller = useTemplateRef<HTMLElement>('scroller')
@@ -25,7 +26,9 @@ async function show(): Promise<void> {
 	pagePosition = history.state?.position
 	history.pushState(history.state, '')
 	hasHistoryEntry = true
-	window.addEventListener('popstate', onBack, { capture: true, once: true })
+	// The router takes a return to the same address for a link to it and would scroll to the top, so it skips the way back.
+	router.listening = false
+	window.addEventListener('popstate', onBack, { once: true })
 
 	const pageWidth = link.value.clientWidth
 	if (picture.value.offsetWidth < pageWidth * 1.1) {
@@ -39,11 +42,12 @@ async function show(): Promise<void> {
 	)
 }
 
-function onBack(event: PopStateEvent): void {
-	// The router takes a return to the same address for a link to it and would scroll to the top. It has to see a jump to another page.
-	if (event.state?.position === pagePosition) event.stopImmediatePropagation()
+function onBack({ state }: PopStateEvent): void {
+	router.listening = true
 	hasHistoryEntry = false
 	dialog.value?.close()
+	// A jump further back leads to another page, which the router has skipped too.
+	if (state?.position !== pagePosition) router.replace(location.pathname + location.search + location.hash)
 }
 
 function release(): void {
@@ -53,13 +57,13 @@ function release(): void {
 
 function onClose(): void {
 	release()
-	// Leads to onBack too, which hides this step from the router.
 	if (hasHistoryEntry) history.back()
 }
 
 onBeforeUnmount(() => {
 	if (open.value) release()
-	window.removeEventListener('popstate', onBack, { capture: true })
+	window.removeEventListener('popstate', onBack)
+	router.listening = true
 })
 </script>
 

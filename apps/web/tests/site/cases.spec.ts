@@ -36,11 +36,11 @@ const box = async (locator: Locator) => (await locator.boundingBox())!
 const firstZoom = (page: Page) => page.getByRole('link', { name: /^Open full size/ }).first()
 const drawing = (page: Page) => page.locator('section[aria-labelledby="architecture"] ol')
 
-/** Label left, value right of it on the same line. */
-async function expectRow(term: Locator, value: Locator): Promise<void> {
-	const [left, right] = [await box(term), await box(value)]
+/** Label left, value right of it. The value of a result stands in the middle of its label and small text, so it is compared with the row. */
+async function expectRow(row: Locator): Promise<void> {
+	const [whole, left, right] = [await box(row), await box(row.locator('dt')), await box(row.locator('dd').first())]
 	expect(right.x).toBeGreaterThanOrEqual(left.x + left.width)
-	expect(right.y).toBeLessThan(left.y + left.height)
+	expect(right.y).toBeLessThan(whole.y + whole.height / 2)
 }
 
 test.describe('intro', () => {
@@ -68,7 +68,7 @@ test.describe('intro', () => {
 			await page.setViewportSize(viewport)
 			await open(page, '/projects/kmk_family')
 			for (const list of await page.locator('article dl').all()) {
-				for (const row of await list.locator('> div').all()) await expectRow(row.locator('dt'), row.locator('dd').first())
+				for (const row of await list.locator('> div').all()) await expectRow(row)
 			}
 		})
 	}

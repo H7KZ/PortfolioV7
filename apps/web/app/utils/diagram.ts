@@ -108,7 +108,7 @@ export function needsOuterLane(edges: DiagramEdge[], cells: Record<string, Cell>
 	})
 }
 
-/** Keeps a label inside the drawing. It wraps by itself, so only its longest word has to fit beside the line. */
+/** Keeps a label inside the drawing. It moves closer to the line to stay on one line; if that is not enough it wraps, and only its longest word has to fit. */
 function placeLabel(text: string, { x, y, side }: Anchor, width: number): NonNullable<DrawnEdge<unknown>['label']> {
 	if (side === 'over') {
 		const length = text.length * CHARACTER
@@ -118,7 +118,8 @@ function placeLabel(text: string, { x, y, side }: Anchor, width: number): NonNul
 	const spare = { left: x - word, right: width - x - word }
 	const other = side === 'left' ? 'right' : 'left'
 	const chosen = spare[side] < 2 && spare[other] >= 2 ? other : side
-	const gap = Math.min(8, Math.max(2, spare[chosen]))
+	const whole = (chosen === 'left' ? x : width - x) - text.length * CHARACTER - 1
+	const gap = Math.min(8, Math.max(2, whole >= 2 ? whole : spare[chosen]))
 	return chosen === 'left' ? { text, top: y, right: width - x + gap } : { text, top: y, left: x + gap }
 }
 
