@@ -80,6 +80,8 @@ export default defineNuxtConfig({
 		umamiUrl: '',
 		previewSecret: 'local-preview-secret',
 		revalidateSecret: 'local-revalidate-secret',
+		/** security.txt counts its expiry from here. */
+		builtAt: new Date().toISOString(),
 		public: {
 			siteUrl: 'http://localhost:45173',
 			umamiWebsiteId: '',
