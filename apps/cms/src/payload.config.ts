@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { buildConfig, defaultLoggerOptions } from 'payload'
-import sharp from 'sharp'
 import { isAdmin } from './access'
 import { ContactSubmissions } from './collections/contact-submissions'
 import { Experience } from './collections/experience'
@@ -31,6 +30,7 @@ import { healthEndpoint } from './health'
 import { notifyContact } from './jobs/notify-contact'
 import { purgeContactSubmissions } from './jobs/purge-contact-submissions'
 import { loggerOptions } from './log-errors'
+import { sharpInTurn } from './media/picture'
 import { migrations } from './migrations'
 import { editor } from './rich-text/fields'
 import { onInit } from './startup'
@@ -76,7 +76,7 @@ export default buildConfig({
 		prodMigrations: migrations,
 		push: false
 	}),
-	sharp,
+	sharp: sharpInTurn,
 	upload: {
 		limits: { fileSize: 20 * 1024 * 1024 },
 		responseOnLimit: 'This file is larger than 20 MB. Make it smaller and upload it again.'
