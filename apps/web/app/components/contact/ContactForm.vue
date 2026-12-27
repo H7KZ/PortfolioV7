@@ -130,18 +130,23 @@ function openAdvanced(): void {
 	if (advanced.value) advanced.value.open = true
 }
 
+/** Safari moves the focus without scrolling there, which would leave the thanks or the error off the screen. */
+function show(target: HTMLElement | null | undefined): void {
+	target?.focus()
+	target?.scrollIntoView({ block: 'center' })
+}
+
 async function showProblem(): Promise<void> {
 	submitted.value = true
 	if (errors.value.company || errors.value.deadline) openAdvanced()
 	await nextTick()
-	summary.value?.focus()
+	show(summary.value)
 }
 
 function focusField(field: Field): void {
 	if (field === 'company' || field === 'deadline') openAdvanced()
 	const target = document.querySelector<HTMLElement>(field === 'budget' ? `#${fieldId(field)} input` : `#${fieldId(field)}`)
-	target?.focus()
-	target?.scrollIntoView({ block: 'center' })
+	show(target)
 }
 
 /** After a failed send, leaving a field checks it, and typing only takes errors away. */
@@ -191,7 +196,7 @@ async function submit(): Promise<void> {
 	submissionId.value = newId()
 	saveDraft()
 	await nextTick()
-	successTitle.value?.focus()
+	show(successTitle.value)
 }
 
 async function reset(): Promise<void> {
@@ -216,7 +221,7 @@ onMounted(() => {
 
 	if (sentName.value !== null) {
 		saveDraft()
-		successTitle.value?.focus()
+		show(successTitle.value)
 	} else if (query.error) {
 		// The address carries only a code. With the text still here the form can say which field it is about.
 		const found = ['invalid', 'too_long', 'too_large'].includes(String(query.error)) ? findErrors() : {}

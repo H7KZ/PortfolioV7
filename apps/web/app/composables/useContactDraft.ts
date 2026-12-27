@@ -9,6 +9,7 @@ export type ContactDraft = Record<string, string>
 /**
  * Runs in the page before the app starts, which can take seconds on a slow phone. It fills the form in before an empty one can be
  * seen, and keeps what was typed when the visitor sends or leaves too early. Without a form the message has just been sent.
+ * Saving on submit too is needed: Firefox lost what was written while leaving when a page that is not ours answered the form.
  */
 const EARLY_SCRIPT = `(()=>{try{
 const s=sessionStorage,f=document.getElementById('${CONTACT_FORM_ID}');
@@ -19,11 +20,12 @@ if(!e.name||!d[e.name])continue;
 if(e.type==='radio')e.checked=e.value===d[e.name];
 else if(!e.value||e.name==='submissionId')e.value=d[e.name]
 }
-addEventListener('pagehide',()=>{try{
+const save=()=>{try{
 if(!f.isConnected)return;
 const v=Object.fromEntries(new FormData(f));
 if(v.fullName||v.email||v.message)s.setItem('${KEY}',JSON.stringify(v))
-}catch{}})
+}catch{}};
+addEventListener('submit',save);addEventListener('pagehide',save)
 }catch{}})()`
 
 function stored(): ContactDraft {
