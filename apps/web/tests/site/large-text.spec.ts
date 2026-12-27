@@ -23,7 +23,7 @@ const test = base.extend<object, object>({
 
 test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no setting for the text size; navigation.spec.ts enlarges it there')
 
-/** Pages whose own content holds with large text. The home page, the résumé, contact, both posts and most case studies are not there yet. */
+/** Pages whose own content holds with large text. The home page, the résumé, contact and both posts are not there yet. */
 const PAGES = [
 	'/now',
 	'/cs/now',
@@ -34,7 +34,26 @@ const PAGES = [
 	'/privacy',
 	'/cs/terms',
 	'/cs/vyvoj-aplikaci',
+	'/projects/ohlidame',
+	'/cs/projects/ohlidame',
+	'/projects/kreditozrouti',
+	'/cs/projects/kreditozrouti',
+	'/projects/deeptrace',
+	'/cs/projects/deeptrace',
+	'/projects/iont_platform',
+	'/cs/projects/iont_platform',
+	'/projects/kmk_family',
+	'/cs/projects/kmk_family',
+	'/projects/intedat',
+	'/cs/projects/intedat',
+	'/projects/corac_scorecard',
+	'/cs/projects/corac_scorecard',
+	'/projects/disenchantment',
+	'/cs/projects/disenchantment',
+	'/projects/insis_mcp',
+	'/cs/projects/insis_mcp',
 	'/projects/proofstone',
+	'/cs/projects/proofstone',
 	NOT_FOUND,
 	`/cs${NOT_FOUND}`
 ]
@@ -70,6 +89,17 @@ for (const path of PAGES)
 			expect.soft(await sideways(page), `sideways scroll at ${width}`).toBeLessThanOrEqual(0)
 			expect.soft(await unreadable(page), `unreadable at ${width}`).toEqual([])
 		}
+	})
+
+for (const path of ['/projects/kreditozrouti', '/cs/projects/kreditozrouti'])
+	test(`${path} keeps the words of an opened diagram apart on a phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 900 })
+		await open(page, path)
+		const section = page.locator('section[aria-labelledby="architecture"]')
+		await section.getByRole('button').click()
+		await expect(section.locator('[data-edge-label]').first()).toBeVisible()
+		expect(await unreadable(page, 'section[aria-labelledby="architecture"]')).toEqual([])
+		expect(await sideways(page)).toBeLessThanOrEqual(0)
 	})
 
 for (const path of ['/now', '/cs/now']) {

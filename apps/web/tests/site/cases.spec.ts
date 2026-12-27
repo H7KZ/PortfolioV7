@@ -233,13 +233,24 @@ test.describe('enlarged picture', () => {
 			await expect(page.getByRole('dialog')).toHaveCount(0)
 			await expect(page).toHaveURL(/\/projects\/ohlidame$/)
 			await expect(zoom).toBeFocused()
-			// The browser restores a place after the entry changed, so a jump would come late.
+			// The router and the browser scroll after the entry changed, so a jump would come late.
 			await page.waitForTimeout(300)
 			expect(Math.abs((await page.evaluate(() => scrollY)) - place)).toBeLessThan(2)
 		}
 		// No entry is left behind: the next Back leaves the page.
 		await page.goBack()
 		await expect(page).not.toHaveURL(/ohlidame/)
+	})
+
+	test('a jump further back leaves the page', async ({ page }) => {
+		await openChanged(page, 'ohlidame', () => {})
+		await firstZoom(page).click()
+		await expect(page.getByRole('dialog')).toBeVisible()
+		await page.evaluate(() => history.go(-2))
+		await expect(page).toHaveURL(/\/privacy$/)
+		await expect(page.locator('main article dl')).toHaveCount(0)
+		await expect(page.getByRole('dialog')).toHaveCount(0)
+		await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden')
 	})
 
 	test('is described once', async ({ page }) => {
