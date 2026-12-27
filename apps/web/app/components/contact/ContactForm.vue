@@ -29,11 +29,9 @@ const topics = computed(() => config.projectType.options ?? [])
 const topic = topics.value.find(option => option.key === query.topic)?.key ?? ''
 
 const { restored, keep } = useContactDraft()
-const form = ref({
-	...initialContactValues(),
-	...Object.fromEntries(FIELDS.map(field => [field, restored[field] ?? ''])),
-	projectType: topic
-})
+const restoredFields = () => Object.fromEntries(FIELDS.map(field => [field, restored[field] ?? '']))
+const saysSent = query.sent === '1'
+const form = ref({ ...initialContactValues(), ...(saysSent ? {} : restoredFields()), projectType: topic })
 const website = ref('')
 
 /** Names one message, so the server stores it once however often it is sent. Old browsers go without. */
@@ -47,7 +45,7 @@ const submitted = ref(false)
 const sending = ref(false)
 const hydrated = ref(false)
 /** The first name of the sender once the message is in. Empty when the page only knows that it was sent. */
-const sentName = ref<string | null>(query.sent === '1' ? '' : null)
+const sentName = ref<string | null>(saysSent ? '' : null)
 
 const summary = useTemplateRef<HTMLElement>('summary')
 const successTitle = useTemplateRef<HTMLElement>('successTitle')
@@ -215,6 +213,11 @@ const successHeading = computed(() => {
 
 onMounted(() => {
 	hydrated.value = true
+	if (saysSent && Object.keys(restored).length) {
+		// A bookmark or the history says "sent", but the message is still here.
+		Object.assign(form.value, restoredFields())
+		sentName.value = null
+	}
 	// Shown only now, because the page from the server cannot know them.
 	form.value.projectType ||= restored.projectType ?? ''
 	if (form.value.company || form.value.deadline) openAdvanced()
@@ -311,7 +314,7 @@ if (query.sent || query.error) {
 				</p>
 			</div>
 
-			<div class="grid items-start gap-4 md:grid-cols-2">
+			<div class="grid items-start gap-4 wide:grid-cols-2">
 				<UiField
 					:id="fieldId('fullName')"
 					v-model="form.fullName"
@@ -356,7 +359,7 @@ if (query.sent || query.error) {
 			/>
 
 			<div v-if="config.budget.options?.length" class="flex flex-col gap-3">
-				<p id="contact-budget-label" class="flex items-start justify-between gap-4 type-body-s text-ink-soft">
+				<p id="contact-budget-label" class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 type-body-s text-ink-soft">
 					{{ config.budget.label }}
 					<span v-if="config.budget.hint" class="type-mono-s text-faint">{{ config.budget.hint }}</span>
 				</p>
@@ -381,7 +384,7 @@ if (query.sent || query.error) {
 					<span class="type-body text-ink">{{ config.advancedLabel }}</span>
 					<span v-if="config.advancedHint" class="type-mono-s text-faint max-lg:hidden">{{ config.advancedHint }}</span>
 				</summary>
-				<div class="grid items-start gap-4 pt-2 pb-5 md:grid-cols-2">
+				<div class="grid items-start gap-4 pt-2 pb-5 wide:grid-cols-2">
 					<UiField
 						:id="fieldId('company')"
 						v-model="form.company"
@@ -407,10 +410,10 @@ if (query.sent || query.error) {
 				</div>
 			</details>
 
-			<div class="flex flex-col-reverse gap-4.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-				<p v-if="config.privacyNote" class="type-mono-s text-balance text-faint lg:min-w-0 lg:flex-1">{{ config.privacyNote }}</p>
+			<div class="flex flex-col-reverse gap-4.5 roomy:flex-row roomy:items-center roomy:justify-between roomy:gap-6">
+				<p v-if="config.privacyNote" class="type-mono-s text-balance text-faint roomy:min-w-0 roomy:flex-1">{{ config.privacyNote }}</p>
 				<!-- Pressing the button must not leave the field first: its error would move the button away from under the finger. -->
-				<UiButton type="submit" :aria-disabled="sending || undefined" class="max-lg:w-full lg:shrink-0" @mousedown.prevent>{{
+				<UiButton type="submit" :aria-disabled="sending || undefined" class="w-full roomy:w-auto roomy:shrink-0" @mousedown.prevent>{{
 					sending ? config.sendingLabel : config.sendLabel
 				}}</UiButton>
 			</div>

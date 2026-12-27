@@ -29,7 +29,9 @@ const facts = computed(() =>
 /** The CMS answers without a title when no language has one. */
 const plainTitle = (title: string | null | undefined) => (title ?? '').replace(/\.$/, '')
 const title = computed(() => plainTitle(project.value.title))
-const SECTION = 'site-container grid lg:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] lg:gap-0'
+/** The dot is colored apart from the title, so it needs the last word to hold on to. */
+const lastWord = computed(() => title.value.split(' ').at(-1)!)
+const SECTION = 'site-container grid grid-cols-1 roomy:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] roomy:gap-0'
 const HEADING = 'm-0 type-h3 text-ink'
 const accent = computed(() => projectAccent(project.value.accent))
 const contributions = computed(() => project.value.contributions ?? [])
@@ -82,17 +84,20 @@ useHead(() => ({
 </script>
 
 <template>
-	<article :class="accent.class" :style="accent.style">
+	<article class="wrap-break-word" :class="accent.class" :style="accent.style">
 		<header class="site-container">
-			<div class="flex flex-col gap-4 pt-6 pb-7 md:gap-[18px] md:pt-11 md:pb-10 lg:flex-row lg:items-end lg:gap-16 lg:pt-[72px] lg:pb-14">
-				<div class="flex min-w-0 flex-col items-start gap-4 md:gap-[18px] lg:flex-1 lg:gap-5">
+			<div class="flex flex-col gap-4 pt-6 pb-7 md:gap-[18px] md:pt-11 md:pb-10 lg:pt-[72px] lg:pb-14 roomy:flex-row roomy:items-end roomy:gap-16">
+				<div class="flex min-w-0 flex-col items-start gap-4 md:gap-[18px] lg:gap-5 roomy:flex-1">
 					<NuxtLink
 						:to="href(data.backTo === 'more' ? '/#more-work' : '/#work')"
 						class="inline-flex min-h-target items-center type-mono-s text-ink-soft no-underline transition-colors duration-150 ease-(--ease) hover:text-ink [&>span[aria-hidden]]:mr-[0.6em] [&>span[aria-hidden]]:text-accent"
 						><GlyphLabel :text="labels.backLabel"
 					/></NuxtLink>
 					<p v-if="project.kicker" class="type-mono-label text-accent">{{ project.kicker }}</p>
-					<h1 class="type-display-l text-ink">{{ title }}<span v-if="project.title?.endsWith('.')" class="text-accent">.</span></h1>
+					<h1 class="type-display-l text-ink">
+						{{ title.slice(0, title.length - lastWord.length)
+						}}<span class="whitespace-nowrap">{{ lastWord }}<span v-if="project.title?.endsWith('.')" class="text-accent">.</span></span>
+					</h1>
 					<p v-if="project.lede" class="max-w-[700px] type-body-l text-ink-soft">{{ project.lede }}</p>
 					<div v-if="project.links?.length" class="flex w-full flex-col gap-3 pt-1 md:w-auto md:flex-row md:flex-wrap">
 						<UiButton
@@ -115,14 +120,14 @@ useHead(() => ({
 						>
 					</p>
 				</div>
-				<dl v-if="facts.length" class="m-0 grid w-full md:grid-cols-3 md:gap-6 lg:w-[340px] lg:shrink-0 lg:grid-cols-1 lg:gap-0">
+				<dl v-if="facts.length" class="m-0 grid w-full wide:grid-cols-3 wide:gap-6 roomy:w-[340px] roomy:shrink-0 roomy:grid-cols-1 roomy:gap-0">
 					<div
 						v-for="fact in facts"
 						:key="fact.label"
-						class="flex items-baseline justify-between gap-6 border-t border-line py-2 md:flex-col md:justify-start md:gap-1 md:py-3 lg:py-3.5"
+						class="flex flex-col gap-1 border-t border-line py-2 wide:py-3 roomy:py-3.5 phone:flex-row phone:items-baseline phone:justify-between phone:gap-6"
 					>
 						<dt class="shrink-0 type-mono-label text-faint">{{ fact.label }}</dt>
-						<dd class="m-0 type-body text-balance text-ink max-md:text-right">{{ fact.value }}</dd>
+						<dd class="m-0 min-w-0 type-body text-balance text-ink phone:text-right">{{ fact.value }}</dd>
 					</div>
 				</dl>
 			</div>
@@ -150,10 +155,7 @@ useHead(() => ({
 		<section v-if="project.contentHtml" :class="[SECTION, 'gap-4 pb-(--block-gap)']" aria-labelledby="challenge">
 			<h2 id="challenge" :class="HEADING">{{ labels.challengeLabel }}</h2>
 			<!-- eslint-disable-next-line vue/no-v-html -->
-			<div
-				class="prose-site prose max-w-[760px]! [&>p]:m-0 [&>p]:type-body-l [&>p+p]:mt-4 lg:[&>p+p]:mt-5"
-				v-html="demoteHeadings(project.contentHtml)"
-			></div>
+			<div class="prose-site max-w-[760px] [&>p]:type-body-l" v-html="demoteHeadings(project.contentHtml)"></div>
 		</section>
 
 		<section v-if="contributions.length" class="site-container flex flex-col gap-6 pb-(--block-gap) lg:gap-10" aria-labelledby="owned">
@@ -161,15 +163,15 @@ useHead(() => ({
 			<div
 				v-for="item in shown"
 				:key="item.id ?? item.title"
-				class="grid gap-5 border-t border-line pt-6 pb-4 lg:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] lg:items-start lg:gap-0 lg:pt-8 lg:pb-6"
+				class="grid gap-5 border-t border-line pt-6 pb-4 lg:pt-8 lg:pb-6 roomy:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] roomy:items-start roomy:gap-0"
 			>
-				<div class="flex flex-col gap-2.5 lg:sticky lg:top-28 lg:pr-12">
+				<div class="flex flex-col gap-2.5 roomy:sticky roomy:top-28 roomy:pr-12">
 					<h3 class="m-0 type-h4 text-ink">{{ item.title }}</h3>
 					<p class="m-0 type-body text-ink-soft">{{ item.body }}</p>
 				</div>
 				<WindowFrame :path="item.path" :image="item.media" v-bind="zoom" sizes="(min-width: 1280px) 840px, 100vw" />
 			</div>
-			<ul v-if="listed.length" class="m-0 grid list-none gap-x-10 p-0 md:grid-cols-2" :class="listed.length % 3 ? '' : 'lg:grid-cols-3'">
+			<ul v-if="listed.length" class="m-0 grid list-none gap-x-10 p-0 wide:grid-cols-2" :class="listed.length % 3 ? '' : 'roomy:grid-cols-3'">
 				<li v-for="item in listed" :key="item.id ?? item.title" class="flex flex-col gap-2 border-t border-line py-6 lg:gap-2.5 lg:py-7">
 					<h3 class="m-0 type-h4 text-ink">{{ item.title }}</h3>
 					<p class="m-0 type-body text-ink-soft">{{ item.body }}</p>

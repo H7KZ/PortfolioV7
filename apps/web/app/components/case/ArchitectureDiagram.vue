@@ -34,18 +34,27 @@ const root = useTemplateRef<HTMLElement>('root')
 const size = ref({ width: 0, height: 0 })
 const drawn = ref<DrawnEdge<Edge>[]>([])
 
+/** The lines are laid out for the normal text size of 16 px and grow with the text. */
+const rem = (length: number) => `${length / 16}rem`
+
 function measure(): void {
 	if (!root.value) return
+	const scale = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
 	const origin = root.value.getBoundingClientRect()
-	const compact = window.matchMedia('(max-width: 767px)').matches
+	const compact = window.matchMedia('(width < 48rem)').matches
 	const boxes: Record<string, Box> = {}
 	for (const element of root.value.querySelectorAll<HTMLElement>('[data-node]')) {
 		const { left, top, width, height } = element.getBoundingClientRect()
-		boxes[element.dataset.node!] = { left: left - origin.left, top: top - origin.top, width, height }
+		boxes[element.dataset.node!] = {
+			left: (left - origin.left) / scale,
+			top: (top - origin.top) / scale,
+			width: width / scale,
+			height: height / scale
+		}
 	}
 	const edges = (architecture.edges ?? []).map(edge => ({ ...edge, label: (compact && edge.labelShort) || edge.label }))
-	size.value = { width: origin.width, height: origin.height }
-	drawn.value = routeEdges(edges, cells.value, boxes, origin.width)
+	size.value = { width: origin.width / scale, height: origin.height / scale }
+	drawn.value = routeEdges(edges, cells.value, boxes, size.value.width)
 }
 
 let observer: ResizeObserver | null = null
@@ -72,83 +81,86 @@ onBeforeUnmount(() => observer?.disconnect())
 			<span aria-hidden="true">{{ open ? '−' : '+' }}</span>{{ openLabel }}
 		</button>
 		<div :id="drawingId" class="rounded-[12px] border border-line bg-surface p-4 md:p-6 lg:p-7" :class="openLabel && !open ? 'phone-collapsed' : ''">
-			<!-- Figma draws the diagram 2px wider than the padded box, so the grid is widened to the same size. Clipped so a drawing measured at the previous width never widens the page while it is redrawn. -->
-			<div ref="root" class="relative -mr-0.5 overflow-hidden" aria-hidden="true">
-				<ol
-					class="relative z-[1] grid list-none grid-cols-2 gap-x-6 gap-y-14 p-0 md:gap-x-12 lg:gap-x-14"
-					:style="outerLane ? { paddingLeft: `${OUTER_LANE}px` } : undefined"
-				>
-					<li
-						v-for="node in architecture.nodes"
-						:key="node.key"
-						:data-node="node.key"
-						:style="{
-							gridRow: cells[node.key]?.row,
-							gridColumn: { left: '1', right: '2', full: '1 / -1' }[cells[node.key]?.column ?? 'full']
-						}"
-						class="flex min-w-0 flex-col gap-1 rounded-[8px] border py-3 pr-[13px] pl-3.5 wrap-anywhere max-[374px]:px-2.5"
-						:class="node.external ? 'border-dashed border-control' : 'border-line-strong bg-surface-2'"
+			<!-- Figma draws the diagram 2px wider than the padded box, so the grid is widened to the same size. A phone with large text has no room for two columns of words, so there the drawing keeps a width and scrolls. -->
+			<div class="-mr-0.5 overflow-x-auto">
+				<!-- Clipped so a drawing measured at the previous width never widens the page while it is redrawn. -->
+				<div ref="root" class="relative overflow-hidden max-[20rem]:min-w-75" aria-hidden="true">
+					<ol
+						class="relative z-[1] grid list-none grid-cols-2 gap-x-6 gap-y-14 p-0 md:gap-x-12 lg:gap-x-14"
+						:style="outerLane ? { paddingLeft: rem(OUTER_LANE) } : undefined"
 					>
-						<span class="type-body-medium text-ink">{{ node.name }}</span>
-						<span v-if="node.tech" class="type-mono-s text-mute">{{ trailDots(node.tech) }}</span>
-					</li>
-				</ol>
-				<svg
-					v-if="size.width"
-					class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-					preserveAspectRatio="none"
-					:viewBox="`0 0 ${size.width} ${size.height}`"
-				>
-					<defs>
-						<marker
-							v-for="(stroke, kind) in STROKE"
-							:id="`arrow-${kind}`"
-							:key="kind"
-							viewBox="0 0 10 10"
-							refX="9"
-							refY="5"
-							markerWidth="10"
-							markerHeight="10"
-							markerUnits="userSpaceOnUse"
-							orient="auto-start-reverse"
+						<li
+							v-for="node in architecture.nodes"
+							:key="node.key"
+							:data-node="node.key"
+							:style="{
+								gridRow: cells[node.key]?.row,
+								gridColumn: { left: '1', right: '2', full: '1 / -1' }[cells[node.key]?.column ?? 'full']
+							}"
+							class="flex min-w-0 flex-col gap-1 rounded-[8px] border py-3 pr-[13px] pl-3.5 wrap-anywhere max-[374px]:px-2.5"
+							:class="node.external ? 'border-dashed border-control' : 'border-line-strong bg-surface-2'"
 						>
-							<path
-								d="M 1 1 L 9 5 L 1 9"
-								fill="none"
-								:stroke="stroke.color"
-								:stroke-width="stroke.width"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							/>
-						</marker>
-					</defs>
-					<polyline
-						v-for="({ edge, points }, index) in drawn"
-						:key="index"
-						:data-edge="`${edge.from}>${edge.to}`"
-						:points="points.join(' ')"
-						fill="none"
-						:stroke="STROKE[edge.kind].color"
-						:stroke-width="STROKE[edge.kind].width"
-						:stroke-dasharray="STROKE[edge.kind].dash"
-						:marker-end="`url(#arrow-${edge.kind})`"
-						:marker-start="edge.bidirectional ? `url(#arrow-${edge.kind})` : undefined"
-					/>
-				</svg>
-				<template v-for="({ label }, index) in drawn" :key="index">
-					<span
-						v-if="label"
-						class="pointer-events-none absolute z-[2] -translate-y-1/2 type-mono-label text-faint"
-						:class="label.right === undefined ? '' : 'text-right'"
-						:style="{
-							top: `${label.top}px`,
-							left: label.left === undefined ? undefined : `${label.left}px`,
-							right: label.right === undefined ? undefined : `${label.right}px`
-						}"
-						data-edge-label
-						>{{ label.text }}</span
+							<span class="type-body-medium text-ink">{{ node.name }}</span>
+							<span v-if="node.tech" class="type-mono-s text-mute">{{ trailDots(node.tech) }}</span>
+						</li>
+					</ol>
+					<svg
+						v-if="size.width"
+						class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+						preserveAspectRatio="none"
+						:viewBox="`0 0 ${size.width} ${size.height}`"
 					>
-				</template>
+						<defs>
+							<marker
+								v-for="(stroke, kind) in STROKE"
+								:id="`arrow-${kind}`"
+								:key="kind"
+								viewBox="0 0 10 10"
+								refX="9"
+								refY="5"
+								markerWidth="10"
+								markerHeight="10"
+								markerUnits="userSpaceOnUse"
+								orient="auto-start-reverse"
+							>
+								<path
+									d="M 1 1 L 9 5 L 1 9"
+									fill="none"
+									:stroke="stroke.color"
+									:stroke-width="stroke.width"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</marker>
+						</defs>
+						<polyline
+							v-for="({ edge, points }, index) in drawn"
+							:key="index"
+							:data-edge="`${edge.from}>${edge.to}`"
+							:points="points.join(' ')"
+							fill="none"
+							:stroke="STROKE[edge.kind].color"
+							:stroke-width="STROKE[edge.kind].width"
+							:stroke-dasharray="STROKE[edge.kind].dash"
+							:marker-end="`url(#arrow-${edge.kind})`"
+							:marker-start="edge.bidirectional ? `url(#arrow-${edge.kind})` : undefined"
+						/>
+					</svg>
+					<template v-for="({ label }, index) in drawn" :key="index">
+						<span
+							v-if="label"
+							class="pointer-events-none absolute z-[2] -translate-y-1/2 type-mono-label text-faint"
+							:class="label.right === undefined ? '' : 'text-right'"
+							:style="{
+								top: rem(label.top),
+								left: label.left === undefined ? undefined : rem(label.left),
+								right: label.right === undefined ? undefined : rem(label.right)
+							}"
+							data-edge-label
+							>{{ label.text }}</span
+						>
+					</template>
+				</div>
 			</div>
 
 			<div v-if="legend.length || architecture.observability" class="mt-6 flex flex-col gap-3 border-t border-line pt-5">
