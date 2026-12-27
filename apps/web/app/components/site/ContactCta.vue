@@ -49,8 +49,8 @@ const title = computed(() => {
 			</div>
 
 			<dl v-if="rows.length" class="m-0 w-full border-t border-line pt-5 type-mono-s lg:w-[400px] lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
-				<div v-for="row in rows" :key="row.id ?? row.key" class="flex min-h-target items-center">
-					<dt class="w-20 shrink-0 text-faint lg:w-22">{{ row.key }}</dt>
+				<div v-for="row in rows" :key="row.id ?? row.key" class="flex flex-wrap items-center">
+					<dt class="w-20 text-faint lg:w-22">{{ row.key }}</dt>
 					<dd class="m-0 min-w-0 [overflow-wrap:anywhere]">
 						<a
 							:href="row.href!"
@@ -58,11 +58,7 @@ const title = computed(() => {
 							:rel="row.external ? 'noopener' : undefined"
 							class="flex min-h-target items-center text-accent no-underline hover:text-accent-hover"
 							@click="trackLink(row.href!)"
-							><!-- A narrow phone breaks an address after the @, not in the middle of the domain. --><span
-								class="underline underline-offset-[3px]"
-								><template v-for="(part, index) in row.value.split('@')" :key="index"
-									><template v-if="index">@<wbr /></template>{{ part }}</template
-								></span
+							><span class="underline underline-offset-[3px]">{{ row.value }}</span
 							><span v-if="row.external" class="ml-[0.6em]" aria-hidden="true">↗</span
 							><span v-if="row.external && layout?.site.newTabLabel" class="sr-only">{{ layout.site.newTabLabel }}</span></a
 						>
