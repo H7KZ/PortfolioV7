@@ -1,6 +1,15 @@
 # V7 content seed
 
-Use this once per environment after the V7 redesign is merged, to write the V7 copy and images into the CMS. [`apps/cms/scripts/seed-v7.ts`](../../apps/cms/scripts/seed-v7.ts) reads `docs/redesign/content/copy.{en,cs}.json` and `docs/redesign/assets/`, compares every document with what is stored and writes only the differences, so it is safe to rerun. It overwrites CMS edits to the texts it manages and publishes pending drafts of those documents, so move such edits into the copy files first. It renames `corac_sith` to `deeptrace` and `iont_info` to `iont_platform`, creates `intedat`, hides every other project card, and adds the 301 redirects from the old project URLs.
+Use this once per environment after the V7 redesign is merged, to write the V7 copy and images into the CMS. [`apps/cms/scripts/seed-v7.ts`](../../apps/cms/scripts/seed-v7.ts) reads `docs/redesign/content/copy.{en,cs}.json` and `docs/redesign/assets/`, compares every document with what is stored and writes only the differences, so a second run changes nothing. It renames `corac_sith` to `deeptrace` and `iont_info` to `iont_platform`, creates what is missing, and adds the 301 redirects from the old project URLs.
+
+What it does to edits made in the CMS:
+
+- It overwrites the texts and pictures of the published documents it manages. Move such edits into the copy files first.
+- It leaves a document alone that is not published, is in the bin or has a draft, and prints `left alone` with the reason.
+- It never shows or hides a card or a quote that already exists, and never deletes.
+- It finds services by their title and jobs by role and organization. If you renamed one in the CMS, the dry run lists the old name as `(new document)`: change the copy file before you write, or the site shows both.
+
+Without `SEED_V7_WRITE=1` it only prints what would change. For a small edit on the live site, use the CMS and not the seed.
 
 Try the seed against a local database first; run it on production only at V7 launch, because the migration and the seed break the V6 site.
 
@@ -18,20 +27,28 @@ ssh -N -L 45433:$(ssh <vps> "docker inspect -f '{{(index .NetworkSettings.Networ
 
 ## Dry run, then seed (local, with the tunnel open)
 
-The script refuses any database other than the local Docker one unless `SEED_V7_ALLOW_REMOTE=1` is set. From the repo root:
+The script refuses any database that `pnpm setup:local` did not make unless `SEED_V7_ALLOW_REMOTE=1` is set. From the repo root:
 
 ```bash
-SEED_V7_ALLOW_REMOTE=1 DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433/<db> PAYLOAD_SECRET=<prod secret> MEDIA_DIR=$PWD/.scratch/media REVALIDATE_URLS=" " PAYLOAD_DISABLE_JOBS=1 pnpm --filter @portfolio/cms run seed:v7 -- --dry-run
+SEED_V7_ALLOW_REMOTE=1 DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433/<db> PAYLOAD_SECRET=<prod secret> MEDIA_DIR=$PWD/.scratch/media REVALIDATE_URLS=" " PAYLOAD_DISABLE_JOBS=1 pnpm --filter @portfolio/cms run seed:v7
 ```
 
-The media folder must be new and empty, also after a failed run: Payload renames a file whose name already exists there, and the page then asks for a file the server does not have. Read the printed differences; the dry run must end with `done`. When they look right, run the same command without `-- --dry-run`, then run it once more: the second run must end with `0 changed`.
+The media folder must be new and empty, also after a failed run: Payload renames a file whose name already exists there, and the page then asks for a file the server does not have. Read the printed differences; the dry run must end with `done` and `would change`. When they look right, take a dump of the database first, because there is no undo for a seed. On the server:
+
+```bash
+ssh <vps> 'docker exec portfolio-postgres-1 sh -c "pg_dump -U \"\$POSTGRES_USER\" -Fc \"\$POSTGRES_DB\"" > ~/portfolio/before-seed.dump && ls -l ~/portfolio/before-seed.dump'
+```
+
+Then run the same command with `SEED_V7_WRITE=1` in front of it, and once more: the second run must end with `0 changed`. To go back, restore the dump as in [Rollback and recovery](rollback-and-recovery.md).
 
 Transfer the uploaded images to the CMS volume and restart the web so it drops cached content. When `portfolio-web-1` is healthy again, restart `portfolio-web-2` too:
 
 ```bash
 scp -r .scratch/media <vps>:~/portfolio/seed-media
-ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && docker restart portfolio-web-1'
+ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && rm -r ~/portfolio/seed-media && docker restart portfolio-web-1'
 ```
+
+The copy on the server is removed at the end, because `scp` would put the next one inside it.
 
 ## Verify
 
@@ -39,7 +56,13 @@ Home, a case study, the résumé and contact render the V7 copy in English and u
 
 ## Publish the KMK family domain
 
-The case study names the client's domain but shows the site as staging, without a link, until it answers there. At launch set `live: true` (and the domain, if it changed) in `CLIENT_DOMAINS` in `apps/cms/scripts/seed-v7.ts` and run the seed again. It turns the status to live and adds a link to the site, in both languages.
+The case study names the client's domain but shows the site as staging, without a link, until it answers there. At launch, edit the project in the CMS, in English and then in Czech, and publish each language:
+
+1. Last row of Impact: value `Live` (`Živě`), small text = the domain.
+2. Links: a button `Visit <domain>` (`Otevřít <domain>`) with the `https://` address.
+3. The challenge: add the sentence `The site is live at <domain>.` (`Web běží na <domain>.`) with the link.
+
+Then set `live: true` in `CLIENT_DOMAINS` in `apps/cms/scripts/seed-v7.ts`, so a new local database shows the same.
 
 ## Reset an admin password
 
