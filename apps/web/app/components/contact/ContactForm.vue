@@ -240,15 +240,13 @@ if (query.sent || query.error) {
 </script>
 
 <template>
-	<section
-		id="brief"
-		class="grid scroll-mt-24 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-4.5 rounded-lg border border-line bg-surface p-5 md:p-7 lg:gap-y-5"
-		aria-labelledby="brief-title"
-	>
-		<h2 id="brief-title" class="type-h3">{{ page.briefTitle }}</h2>
-		<p class="type-mono-s" :class="sentName !== null ? 'text-accent' : 'text-mute'">{{ sentName !== null ? page.briefSentLabel : page.briefStep }}</p>
+	<section id="brief" class="flex scroll-mt-24 flex-col gap-4.5 rounded-lg border border-line bg-surface p-5 md:p-7 lg:gap-5" aria-labelledby="brief-title">
+		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+			<h2 id="brief-title" class="type-h3">{{ page.briefTitle }}</h2>
+			<p class="type-mono-s" :class="sentName !== null ? 'text-accent' : 'text-mute'">{{ sentName !== null ? page.briefSentLabel : page.briefStep }}</p>
+		</div>
 
-		<div v-if="sentName !== null" class="col-span-2 flex min-w-0 flex-col items-start gap-4.5 lg:gap-5">
+		<div v-if="sentName !== null" class="flex min-w-0 flex-col items-start gap-4.5 lg:gap-5">
 			<div class="flex flex-col items-start gap-4 pt-2">
 				<span class="grid h-12 w-12 place-items-center rounded-full bg-accent-soft type-mono-m text-accent" aria-hidden="true">✓</span>
 				<h3 ref="successTitle" tabindex="-1" class="scroll-mt-24 type-h3 outline-none">{{ successHeading }}</h3>
@@ -284,7 +282,7 @@ if (query.sent || query.error) {
 			method="post"
 			action="/api/contact"
 			:novalidate="hydrated"
-			class="col-span-2 flex min-w-0 flex-col gap-4.5 lg:gap-5"
+			class="flex min-w-0 flex-col gap-4.5 lg:gap-5"
 			@submit.prevent="submit"
 		>
 			<input type="hidden" name="locale" :value="locale" />
