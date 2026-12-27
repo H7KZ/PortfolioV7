@@ -28,10 +28,7 @@ async function openChanged<T>(page: Page, endpoint: string, path: string, change
 	)
 	await open(page, localized('/privacy', locale))
 	const before = await page.locator('main h1').innerText()
-	await page.evaluate(
-		to => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push(to),
-		path
-	)
+	await page.evaluate(to => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push(to), path)
 	await expect(page.locator('main h1')).not.toHaveText(before)
 }
 
@@ -92,12 +89,14 @@ test.describe('long text', () => {
 		await open(page, GUIDE)
 		const sizes = () =>
 			page.evaluate(() =>
-				['p', 'h2', 'li', 'strong', 'code', 'pre'].map(name => Number.parseFloat(getComputedStyle(document.querySelector(`.prose-site ${name}`)!).fontSize))
+				['p', 'h2', 'li', 'strong', 'code', 'pre'].map(name =>
+					Number.parseFloat(getComputedStyle(document.querySelector(`.prose-site ${name}`)!).fontSize)
+				)
 			)
 		const before = await sizes()
 		await page.addStyleTag({ content: 'html { font-size: 200% }' })
-		const after = await sizes()
-		after.forEach((size, index) => expect(size).toBeCloseTo(2 * before[index]!, 1))
+		// With reduced motion every style still changes through a transition of 0.01 ms, so the first look can find the old size.
+		await expect.poll(async () => (await sizes()).map((size, index) => Number((size / before[index]!).toFixed(2)))).toEqual(before.map(() => 2))
 	})
 })
 
@@ -107,7 +106,7 @@ test.describe('top of a post', () => {
 			await open(page, localized(GUIDE, locale))
 			const { site } = await content<{ site: { name: string; jobTitle: string } }>(page, 'layout', locale)
 			const { page: labels } = await guide(page, locale)
-			const author = page.locator('main article').getByRole('link', { name: `${site.name} · ${site.jobTitle}` })
+			const author = page.getByRole('link', { name: `${site.name} · ${site.jobTitle}` })
 			await expect(author).toHaveAttribute('href', localized('/', locale))
 			const updated = `${labels.updatedLabel} ${locale === 'en' ? 'Dec 2026' : '12/2026'}`
 			await expect(page.locator('main article p').filter({ has: author })).toContainText(updated)
@@ -200,7 +199,7 @@ test.describe('sharing', () => {
 			}
 		})
 
-	test('offers the address for copying by hand when the browser refuses',async ({ page }) => {
+	test('offers the address for copying by hand when the browser refuses', async ({ page }) => {
 		await fakeClipboard(page, false)
 		await open(page, STORY)
 		const { page: labels } = await guide(page)
@@ -301,7 +300,8 @@ test.describe('code', () => {
 		const block = page.locator('.code-block').first()
 		await block.getByRole('button').click()
 		const text = (await block.locator('pre').innerText()).trim()
-		await expect.poll(() => page.evaluate(() => getSelection()!.toString().trim())).toBe(text)
+		// Firefox on Windows ends the selected lines with \r\n.
+		await expect.poll(() => page.evaluate(() => getSelection()!.toString().replaceAll('\r\n', '\n').trim())).toBe(text)
 	})
 
 	test('shows the whole focus ring', async ({ page }) => {
@@ -310,11 +310,12 @@ test.describe('code', () => {
 		const code = page.locator('.code-block pre').first()
 		await code.focus()
 		await expect(code).toHaveCSS('outline-style', 'solid')
-		const outside = await code.evaluate(element => {
-			const { outlineOffset, outlineWidth } = getComputedStyle(element)
-			return Number.parseFloat(outlineOffset) + Number.parseFloat(outlineWidth)
-		})
-		expect(outside).toBeLessThanOrEqual(0)
+		const outside = () =>
+			code.evaluate(element => {
+				const { outlineOffset, outlineWidth } = getComputedStyle(element)
+				return Number.parseFloat(outlineOffset) + Number.parseFloat(outlineWidth)
+			})
+		await expect.poll(outside).toBeLessThanOrEqual(0)
 	})
 })
 

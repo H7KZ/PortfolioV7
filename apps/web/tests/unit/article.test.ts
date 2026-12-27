@@ -44,10 +44,7 @@ describe('dates of a post', () => {
 
 	it('writes the update as a month in both languages', () => {
 		expect(postFacts(post, { updatedLabel: 'updated', minutesLong: 'min read' }, 'en')).toEqual(['updated Dec\u00a02026', '8\u00a0min read'])
-		expect(postFacts(post, { updatedLabel: 'aktualizováno', minutesLong: 'min čtení' }, 'cs')).toEqual([
-			'aktualizováno 12/2026',
-			'8\u00a0min čtení'
-		])
+		expect(postFacts(post, { updatedLabel: 'aktualizováno', minutesLong: 'min čtení' }, 'cs')).toEqual(['aktualizováno 12/2026', '8\u00a0min čtení'])
 	})
 
 	it('leaves out what the CMS does not have', () => {
