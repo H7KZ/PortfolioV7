@@ -1,0 +1,80 @@
+const KEY = 'contact-draft'
+const SAVE_DELAY_MS = 300
+
+export const CONTACT_FORM_ID = 'contact-form'
+
+/** The form as its field names and values, the way the browser would send it. */
+export type ContactDraft = Record<string, string>
+
+/**
+ * Runs in the page before the app starts, which can take seconds on a slow phone. It fills the form in before an empty one can be
+ * seen, and keeps what was typed when the visitor sends or leaves too early. Without a form the message has just been sent.
+ */
+const EARLY_SCRIPT = `(()=>{try{
+const s=sessionStorage,f=document.getElementById('${CONTACT_FORM_ID}');
+if(!f)return s.removeItem('${KEY}');
+const d=JSON.parse(s.getItem('${KEY}'))||{};
+for(const e of f.elements){
+if(!e.name||!d[e.name])continue;
+if(e.type==='radio')e.checked=e.value===d[e.name];
+else if(!e.value||e.name==='submissionId')e.value=d[e.name]
+}
+addEventListener('pagehide',()=>{try{
+if(!f.isConnected)return;
+const v=Object.fromEntries(new FormData(f));
+if(v.fullName||v.email||v.message)s.setItem('${KEY}',JSON.stringify(v))
+}catch{}})
+}catch{}})()`
+
+function stored(): ContactDraft {
+	// Reading the property alone throws when the browser blocks storage.
+	try {
+		return (JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as ContactDraft | null) ?? {}
+	} catch {
+		return {}
+	}
+}
+
+function store(draft: ContactDraft | null): void {
+	try {
+		if (draft) sessionStorage.setItem(KEY, JSON.stringify(draft))
+		else sessionStorage.removeItem(KEY)
+	} catch {
+		// The form works without it.
+	}
+}
+
+/** What the visitor already typed into the page from the server. Vue would drop part of it when it takes the form over. */
+function typed(): ContactDraft {
+	const form = document.getElementById(CONTACT_FORM_ID)
+	if (!useNuxtApp().isHydrating || !(form instanceof HTMLFormElement)) return {}
+	return Object.fromEntries([...new FormData(form)].flatMap(([name, value]) => (typeof value === 'string' && value ? [[name, value]] : [])))
+}
+
+/** Keeps an unsent message in this tab, across reloads, other pages and both languages. */
+export function useContactDraft() {
+	if (import.meta.server) useHead({ script: [{ innerHTML: EARLY_SCRIPT, tagPosition: 'bodyClose' }] })
+
+	return {
+		restored: import.meta.server ? {} : { ...stored(), ...typed() },
+
+		/** Stores `current` after each change, or deletes the draft when it is null. The returned function does so at once. */
+		keep(current: () => ContactDraft | null): () => void {
+			let timer: ReturnType<typeof setTimeout> | undefined
+			const save = () => {
+				clearTimeout(timer)
+				store(current())
+			}
+			watch(current, () => {
+				clearTimeout(timer)
+				timer = setTimeout(save, SAVE_DELAY_MS)
+			})
+			onMounted(() => window.addEventListener('pagehide', save))
+			onBeforeUnmount(() => {
+				window.removeEventListener('pagehide', save)
+				save()
+			})
+			return save
+		}
+	}
+}
