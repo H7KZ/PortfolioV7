@@ -133,7 +133,6 @@ useHead(() => ({
 				:path="project.heroPath"
 				:image="hero"
 				priority
-				:style="{ viewTransitionName: `project-${project.slug}` }"
 				v-bind="zoom"
 				:video="asMedia(project.video)"
 				:video-label="project.videoLabel"
