@@ -207,7 +207,13 @@ async function upsertBySlug(collection: 'projects' | 'posts', slug: string, perL
 
 type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
 
-async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = false): Promise<void> {
+/** A global with drafts stays unpublished unless the write says otherwise. */
+function hasDrafts(slug: GlobalSlug): boolean {
+	const versions = payload.config.globals.find(global => global.slug === slug)?.versions
+	return typeof versions === 'object' && Boolean(versions.drafts)
+}
+
+async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
 	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0 })
 	const cs = withRowIds(saved, { ...build('cs'), ...status })
@@ -305,7 +311,6 @@ async function importPosts(): Promise<void> {
 			slug,
 			date: new Date(front.date).toISOString(),
 			author: front.author ?? 'Jan Komínek',
-			readingTime: front.readingTime ?? null,
 			title: front.title,
 			description: front.description ?? null,
 			tags: front.tags ?? [],
@@ -725,7 +730,7 @@ async function importGlobals(): Promise<void> {
 		locale => ({
 			label: LEGAL_LABELS[locale].label,
 			title: LEGAL_LABELS[locale].privacyTitle,
-			updatedAt: today,
+			effectiveDate: today,
 			updatedLabel: LEGAL_LABELS[locale].updatedLabel,
 			bindingNote: LEGAL_LABELS[locale].bindingNote,
 			content: markdownToLexical(privacyMarkdown[locale]),
@@ -743,7 +748,7 @@ async function importGlobals(): Promise<void> {
 		locale => ({
 			label: LEGAL_LABELS[locale].label,
 			title: LEGAL_LABELS[locale].termsTitle,
-			updatedAt: today,
+			effectiveDate: today,
 			updatedLabel: LEGAL_LABELS[locale].updatedLabel,
 			bindingNote: LEGAL_LABELS[locale].bindingNote,
 			content: markdownToLexical(termsMarkdown[locale])

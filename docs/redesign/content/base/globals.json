@@ -2835,7 +2835,7 @@
     "en": {
       "label": "Legal",
       "title": "Privacy policy.",
-      "updatedAt": "2026-12-24T13:57:43.003Z",
+      "effectiveDate": "2026-12-24T00:00:00.000Z",
       "updatedLabel": "Updated",
       "bindingNote": "Also available in Czech. If the versions differ, the Czech one prevails.",
       "tocLabel": "On this page",
@@ -3698,7 +3698,7 @@
     "cs": {
       "label": "Právní informace",
       "title": "Ochrana osobních údajů.",
-      "updatedAt": "2026-12-24T13:57:43.003Z",
+      "effectiveDate": "2026-12-24T00:00:00.000Z",
       "updatedLabel": "Aktualizováno",
       "bindingNote": "K dispozici i v angličtině. Při rozdílech mezi verzemi platí česká.",
       "tocLabel": "Na této stránce",
@@ -4563,7 +4563,7 @@
     "en": {
       "label": "Legal",
       "title": "Terms of use.",
-      "updatedAt": "2026-12-24T13:57:40.861Z",
+      "effectiveDate": "2026-12-24T00:00:00.000Z",
       "updatedLabel": "Updated",
       "bindingNote": "Also available in Czech. If the versions differ, the Czech one prevails.",
       "tocLabel": "On this page",
@@ -4945,7 +4945,7 @@
     "cs": {
       "label": "Právní informace",
       "title": "Podmínky užívání.",
-      "updatedAt": "2026-12-24T13:57:40.861Z",
+      "effectiveDate": "2026-12-24T00:00:00.000Z",
       "updatedLabel": "Aktualizováno",
       "bindingNote": "K dispozici i v angličtině. Při rozdílech mezi verzemi platí česká.",
       "tocLabel": "Na této stránce",
