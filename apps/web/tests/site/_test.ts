@@ -19,22 +19,6 @@ export const test = base.extend<{ theme: Theme }>({
 	/** The contact form takes five messages per address in ten minutes, so every test is a visitor of its own. */
 	extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
 		await use({ ...extraHTTPHeaders, 'cf-connecting-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` })
-	},
-
-	page: async ({ page, browserName }, use) => {
-		// The site asks browsers to load everything over https. WebKit obeys that on http://localhost too, where nothing answers https, so
-		// the page would come without its scripts. Chromium and Firefox leave localhost alone. Production is https and keeps the header.
-		if (browserName === 'webkit' && BASE_URL.startsWith('http://')) {
-			await page.route('**/*', async route => {
-				if (route.request().resourceType() !== 'document') return route.fallback()
-				const response = await route.fetch({ maxRedirects: 0 })
-				const headers = response.headers()
-				const policy = headers['content-security-policy']
-				if (!policy || (response.status() >= 300 && response.status() < 400)) return route.fallback()
-				await route.fulfill({ response, headers: { ...headers, 'content-security-policy': policy.replace(/;?\s*upgrade-insecure-requests/, '') } })
-			})
-		}
-		await use(page)
 	}
 })
 
