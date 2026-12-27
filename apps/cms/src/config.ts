@@ -1,10 +1,17 @@
-const isProduction = process.env.NODE_ENV === 'production'
+export const isProduction = process.env.NODE_ENV === 'production'
 
 function list(value: string | undefined): string[] {
 	return (value ?? '')
 		.split(',')
 		.map(item => item.trim())
 		.filter(Boolean)
+}
+
+function urls(name: string, fallback: string): string[] {
+	const values = list(process.env[name] ?? fallback)
+	const wrong = values.filter(value => !/^https?:\/\//.test(value) || !URL.canParse(value))
+	if (wrong.length > 0) throw new Error(`${name} needs full addresses with http:// or https://, not: ${wrong.join(', ')}`)
+	return values
 }
 
 function required(name: string, fallback: string): string {
@@ -23,8 +30,13 @@ export const config = {
 	siteUrl: required('SITE_URL', 'http://localhost:45173'),
 	previewSecret: required('PREVIEW_SECRET', 'local-preview-secret'),
 	revalidateSecret: required('REVALIDATE_SECRET', 'local-revalidate-secret'),
-	revalidateUrls: list(process.env.REVALIDATE_URLS ?? (isProduction ? '' : 'http://localhost:45173/_internal/revalidate')),
+	revalidateUrls: urls('REVALIDATE_URLS', isProduction ? '' : 'http://localhost:45173/_internal/revalidate'),
+	/** Not required: without them messages are still stored, and the missing ping raises the alarm. */
 	discordWebhookUrl: process.env.DISCORD_WEBHOOK_URL ?? '',
+	contactPingUrl: process.env.CONTACT_PING_URL ?? '',
+	/** The keys the web signs in with. Set on the two website accounts at every start. */
+	readApiKey: process.env.CMS_READ_API_KEY ?? '',
+	contactApiKey: process.env.CMS_CONTACT_API_KEY ?? '',
 	mediaDir: process.env.MEDIA_DIR ?? ''
 }
 
