@@ -20,7 +20,11 @@ async function save({ locale, data, newest = null, visible = null, specific = fa
 	const args = { collection: { slug: 'posts' }, data, originalDoc: isNew ? undefined : { id: 1 }, req }
 	return Promise.resolve(requireEnglishTitle(args as never)).then(
 		() => 'saved',
-		(error: Error) => error.message
+		(error: Error) => {
+			// The admin shows what follows a colon as a list of fields, cut at every comma.
+			expect(error.message).not.toContain(':')
+			return error.message
+		}
 	)
 }
 
@@ -39,7 +43,7 @@ describe('publishing needs an English title', () => {
 		for (const isNew of [true, false]) {
 			const message = await save({ locale: 'cs', data: { _status: 'published', title: 'Ahoj' }, isNew })
 			expect(message).toMatch(/English title is missing/)
-			expect(message).toMatch(/switch the language to English at the top of the page/)
+			expect(message).toMatch(/Switch the language to English at the top of the page/)
 		}
 		expect(await save({ locale: 'en', data: { _status: 'published', title: '  ' } })).toMatch(/English title/)
 	})
@@ -57,7 +61,7 @@ describe('publishing needs an English title', () => {
 		expect(await save({ locale: 'cs', data: { ...onlyCzech, title: 'Ahoj' }, specific: true })).toBe('saved')
 		expect(await save({ locale: 'all', data: { ...onlyCzech, title: { cs: 'Ahoj' } } })).toBe('saved')
 		expect(await save({ locale: 'all', data: { ...onlyCzech, title: { en: 'Hello' } } })).toMatch(/only in Czech/)
-		expect(await save({ locale: 'en', data: { ...onlyCzech, title: '' } })).toMatch(/only in Czech: switch the language to Čeština/)
+		expect(await save({ locale: 'en', data: { ...onlyCzech, title: '' } })).toMatch(/only in Czech\. Switch the language to Čeština/)
 	})
 
 	it('asks for the English title again once the page is in both languages', async () => {

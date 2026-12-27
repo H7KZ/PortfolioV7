@@ -16,7 +16,7 @@ export const requireEnglishTitle: CollectionBeforeChangeHook = async ({ collecti
 		if (!isFilled(title)) {
 			throw new APIError(
 				onlyCzech
-					? 'This page is only in Czech: switch the language to Čeština at the top of the page, fill in Title and publish there.'
+					? 'This page is only in Czech. Switch the language to Čeština at the top of the page, fill in Title and publish there.'
 					: 'Fill in the English title before you publish.',
 				400,
 				null,
@@ -46,7 +46,7 @@ export const requireEnglishTitle: CollectionBeforeChangeHook = async ({ collecti
 
 	if (!isFilled(await english(true))) {
 		throw new APIError(
-			'The English title is missing: switch the language to English at the top of the page, fill in Title and publish there first.',
+			'The English title is missing. Switch the language to English at the top of the page, fill in Title and publish there first.',
 			400,
 			null,
 			true
@@ -55,7 +55,7 @@ export const requireEnglishTitle: CollectionBeforeChangeHook = async ({ collecti
 	// Publishing one language takes the other one from what visitors see now, not from its draft.
 	if (req.query?.publishSpecificLocale && !isFilled(await english(false))) {
 		throw new APIError(
-			'The English version is still a draft: switch the language to English at the top of the page and publish it first, or choose "Publish all locales" in the menu next to the publish button.',
+			'The English version is still a draft. Switch the language to English at the top of the page and publish it first, or choose "Publish all locales" in the menu next to the publish button.',
 			400,
 			null,
 			true
