@@ -156,7 +156,7 @@ useHead(() => ({
 		<section v-if="project.contentHtml" :class="[SECTION, 'gap-4 pb-(--block-gap)']" aria-labelledby="challenge">
 			<h2 id="challenge" :class="HEADING">{{ labels.challengeLabel }}</h2>
 			<!-- eslint-disable-next-line vue/no-v-html -->
-			<div class="prose-site max-w-[760px]" v-html="demoteHeadings(project.contentHtml)"></div>
+			<div class="prose-site max-w-[760px] [&>p]:type-body-l" v-html="demoteHeadings(project.contentHtml)"></div>
 		</section>
 
 		<section v-if="contributions.length" class="site-container flex flex-col gap-6 pb-(--block-gap) lg:gap-10" aria-labelledby="owned">
