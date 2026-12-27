@@ -327,7 +327,7 @@ test.describe('contact block and buttons', () => {
 test.describe('large text', () => {
 	test.use({ viewport: PHONE })
 
-	for (const path of ['/', '/cs/resume', '/cs/contact', '/projects/ohlidame', '/privacy'])
+	for (const path of ['/projects/ohlidame', '/cs/privacy', '/blog', '/cs/blog/ohlidame_61_days_with_ai_agents', '/cs/vyvoj-aplikaci'])
 		test(`${path} grows and stays inside a phone`, async ({ page }) => {
 			await open(page, path)
 			const size = () =>
