@@ -97,8 +97,8 @@ const ALT: Record<string, Record<Locale, string>> = {
 		cs: 'Tři telefony s aplikací IONT: hledání nabíječky, platba a průběh nabíjení v reálném čase'
 	},
 	'iont-charge-hd': {
-		en: 'IONT charge screen with the live session: energy delivered, time and price',
-		cs: 'Obrazovka nabíjení IONT s probíhající relací: dodaná energie, čas a cena'
+		en: 'Paying for a charge: pick an amount, see the price, pay by card',
+		cs: 'Platba za nabíjení: vyberete částku, vidíte cenu a zaplatíte kartou'
 	},
 	'iont-admin-hd': {
 		en: 'IONT admin panel running on the charger, with configuration and diagnostics',
@@ -294,16 +294,16 @@ const EXTRA: Record<
 		primarySkillLabel: '(daily)',
 		locality: 'Prague',
 		personDescription:
-			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
+			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for freelance work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
 	},
 	cs: {
-		homeTitle: 'Jan Komínek · Fullstack Engineer · Praha',
+		homeTitle: 'Jan Komínek · Fullstack vývojář · Praha',
 		navLabel: 'Hlavní navigace',
 		newTabLabel: '(otevře se v nové kartě)',
 		primarySkillLabel: '(denně)',
 		locality: 'Praha',
 		personDescription:
-			'Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
+			'Fullstack vývojář na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, fungující plánovač rozvrhu. Bere zakázky na IČO, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
 	}
 }
 
@@ -1017,7 +1017,7 @@ const CLIENT_DOMAINS: Record<string, { domain: string; live: boolean }> = { kmk_
 
 const CLIENT_COPY: Record<Locale, { moving: string; status: string; sentence: string; visit: string }> = {
 	en: { moving: 'Moving to', status: 'Live', sentence: 'The site is live at', visit: 'Visit' },
-	cs: { moving: 'Stěhuje se na', status: 'Živě', sentence: 'Web běží na', visit: 'Otevřít' }
+	cs: { moving: 'Stěhuje se na', status: 'V provozu', sentence: 'Web běží na', visit: 'Otevřít' }
 }
 
 function withClientDomain(project: CopyProject, locale: Locale): Json {

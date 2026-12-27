@@ -143,6 +143,7 @@ export interface Config {
   jobs: {
     tasks: {
       purgeContactSubmissions: TaskPurgeContactSubmissions;
+      notifyContact: TaskNotifyContact;
       inline: {
         input: unknown;
         output: unknown;
@@ -726,6 +727,18 @@ export interface ContactSubmission {
     | null;
   deadline?: string | null;
   locale?: string | null;
+  /**
+   * The field people cannot see was filled in. Usually a robot, sometimes a browser that fills in forms.
+   */
+  possibleSpam?: boolean | null;
+  /**
+   * When the notice went to Discord. Empty: it is still waiting.
+   */
+  notifiedAt?: string | null;
+  /**
+   * Made from the form and its content, so a repeated send is stored once.
+   */
+  submissionId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -845,7 +858,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'purgeContactSubmissions';
+        taskSlug: 'inline' | 'purgeContactSubmissions' | 'notifyContact';
         taskID: string;
         input?:
           | {
@@ -878,7 +891,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'purgeContactSubmissions') | null;
+  taskSlug?: ('inline' | 'purgeContactSubmissions' | 'notifyContact') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1289,6 +1302,9 @@ export interface ContactSubmissionsSelect<T extends boolean = true> {
   details?: T;
   deadline?: T;
   locale?: T;
+  possibleSpam?: T;
+  notifiedAt?: T;
+  submissionId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3335,6 +3351,14 @@ export interface CollectionsWidget {
  * via the `definition` "TaskPurgeContactSubmissions".
  */
 export interface TaskPurgeContactSubmissions {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskNotifyContact".
+ */
+export interface TaskNotifyContact {
   input?: unknown;
   output?: unknown;
 }
