@@ -132,7 +132,7 @@ useHead(() => ({
 	<article class="site-container pt-9 pb-[72px] md:pt-14 md:pb-24 lg:pt-16 lg:pb-36">
 		<div class="roomy:flex roomy:items-start roomy:gap-[120px]">
 			<TocBox rail :label="page.tocLabel" :items="data.toc" :lang="contentLang" />
-			<div class="flex max-w-[800px] min-w-0 flex-col gap-[18px] lg:gap-[22px] roomy:flex-1">
+			<div class="flex max-w-[800px] min-w-0 flex-1 flex-col gap-[18px] lg:gap-[22px]">
 				<NuxtLink
 					v-if="page.backLabel"
 					:to="href('/blog')"
@@ -141,8 +141,11 @@ useHead(() => ({
 				>
 				<div class="flex flex-wrap items-center gap-x-2 gap-y-2.5 [&_ul]:contents">
 					<p class="type-mono-s text-mute">
-						<time :datetime="publishedIso">{{ formatDay(post.date, locale) }}</time
-						><template v-for="fact in postFacts(post, page, locale)" :key="fact"> · {{ fact }}</template
+						<time :datetime="publishedIso">{{ formatDay(post.date, locale) }}</time><template
+							v-for="fact in postFacts(post, page, locale)"
+							:key="fact"
+						>
+							· {{ fact }}</template
 						><template v-if="author">
 							·
 							<NuxtLink
@@ -184,14 +187,14 @@ useHead(() => ({
 					:label="page.relatedProjectLabel"
 					:title="data.project.title"
 					:to="href(`/projects/${data.project.slug}`)"
-					class="wrap-anywhere [&>span:first-child]:text-mute"
+					class="[&>span:first-child]:text-mute"
 				/>
 				<NextRow
 					v-if="data.next?.title && page.nextPostLabel"
 					:label="page.nextPostLabel"
 					:title="data.next.title"
 					:to="href(`/blog/${data.next.slug}`)"
-					class="wrap-anywhere [&>span:first-child]:text-mute"
+					class="[&>span:first-child]:text-mute"
 				/>
 			</div>
 		</div>
