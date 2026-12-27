@@ -26,9 +26,9 @@ const title = computed(() => {
 <template>
 	<section v-if="cta?.title" class="site-container pb-12 md:pb-16 lg:pb-(--section-gap) print:hidden" aria-labelledby="contact-cta-title">
 		<div
-			class="flex flex-col gap-8 rounded-lg border border-line bg-surface px-6 pt-8 pb-7 md:px-10 md:py-12 lg:flex-row lg:items-center lg:gap-16 lg:px-16 lg:py-[72px]"
+			class="flex flex-col gap-8 rounded-lg border border-line bg-surface px-6 pt-8 pb-7 md:px-10 md:py-12 lg:px-16 lg:py-[72px] roomy:flex-row roomy:items-center roomy:gap-16"
 		>
-			<div class="flex flex-col gap-6 lg:min-w-0 lg:flex-1">
+			<div class="flex flex-col gap-6 roomy:min-w-0 roomy:flex-1">
 				<h2 id="contact-cta-title" class="type-display-l-lg whitespace-pre-line">
 					{{ title.plain }}<span class="text-accent">{{ title.accent }}</span>
 				</h2>
@@ -48,7 +48,7 @@ const title = computed(() => {
 				</div>
 			</div>
 
-			<dl v-if="rows.length" class="m-0 w-full border-t border-line pt-5 type-mono-s lg:w-[400px] lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+			<dl v-if="rows.length" class="m-0 w-full border-t border-line pt-5 type-mono-s roomy:w-[400px] roomy:shrink-0 roomy:border-t-0 roomy:border-l roomy:pt-0 roomy:pl-10">
 				<div v-for="row in rows" :key="row.id ?? row.key" class="flex flex-wrap items-center">
 					<dt class="w-20 text-faint lg:w-22">{{ row.key }}</dt>
 					<dd class="m-0 min-w-0 [overflow-wrap:anywhere]">
@@ -58,7 +58,7 @@ const title = computed(() => {
 							:rel="row.external ? 'noopener' : undefined"
 							class="flex min-h-target items-center text-accent no-underline hover:text-accent-hover"
 							@click="trackLink(row.href!)"
-							><span class="underline underline-offset-[3px]">{{ row.value }}</span
+							><span class="underline underline-offset-[3px]"><MailAddress :address="row.value" /></span
 							><span v-if="row.external" class="ml-[0.6em]" aria-hidden="true">↗</span
 							><span v-if="row.external && layout?.site.newTabLabel" class="sr-only">{{ layout.site.newTabLabel }}</span></a
 						>

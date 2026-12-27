@@ -14,7 +14,7 @@ const links = computed(() =>
 
 <template>
 	<footer v-if="footer" class="border-t border-line">
-		<div class="site-container flex flex-col items-start gap-1 pt-4 pb-6 md:flex-row md:items-center md:justify-between md:pb-7">
+		<div class="site-container flex flex-col items-start gap-x-6 gap-y-1 pt-4 pb-6 md:pb-7 wide:flex-row wide:items-center wide:justify-between">
 			<p class="type-mono-s text-faint">{{ footer.copyright }}</p>
 			<!-- Paper has no contact block and no links, so the address stands here. -->
 			<p v-if="layout?.site.email" class="hidden type-mono-s text-ink print:block">{{ layout.site.email }}</p>

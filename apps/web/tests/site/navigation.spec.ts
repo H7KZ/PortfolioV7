@@ -89,7 +89,7 @@ test.describe('header', () => {
 				await expect(header(page).getByRole('link', { name: 'jankominek.com' })).toBeVisible()
 			})
 
-	test('leaves room between the logo and the first item on a tablet', async ({ page }) => {
+	test('fits a tablet with room beside the logo and at the margin', async ({ page }) => {
 		await page.setViewportSize({ width: 768, height: 900 })
 		await open(page, '/cs')
 		const first = header(page).getByRole('listitem').first()
@@ -98,6 +98,12 @@ test.describe('header', () => {
 		const logoEnd = name!.x + name!.width
 		expect(name!.y).toBeLessThan(40)
 		expect((await first.boundingBox())!.x - logoEnd).toBeGreaterThanOrEqual(16)
+		const theme = await header(page).locator('button[title]').boundingBox()
+		const margin = await header(page).evaluate(element => {
+			const row = element.firstElementChild!
+			return row.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(row).paddingRight)
+		})
+		expect(theme!.x + theme!.width).toBeLessThanOrEqual(margin + 0.5)
 	})
 
 	test('leads to the form on the contact page itself', async ({ page }) => {
