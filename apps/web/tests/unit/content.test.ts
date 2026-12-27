@@ -104,6 +104,49 @@ describe('a document that must not be seen', () => {
 	})
 })
 
+describe('a page only in Czech without an English title', () => {
+	const updatedAt = '2026-01-01T00:00:00.000Z'
+	let warn: ReturnType<typeof vi.spyOn>
+
+	beforeEach(async () => {
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		cms.globals.footer = { links: ['/jen-cesky', '/obe', '/other'].map(href => ({ href, label: href })) }
+		cms.lists.pages = query => {
+			const english = query.get('locale') === 'en'
+			return published([
+				{ id: 1, slug: 'jen-cesky', language: 'cs', title: english ? null : 'Jen česky', updatedAt },
+				{ id: 2, slug: 'obe', language: 'both', title: english ? ' ' : 'Obě', updatedAt },
+				{ id: 3, slug: 'bez-nazvu', language: 'cs', title: null, updatedAt }
+			])()
+		}
+		await start()
+	})
+
+	it('opens in Czech, and is known but empty in English', async () => {
+		expect((await loaders.page('jen-cesky', 'cs', false))?.page?.title).toBe('Jen česky')
+		expect(await loaders.page('jen-cesky', 'en', false)).toEqual({ page: null, now: null, servicesHeader: null, services: [], projects: [] })
+	})
+
+	it('is in the sitemap and among the pages of one language', async () => {
+		expect((await loaders.sitemap()).pages).toContainEqual({ slug: 'jen-cesky', updatedAt, language: 'cs' })
+		for (const locale of ['en', 'cs'] as const) expect((await loaders.layout(locale, false)).singleLanguagePaths).toContain('/jen-cesky')
+	})
+
+	it('is linked in the Czech footer only', async () => {
+		const links = async (locale: 'cs' | 'en') => (await loaders.layout(locale, false)).footer.links?.map(link => link.href)
+		expect(await links('cs')).toContain('/jen-cesky')
+		expect(await links('en')).toEqual(['/obe', '/other'])
+	})
+
+	it('changes nothing for a page of both languages, or without a title in its own', async () => {
+		expect(await loaders.page('obe', 'en', false)).toBeNull()
+		expect((await loaders.page('obe', 'cs', false))?.page?.title).toBe('Obě')
+		expect(await loaders.page('bez-nazvu', 'cs', false)).toBeNull()
+		expect(warn).toHaveBeenCalledWith('content.untitled path=/pages?locale=en left_out=obe')
+		expect(warn).toHaveBeenCalledWith('content.untitled path=/pages?locale=cs left_out=bez-nazvu')
+	})
+})
+
 it('asks the CMS for every document, and only for published ones', () => {
 	for (const url of cms.ofCms().filter(url => !url.pathname.startsWith('/api/globals/'))) {
 		expect(url.searchParams.get('limit')).toBe('0')
