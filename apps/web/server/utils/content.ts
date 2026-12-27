@@ -37,8 +37,11 @@ import type {
 	Term,
 	Testimonial
 } from '@portfolio/content'
+import { normalizePath } from '@portfolio/content/addresses'
+import { escapeHtml } from '@portfolio/content/html'
 import { readCms } from './cms'
 import { withLiveValues } from './live'
+import { redirectTable } from './redirects'
 import { czechOnlyPath, globalPath, listPath, liveCount, stored, type CollectionSlug, type GlobalSlug } from './store'
 
 const HEADING = /<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g
@@ -57,10 +60,6 @@ function withCodeLabels(html: string, copy: string | null | undefined, copied: s
 	if (!html.includes('%%copy%%')) return html
 	if (!copy) return html.replace(/<button type="button" class="code-copy"[^>]*>%%copy%%<\/button>/g, '')
 	return html.replaceAll('%%copy%%', escapeHtml(copy)).replaceAll('%%copied%%', escapeHtml(copied || copy))
-}
-
-function escapeHtml(value: string): string {
-	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 /** Gives every h2 a stable id and lists them, so the contents box and the in-page links need nothing at render time. */
@@ -148,6 +147,12 @@ async function fetchRedirects(): Promise<Record<string, { to: string; permanent:
 	return Object.fromEntries(redirects.map(row => [row.from, { to: row.to, permanent: row.permanent !== false }]))
 }
 
+/** Archived V6 projects have no kicker and are never linked. A redirected one cannot be opened. */
+async function linkedProjects<T extends Pick<Resolved<Project>, 'slug' | 'kicker'>>(projects: T[]): Promise<T[]> {
+	const redirects = redirectTable(await fetchRedirects())
+	return projects.filter(({ slug, kicker }) => kicker && !redirects.has(normalizePath(`/projects/${slug}`)))
+}
+
 export const loaders = {
 	async layout(locale: Locale, draft: boolean): Promise<LayoutData> {
 		const [site, navigation, footer, pages, errors] = await Promise.all([
@@ -161,7 +166,8 @@ export const loaders = {
 		// The text files have their own routes; leaving them out keeps them out of every page payload.
 		const { humansTxt: _humans, llmsTxt: _llms, llmsFullTxt: _llmsFull, ...pageSite } = site
 		return {
-			site: pageSite,
+			// Canonical links and the sitemap use the address the site runs at, so structured data has to name the same one.
+			site: { ...pageSite, siteUrl: useRuntimeConfig().public.siteUrl },
 			navigation,
 			footer: { ...footer, links: footer.links?.filter(link => !hidden.includes(link.href)) },
 			singleLanguagePaths: pages.filter(page => page.language !== 'both').map(page => `/${page.slug}`),
@@ -250,20 +256,18 @@ export const loaders = {
 	},
 
 	async project(slug: string, locale: Locale, draft: boolean): Promise<ProjectData | null> {
-		const [labels, projects, testimonials, posts, redirects] = await Promise.all([
+		const [labels, projects, testimonials, posts] = await Promise.all([
 			global<ProjectPage>('project-page', locale, draft),
 			list<Project>('projects', locale, draft),
 			list<Testimonial>('testimonials', locale, draft),
-			list<Post>('posts', locale, draft),
-			fetchRedirects()
+			list<Post>('posts', locale, draft)
 		])
 		const project = projects.find(doc => doc.slug === slug)
 		if (!project) return null
 		const impact = withLiveValues(project.impact, locale, liveCount)
 		const quote = testimonials.find(doc => idOf(doc.project) === project.id)
 		const post = posts.find(doc => idOf(doc.relatedProject) === project.id)
-		// Archived V6 projects have no kicker and are never linked, so the case study sequence skips them, as it does redirected slugs.
-		const sequence = projects.filter(doc => doc.kicker && !redirects[`/projects/${doc.slug}`])
+		const sequence = await linkedProjects(projects)
 		const index = sequence.findIndex(doc => doc.slug === slug)
 		const following = sequence.length > 1 ? sequence[(index + 1) % sequence.length] : undefined
 		return {
@@ -326,14 +330,9 @@ export const loaders = {
 		posts: { slug: string; updatedAt: string }[]
 		pages: { slug: string; updatedAt: string; language: Page['language'] }[]
 	}> {
-		const [projects, posts, pages, redirects] = await Promise.all([
-			list<Project>('projects', 'en'),
-			list<Post>('posts', 'en'),
-			list<Page>('pages', 'en'),
-			fetchRedirects()
-		])
+		const [projects, posts, pages] = await Promise.all([list<Project>('projects', 'en'), list<Post>('posts', 'en'), list<Page>('pages', 'en')])
 		return {
-			projects: projects.filter(({ slug, kicker }) => kicker && !redirects[`/projects/${slug}`]).map(({ slug, updatedAt }) => ({ slug, updatedAt })),
+			projects: (await linkedProjects(projects)).map(({ slug, updatedAt }) => ({ slug, updatedAt })),
 			posts: posts.map(({ slug, updatedAt }) => ({ slug, updatedAt })),
 			pages: pages.map(({ slug, updatedAt, language }) => ({ slug, updatedAt, language }))
 		}
