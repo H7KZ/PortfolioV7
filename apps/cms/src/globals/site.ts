@@ -44,7 +44,7 @@ export const Site = defineGlobal({
 						{
 							type: 'row',
 							fields: [
-								{ name: 'locality', type: 'text' },
+								text('locality', { admin: { description: 'City for search engines, written in this language.' } }),
 								{ name: 'country', type: 'text' }
 							]
 						},

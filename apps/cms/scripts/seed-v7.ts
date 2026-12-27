@@ -283,12 +283,16 @@ const TRAEFIK_IMAGE_ALT: Record<string, Record<Locale, string>> = {
 }
 
 /** Strings the design needs that the copy JSON does not carry yet. */
-const EXTRA: Record<Locale, { homeTitle: string; navLabel: string; newTabLabel: string; primarySkillLabel: string; personDescription: string }> = {
+const EXTRA: Record<
+	Locale,
+	{ homeTitle: string; navLabel: string; newTabLabel: string; primarySkillLabel: string; locality: string; personDescription: string }
+> = {
 	en: {
 		homeTitle: 'Jan Komínek · Fullstack Engineer · Prague',
 		navLabel: 'Main navigation',
 		newTabLabel: '(opens in a new tab)',
 		primarySkillLabel: '(daily)',
+		locality: 'Prague',
 		personDescription:
 			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
 	},
@@ -297,6 +301,7 @@ const EXTRA: Record<Locale, { homeTitle: string; navLabel: string; newTabLabel: 
 		navLabel: 'Hlavní navigace',
 		newTabLabel: '(otevře se v nové kartě)',
 		primarySkillLabel: '(denně)',
+		locality: 'Praha',
 		personDescription:
 			'Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
 	}
@@ -434,7 +439,13 @@ function report(label: string, diff: string[]): boolean {
 type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
 type CollectionSlug = 'pages' | 'projects' | 'posts' | 'experience' | 'testimonials' | 'services' | 'media'
 
-async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = false): Promise<void> {
+/** A global with drafts stays unpublished unless the write says otherwise. */
+function hasDrafts(slug: GlobalSlug): boolean {
+	const versions = payload.config.globals.find(global => global.slug === slug)?.versions
+	return typeof versions === 'object' && Boolean(versions.drafts)
+}
+
+async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
 	let english: unknown = null
 	for (const locale of LOCALES) {
@@ -575,6 +586,7 @@ async function importGlobals(): Promise<void> {
 			items: (nav.items as Json[]).map(item => ({ label: item.label, href: item.href, match: item.match, visible: true })),
 			hire: nav.hire,
 			toggleLanguageLabel: nav.toggleLanguageLabel,
+			languageLabel: nav.languageLabel,
 			toggleMenuLabel: nav.toggleMenuLabel,
 			closeMenuLabel: nav.closeMenuLabel,
 			currentLabel: nav.currentLabel,
@@ -635,7 +647,13 @@ async function importGlobals(): Promise<void> {
 					label: now.label,
 					moreLabel: now.moreLabel,
 					updated: now.updated,
-					items: (now.items as Json[]).map(item => ({ key: item.key, value: item.value, href: item.href ?? null, detail: item.detail ?? null }))
+					items: (now.items as Json[]).map(item => ({
+						key: item.key,
+						value: item.value,
+						href: item.href ?? null,
+						detail: item.detail ?? null,
+						onHome: item.onHome === true
+					}))
 				},
 				work: { heading: work.heading, sub: work.sub },
 				readCaseStudyLabel: work.readCaseStudyLabel,
@@ -654,7 +672,7 @@ async function importGlobals(): Promise<void> {
 						external: item.external === true
 					}))
 				},
-				services: { heading: services.heading, sub: services.sub },
+				services: { heading: services.heading, sub: services.sub, moreLabel: services.moreLabel, moreHref: services.moreHref },
 				testimonials: { heading: testimonials.heading, sub: testimonials.sub },
 				readMoreLabel: testimonials.readMoreLabel,
 				allRecommendationsLabel: testimonials.allRecommendationsLabel,
@@ -725,6 +743,8 @@ async function importGlobals(): Promise<void> {
 			email: form.email,
 			message: { label: message.label, placeholder: message.placeholder, placeholderShort: message.placeholderShort, hint: message.hint },
 			budget: { label: budget.label, hint: budget.hint, options: budget.options },
+			topicLine: form.topicLine,
+			projectType: form.projectType,
 			advancedLabel: form.advancedLabel,
 			advancedHint: form.advancedHint,
 			privacyNote: form.privacyNote,
@@ -747,30 +767,14 @@ async function importGlobals(): Promise<void> {
 		}
 	})
 
-	const storedErrors: Record<Locale, Json> = {
-		en: (await payload.findGlobal({ slug: 'errors', locale: 'en', depth: 0 })) as unknown as Json,
-		cs: (await payload.findGlobal({ slug: 'errors', locale: 'cs', depth: 0 })) as unknown as Json
-	}
-	await writeGlobal('errors', locale => {
-		const errors = pick<Json>(locale, 'globals.errors')
-		const fresh = errors.messages as Json[]
-		const kept = ((storedErrors[locale].messages as Json[] | undefined) ?? []).filter(row => !fresh.some(entry => entry.status === row.status))
-		const ordered = [...fresh, ...kept].map(row => ({ status: row.status, title: row.title, message: row.message }))
-		return {
-			backLabel: errors.backLabel,
-			fallbackMessage: errors.fallbackMessage,
-			codeLabel: errors.codeLabel,
-			messages: ordered,
-			suggestions: errors.suggestions
-		}
-	})
+	await writeGlobal('errors', locale => ({ ...pick<Json>(locale, 'globals.errors') }))
 
 	await writeGlobal('blog', locale => {
 		const blog = pick<Json>(locale, 'globals.blog')
 		return { ...blog, meta: { title: navLabel(locale, '/blog'), description: blog.lead } }
 	})
 
-	// updatedAt is the real date of the last edit and stays as it is; only the wording around it is seeded.
+	// effectiveDate is a legal date that only the owner sets, so just the wording around it is seeded.
 	for (const slug of ['privacy', 'terms'] as const) {
 		await writeGlobal(
 			slug,
@@ -798,6 +802,7 @@ async function importGlobals(): Promise<void> {
 			llmsTxt: texts.short,
 			llmsFullTxt: texts.full,
 			newTabLabel: EXTRA[locale].newTabLabel,
+			locality: EXTRA[locale].locality,
 			jobTitle: 'Fullstack Engineer',
 			personDescription: EXTRA[locale].personDescription,
 			description: EXTRA[locale].personDescription,
@@ -1168,15 +1173,27 @@ async function importPostImageAlts(): Promise<void> {
 	}
 }
 
+/** Product names stay as they are; a tag that is not listed is the same word in both languages. */
+const CZECH_TAGS: Record<string, string> = { 'AI agents': 'AI agenti', Infrastructure: 'Infrastruktura' }
+
+function postTags(tags: string[], locale: Locale): string[] {
+	return locale === 'cs' ? tags.map(tag => CZECH_TAGS[tag] ?? tag) : tags
+}
+
+/** The day the text of the Traefik post was corrected, see TRAEFIK_UPDATE_MARK. */
+const TRAEFIK_UPDATED_ON = '2026-12-24T00:00:00.000Z'
+
 async function importPostCover(): Promise<void> {
 	const cover = image('post-traefik-diagram-hd')
 	const found = await payload.find({ collection: 'posts', where: { slug: { like: 'traefik' } }, limit: 1, depth: 0, draft: false })
 	const post = found.docs[0]
 	if (!post || !cover) return
 	const related = await relatedProject(post.slug)
+	const tags = (post.tags ?? []).filter((tag: string) => tag !== 'EN')
 	await writeDocument('posts', post.slug, Number(post.id), locale => ({
 		thumbnail: cover,
-		tags: (post.tags ?? []).filter((tag: string) => tag !== 'EN'),
+		tags: postTags(tags, locale),
+		...(lexicalText(post.content).includes(TRAEFIK_UPDATE_MARK) ? { updatedOn: TRAEFIK_UPDATED_ON } : {}),
 		relatedProject: related,
 		...postMeta(post.slug, locale),
 		_status: 'published'
@@ -1439,7 +1456,6 @@ async function renderPosts(): Promise<void> {
 const V7_POSTS: {
 	slug: string
 	date: string
-	readingTime: number
 	tags: string[]
 	thumbnail: string
 	title: Record<Locale, string>
@@ -1448,7 +1464,6 @@ const V7_POSTS: {
 	{
 		slug: 'ohlidame_61_days_with_ai_agents',
 		date: '2026-11-01T00:00:00.000Z',
-		readingTime: 6,
 		tags: ['AI agents', 'SaaS', 'Infrastructure'],
 		thumbnail: 'ohlidame-hero-dark-hd',
 		title: {
@@ -1473,8 +1488,7 @@ async function importV7Posts(): Promise<void> {
 		await writeDocument('posts', post.slug, found.docs[0] ? Number(found.docs[0].id) : null, locale => ({
 			slug: post.slug,
 			date: post.date,
-			readingTime: post.readingTime,
-			tags: post.tags,
+			tags: postTags(post.tags, locale),
 			thumbnail: image(post.thumbnail),
 			relatedProject: related,
 			...postMeta(post.slug, locale),

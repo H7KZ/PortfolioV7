@@ -32,6 +32,7 @@
         "href": "/contact"
       },
       "toggleLanguageLabel": "EN / CS",
+      "languageLabel": "Jazyk",
       "toggleMenuLabel": "Otevřít menu",
       "closeMenuLabel": "Zavřít menu",
       "currentLabel": "právě tady",
@@ -72,7 +73,7 @@
           "prompt": "contact --jan",
           "rows": [
             {
-              "key": "email",
+              "key": "e-mail",
               "value": "contact@jankominek.com",
               "href": "mailto:contact@jankominek.com"
             },
@@ -82,15 +83,15 @@
               "href": "https://www.linkedin.com/in/jan-kominek"
             },
             {
-              "key": "call",
+              "key": "hovor",
               "value": "30 min, zdarma"
             },
             {
-              "key": "reply",
+              "key": "odpověď",
               "value": "< 24 h ve všední dny"
             },
             {
-              "key": "status",
+              "key": "stav",
               "value": "volný pro part-time B2B",
               "live": true
             }
@@ -165,25 +166,29 @@
             "key": "Pro klienty",
             "value": "VEROC Group: uzo.com, upcomers.com",
             "href": "/resume#experience",
-            "detail": "Fullstack engineer na dvou produktech skupiny, od září 2026."
+            "detail": "Fullstack engineer na dvou produktech skupiny, od září 2026.",
+            "onHome": true
           },
           {
             "key": "Stavím",
             "value": "Ohlídáme, kontrola povinností e-shopů",
             "href": "/projects/ohlidame",
-            "detail": "Bezplatná kontrola běží a ověřený majitel vidí každé zjištění. Placená kontrola je hotová, ale ještě se neprodává."
+            "detail": "Bezplatná kontrola běží a ověřený majitel vidí každé zjištění. Placená kontrola je hotová, ale ještě se neprodává.",
+            "onHome": true
           },
           {
             "key": "Provozuju",
             "value": "Kreditožrouti, přes 250 studentů VŠE",
             "href": "/projects/kreditozrouti",
-            "detail": "V prosinci 2026 přepracované stránku po stránce, s optimalizátorem rozvrhu a hodnocením ze Studologu."
+            "detail": "V prosinci 2026 přepracované stránku po stránce, s optimalizátorem rozvrhu a hodnocením ze Studologu.",
+            "onHome": false
           },
           {
             "key": "Učím",
             "value": "C# pro prváky na Smíchovské",
             "href": "/resume#leadership",
-            "detail": "Úvod do programování na střední průmyslové škole, na částečný úvazek, od září 2026."
+            "detail": "Úvod do programování na střední průmyslové škole, na částečný úvazek, od září 2026.",
+            "onHome": false
           }
         ],
         "moreLabel": "Co teď dělám",
@@ -273,7 +278,9 @@
       },
       "services": {
         "heading": "Tři způsoby spolupráce.",
-        "sub": "Part-time spolupráce na IČO. Za svou oblast nesu plnou odpovědnost: architekturu, kód, dodání i nasazení."
+        "sub": "Part-time spolupráce na IČO. Za svou oblast nesu plnou odpovědnost: architekturu, kód, dodání i nasazení.",
+        "moreLabel": "Jak spolupráce probíhá a na co se klienti ptají",
+        "moreHref": "/vyvoj-aplikaci"
       },
       "testimonials": {
         "heading": "Skutečná zpětná vazba\nod kolegů a vedoucích.",
@@ -302,7 +309,11 @@
       "zoomLabel": "Otevřít v plné velikosti",
       "closeLabel": "Zavřít",
       "playLabel": "Přehrát ukázku",
-      "pauseLabel": "Pozastavit"
+      "pauseLabel": "Pozastavit",
+      "videoErrorLabel": "Video se nenačetlo",
+      "diagramLabel": "Zobrazit schéma",
+      "aboutLine": "Jsem Jan Komínek, fullstack vývojář na volné noze z Prahy.",
+      "aboutCtaLabel": "Potřebujete něco podobného? Napište mi"
     },
     "resume": {
       "label": "Aktualizováno v prosinci 2026",
@@ -458,6 +469,65 @@
           }
         ]
       },
+      "topicLine": "Týká se: {topic}",
+      "projectType": {
+        "label": "Typ projektu",
+        "emptyOption": "Vyberte nebo nechte prázdné",
+        "options": [
+          {
+            "key": "new_product",
+            "label": "Nový produkt"
+          },
+          {
+            "key": "fix_app",
+            "label": "Oprava stávající aplikace"
+          },
+          {
+            "key": "join_team",
+            "label": "Posila do týmu"
+          },
+          {
+            "key": "website",
+            "label": "Webová stránka"
+          },
+          {
+            "key": "webApp",
+            "label": "Webová aplikace"
+          },
+          {
+            "key": "ecommerce",
+            "label": "E-commerce"
+          },
+          {
+            "key": "saas",
+            "label": "SaaS"
+          },
+          {
+            "key": "api",
+            "label": "Vývoj API"
+          },
+          {
+            "key": "mobileApp",
+            "label": "Mobilní aplikace (webová)"
+          },
+          {
+            "key": "desktopApp",
+            "label": "Desktopová aplikace (webová)"
+          },
+          {
+            "key": "admin",
+            "label": "Admin panel"
+          },
+          {
+            "key": "landingPage",
+            "label": "Landing page"
+          },
+          {
+            "key": "other",
+            "label": "Jiné (popište v zprávě)"
+          }
+        ]
+      },
       "advancedLabel": "Další informace (nepovinné)",
       "advancedHint": "firma, termín, hosting",
       "privacyNote": "Uloženo na mém vlastním serveru, smazáno po 12 měsících.",
@@ -486,7 +556,11 @@
     },
     "errors": {
       "backLabel": "Zpět na úvod",
-      "fallbackMessage": "Něco se u mě pokazilo. Zkuste to za minutu znovu.",
+      "fallbackTitle": "Něco se pokazilo.",
+      "fallbackMessage": "Chyba je na mé straně. Zkuste to za minutu znovu, nebo mi napište.",
+      "offlineTitle": "Jste offline.",
+      "offlineMessage": "Bez připojení se tahle stránka nenačte. Zkontrolujte ho a zkuste to znovu.",
+      "retryLabel": "Zkusit znovu",
       "messages": [
         {
           "status": 404,
@@ -533,7 +607,11 @@
       "nextUpText": "",
       "shareOnLinkedInLabel": "Sdílet na LinkedInu",
       "nextPostLabel": "Další článek",
-      "relatedProjectLabel": "Případová studie"
+      "relatedProjectLabel": "Případová studie",
+      "updatedLabel": "aktualizováno",
+      "untranslatedNote": "Tenhle článek je zatím jen v angličtině.",
+      "copyLinkLabel": "Zkopírovat odkaz",
+      "copiedLinkLabel": "Odkaz zkopírován"
     },
     "privacy": {
       "label": "Právní informace",
@@ -578,7 +656,7 @@
         "title": "Nový produkt od nuly",
         "description": "Od nápadu do produkce. Převezmu stack, dodám MVP a nasadím ho. Platformu pro nabíjení elektroaut jsem dostal od prázdného repozitáře ke spuštění za pět měsíců.",
         "chips": ["Architecture", "Full-stack", "DevOps"],
-        "topic": "saas",
+        "topic": "new_product",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Začít nový produkt"
       },
@@ -588,7 +666,7 @@
         "title": "Rychle opravit, co nefunguje",
         "description": "Najdu příčinu, stabilizuju a nastavím pipeline, aby se váš tým zase pohnul.",
         "chips": ["Refactor", "CI / CD", "Docker"],
-        "topic": "webApp",
+        "topic": "fix_app",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Nechat opravit aplikaci"
       },
@@ -598,7 +676,7 @@
         "title": "Rozvíjet platformu spolu s týmem",
         "description": "Dlouhodobě jako senior engineer na částečný úvazek: code review, architektura a mentoring. Tak jsem pracoval s CORAC Engineering a Intedatem.",
         "chips": ["Mentoring", "Code review", "System design"],
-        "topic": "other",
+        "topic": "join_team",
         "price": "Cenu řeknu po půlhodinovém hovoru zdarma",
         "ctaLabel": "Přidat seniora do týmu"
       }
