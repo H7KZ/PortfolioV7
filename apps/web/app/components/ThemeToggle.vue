@@ -2,23 +2,19 @@
 const { darkLabel, lightLabel } = defineProps<{ darkLabel?: string | null; lightLabel?: string | null }>()
 
 const STORAGE_KEY = 'theme'
-const COLORS = { dark: '#0b0d10', light: '#f7f8f9' }
 const light = useState('theme-light', () => false)
 
-function paintBrowserBar(): void {
-	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light.value ? COLORS.light : COLORS.dark)
-}
+// The bar of the browser cannot read the tokens, so these repeat --color-bg of both themes.
+useHead({ meta: [{ name: 'theme-color', content: () => (light.value ? '#f7f8f9' : '#0b0d10') }] })
 
 onMounted(() => {
 	light.value = document.documentElement.dataset.theme === 'light'
-	paintBrowserBar()
 })
 
 function toggle(): void {
 	light.value = !light.value
 	if (light.value) document.documentElement.dataset.theme = 'light'
 	else delete document.documentElement.dataset.theme
-	paintBrowserBar()
 	try {
 		// Dark is the default, so going back to it leaves nothing stored in the browser.
 		if (light.value) localStorage.setItem(STORAGE_KEY, 'light')
@@ -33,7 +29,7 @@ function toggle(): void {
 	<button
 		v-if="darkLabel && lightLabel"
 		type="button"
-		class="grid place-items-center rounded-[6px] border border-line-strong text-mute transition-colors duration-150 ease-(--ease) hover:text-ink"
+		class="js-only grid place-items-center rounded-sm border border-line-strong text-mute transition-colors duration-150 ease-(--ease) hover:text-ink"
 		:aria-label="light ? darkLabel : lightLabel"
 		:title="light ? darkLabel : lightLabel"
 		@click="toggle"
