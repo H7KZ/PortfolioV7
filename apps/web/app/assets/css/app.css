@@ -154,13 +154,13 @@
 	--breakpoint-2xl: 1536px;
 }
 
-/* Type styles, one per Figma text style (SPEC 4.2). Line heights are whole pixels at the default text size: Figma lays text out on rounded line boxes, so fractional values drift a few px per paragraph. In rem, so they follow the text size a visitor sets in the browser. */
+/* Type styles, one per Figma text style (SPEC 4.2). Line heights are whole pixels at the default text size: Figma lays text out on rounded line boxes, so fractional values drift a few px per paragraph. In rem, so they follow the text size a visitor sets in the browser. Titles stop growing at a share of the screen (vw), because a longer word would break in the middle; at the normal size no screen from 320px up reaches that share. Their line heights in em are rounded up, because browsers cut 34.999px down to a lower pixel. */
 @utility type-display-xl {
 	font-family: var(--font-sans);
-	font-size: 2.5rem;
+	font-size: min(2.5rem, 14vw);
 	font-weight: 700;
-	line-height: 2.4375rem;
-	letter-spacing: -0.1rem;
+	line-height: 0.975em;
+	letter-spacing: -0.04em;
 
 	@media (min-width: 768px) {
 		font-size: 3.25rem;
@@ -177,25 +177,25 @@
 
 @utility type-display-l {
 	font-family: var(--font-sans);
-	font-size: 2.125rem;
+	font-size: min(2.125rem, 11.5vw);
 	font-weight: 700;
-	line-height: 2.1875rem;
-	letter-spacing: -0.0625rem;
+	line-height: 1.02942em;
+	letter-spacing: -0.02941em;
 
 	@media (min-width: 768px) {
-		font-size: 3.25rem;
-		line-height: 3.25rem;
-		letter-spacing: -0.11875rem;
+		font-size: min(3.25rem, 11.5vw);
+		line-height: 1em;
+		letter-spacing: -0.03654em;
 	}
 }
 
 /* The Contact CTA is a component with only Desktop and Mobile sizes, so it keeps the mobile type through tablet. */
 @utility type-display-l-lg {
 	font-family: var(--font-sans);
-	font-size: 2.125rem;
+	font-size: min(2.125rem, 10.65vw);
 	font-weight: 700;
-	line-height: 2.1875rem;
-	letter-spacing: -0.0625rem;
+	line-height: 1.02942em;
+	letter-spacing: -0.02941em;
 
 	@media (min-width: 1024px) {
 		font-size: 3.25rem;
@@ -218,10 +218,10 @@
 
 @utility type-h2 {
 	font-family: var(--font-sans);
-	font-size: 1.625rem;
+	font-size: min(1.625rem, 11vw);
 	font-weight: 700;
-	line-height: 1.8125rem;
-	letter-spacing: -0.04375rem;
+	line-height: 1.11539em;
+	letter-spacing: -0.02692em;
 
 	@media (min-width: 768px) {
 		font-size: 2.25rem;
@@ -233,10 +233,10 @@
 /* Section headers keep the mobile size through tablet. */
 @utility type-h2-section {
 	font-family: var(--font-sans);
-	font-size: 1.625rem;
+	font-size: min(1.625rem, 11vw);
 	font-weight: 700;
-	line-height: 1.8125rem;
-	letter-spacing: -0.04375rem;
+	line-height: 1.11539em;
+	letter-spacing: -0.02692em;
 
 	@media (min-width: 1024px) {
 		font-size: 2.25rem;
@@ -247,10 +247,10 @@
 
 @utility type-h3 {
 	font-family: var(--font-sans);
-	font-size: 1.25rem;
+	font-size: min(1.25rem, 8vw);
 	font-weight: 500;
-	line-height: 1.5625rem;
-	letter-spacing: -0.01875rem;
+	line-height: 1.25em;
+	letter-spacing: -0.015em;
 
 	@media (min-width: 768px) {
 		font-size: 1.375rem;
@@ -262,10 +262,10 @@
 /* The Desktop/H3 style at every width, for cards that never step down. */
 @utility type-h3-desktop {
 	font-family: var(--font-sans);
-	font-size: 1.375rem;
+	font-size: min(1.375rem, 10vw);
 	font-weight: 500;
-	line-height: 1.6875rem;
-	letter-spacing: -0.025rem;
+	line-height: 1.22728em;
+	letter-spacing: -0.01818em;
 }
 
 @utility type-h4 {

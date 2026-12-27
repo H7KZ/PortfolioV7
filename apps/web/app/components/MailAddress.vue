@@ -6,5 +6,7 @@ const parts = computed(() => address.split('@'))
 </script>
 
 <template>
-	<template v-for="(part, index) in parts" :key="index"><template v-if="index">@<wbr /></template>{{ part }}</template>
+	<template v-for="(part, index) in parts" :key="index"
+		><template v-if="index">@<wbr /></template>{{ part }}</template
+	>
 </template>

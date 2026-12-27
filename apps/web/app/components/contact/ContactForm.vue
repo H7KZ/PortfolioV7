@@ -314,7 +314,7 @@ if (query.sent || query.error) {
 				</p>
 			</div>
 
-			<div class="grid items-start gap-4 md:grid-cols-2">
+			<div class="grid items-start gap-4 wide:grid-cols-2">
 				<UiField
 					:id="fieldId('fullName')"
 					v-model="form.fullName"
@@ -384,7 +384,7 @@ if (query.sent || query.error) {
 					<span class="type-body text-ink">{{ config.advancedLabel }}</span>
 					<span v-if="config.advancedHint" class="type-mono-s text-faint max-lg:hidden">{{ config.advancedHint }}</span>
 				</summary>
-				<div class="grid items-start gap-4 pt-2 pb-5 md:grid-cols-2">
+				<div class="grid items-start gap-4 pt-2 pb-5 wide:grid-cols-2">
 					<UiField
 						:id="fieldId('company')"
 						v-model="form.company"
@@ -410,10 +410,10 @@ if (query.sent || query.error) {
 				</div>
 			</details>
 
-			<div class="flex flex-col-reverse gap-4.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-				<p v-if="config.privacyNote" class="type-mono-s text-balance text-faint lg:min-w-0 lg:flex-1">{{ config.privacyNote }}</p>
+			<div class="flex flex-col-reverse gap-4.5 roomy:flex-row roomy:items-center roomy:justify-between roomy:gap-6">
+				<p v-if="config.privacyNote" class="type-mono-s text-balance text-faint roomy:min-w-0 roomy:flex-1">{{ config.privacyNote }}</p>
 				<!-- Pressing the button must not leave the field first: its error would move the button away from under the finger. -->
-				<UiButton type="submit" :aria-disabled="sending || undefined" class="max-lg:w-full lg:shrink-0" @mousedown.prevent>{{
+				<UiButton type="submit" :aria-disabled="sending || undefined" class="w-full roomy:w-auto roomy:shrink-0" @mousedown.prevent>{{
 					sending ? config.sendingLabel : config.sendLabel
 				}}</UiButton>
 			</div>

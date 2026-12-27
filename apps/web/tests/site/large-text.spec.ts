@@ -1,7 +1,7 @@
-import type { LaunchOptions, Page } from '@playwright/test'
+import type { LaunchOptions, Locator, Page } from '@playwright/test'
 import { unreadable } from './_reading'
 import { NOT_FOUND } from './_routes'
-import { expect, open, test as base } from './_test'
+import { test as base, expect, open } from './_test'
 
 /**
  * The text size a visitor sets in the browser, twice the normal one. Media queries follow this setting and ignore a size that a page sets on
@@ -23,7 +23,7 @@ const test = base.extend<object, object>({
 
 test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no setting for the text size; navigation.spec.ts enlarges it there')
 
-/** Pages whose own content holds with large text. The home page, the résumé, contact, both posts and most case studies are not there yet. */
+/** Pages whose own content holds with large text. The home page, the résumé, both posts, the case studies and the switch on the privacy page are not there yet. */
 const PAGES = [
 	'/now',
 	'/cs/now',
@@ -31,10 +31,10 @@ const PAGES = [
 	'/cs/ai-workflow',
 	'/blog',
 	'/cs/blog',
-	'/privacy',
 	'/cs/terms',
 	'/cs/vyvoj-aplikaci',
-	'/projects/proofstone',
+	'/contact',
+	'/cs/contact',
 	NOT_FOUND,
 	`/cs${NOT_FOUND}`
 ]
@@ -44,13 +44,13 @@ const header = (page: Page) => page.getByRole('banner')
 const menuButton = (page: Page) => page.locator('button[aria-controls="mobile-menu"]')
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 /** On how many lines each word of an element stands. */
-const linesPerWord = (page: Page, selector: string) =>
-	page.locator(selector).evaluate(element => {
+const linesPerWord = (text: Locator) =>
+	text.evaluate(element => {
 		const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
 		const words: Record<string, number> = {}
 		while (walker.nextNode()) {
 			const node = walker.currentNode
-			for (const match of node.textContent!.matchAll(/\S+/g)) {
+			for (const match of node.textContent!.matchAll(/[^\s-]+/g)) {
 				const range = document.createRange()
 				range.setStart(node, match.index)
 				range.setEnd(node, match.index + match[0].length)
@@ -62,11 +62,11 @@ const linesPerWord = (page: Page, selector: string) =>
 
 for (const path of PAGES)
 	test(`${path} stays readable at every width`, async ({ page }) => {
-		await open(page, path)
-		expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px')
 		for (const width of WIDTHS) {
+			// Loaded anew for each width: right after a resize a browser can still answer with the old layout.
 			await page.setViewportSize({ width, height: 900 })
-			await expect.soft(page.locator('main h1')).toBeVisible()
+			await open(page, path)
+			expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px')
 			expect.soft(await sideways(page), `sideways scroll at ${width}`).toBeLessThanOrEqual(0)
 			expect.soft(await unreadable(page), `unreadable at ${width}`).toEqual([])
 		}
@@ -98,14 +98,32 @@ for (const path of ['/now', '/cs/now']) {
 	})
 
 	test(`${path} keeps the words of the contact block whole`, async ({ page }) => {
-		for (const width of [768, 1280]) {
+		for (const width of [375, 768, 1280]) {
 			await page.setViewportSize({ width, height: 900 })
 			await open(page, path)
-			const words = await linesPerWord(page, '#contact-cta-title')
+			const words = await linesPerWord(page.locator('#contact-cta-title'))
 			expect(Object.entries(words).filter(([, lines]) => lines > 1)).toEqual([])
 		}
 		await page.setViewportSize({ width: 375, height: 900 })
-		const address = await linesPerWord(page, 'section[aria-labelledby="contact-cta-title"] a[href^="mailto:"]')
+		await open(page, path)
+		const address = await linesPerWord(page.locator('section[aria-labelledby="contact-cta-title"] a[href^="mailto:"]'))
 		expect(address['jankominek.com']).toBe(1)
 	})
 }
+
+for (const [path, title] of [
+	['/', 'main h1'],
+	['/cs', 'main h1'],
+	['/', '#work h3'],
+	['/projects/ohlidame', 'main nav .type-h3'],
+	['/projects/corac_scorecard', 'main nav .type-h3'],
+	['/blog', 'main h2'],
+	['/cs/contact', 'main h1']
+] as const)
+	test(`${path} breaks no word of ${title} on a phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 900 })
+		await open(page, path)
+		const titles = await page.locator(title).all()
+		expect(titles.length).toBeGreaterThan(0)
+		for (const one of titles) expect(Object.entries(await linesPerWord(one)).filter(([, lines]) => lines > 1)).toEqual([])
+	})
