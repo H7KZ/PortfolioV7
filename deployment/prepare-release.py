@@ -52,8 +52,15 @@ def main():
     config["OPS_BASIC_AUTH"] = value("OPS_BASIC_AUTH", allow="$")
     if not re.fullmatch(r"[A-Za-z0-9._-]+:\$2[aby]\$[0-9]{2}\$[A-Za-z0-9./]{53}(,[A-Za-z0-9._-]+:\$2[aby]\$[0-9]{2}\$[A-Za-z0-9./]{53})*", config["OPS_BASIC_AUTH"]):
         fail("OPS_BASIC_AUTH must be comma-separated bcrypt htpasswd entries (htpasswd -nbB)")
-    for name in ("UMAMI_WEBSITE_ID", "DISCORD_WEBHOOK_URL"):
+    # Without these two a stored message could wait with nobody told, so a release needs both.
+    for name, pattern, advice in (
+        ("DISCORD_WEBHOOK_URL", r"https://((ptb|canary)\.)?discord(app)?\.com/api/(v[0-9]+/)?webhooks/[0-9]+/[A-Za-z0-9_-]+", "the webhook of the channel for new messages (Discord: channel settings, Integrations, Webhooks, Copy Webhook URL)"),
+        ("CONTACT_PING_URL", r"https://hc-ping\.com/([0-9a-f-]{36}|[A-Za-z0-9_-]+/[a-z0-9_-]+)", "the ping URL of the Healthchecks check for the contact form (https://hc-ping.com/..., not the address of its page)"),
+    ):
         config[name] = value(name, required=False)
+        if not re.fullmatch(pattern, config[name]):
+            fail(f"{name} is {'wrong' if config[name] else 'missing'}: set it in the GitHub Environment to {advice}. See docs/runbooks/secrets-and-config.md")
+    config["UMAMI_WEBSITE_ID"] = value("UMAMI_WEBSITE_ID", required=False)
     health_urls = [f"https://{config['DOMAIN']}/", f"https://{config['DOMAIN']}/robots.txt"]
     prefix = value("GITHUB_REPOSITORY").lower()
     if prefix != "h7kz/portfoliov7":
