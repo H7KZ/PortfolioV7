@@ -273,6 +273,7 @@ test.describe('code', () => {
 		await expect(button).toHaveText(labels.copyLabel!)
 		await button.click()
 		expect(await copied(page)).toBe((await block.locator('pre').innerText()).replace(/\n$/, ''))
+		await expect(page.getByRole('button', { name: `${labels.copiedLabel} ${file}`, exact: true })).toHaveText(labels.copiedLabel!)
 		await expect(spoken(page, labels.copiedLabel!)).toHaveCount(1)
 		await expect(button).toHaveText(labels.copyLabel!)
 	})
