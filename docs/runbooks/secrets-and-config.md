@@ -27,9 +27,9 @@ The `BACKUP_*`, `HC_PING_KEY` and `ALERT_DISCORD_WEBHOOK_URL` values are set for
 
 ## Environments
 
-| Environment  | Variables                                                                                                                                                    | Secrets                                                                                                                                                                                                   |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `production` | `PROJECT=prod`, `DOMAIN=jankominek.com`, `CMS_DOMAIN=cms.jankominek.com`, `UMAMI_WEBSITE_ID` (the website id in the shared Umami, kept from before the move) | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`, `REVALIDATE_SECRET`, `CMS_READ_API_KEY`, `CMS_CONTACT_API_KEY`, `OPS_BASIC_AUTH`, optional `DISCORD_WEBHOOK_URL` |
+| Environment  | Variables                                                                                                                                                    | Secrets                                                                                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `production` | `PROJECT=prod`, `DOMAIN=jankominek.com`, `CMS_DOMAIN=cms.jankominek.com`, `UMAMI_WEBSITE_ID` (the website id in the shared Umami, kept from before the move) | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`, `REVALIDATE_SECRET`, `CMS_READ_API_KEY`, `CMS_CONTACT_API_KEY`, `OPS_BASIC_AUTH`, `DISCORD_WEBHOOK_URL`, `CONTACT_PING_URL` |
 
 When restoring or moving a server keep every value identical: Payload indexes API keys with `PAYLOAD_SECRET`, and the restored databases use the original passwords.
 
@@ -52,7 +52,21 @@ Application runtime secrets live only in the GitHub Environments and in the priv
 
 `OPS_BASIC_AUTH` is one or more bcrypt htpasswd entries (`htpasswd -nbB admin '<password>'`, comma-separated, **local**) that Traefik's basic auth requires on every `/ops/*` router (Adminer), on top of Cloudflare Access. The release renderer checks the format and the deploy refuses to start without it.
 
+`CMS_READ_API_KEY` and `CMS_CONTACT_API_KEY` need nothing else: the CMS gives them to its two website accounts at every start and logs `api_key.set role=...` when one changed. While the containers change over, the old key fails for a few seconds; the web repeats a message for 15 seconds. The line `api_key.more_accounts` names further accounts of the same role whose own keys keep working: delete them in the CMS (Settings, Users) if nothing uses them. A release from before the CMS did this does not set its old keys again after a rollback.
+
 Database passwords (`POSTGRES_*`) are used at first database creation; changing them later also needs `ALTER USER` inside the database, otherwise the app cannot connect.
+
+## New messages: Discord and the alarm
+
+| Name                  | What it is                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| `DISCORD_WEBHOOK_URL` | the webhook of the channel that gets a link to each new message                                           |
+| `CONTACT_PING_URL`    | the ping URL of a Healthchecks check; the CMS calls it every minute while no message waits for its notice |
+
+1. Discord: channel settings, Integrations, Webhooks, New Webhook, Copy Webhook URL.
+2. Healthchecks: Add Check, name `portfolio-contact`, period 1 minute, grace 20 minutes. Under Notification Methods choose email, not Discord: this alarm is for the day Discord does not work. Copy the ping URL (`https://hc-ping.com/...`).
+3. Store both as secrets of the GitHub Environment `production` and deploy. The release is refused while one is missing or has the wrong form.
+4. Check: within two minutes of the deploy the Healthchecks page shows a ping. Send a message through the form; within a minute Discord shows its link.
 
 ## Verify
 
