@@ -45,6 +45,39 @@ on:
         required: false
         type: string
         default: previous
+    secrets:
+      SSH_HOST:
+        required: false
+      SSH_PORT:
+        required: false
+      SSH_PRIVATE_KEY:
+        required: false
+      SSH_HOST_FINGERPRINT:
+        required: false
+      POSTGRES_DB:
+        required: false
+      POSTGRES_USER:
+        required: false
+      POSTGRES_PASSWORD:
+        required: false
+      PAYLOAD_SECRET:
+        required: false
+      PREVIEW_SECRET:
+        required: false
+      REVALIDATE_SECRET:
+        required: false
+      CMS_READ_API_KEY:
+        required: false
+      CMS_CONTACT_API_KEY:
+        required: false
+      OPS_BASIC_AUTH:
+        required: false
+      DISCORD_WEBHOOK_URL:
+        required: false
+      ALERT_DISCORD_WEBHOOK_URL:
+        required: false
+      RUNNER_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -55,7 +88,8 @@ jobs:
     uses: ./.github/workflows/_runner.yml
     with:
       hosted-only: ${{ inputs.hosted-only }}
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   deploy:
     name: Apply release
@@ -69,9 +103,12 @@ jobs:
     steps:
       - name: Check out controller
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.source_commit }}
           path: release-source
           fetch-depth: 0
