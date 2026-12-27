@@ -48,10 +48,13 @@ test.describe('content', () => {
 		for (const detail of await details.all()) await expect(detail).toBeVisible()
 	})
 
-	test('code prints dark on light', async ({ page }) => {
+	test('code prints dark on light and in full', async ({ page }) => {
 		await open(page, '/blog/traefik_with_cloudflare_inside_docker_simplified')
 		await page.emulateMedia({ media: 'print' })
 		expect(await lightness(page, '.code-block pre span span', 'color')).toBeLessThan(0.5)
 		expect(await lightness(page, '.code-block', 'backgroundColor')).toBeGreaterThan(0.9)
+		for (const code of await page.locator('.code-block pre').all()) {
+			expect(await code.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
+		}
 	})
 })

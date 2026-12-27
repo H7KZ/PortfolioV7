@@ -660,12 +660,31 @@ html:not(.js) .js-only {
 		break-after: avoid;
 	}
 
+	/* Browsers keep a heading with the text after it only between blocks, not between the items of a flex box or a grid. */
+	main section:has(> h2, > div > h2) {
+		display: block;
+
+		> * + * {
+			margin-top: 20px;
+		}
+	}
+
 	:is(li, figure, blockquote, tr, dl > div) {
 		break-inside: avoid;
 	}
 
-	/* The highlight colors are made for the dark window. */
+	/* Browsers print no fills, but a dot in the accent color says something: a current role, a tool used daily. */
+	.bg-accent {
+		print-color-adjust: exact;
+	}
+
+	/* The highlight colors are made for the dark window, and nobody can scroll a long line on paper. */
 	.code-block span {
 		color: inherit !important;
+	}
+
+	.code-block :is(pre, code) {
+		white-space: pre-wrap !important;
+		overflow-wrap: anywhere !important;
 	}
 }
