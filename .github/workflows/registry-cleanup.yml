@@ -4,8 +4,9 @@
 # never deleted.
 #
 # Every digest a release retained on the VPS references (current, previous and the newest
-# snapshots the toolkit keeps) is read over SSH and protected; if that read fails, nothing is
-# deleted. Scheduled runs delete; a manual dispatch is a dry run unless dry_run is unticked.
+# snapshots the toolkit keeps) is read over SSH and protected; if that read fails or finds no
+# digest, the run fails and nothing is deleted. A failed run alerts.
+# Scheduled runs delete; a manual dispatch is a dry run unless dry_run is unticked.
 
 name: Cleanup Registry
 run-name: "Cleanup Registry · ${{ (github.event_name == 'schedule' || !inputs.dry_run) && 'delete' || 'preview' }}"
@@ -52,19 +53,23 @@ jobs:
   runner:
     name: Pick runner
     uses: ./.github/workflows/_runner.yml
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   deployed:
     name: Read retained release digests
     needs: [runner]
     runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
     timeout-minutes: 10
+    environment: production
     permissions:
       contents: read
     outputs:
       digests: ${{ steps.digests.outputs.digests }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Verify toolkit pin
         run: bash deployment/toolkit verify
       - name: List digests of retained releases on the VPS
@@ -94,14 +99,14 @@ jobs:
           STDOUT: ${{ steps.read.outputs.stdout }}
         run: |
           set -euo pipefail
-          line="$(grep '^DIGESTS ' <<<"$STDOUT" | tail -1)"
+          line="$(grep '^DIGESTS ' <<<"$STDOUT" | tail -1)" || { echo '::error::the VPS returned no digest list'; exit 1; }
           digests="${line#DIGESTS }"
           for digest in $digests; do
             [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "::error::unexpected digest $digest"; exit 1; }
           done
-          [[ -n "$digests" ]] || echo '::warning::no retained releases found on the VPS'
+          [[ -n "${digests// /}" ]] || { echo '::error::no retained releases found on the VPS, so nothing can be told apart from images in use'; exit 1; }
           echo "digests=$digests" >>"$GITHUB_OUTPUT"
-          echo "Protected from the VPS: ${digests:-none}" >>"$GITHUB_STEP_SUMMARY"
+          echo "Protected from the VPS: $digests" >>"$GITHUB_STEP_SUMMARY"
   cleanup:
     needs: [runner, deployed]
     name: Cleanup ${{ matrix.package }}
@@ -118,6 +123,8 @@ jobs:
           - portfoliov7/cms
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Ensure the GitHub CLI
         run: bash deployment/scripts/ensure-gh.sh
       - name: Prune old versions
@@ -180,3 +187,20 @@ jobs:
             fi
           done < plan.tsv
           echo "### ${PACKAGE}: ${del} to delete (dry_run=${DRY_RUN})" >> "$GITHUB_STEP_SUMMARY"
+
+  alert:
+    name: Alert on failure
+    needs: [runner, deployed, cleanup]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Alert on failure
+        env:
+          WEBHOOK: ${{ secrets.ALERT_DISCORD_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [[ -n "$WEBHOOK" ]] || exit 0
+          curl -fsS -m 10 -H 'Content-Type: application/json' \
+            --data "{\"content\":\":rotating_light: **${GITHUB_REPOSITORY}** Cleanup Registry failed: ${RUN_URL}\"}" "$WEBHOOK" >/dev/null || true

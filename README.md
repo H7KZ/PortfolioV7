@@ -43,7 +43,7 @@ pnpm dev
 - `setup:local` turns an empty database into the full site: tables, the admin and the two API-key users, starting content (`docs/redesign/content/base`), then the V7 copy and images. Run it again after a pull to get new migrations and copy. It refuses a database it did not create, so it can never write to production through a tunnel.
 - A second copy next to the first: set `LOCAL_POSTGRES_NAME`, `LOCAL_POSTGRES_PORT`, `LOCAL_POSTGRES_DIR` and `COMPOSE_PROJECT_NAME` for the database, `DATABASE_URI`, `MEDIA_DIR`, `CMS_URL`, `SITE_URL` and `REVALIDATE_URLS` for the CMS, and give both apps their own ports.
 - Schema change: edit a collection or global, then `pnpm --filter @portfolio/cms run generate:types` and `pnpm --filter @portfolio/cms run migrate:create <name>`. Production applies pending migrations when the cms starts.
-- Checks: `pnpm verify` (type-check + lint) and `pnpm format:check`.
+- Checks: `pnpm verify` (type-check + lint), `pnpm test:unit` and `pnpm format:check`.
 
 ## Content flow
 
@@ -55,7 +55,7 @@ pnpm dev
 
 ## Deploy
 
-Every push to `develop` runs verification, builds the web and CMS images and deploys development through **Deploy** on GitHub-hosted runners. Manual **Deploy** selects any source branch, tag or SHA for development or production, independently of the workflow branch. Production deploys one complete web, CMS and Postgres snapshot through the selected source's pinned toolkit. **Rollback** restores or activates immutable snapshots; **Host Sync** installs the pinned toolkit's units on the VPS before every deploy. Images go to `ghcr.io/h7kz/portfoliov7/{web,cms}`, tagged with the CalVer release version. A CMS deploy takes a pre-migration database dump on the VPS. Encrypted off-host backups of the CMS database and media run every 4 h (declared in `deployment/backup/`); **Backup Verify** checks them from GitHub. Analytics (Umami) is the shared instance in Infrastructure's `observability` stack; this repository only routes `/stats` to it.
+Pushes deploy nothing, with one exception: a push to `main` that changes the toolkit pin, `toolkit.conf` or `deployment/backup/` runs **Host Sync**, which updates those files on the VPS. **Deploy** is started by hand, from `main` only, for a commit on `main`; it releases one complete production snapshot (web, CMS, Postgres) and **Rollback** restores or activates snapshots. Pull requests to `main` run **Verify Code**: toolkit pin, types, lint, unit tests, format, docs links, audit of shipped dependencies, production builds and the CMS schema check. Details: [Deploy and release](docs/runbooks/deploy-and-release.md), [Backups](docs/runbooks/backups.md).
 
 ## Runbooks
 
