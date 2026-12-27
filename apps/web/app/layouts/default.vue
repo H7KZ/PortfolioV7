@@ -7,40 +7,43 @@ const { public: config } = useRuntimeConfig()
 const localeHead = useLocaleHead()
 const preview = useState<boolean>('preview')
 const route = useRoute()
+const locale = useLocaleCode()
+const barePath = useBarePath()
+const error = useError()
+
+const OG_LOCALES: Record<string, string> = { en: 'en_US', cs: 'cs_CZ' }
 
 const site = computed(() => layout.value?.site)
 const showContactCta = computed(() => contactCta && route.meta.contactCta !== false)
 // SPEC 11: the Person profile belongs to the pages about Jan, not to every case study and post.
-const barePath = computed(() => route.path.replace(/^\/cs(?=\/|$)/, '') || '/')
 // Figma's desktop frames of posts and legal pages have no glow; their tablet and phone frames do.
 const flatOnDesktop = computed(() => barePath.value.startsWith('/blog/') || ['/privacy', '/terms'].includes(barePath.value))
 const isProfilePage = computed(() => ['/', '/resume'].includes(barePath.value))
 
 useHead(() => {
 	const s = site.value
-	const robots = config.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
-	const image = s ? mediaUrl(s.image) : null
+	const robots = config.noindex || error.value ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
+	const url = absoluteUrl(route.path)
+	// A page in one language has no alternate to point search engines to, and an error has no address of its own.
+	const singleLanguage = layout.value?.singleLanguagePaths.includes(barePath.value)
+	const localeLinks = error.value ? [] : localeHead.value.link.filter(link => !singleLanguage || link.rel !== 'alternate')
+	const localeMeta = localeHead.value.meta
+		.filter(({ property }) => (property === 'og:url' ? !error.value : property !== 'og:locale:alternate' || !(singleLanguage || error.value)))
+		.map(meta => (meta.property?.startsWith('og:locale') ? { ...meta, content: OG_LOCALES[meta.content ?? ''] } : meta))
 	return {
 		htmlAttrs: { lang: localeHead.value.htmlAttrs.lang },
-		// A page in one language has no alternate to point search engines to.
-		link: localeHead.value.link.filter(link => link.rel !== 'alternate' || !layout.value?.singleLanguagePaths.includes(barePath.value)),
+		link: localeLinks,
 		meta: [
-			...localeHead.value.meta,
+			...localeMeta,
 			{ key: 'robots', name: 'robots', content: robots },
 			{ key: 'googlebot', name: 'googlebot', content: robots },
 			{ key: 'author', name: 'author', content: s?.name },
 			{ key: 'keywords', name: 'keywords', content: s?.keywords ?? undefined },
 			{ key: 'og:site_name', property: 'og:site_name', content: s?.name },
-			...(image
-				? [
-						{ key: 'og:image', property: 'og:image', content: absoluteUrl(image) },
-						{ key: 'og:image:alt', property: 'og:image:alt', content: s?.imageAlt ?? s?.name },
-						{ key: 'twitter:image', name: 'twitter:image', content: absoluteUrl(image) }
-					]
-				: [])
+			...shareImage(s?.image, s?.imageAlt ?? s?.name, absoluteUrl)
 		],
 		script:
-			s && isProfilePage.value
+			s && isProfilePage.value && !error.value
 				? [
 						{
 							key: 'ld-profile',
@@ -48,8 +51,9 @@ useHead(() => {
 							innerHTML: JSON.stringify({
 								'@context': 'https://schema.org',
 								'@type': 'ProfilePage',
-								'@id': `${s.siteUrl}/#profilepage`,
-								url: s.siteUrl,
+								'@id': `${url}#profilepage`,
+								url,
+								inLanguage: locale.value,
 								name: `${s.name} · ${s.jobTitle}`,
 								description: s.profileDescription ?? undefined,
 								mainEntity: {
@@ -72,7 +76,7 @@ useHead(() => {
 									hasOccupation: s.occupationSkills
 										? {
 												'@type': 'Occupation',
-												name: 'Software Engineer',
+												name: s.jobTitle,
 												occupationLocation: { '@type': 'City', name: s.locality ?? undefined },
 												skills: s.occupationSkills
 											}
@@ -100,9 +104,10 @@ useHead(() => {
 <template>
 	<div class="relative isolate flex min-h-screen flex-col">
 		<a
+			v-if="site?.skipToContent"
 			href="#main"
-			class="sr-only z-50 rounded-md bg-accent px-4 py-3 type-button text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-			>{{ site?.skipToContent }}</a
+			class="sr-only z-50 rounded-md bg-accent type-button text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-3"
+			>{{ site.skipToContent }}</a
 		>
 
 		<div class="page-backdrop" :class="{ 'page-backdrop--home': barePath === '/', 'page-backdrop--flat-lg': flatOnDesktop }" aria-hidden="true"></div>
@@ -119,7 +124,7 @@ useHead(() => {
 		<a
 			v-if="preview"
 			:href="`/_preview/exit?path=${encodeURIComponent(route.fullPath)}`"
-			class="fixed right-5 bottom-5 z-50 rounded-full border border-accent bg-surface px-4 py-2 type-mono-label text-accent no-underline"
+			class="fixed right-5 bottom-5 z-50 rounded-full border border-accent bg-surface px-4 py-2 type-mono-label text-accent no-underline print:hidden"
 			>Preview · exit</a
 		>
 	</div>
