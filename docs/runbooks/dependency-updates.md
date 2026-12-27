@@ -109,7 +109,8 @@ this repository only through the Toolkit repository:
 
 ```bash
 # local, in a Toolkit checkout next to this repository
-npm run repin
+npm run repin                       # every repository
+npm run vendor -- ../PortfolioV7    # only this one
 ```
 
 Review and commit the result here. See [Toolkit releasing](https://github.com/H7KZ/Toolkit/tree/main/docs/releasing.md).
