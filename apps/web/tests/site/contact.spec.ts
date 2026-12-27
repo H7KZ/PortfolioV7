@@ -180,6 +180,21 @@ test.describe('before the app is ready', () => {
 		await expect(page).toHaveURL(/\/contact$/)
 	})
 
+	test('a message the server took is not kept', async ({ page, request }) => {
+		const { form } = await texts(request)
+		const release = await holdApp(page)
+		await page.route('**/api/contact', route => route.fulfill({ contentType: 'text/html', body: '<script>location.replace("/contact?sent=1")</script>' }))
+		await page.goto('/contact', { waitUntil: 'commit' })
+		await fill(page)
+		await submit(page).click()
+		await expect(page.locator('#brief h3')).toHaveText(form.success!.titleNoName!)
+		release()
+		await appReady(page)
+		await expect(page.locator('#brief h3')).toHaveText(form.success!.titleNoName!)
+		await open(page, '/contact')
+		await expect(field(page, 'message')).toHaveValue('')
+	})
+
 	test('a kept message is there at once after a reload', async ({ page }) => {
 		await open(page, '/contact')
 		await fill(page)
@@ -233,6 +248,18 @@ test.describe('an unsent message', () => {
 		await appReady(page)
 		await expect(field(page, 'message')).toHaveValue('')
 		expect(await page.evaluate(() => Object.keys(sessionStorage).filter(key => key.includes('contact')))).toEqual([])
+	})
+
+	test('is not taken for sent because an old address says so', async ({ page }) => {
+		await open(page, '/contact')
+		await fill(page)
+		await open(page, '/contact?sent=1')
+		await expectFilled(page)
+		await expect(page.locator('#brief h3')).toHaveCount(0)
+		await expect(page).toHaveURL(/\/contact$/)
+		await page.reload()
+		await appReady(page)
+		await expectFilled(page)
 	})
 
 	test('can still be sent when the browser blocks storage', async ({ page }) => {
