@@ -5,7 +5,7 @@ Use this once per environment after the V7 redesign is merged, to write the V7 c
 What it does to edits made in the CMS:
 
 - **It overwrites what a person changed in a published document.** Every field it manages goes back to the value in the copy files, also when someone edited it in the CMS since the last run. The default run, without `SEED_V7_WRITE=1`, writes nothing and lists every such field first as `stored → new`. A long text is named without its content, and a list with another number of rows shows only the two numbers. Move the edits you want to keep into the copy files before you write.
-- It leaves a document alone that is not published, is in the bin or has a draft. It prints `left alone` with the reason, and the last line counts these documents.
+- It leaves a document alone that is not published, is in the bin or has changes in a draft, in either language. It prints `left alone` with the reason, and the last line counts these documents.
 - It never shows or hides a card or a quote that already exists, and never deletes.
 - It finds services by their title and jobs by role and organization. If you renamed one in the CMS, the dry run lists the old name as `(new document)`: change the copy file before you write, or the site shows both.
 
