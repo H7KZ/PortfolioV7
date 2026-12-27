@@ -110,7 +110,7 @@ useHead(() => ({
 						<NuxtLink
 							v-if="labels.aboutCtaLabel"
 							:to="href('/contact')"
-							class="inline-block text-ink underline decoration-control underline-offset-4 transition-colors duration-150 ease-(--ease) hover:decoration-ink"
+							class="inline-block text-balance text-ink underline decoration-control underline-offset-4 transition-colors duration-150 ease-(--ease) hover:decoration-ink"
 							>{{ labels.aboutCtaLabel }}</NuxtLink
 						>
 					</p>
@@ -122,7 +122,7 @@ useHead(() => ({
 						class="flex items-baseline justify-between gap-6 border-t border-line py-2 md:flex-col md:justify-start md:gap-1 md:py-3 lg:py-3.5"
 					>
 						<dt class="shrink-0 type-mono-label text-faint">{{ fact.label }}</dt>
-						<dd class="m-0 type-body text-ink max-md:text-right">{{ fact.value }}</dd>
+						<dd class="m-0 type-body text-balance text-ink max-md:text-right">{{ fact.value }}</dd>
 					</div>
 				</dl>
 			</div>
