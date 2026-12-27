@@ -41,16 +41,17 @@ pnpm dev
 
 - Site: http://localhost:45173, CMS: http://localhost:43000/admin. `setup:local` prints the sign-in.
 - `setup:local` turns an empty database into the full site: tables, the admin and the two API-key users, starting content (`docs/redesign/content/base`), then the V7 copy and images. Run it again after a pull to get new migrations and copy. It refuses a database it did not create, so it can never write to production through a tunnel.
-- A second copy next to the first: set `LOCAL_POSTGRES_NAME`, `LOCAL_POSTGRES_PORT`, `LOCAL_POSTGRES_DIR` and `COMPOSE_PROJECT_NAME` for the database, `DATABASE_URI`, `MEDIA_DIR`, `CMS_URL`, `SITE_URL` and `REVALIDATE_URLS` for the CMS, and give both apps their own ports.
+- A second copy next to the first: set `LOCAL_POSTGRES_NAME`, `LOCAL_POSTGRES_PORT`, `LOCAL_POSTGRES_DIR` and `COMPOSE_PROJECT_NAME` for the database, `DATABASE_URI`, `MEDIA_DIR`, `CMS_URL`, `SITE_URL` and `REVALIDATE_URLS` for the CMS, `NUXT_MEDIA_DIR` (the same folder) and `NUXT_CONTENT_DIR` for the web, and give both apps their own ports.
 - Schema change: edit a collection or global, then `pnpm --filter @portfolio/cms run generate:types` and `pnpm --filter @portfolio/cms run migrate:create <name>`. Production applies pending migrations when the cms starts.
 - Checks: `pnpm verify` (type-check + lint) and `pnpm format:check`.
 
 ## Content flow
 
-- Saving in the CMS POSTs to `/_internal/revalidate` on every web (`REVALIDATE_URLS`), which drops the Nitro content cache. The next request renders fresh content.
+- The web keeps every published CMS answer in memory and in `NUXT_CONTENT_DIR`, and pages read only that. So the site stays complete while the CMS or its database is down, also after a restart ([ADR 0003](docs/adr/0003-content-store.md)).
+- Saving in the CMS POSTs to `/_internal/revalidate` on every web (`REVALIDATE_URLS`). The edit is on the site about two seconds later. A missed call, a restored database or a change by SQL is picked up within five minutes. A draft that saves itself calls nobody.
 - Drafts: the Preview button signs a one-hour link to `/_preview` on the site; that browser then sees drafts until "Exit preview".
 - Redirects (Settings in the CMS) match an address in any case, with or without the slash at the end. A row for an English address also covers the Czech one. A row that leads back to itself, has no usable target or sits on `/robots.txt` is ignored, and the web logs `redirect.ignored`.
-- Media is served by the site at `/media/<file>`, the CV at `/cv.pdf` (from the Resume global).
+- Media is served by the site at `/media/<file>`, straight from the uploads folder of the CMS (`NUXT_MEDIA_DIR`), the CV at `/cv.pdf` (from the Resume global). Only the file types listed in `server/utils/media.ts` are served.
 - Contact form: browser -> `POST /api/contact` (web validates with the CMS-configured schema) -> CMS `contact-submissions` with a create-only key -> Discord gets a link, no personal data. Submissions older than 12 months are deleted nightly.
 
 ## Deploy

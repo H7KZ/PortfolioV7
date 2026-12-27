@@ -26,11 +26,11 @@ SEED_V7_ALLOW_REMOTE=1 DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433
 
 The media folder must be new and empty, also after a failed run: Payload renames a file whose name already exists there, and the page then asks for a file the server does not have. Read the printed differences; the dry run must end with `done`. When they look right, run the same command without `-- --dry-run`, then run it once more: the second run must end with `0 changed`.
 
-Transfer the uploaded images to the CMS volume and restart the web so it drops cached content. When `portfolio-web-1` is healthy again, restart `portfolio-web-2` too:
+Transfer the uploaded images to the CMS volume. The web reads the new content by itself within five minutes:
 
 ```bash
 scp -r .scratch/media <vps>:~/portfolio/seed-media
-ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && docker restart portfolio-web-1'
+ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media'
 ```
 
 ## Verify

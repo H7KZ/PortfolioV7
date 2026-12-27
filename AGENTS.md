@@ -12,8 +12,8 @@ jankominek.com. Read [README.md](README.md) for setup and [docs/README.md](docs/
 ## Invariants
 
 - Every string a visitor can read comes from the CMS. No copy in Vue files or locale JSON. New text means a new CMS field.
-- The web reads the CMS only on the server (`server/utils/content.ts`, cached by `defineCachedFunction`). Browser code never talks to the CMS.
-- CMS saves clear the web cache through `/_internal/revalidate`. Anything new that caches CMS data must be cleared there too.
+- Published pages read only the content store (`server/utils/store.ts`): a fixed list of CMS answers in memory and in one file. Only its refresh and a preview ask the CMS ([ADR 0003](docs/adr/0003-content-store.md)). Browser code never talks to the CMS.
+- CMS saves refresh the store through `/_internal/revalidate`; it is replaced, never cleared. A new global or collection joins the lists in `store.ts`. Raise its `FORMAT` when `readCms` returns something else for the same answer. No other cache of CMS data.
 - Rich text is rendered to HTML in the CMS at save time (`src/rich-text`); the web prints the stored `<field>Html`.
 - The visual design matches V7 (Figma `jDa51GQCd58Qv9YBteYeQZ`, see `docs/redesign/`). Change markup or classes only when asked.
 - Media URLs are `/media/<file>` on the site, never the CMS host.
