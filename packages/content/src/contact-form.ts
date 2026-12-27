@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import type { ContactForm } from './payload-types'
 
+// Zod would first try whether it may build code from text. The script policy of the site forbids that, and every try is a violation in the console.
+z.config({ jitless: true })
+
 export const SINGLE_SELECTS = ['projectType', 'hosting', 'support', 'priority'] as const
 export const MULTI_SELECTS = ['features', 'technologies', 'assets', 'audiences', 'legals'] as const
 
