@@ -2,7 +2,6 @@
 import type { ResumeData } from '#shared/types/content'
 
 const data = await useContent<ResumeData>('resume')
-const href = useHref()
 const { track } = useAnalytics()
 const locale = useLocaleCode()
 
@@ -23,13 +22,19 @@ function entries(kind: string) {
 	return data.value.experience.filter(entry => entry.kind === kind)
 }
 
+const sections = computed(() => SECTIONS.filter(({ kind }) => entries(kind).length))
+/** The last group gets a row of its own when it would stand alone in it. */
+const skillGroups = computed(() =>
+	(page.value.skillGroups ?? []).map((group, index, all) => ({ ...group, wide: index % 4 === 0 && index === all.length - 1 }))
+)
+
 function sub(header: (typeof SECTIONS)[number]['header']): string | null | undefined {
 	const section = page.value[header]
 	return 'sub' in section ? section.sub : undefined
 }
 
 useSeo(() => ({
-	title: page.value.meta?.title ?? `${page.value.name.replace(/\.$/, '')}`,
+	title: page.value.meta?.title ?? name.value,
 	description: page.value.meta?.description ?? page.value.bio,
 	image: page.value.meta?.image,
 	type: 'profile'
@@ -47,19 +52,21 @@ useSeo(() => ({
 				<h1 class="type-display-l text-ink">{{ name }}<span v-if="namePeriod" class="text-accent">.</span></h1>
 				<p class="type-mono-s text-mute lg:type-mono-m">{{ page.subtitle }}</p>
 				<p class="max-w-[680px] type-body-l text-ink-soft">{{ page.bio }}</p>
-				<div class="flex w-full flex-col gap-3 md:w-auto md:flex-row">
-					<UiButton v-if="page.cv" :href="cvHref" download @click="track('cv-download')"><GlyphLabel :text="page.downloadLabel" /></UiButton>
-					<UiButton kind="secondary" :to="href(page.hireCta.href)">{{ page.hireCta.label }}</UiButton>
-				</div>
+				<UiButton v-if="page.cv" class="max-md:w-full" :href="cvHref" download @click="track('cv-download')"
+					><GlyphLabel :text="page.downloadLabel"
+				/></UiButton>
 			</div>
 		</header>
 
 		<div v-if="page.impact?.length" class="site-container pb-(--section-gap)">
-			<dl class="grid grid-cols-2 gap-x-3 gap-y-3.5 md:gap-y-3 lg:grid-cols-4 lg:gap-6">
+			<dl
+				class="grid grid-cols-2 gap-x-3 gap-y-3.5 md:gap-y-3 lg:grid-cols-(--cols) lg:gap-6"
+				:style="{ '--cols': `repeat(${Math.min(page.impact.length, 4)}, minmax(0, 1fr))` }"
+			>
 				<StatTile
 					v-for="item in page.impact"
 					:key="item.id ?? item.label"
-					layout="resume"
+					class="max-lg:last:odd:col-span-2"
 					:label="item.label"
 					:value="item.value"
 					:sub="item.sub"
@@ -69,10 +76,10 @@ useSeo(() => ({
 		</div>
 
 		<section
-			v-for="section in SECTIONS"
+			v-for="section in sections"
 			:id="section.id"
 			:key="section.kind"
-			class="site-container scroll-mt-24 pb-12 md:pb-16 lg:pb-30"
+			class="site-container pb-(--section-gap)"
 			:aria-labelledby="`${section.id}-heading`"
 		>
 			<SectionHeader :id="`${section.id}-heading`" :heading="page[section.header].heading" :sub="sub(section.header)" />
@@ -81,20 +88,24 @@ useSeo(() => ({
 					v-for="entry in entries(section.kind)"
 					:key="entry.id"
 					:entry="entry"
-					:show-tags="section.kind !== 'education'"
 					:more-label="page.showMoreLabel"
 					:less-label="page.showLessLabel"
 				/>
 			</ol>
 		</section>
 
-		<section class="site-container pb-(--section-gap) lg:pb-36" aria-labelledby="skills-heading">
+		<section class="site-container pb-(--section-gap)" aria-labelledby="skills-heading">
 			<SectionHeader id="skills-heading" :heading="page.skills.heading" :sub="page.skills.sub" />
-			<div class="grid grid-cols-2 gap-x-4 gap-y-6 pt-7 md:gap-x-4 md:pt-9 lg:grid-cols-4 lg:gap-x-6 lg:pt-12">
-				<div v-for="(group, index) in page.skillGroups ?? []" :key="group.id ?? index" class="flex min-w-0 flex-col gap-2 lg:gap-2.5">
+			<div class="grid grid-cols-2 gap-x-4 gap-y-6 pt-7 md:pt-9 lg:grid-cols-4 lg:gap-x-6 lg:pt-12">
+				<div
+					v-for="group in skillGroups"
+					:key="group.id ?? group.title"
+					class="flex min-w-0 flex-col gap-2 lg:gap-2.5"
+					:class="group.wide ? 'col-span-full' : ''"
+				>
 					<h3 class="m-0 type-mono-label text-mute">{{ group.title }}</h3>
 					<div class="h-px w-full bg-line" aria-hidden="true"></div>
-					<ul class="m-0 flex list-none flex-col gap-2 p-0 lg:gap-2.5">
+					<ul class="m-0 flex list-none gap-y-2 p-0 lg:gap-y-2.5" :class="group.wide ? 'flex-wrap gap-x-6' : 'flex-col'">
 						<li
 							v-for="skill in group.skills ?? []"
 							:key="skill.id ?? skill.name"
