@@ -37,6 +37,9 @@ on:
         required: false
         type: boolean
         default: false
+    secrets:
+      RUNNER_TOKEN:
+        required: false
     outputs:
       image_digest:
         description: 'Immutable digest returned by Buildx'
@@ -55,7 +58,8 @@ jobs:
   runner:
     name: Pick runner
     uses: ./.github/workflows/_runner.yml
-    secrets: inherit
+    secrets:
+      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   build:
     name: Build ${{ inputs.service }} image
@@ -76,6 +80,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.source_commit }}
 
       - name: Extract metadata
@@ -83,15 +88,16 @@ jobs:
         env:
           SOURCE_SHA: ${{ inputs.source_commit }}
           TARGET: ${{ inputs.environment }}
+          SERVICE: ${{ inputs.service }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
           case "$TARGET" in production) ;; *) exit 1 ;; esac
           TAG="$TARGET-$SOURCE_SHA"
-          PREFIX="$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          PREFIX="$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "image_prefix=${PREFIX}" >> "$GITHUB_OUTPUT"
-          echo "::notice::Building ${{ inputs.service }} image with tag: ${TAG}"
+          echo "::notice::Building ${SERVICE} image with tag: ${TAG}"
           echo "::notice::Image prefix: ${PREFIX}"
 
       # Self-hosted runners share one home directory. With a shared Docker config, the logout of a parallel
