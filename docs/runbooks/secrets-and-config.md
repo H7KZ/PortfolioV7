@@ -2,7 +2,7 @@
 
 Use this to create, rotate or audit anything the workflows and the server need. Names only; values never go in Git, in chat or in a workflow log. Generate random values with `openssl rand -base64 32` (**local**), but `POSTGRES_PASSWORD` with `openssl rand -hex 32`: it becomes part of a URL, where `/`, `+`, `@`, `:`, `?`, `#` and `%` have a meaning. The release renderer rejects dollars, backticks, single quotes, backslashes and line breaks in every value.
 
-Repository-level secrets and variables are visible to every environment. Environment-level ones exist only for the selected target; create the GitHub Environment `production` and allow all deployment branches, so the target can be deployed from any workflow ref.
+Repository-level secrets and variables are visible to every environment. Environment-level ones exist only for the selected target; create the GitHub Environment `production` and allow only the branch `main` to deploy to it (**Deployment branches and tags**, **Selected branches and tags**, `main`). Every deploy runs from `main`, so nothing else needs its secrets.
 
 ## Repository (GitHub, Settings, Secrets and variables)
 
@@ -30,6 +30,8 @@ The `BACKUP_*`, `HC_PING_KEY` and `ALERT_DISCORD_WEBHOOK_URL` values are set for
 | Environment  | Variables                                                                                                                                                    | Secrets                                                                                                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `production` | `PROJECT=prod`, `DOMAIN=jankominek.com`, `CMS_DOMAIN=cms.jankominek.com`, `UMAMI_WEBSITE_ID` (the website id in the shared Umami, kept from before the move) | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`, `REVALIDATE_SECRET`, `CMS_READ_API_KEY`, `CMS_CONTACT_API_KEY`, `OPS_BASIC_AUTH`, optional `DISCORD_WEBHOOK_URL` |
+
+The web and the CMS both refuse to start in production when one of their secrets is empty; the web also refuses the `local-` values from this repository.
 
 When restoring or moving a server keep every value identical. `PAYLOAD_SECRET` is the one that must not change: Payload finds API keys through it, so with another value the web cannot sign in and the site answers 500. The database name, user and password are set when Postgres first starts on an empty volume, and a restore does not bring the old ones back.
 

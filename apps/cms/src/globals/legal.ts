@@ -1,6 +1,10 @@
-import { text } from '../fields'
+import { day, text } from '../fields'
 import { richTextWithHtml } from '../rich-text/fields'
 import { defineGlobal } from './define'
+
+const effectiveDate = day('effectiveDate', {
+	admin: { description: 'The day this version starts to apply, shown under the title. Only you change it. Empty hides the date.' }
+})
 
 export const Privacy = defineGlobal({
 	slug: 'privacy',
@@ -10,7 +14,7 @@ export const Privacy = defineGlobal({
 	fields: [
 		text('label', { required: true }),
 		text('title', { required: true }),
-		{ name: 'updatedAt', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+		effectiveDate,
 		text('updatedLabel', { required: true }),
 		text('bindingNote'),
 		text('tocLabel', { admin: { description: 'Heading of the contents box beside the text, e.g. On this page.' } }),
@@ -37,7 +41,7 @@ export const Terms = defineGlobal({
 	fields: [
 		text('label', { required: true }),
 		text('title', { required: true }),
-		{ name: 'updatedAt', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+		effectiveDate,
 		text('updatedLabel', { required: true }),
 		text('bindingNote'),
 		text('tocLabel', { admin: { description: 'Heading of the contents box beside the text, e.g. On this page.' } }),

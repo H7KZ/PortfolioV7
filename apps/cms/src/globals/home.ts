@@ -66,12 +66,19 @@ export const Home = defineGlobal({
 												{ name: 'href', type: 'text', admin: { description: 'Optional link, e.g. /projects/ohlidame.' } }
 											]
 										},
-										textarea('detail', { admin: { description: 'One or two sentences, shown only on the Now page.' } })
+										textarea('detail', { admin: { description: 'One or two sentences, shown only on the Now page.' } }),
+										{
+											name: 'onHome',
+											type: 'checkbox',
+											defaultValue: true,
+											label: 'Also show this row on the home page',
+											admin: { description: 'The Now page always shows every row.' }
+										}
 									]
 								},
 								text('moreLabel', { admin: { description: 'Link from the block to the Now page.' } }),
 								text('updated', { admin: { description: 'Shown on the Now page, e.g. "Updated 24 December 2026".' } }),
-								text('title', { required: true, admin: { description: 'V6 only, not shown since V7.' } }),
+								text('title', { admin: { hidden: true } }),
 								textarea('description'),
 								text('date'),
 								text('meta')
@@ -128,12 +135,22 @@ export const Home = defineGlobal({
 							],
 							{ label: 'More work' }
 						),
-						sectionHeader('services', 'Services'),
+						sectionHeader('services', 'Services', true, [
+							{
+								type: 'row',
+								fields: [
+									text('moreLabel', {
+										admin: { description: 'Link under the service cards, one line. Empty in a language hides it there.' }
+									}),
+									text('moreHref', { admin: { description: 'Where that link leads, e.g. /vyvoj-aplikaci. Without the language prefix.' } })
+								]
+							}
+						]),
 						sectionHeader('testimonials', 'Testimonials'),
 						{
 							type: 'row',
 							fields: [
-								text('readMoreLabel', { required: true, admin: { description: 'Not shown since quotes appear in full.' } }),
+								text('readMoreLabel', { admin: { hidden: true } }),
 								text('allRecommendationsLabel', {
 									admin: {
 										description:
@@ -149,7 +166,7 @@ export const Home = defineGlobal({
 									name: 'quoteLimit',
 									type: 'number',
 									defaultValue: 450,
-									admin: { description: 'Not used since quotes appear in full.' }
+									admin: { hidden: true }
 								}
 							]
 						}

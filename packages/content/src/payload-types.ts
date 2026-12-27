@@ -324,9 +324,6 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
-  /**
-   * V6 only, not shown since V7. Use Gallery above.
-   */
   gallery?: (number | Media)[] | null;
   architecture?: {
     /**
@@ -341,12 +338,26 @@ export interface Project {
            * Outside the system, drawn with a dashed border.
            */
           external?: boolean | null;
+          /**
+           * Row of the drawing, 1 to 8 from the top. Leave empty for automatic placing.
+           */
+          row?: number | null;
+          /**
+           * Side of that row. Leave empty for automatic placing.
+           */
+          column?: ('left' | 'right' | 'full') | null;
           id?: string | null;
         }[]
       | null;
     edges?:
       | {
+          /**
+           * Key of a node above.
+           */
           from: string;
+          /**
+           * Key of a node above.
+           */
           to: string;
           kind: 'request' | 'sync' | 'async';
           bidirectional?: boolean | null;
@@ -398,6 +409,7 @@ export interface Project {
   };
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -451,9 +463,13 @@ export interface Post {
    */
   slug: string;
   date: string;
+  /**
+   * Set it when the text really changed. Shown next to the date.
+   */
+  updatedOn?: string | null;
   author?: string | null;
   /**
-   * Minutes. Leave empty to calculate from the text.
+   * Minutes, counted from the text of this language on every save.
    */
   readingTime?: number | null;
   title: string;
@@ -480,9 +496,6 @@ export interface Post {
     [k: string]: unknown;
   } | null;
   contentHtml?: string | null;
-  /**
-   * Original V6 markdown, kept so nothing from the old site is lost. Not shown on the website.
-   */
   legacyMarkdown?: string | null;
   meta?: {
     title?: string | null;
@@ -494,6 +507,7 @@ export interface Post {
   };
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -564,6 +578,7 @@ export interface Page {
   };
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -607,6 +622,7 @@ export interface Experience {
     | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -633,11 +649,12 @@ export interface Testimonial {
   linkedinUrl?: string | null;
   show?: boolean | null;
   /**
-   * Language the quote is written in, so screen readers pronounce it correctly.
+   * Language the quote is written in on this version of the site, so screen readers pronounce it correctly.
    */
   quoteLanguage?: ('en' | 'cs') | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -654,10 +671,7 @@ export interface Service {
    * Status label on the card, e.g. "From scratch".
    */
   label?: string | null;
-  /**
-   * V6 only, not shown since V7.
-   */
-  number: string;
+  number?: string | null;
   title: string;
   description: string;
   /**
@@ -675,6 +689,7 @@ export interface Service {
   chips?: string[] | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -1050,6 +1065,8 @@ export interface ProjectsSelect<T extends boolean = true> {
               name?: T;
               tech?: T;
               external?: T;
+              row?: T;
+              column?: T;
               id?: T;
             };
         edges?:
@@ -1097,6 +1114,7 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -1106,6 +1124,7 @@ export interface ProjectsSelect<T extends boolean = true> {
 export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   date?: T;
+  updatedOn?: T;
   author?: T;
   readingTime?: T;
   title?: T;
@@ -1125,6 +1144,7 @@ export interface PostsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -1162,6 +1182,7 @@ export interface PagesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -1193,6 +1214,7 @@ export interface ExperienceSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -1211,6 +1233,7 @@ export interface TestimonialsSelect<T extends boolean = true> {
   quoteLanguage?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -1229,6 +1252,7 @@ export interface ServicesSelect<T extends boolean = true> {
   chips?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -1464,6 +1488,10 @@ export interface Home {
            * One or two sentences, shown only on the Now page.
            */
           detail?: string | null;
+          /**
+           * The Now page always shows every row.
+           */
+          onHome?: boolean | null;
           id?: string | null;
         }[]
       | null;
@@ -1475,10 +1503,7 @@ export interface Home {
      * Shown on the Now page, e.g. "Updated 24 December 2026".
      */
     updated?: string | null;
-    /**
-     * V6 only, not shown since V7.
-     */
-    title: string;
+    title?: string | null;
     description?: string | null;
     date?: string | null;
     meta?: string | null;
@@ -1524,16 +1549,21 @@ export interface Home {
     label: string;
     heading: string;
     sub?: string | null;
+    /**
+     * Link under the service cards, one line. Empty in a language hides it there.
+     */
+    moreLabel?: string | null;
+    /**
+     * Where that link leads, e.g. /vyvoj-aplikaci. Without the language prefix.
+     */
+    moreHref?: string | null;
   };
   testimonials: {
     label: string;
     heading: string;
     sub?: string | null;
   };
-  /**
-   * Not shown since quotes appear in full.
-   */
-  readMoreLabel: string;
+  readMoreLabel?: string | null;
   /**
    * Link under the quotes to all LinkedIn recommendations. {count} becomes the number of testimonials, e.g. "See all {count} recommendations on LinkedIn ↗".
    */
@@ -1542,9 +1572,6 @@ export interface Home {
    * LinkedIn recommendations page. Falls back to the LinkedIn profile from Site settings.
    */
   allRecommendationsUrl?: string | null;
-  /**
-   * Not used since quotes appear in full.
-   */
   quoteLimit?: number | null;
   meta?: {
     title?: string | null;
@@ -1667,10 +1694,11 @@ export interface Blog {
   readLabel?: string | null;
   draftingLabel?: string | null;
   nextUpText?: string | null;
+  minutesShort?: string | null;
   /**
-   * After the reading time in the list, e.g. MIN
+   * Shown at a post that has no text in this language yet, in the list and above the post. One short sentence. Empty shows nothing.
    */
-  minutesShort: string;
+  untranslatedNote?: string | null;
   /**
    * Link above the post title that returns to the blog list, e.g. All posts.
    */
@@ -1687,7 +1715,19 @@ export interface Blog {
   shareText: string;
   shareOnXLabel: string;
   shareOnLinkedInLabel?: string | null;
-  rssLabel: string;
+  rssLabel?: string | null;
+  /**
+   * Before the date a post was updated, next to its date. One word, e.g. updated.
+   */
+  updatedLabel?: string | null;
+  /**
+   * Button that copies the address of the post. Two or three words. Empty hides the button.
+   */
+  copyLinkLabel?: string | null;
+  /**
+   * Button text for a moment after copying the address, e.g. Link copied.
+   */
+  copiedLinkLabel?: string | null;
   /**
    * Above the link to another post.
    */
@@ -1714,6 +1754,7 @@ export interface Blog {
      */
     image?: (number | null) | Media;
   };
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1732,16 +1773,16 @@ export interface Contact {
   linkedinSub?: string | null;
   bookCallLabel: string;
   bookCallSub?: string | null;
-  includeLabel: string;
-  includeText: string;
+  includeLabel?: string | null;
+  includeText?: string | null;
   briefTitle: string;
   briefStep?: string | null;
   /**
    * Replaces the step label after the brief is sent.
    */
   briefSentLabel?: string | null;
-  skipFormLabel: string;
-  skipFormText: string;
+  skipFormLabel?: string | null;
+  skipFormText?: string | null;
   skipFormCta?: string | null;
   meta?: {
     title?: string | null;
@@ -1751,6 +1792,7 @@ export interface Contact {
      */
     image?: (number | null) | Media;
   };
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1798,6 +1840,22 @@ export interface ProjectPage {
   playLabel?: string | null;
   pauseLabel?: string | null;
   /**
+   * Shown in the hero window when the video cannot load. A few words.
+   */
+  videoErrorLabel?: string | null;
+  /**
+   * Button that opens the architecture diagram on phones. A few words, e.g. Show the diagram.
+   */
+  diagramLabel?: string | null;
+  /**
+   * One or two sentences under the intro of every case study: who you are. Shown with the button below.
+   */
+  aboutLine?: string | null;
+  /**
+   * Link to the contact form next to that text. Up to about 45 characters. Empty hides the link.
+   */
+  aboutCtaLabel?: string | null;
+  /**
    * Appended to meta descriptions, e.g. "A project by Jan Komínek, Fullstack Engineer."
    */
   metaSuffix?: string | null;
@@ -1812,7 +1870,10 @@ export interface Privacy {
   id: number;
   label: string;
   title: string;
-  updatedAt: string;
+  /**
+   * The day this version starts to apply, shown under the title. Only you change it. Empty hides the date.
+   */
+  effectiveDate?: string | null;
   updatedLabel: string;
   bindingNote?: string | null;
   /**
@@ -1855,6 +1916,7 @@ export interface Privacy {
     image?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
@@ -1865,7 +1927,10 @@ export interface Term {
   id: number;
   label: string;
   title: string;
-  updatedAt: string;
+  /**
+   * The day this version starts to apply, shown under the title. Only you change it. Empty hides the date.
+   */
+  effectiveDate?: string | null;
   updatedLabel: string;
   bindingNote?: string | null;
   /**
@@ -1897,6 +1962,7 @@ export interface Term {
     image?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
@@ -1910,7 +1976,26 @@ export interface Error {
    * Small status line, {status} becomes the HTTP status code.
    */
   codeLabel?: string | null;
+  /**
+   * Heading of an error page whose status is not in the list below. A few words.
+   */
+  fallbackTitle?: string | null;
+  /**
+   * One or two sentences under that heading.
+   */
   fallbackMessage: string;
+  /**
+   * Heading shown when a page cannot load because the visitor has no connection. A few words.
+   */
+  offlineTitle?: string | null;
+  /**
+   * One or two sentences under that heading.
+   */
+  offlineMessage?: string | null;
+  /**
+   * Button that loads the page again after an error. Two words. Empty hides the button.
+   */
+  retryLabel?: string | null;
   messages?:
     | {
         status: number;
@@ -1924,6 +2009,9 @@ export interface Error {
    */
   suggestions?:
     | {
+        /**
+         * e.g. cv, @ or ~/
+         */
         icon: string;
         label: string;
         sub?: string | null;
@@ -1940,10 +2028,7 @@ export interface Error {
  */
 export interface Navigation {
   id: number;
-  /**
-   * V6 only, not shown since V7.
-   */
-  monogram: string;
+  monogram?: string | null;
   /**
    * Text logo in the top left, e.g. jankominek.com.
    */
@@ -1984,6 +2069,10 @@ export interface Navigation {
    */
   darkThemeLabel?: string | null;
   /**
+   * Name of the language switch, read by screen readers. One word, e.g. Language.
+   */
+  languageLabel?: string | null;
+  /**
    * Marker next to the current page in the mobile menu.
    */
   currentLabel?: string | null;
@@ -2011,6 +2100,7 @@ export interface Navigation {
     };
     email?: string | null;
   };
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2043,12 +2133,12 @@ export interface Footer {
      * Label of the button that opens the Cal.com booking page.
      */
     secondaryCtaLabel?: string | null;
-    /**
-     * Not shown since December 2026.
-     */
     terminalPrompt?: string | null;
     terminalRows?:
       | {
+          /**
+           * Word at the start of the row, e.g. email. One short word.
+           */
           key: string;
           value: string;
           href?: string | null;
@@ -2061,10 +2151,7 @@ export interface Footer {
       | null;
   };
   copyright?: string | null;
-  /**
-   * V6 only, not shown since V7.
-   */
-  label: string;
+  label?: string | null;
   /**
    * Text before the button. A line break becomes a line break.
    */
@@ -2089,6 +2176,7 @@ export interface Footer {
     | null;
   privacyLabel: string;
   termsLabel: string;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2133,6 +2221,9 @@ export interface Site {
   personDescription: string;
   profileDescription?: string | null;
   portrait?: (number | null) | Media;
+  /**
+   * City for search engines, written in this language.
+   */
   locality?: string | null;
   country?: string | null;
   /**
@@ -2196,6 +2287,10 @@ export interface ContactForm {
      */
     hint?: string | null;
   };
+  /**
+   * Line above the message when the visitor came from a service card. {topic} becomes the chosen option.
+   */
+  topicLine?: string | null;
   budget: {
     label: string;
     /**
@@ -2212,14 +2307,11 @@ export interface ContactForm {
           id?: string | null;
         }[]
       | null;
-    /**
-     * V6 slider, not shown since V7.
-     */
-    currency: string;
-    min: number;
-    max: number;
-    step: number;
-    default: number;
+    currency?: string | null;
+    min?: number | null;
+    max?: number | null;
+    step?: number | null;
+    default?: number | null;
   };
   /**
    * Title of the collapsible section below.
@@ -2235,7 +2327,7 @@ export interface ContactForm {
     placeholder?: string | null;
   };
   /**
-   * Single choice.
+   * A service card opens the form with one of these chosen. The card names it by its key (Services, field Topic), so keep the keys stable.
    */
   projectType: {
     label: string;
@@ -2251,121 +2343,100 @@ export interface ContactForm {
         }[]
       | null;
   };
-  /**
-   * Multiple choice.
-   */
-  features: {
-    label: string;
+  features?: {
+    label?: string | null;
     placeholder?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
-  /**
-   * Multiple choice.
-   */
-  technologies: {
-    label: string;
+  technologies?: {
+    label?: string | null;
     placeholder?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
-  /**
-   * Multiple choice.
-   */
-  assets: {
-    label: string;
+  assets?: {
+    label?: string | null;
     placeholder?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
-  /**
-   * Multiple choice.
-   */
-  audiences: {
-    label: string;
+  audiences?: {
+    label?: string | null;
     placeholder?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
-  /**
-   * Single choice.
-   */
-  hosting: {
-    label: string;
-    emptyOption: string;
+  hosting?: {
+    label?: string | null;
+    emptyOption?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
-  /**
-   * Single choice.
-   */
-  support: {
-    label: string;
-    emptyOption: string;
+  support?: {
+    label?: string | null;
+    emptyOption?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
-  /**
-   * Multiple choice.
-   */
-  legals: {
-    label: string;
+  legals?: {
+    label?: string | null;
     placeholder?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -2373,29 +2444,23 @@ export interface ContactForm {
   deadline: {
     label: string;
   };
-  /**
-   * Single choice.
-   */
-  priority: {
-    label: string;
-    emptyOption: string;
+  priority?: {
+    label?: string | null;
+    emptyOption?: string | null;
     /**
      * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          key: string;
-          label: string;
+          key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
   sendLabel: string;
   sendingLabel: string;
-  /**
-   * V6 only, not shown since V7.
-   */
-  successMessage: string;
+  successMessage?: string | null;
   success?: {
     /**
      * {name} becomes the first name.
@@ -2435,10 +2500,7 @@ export interface ContactForm {
     tooLong: string;
     invalidOption: string;
     invalidDate: string;
-    /**
-     * V6 only, not shown since V7.
-     */
-    budgetRange: string;
+    budgetRange?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2523,6 +2585,7 @@ export interface HomeSelect<T extends boolean = true> {
               value?: T;
               href?: T;
               detail?: T;
+              onHome?: T;
               id?: T;
             };
         moreLabel?: T;
@@ -2567,6 +2630,8 @@ export interface HomeSelect<T extends boolean = true> {
         label?: T;
         heading?: T;
         sub?: T;
+        moreLabel?: T;
+        moreHref?: T;
       };
   testimonials?:
     | T
@@ -2693,6 +2758,7 @@ export interface BlogSelect<T extends boolean = true> {
   draftingLabel?: T;
   nextUpText?: T;
   minutesShort?: T;
+  untranslatedNote?: T;
   backLabel?: T;
   tocLabel?: T;
   minutesLong?: T;
@@ -2701,6 +2767,9 @@ export interface BlogSelect<T extends boolean = true> {
   shareOnXLabel?: T;
   shareOnLinkedInLabel?: T;
   rssLabel?: T;
+  updatedLabel?: T;
+  copyLinkLabel?: T;
+  copiedLinkLabel?: T;
   nextPostLabel?: T;
   relatedProjectLabel?: T;
   copyLabel?: T;
@@ -2714,6 +2783,7 @@ export interface BlogSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2747,6 +2817,7 @@ export interface ContactSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2776,6 +2847,10 @@ export interface ProjectPageSelect<T extends boolean = true> {
   closeLabel?: T;
   playLabel?: T;
   pauseLabel?: T;
+  videoErrorLabel?: T;
+  diagramLabel?: T;
+  aboutLine?: T;
+  aboutCtaLabel?: T;
   metaSuffix?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2788,7 +2863,7 @@ export interface ProjectPageSelect<T extends boolean = true> {
 export interface PrivacySelect<T extends boolean = true> {
   label?: T;
   title?: T;
-  updatedAt?: T;
+  effectiveDate?: T;
   updatedLabel?: T;
   bindingNote?: T;
   tocLabel?: T;
@@ -2807,6 +2882,7 @@ export interface PrivacySelect<T extends boolean = true> {
         image?: T;
       };
   _status?: T;
+  updatedAt?: T;
   createdAt?: T;
   globalType?: T;
 }
@@ -2817,7 +2893,7 @@ export interface PrivacySelect<T extends boolean = true> {
 export interface TermsSelect<T extends boolean = true> {
   label?: T;
   title?: T;
-  updatedAt?: T;
+  effectiveDate?: T;
   updatedLabel?: T;
   bindingNote?: T;
   tocLabel?: T;
@@ -2831,6 +2907,7 @@ export interface TermsSelect<T extends boolean = true> {
         image?: T;
       };
   _status?: T;
+  updatedAt?: T;
   createdAt?: T;
   globalType?: T;
 }
@@ -2841,7 +2918,11 @@ export interface TermsSelect<T extends boolean = true> {
 export interface ErrorsSelect<T extends boolean = true> {
   backLabel?: T;
   codeLabel?: T;
+  fallbackTitle?: T;
   fallbackMessage?: T;
+  offlineTitle?: T;
+  offlineMessage?: T;
+  retryLabel?: T;
   messages?:
     | T
     | {
@@ -2892,6 +2973,7 @@ export interface NavigationSelect<T extends boolean = true> {
   closeMenuLabel?: T;
   lightThemeLabel?: T;
   darkThemeLabel?: T;
+  languageLabel?: T;
   currentLabel?: T;
   languageNames?:
     | T
@@ -2917,6 +2999,7 @@ export interface NavigationSelect<T extends boolean = true> {
             };
         email?: T;
       };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2967,6 +3050,7 @@ export interface FooterSelect<T extends boolean = true> {
       };
   privacyLabel?: T;
   termsLabel?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -3045,6 +3129,7 @@ export interface ContactFormSelect<T extends boolean = true> {
         placeholderShort?: T;
         hint?: T;
       };
+  topicLine?: T;
   budget?:
     | T
     | {

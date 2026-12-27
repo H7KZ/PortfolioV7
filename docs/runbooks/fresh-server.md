@@ -79,7 +79,7 @@ This installs `/usr/local/libexec/toolkit-run-bundle` and the deploy user's sing
 
 ## 4. GitHub secrets, variables, environments (GitHub)
 
-Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environment `production`, with the values listed in [Secrets and config](secrets-and-config.md). Allow all deployment branches so any target can be deployed from any workflow ref.
+Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environment `production`, with the values listed in [Secrets and config](secrets-and-config.md). Allow only the branch `main` to deploy to that environment.
 
 When moving or rebuilding a server, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRINT`, now: the next step deploys to the server they name. The old server keeps serving until the DNS cutover, but no workflow reaches it any more. Every application secret stays the same: the API keys in the restored database only work with the original `PAYLOAD_SECRET`. GitHub never shows a stored secret; if one has to be entered again, take it from [its second home](secrets-and-config.md#second-home-of-the-secrets).
 

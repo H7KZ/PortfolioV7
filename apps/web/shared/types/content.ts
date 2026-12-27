@@ -54,6 +54,8 @@ export interface LayoutData {
 	footer: Resolved<Footer>
 	/** Pages without a version in the other language. */
 	singleLanguagePaths: string[]
+	/** Travels with every page, because nothing can be fetched any more once the connection drops. */
+	errors: Pick<ErrorsData, 'offlineTitle' | 'offlineMessage' | 'retryLabel'>
 }
 
 export type ProjectCard = Pick<
@@ -79,7 +81,13 @@ export interface ResumeData {
 	experience: Resolved<Experience>[]
 }
 
-export type PostSummary = Pick<Resolved<Post>, 'id' | 'slug' | 'title' | 'date' | 'description' | 'tags' | 'readingTime' | 'thumbnail'>
+export interface Translated {
+	/** True on the Czech site when the post has no Czech title or text of its own, so the English one is shown. */
+	untranslated: boolean
+}
+
+export type PostSummary = Pick<Resolved<Post>, 'id' | 'slug' | 'title' | 'date' | 'updatedOn' | 'description' | 'tags' | 'readingTime' | 'thumbnail'> &
+	Translated
 
 export interface BlogData {
 	page: Resolved<Blog>
@@ -93,7 +101,7 @@ export interface TocItem {
 
 export interface PostData {
 	page: Resolved<Blog>
-	post: Omit<Resolved<Post>, 'relatedProject'>
+	post: Omit<Resolved<Post>, 'relatedProject'> & Translated
 	toc: TocItem[]
 	next: { slug: string; title: string } | null
 	project: { slug: string; title: string; lede: string | null } | null
@@ -102,6 +110,8 @@ export interface PostData {
 export interface ProjectData {
 	labels: Resolved<ProjectPage>
 	project: Resolved<Project>
+	/** The home section that holds the card or the row of this project, for the link back. */
+	backTo: 'work' | 'more'
 	next: { slug: string; title: string } | null
 	quote: Omit<PublicQuote, 'id'> | null
 	post: { slug: string; title: string } | null

@@ -29,13 +29,14 @@ const toc = computed(() => page.toc.filter(item => split.value.body.includes(`id
 				</h1>
 				<div class="flex flex-col items-start gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-2 lg:gap-y-2">
 					<span
+						v-if="page.effectiveDate"
 						class="inline-flex items-center gap-[7px] rounded-full border border-line bg-surface-2 py-[5px] pr-2.5 pl-[9px] type-mono-label text-mute"
 					>
 						<span class="size-1.5 shrink-0 rounded-full bg-faint" aria-hidden="true"></span>
 						<span
 							>{{ page.updatedLabel }}
-							<time :datetime="page.updatedAt">{{
-								formatDate(page.updatedAt, dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+							<time :datetime="page.effectiveDate">{{
+								formatDate(page.effectiveDate, dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 							}}</time></span
 						>
 					</span>

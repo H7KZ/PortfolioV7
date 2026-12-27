@@ -1,9 +1,18 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+import { text as validateText } from 'payload/shared'
 import { canReadContent, isAdmin } from '../access'
-import { accent, chips, group, order, slug, text, textarea } from '../fields'
+import { accent, chips, day, drafts, group, order, slug, text, textarea } from '../fields'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
+
+/** An edge to a key that no node has would leave the line out of the drawing without a word. */
+const nodeKey: TextFieldSingleValidation = (value, options) => {
+	const valid = validateText(value, options)
+	if (valid !== true) return valid
+	const nodes = (options.data as { architecture?: { nodes?: { key?: string | null }[] | null } }).architecture?.nodes ?? []
+	return nodes.some(node => node.key === value) || `No node in this diagram has the key "${value}".`
+}
 
 export const Projects: CollectionConfig = {
 	slug: 'projects',
@@ -13,7 +22,8 @@ export const Projects: CollectionConfig = {
 		defaultColumns: ['title', 'slug', 'date', 'order', '_status'],
 		preview: (doc, { locale }) => previewUrl(`/projects/${doc.slug as string}`, locale)
 	},
-	versions: { drafts: true, maxPerDoc: 25 },
+	trash: true,
+	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
 		read: canReadContent,
 		create: isAdmin,
@@ -27,7 +37,7 @@ export const Projects: CollectionConfig = {
 	},
 	fields: [
 		slug,
-		{ name: 'date', type: 'date', required: true, admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } } },
+		day('date', { required: true, admin: { position: 'sidebar' } }),
 		order,
 		accent,
 		{
@@ -207,7 +217,7 @@ export const Projects: CollectionConfig = {
 							type: 'upload',
 							relationTo: 'media',
 							hasMany: true,
-							admin: { description: 'V6 only, not shown since V7. Use Gallery above.' }
+							admin: { hidden: true }
 						}
 					]
 				},
@@ -235,6 +245,31 @@ export const Projects: CollectionConfig = {
 													admin: { description: 'Outside the system, drawn with a dashed border.' }
 												}
 											]
+										},
+										{
+											type: 'row',
+											fields: [
+												{
+													name: 'row',
+													type: 'number',
+													min: 1,
+													max: 8,
+													admin: {
+														step: 1,
+														description: 'Row of the drawing, 1 to 8 from the top. Leave empty for automatic placing.'
+													}
+												},
+												{
+													name: 'column',
+													type: 'select',
+													options: [
+														{ label: 'Left', value: 'left' },
+														{ label: 'Right', value: 'right' },
+														{ label: 'Full width', value: 'full' }
+													],
+													admin: { description: 'Side of that row. Leave empty for automatic placing.' }
+												}
+											]
 										}
 									]
 								},
@@ -245,8 +280,14 @@ export const Projects: CollectionConfig = {
 										{
 											type: 'row',
 											fields: [
-												{ name: 'from', type: 'text', required: true },
-												{ name: 'to', type: 'text', required: true },
+												{
+													name: 'from',
+													type: 'text',
+													required: true,
+													validate: nodeKey,
+													admin: { description: 'Key of a node above.' }
+												},
+												{ name: 'to', type: 'text', required: true, validate: nodeKey, admin: { description: 'Key of a node above.' } },
 												{
 													name: 'kind',
 													type: 'select',
@@ -281,7 +322,7 @@ export const Projects: CollectionConfig = {
 						group(
 							'card',
 							[
-								{ name: 'show', type: 'checkbox', defaultValue: true, label: 'Show on the home page' },
+								{ name: 'show', type: 'checkbox', defaultValue: false, label: 'Show on the home page' },
 								{
 									name: 'size',
 									type: 'select',

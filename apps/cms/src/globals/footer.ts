@@ -5,6 +5,7 @@ export const Footer = defineGlobal({
 	slug: 'footer',
 	label: 'Footer',
 	group: 'Layout',
+	previewPath: '/',
 	description: 'The "Contact me" block at the bottom of pages, plus the legal links line.',
 	fields: [
 		group(
@@ -15,7 +16,7 @@ export const Footer = defineGlobal({
 				textarea('body'),
 				link('primaryCta', 'Primary button', false),
 				text('secondaryCtaLabel', { admin: { description: 'Label of the button that opens the Cal.com booking page.' } }),
-				{ name: 'terminalPrompt', type: 'text', admin: { description: 'Not shown since December 2026.' } },
+				{ name: 'terminalPrompt', type: 'text', admin: { hidden: true } },
 				{
 					name: 'terminalRows',
 					type: 'array',
@@ -23,7 +24,7 @@ export const Footer = defineGlobal({
 						{
 							type: 'row',
 							fields: [
-								{ name: 'key', type: 'text', required: true },
+								text('key', { required: true, admin: { description: 'Word at the start of the row, e.g. email. One short word.' } }),
 								text('value', { required: true }),
 								{ name: 'href', type: 'text' },
 								{ name: 'live', type: 'checkbox', admin: { description: 'Adds the green live dot.' } }
@@ -35,7 +36,7 @@ export const Footer = defineGlobal({
 			{ label: 'Contact block', admin: { description: 'Shown above the footer on every page except Contact, errors and the legal pages.' } }
 		),
 		text('copyright'),
-		text('label', { required: true, admin: { description: 'V6 only, not shown since V7.' } }),
+		text('label', { admin: { hidden: true } }),
 		textarea('headingBefore', { required: true, admin: { description: 'Text before the button. A line break becomes a line break.' } }),
 		text('ctaLabel', { required: true }),
 		{ name: 'ctaHref', type: 'text', required: true, defaultValue: '/contact' },
