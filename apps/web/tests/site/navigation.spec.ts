@@ -419,3 +419,12 @@ test.describe('large text', () => {
 			await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
 		})
 })
+
+test('the address of a Czech page leads an English visitor to the services', async ({ page }) => {
+	const answer = await page.request.get('/vyvoj-aplikaci', { maxRedirects: 0 })
+	expect(answer.status()).toBe(302)
+	expect(answer.headers().location).toMatch(/\/#services$/)
+	await open(page, '/vyvoj-aplikaci')
+	await expect(page).toHaveURL(`${BASE_URL}/#services`)
+	await expect(page.locator('#services')).toBeInViewport()
+})
