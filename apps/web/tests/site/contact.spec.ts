@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page, Request } from '@playwright/test'
 import type { ContactData } from '../../shared/types/content'
-import { localized, type Locale } from './_routes'
+import { BASE_URL, localized, type Locale } from './_routes'
 import { axe, expect, open, test } from './_test'
 
 const PHONE = { width: 375, height: 780 }
@@ -703,4 +703,88 @@ test('the names of the fields in the error summary do not break over two lines',
 			expect(inside, `${path} at ${width}`).toBe(true)
 		}
 	}
+})
+
+test.describe('while a message is on its way', () => {
+	test.use({ viewport: DESKTOP })
+
+	/** Holds the answer of the server back until the test asks for it. */
+	async function holdAnswer(page: Page, result: { status: number; json: unknown }): Promise<{ sent: Sent[]; release: () => void }> {
+		const sent: Sent[] = []
+		let release = () => {}
+		const held = new Promise<void>(resolve => (release = resolve))
+		await page.route('**/api/contact', async route => {
+			sent.push(route.request().postDataJSON())
+			await held
+			await route.fulfill(result)
+		})
+		return { sent, release }
+	}
+
+	test('the thanks show what was sent, not what was added meanwhile', async ({ page }) => {
+		const { release } = await holdAnswer(page, OK)
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await expect(submit(page)).toHaveAttribute('aria-disabled', 'true')
+		await field(page, 'message').fill('Added later.')
+		release()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		await expect(page.locator('#brief')).toContainText(VISITOR.message.split('\n')[0]!)
+		await expect(page.locator('#brief')).not.toContainText('Added later.')
+	})
+
+	test('a change of the language takes the answer along, so nobody sends it twice', async ({ page, request }) => {
+		const { form } = await texts(request, 'cs')
+		const { sent, release } = await holdAnswer(page, OK)
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await page.locator('header a[href="/cs/contact"]').first().click()
+		await expect(submit(page)).toHaveText(form.sendingLabel)
+		await submit(page).click()
+		release()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		expect(sent).toHaveLength(1)
+		await page.reload()
+		await appReady(page)
+		await expect(field(page, 'message')).toHaveValue('')
+	})
+
+	test('a failure after leaving the page is told on the way back', async ({ page }) => {
+		const { release } = await holdAnswer(page, { status: 503, json: { ok: false, code: 'unavailable' } })
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await page.locator('header a[href="/"]').first().click()
+		await expect(page).toHaveURL(/\/$/)
+		release()
+		await page.goBack()
+		await expect(alert(page)).toBeVisible()
+		await expectFilled(page)
+	})
+})
+
+test.describe('refused without JavaScript', () => {
+	test.use({ javaScriptEnabled: false })
+
+	for (const [name, message] of [
+		['email', 'invalidEmail'],
+		['deadline', 'invalidDate']
+	] as const)
+		test(`the page says what is wrong with ${name}`, async ({ page, request }) => {
+			const { form } = await texts(request)
+			// WebKit follows the upgrade to https on localhost, which only concerns scripts and styles here.
+			await page.goto(`${BASE_URL}/contact?error=invalid&field=${name}#brief`)
+			await expect(field(page, name)).toBeVisible()
+			await expect(field(page, name)).toHaveAccessibleDescription(new RegExp(form.validation[message].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+			await expect(alert(page)).toBeVisible()
+			await expect(alert(page)).not.toContainText(form.errorForbidden ?? form.errorMessage)
+		})
+
+	test('a field nobody knows changes nothing', async ({ page, request }) => {
+		const { form } = await texts(request)
+		await page.goto(`${BASE_URL}/contact?error=invalid&field=password`)
+		await expect(alert(page)).toContainText(form.errorForbidden || form.errorMessage)
+	})
 })
