@@ -64,6 +64,17 @@ function escapeHtml(value: string): string {
 	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
+/** Files have one address for both languages. */
+const FILE = /^\/(?:media|fonts|favicon|files|images)\/|^\/[^?#]*\.[a-z0-9]+(?:[?#]|$)/i
+
+/** A link typed into a text leads to `/contact` in both languages, so in Czech it gets its `/cs`, as every other link of the CMS does. */
+function withLocalLinks(html: string | null | undefined, locale: Locale): string {
+	if (locale === 'en' || !html) return html ?? ''
+	return html.replace(/(<a\s(?:[^>]*\s)?href=")(\/(?![/"])[^"]*|\/)(?=")/g, (link, start: string, target: string) =>
+		FILE.test(target) || /^\/cs(?:[/?#]|$)/.test(target) ? link : `${start}/cs${target.replace(/^\/(?=$|[?#])/, '')}`
+	)
+}
+
 /** Gives every h2 a stable id and lists them, so the contents box and the in-page links need nothing at render time. */
 function withHeadingIds(html: string | null | undefined): { html: string; toc: TocItem[] } {
 	const toc: TocItem[] = []
@@ -249,7 +260,7 @@ export const loaders = {
 		const { relatedProject, ...post } = posts[index]
 		const next = posts.length > 1 ? posts[(index + 1) % posts.length] : undefined
 		const project = visibleProjects([relatedProject], draft)[0]
-		const { html, toc } = withHeadingIds(post.contentHtml)
+		const { html, toc } = withHeadingIds(withLocalLinks(post.contentHtml, locale))
 		return {
 			page,
 			post: { ...post, contentHtml: withCodeLabels(html, page.copyLabel, page.copiedLabel), untranslated: untranslated.has(post.id) },
@@ -279,7 +290,7 @@ export const loaders = {
 		const following = sequence.length > 1 ? sequence[(index + 1) % sequence.length] : undefined
 		return {
 			labels,
-			project: withLocalImages({ ...project, impact }),
+			project: withLocalImages({ ...project, contentHtml: withLocalLinks(project.contentHtml, locale), impact }),
 			backTo: project.card?.show ? 'work' : 'more',
 			next: following && following.slug !== slug ? { slug: following.slug, title: following.title } : null,
 			quote: quote ? { name: quote.name, initials: quote.initials, role: quote.role, quote: quote.quote, quoteLanguage: quote.quoteLanguage } : null,
@@ -297,7 +308,7 @@ export const loaders = {
 			page.showServices ? list<Service>('services', locale, draft) : null
 		])
 		return {
-			page,
+			page: { ...page, contentHtml: withLocalLinks(page.contentHtml, locale) },
 			now: page.showNow ? (home?.now ?? null) : null,
 			servicesHeader: page.showServices ? (home?.services ?? null) : null,
 			services: services ?? [],
@@ -317,7 +328,7 @@ export const loaders = {
 
 	async legal(slug: 'privacy' | 'terms', locale: Locale, draft: boolean): Promise<LegalPage> {
 		const page = slug === 'privacy' ? await global<Privacy>('privacy', locale, draft) : await global<Term>('terms', locale, draft)
-		const { html, toc } = withHeadingIds(page.contentHtml)
+		const { html, toc } = withHeadingIds(withLocalLinks(page.contentHtml, locale))
 		return { ...page, contentHtml: html, toc }
 	},
 

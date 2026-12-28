@@ -1134,7 +1134,7 @@
         ],
         "challenge": [
           "[Kreditožrouti](https://kreditozrouti.cz) is a course scheduler for students at the Prague University of Economics and Business. It scrapes public InSIS course data and puts a faster, clearer layer of search and scheduling on top, so a student can close a gap in their timetable in seconds instead of clicking through the university system.",
-          "It was never a startup, and the metrics are modest on purpose: a few hundred students, a handful of them every day, found mostly through Discord, Facebook and word of mouth. Alongside my client work I run it end to end: live, maintained and reworked page by page in December 2026. The same InSIS work led to my bachelor thesis, [InSIS MCP](/projects/insis_mcp)."
+          "It was never a startup, and the metrics are modest on purpose: a few hundred students, a handful of them every day, found mostly through Discord, Facebook and word of mouth. Alongside my client work I run it end to end: live, maintained and reworked page by page in December 2026. My bachelor thesis, [InSIS MCP](/projects/insis_mcp), works with data from the same system."
         ],
         "contributions": [
           {
