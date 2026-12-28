@@ -645,6 +645,7 @@ async function importGlobals(): Promise<void> {
 
 	await writeGlobal('footer', locale => {
 		const footer = pick<Json>(locale, 'globals.footer')
+		const labelOf = (href: string) => (footer.links as Json[]).find(row => row.href === href)?.label
 		const cta = footer.cta as Json
 		const terminal = cta.terminal as { prompt: string; rows: Json[] }
 		return {
@@ -664,8 +665,8 @@ async function importGlobals(): Promise<void> {
 				external: row.external === true,
 				arrow: row.arrow === true
 			})),
-			privacyLabel: (footer.links as Json[])[0]?.label,
-			termsLabel: (footer.links as Json[])[1]?.label
+			privacyLabel: labelOf('/privacy'),
+			termsLabel: labelOf('/terms')
 		}
 	})
 
@@ -724,7 +725,7 @@ async function importGlobals(): Promise<void> {
 				allRecommendationsLabel: testimonials.allRecommendationsLabel,
 				allRecommendationsUrl: testimonials.allRecommendationsUrl,
 				quoteLimit: testimonials.quoteLimit,
-				meta: { title: EXTRA[locale].homeTitle, description: hero.valueProp, image: shareImage('site', locale) }
+				meta: { title: EXTRA[locale].homeTitle, description: home.metaDescription, image: shareImage('site', locale) }
 			}
 		},
 		true
@@ -764,7 +765,7 @@ async function importGlobals(): Promise<void> {
 				education: header('education'),
 				skills: header('skills'),
 				primarySkillLabel: EXTRA[locale].primarySkillLabel,
-				meta: { title: navLabel(locale, '/resume'), description: resume.bio, image: shareImage('site', locale) },
+				meta: { title: navLabel(locale, '/resume'), description: resume.metaDescription, image: shareImage('site', locale) },
 				skillGroups: (resume.skillGroups as { title: string; skills: string[] }[]).map(group => ({
 					title: group.title,
 					skills: group.skills.map(skill => ({ name: skill.replace(/\*$/, ''), primary: skill.endsWith('*') }))
@@ -860,19 +861,30 @@ async function importGlobals(): Promise<void> {
 	})
 }
 
-/** /llms.txt and /llms-full.txt, built from the English copy so they say what the site says. */
+/** /llms.txt and /llms-full.txt, built from the English copy so they say what the site says. The Czech pages are listed too, for questions in Czech. */
 function llmsTexts(siteUrl: string): { short: string; full: string } {
-	const home = pick<Json>('en', 'globals.home')
-	const hero = home.hero as Json
+	const hero = pick<Json>('en', 'globals.home.hero')
 	const resume = pick<Json>('en', 'globals.resume')
 	const contact = pick<Json>('en', 'globals.contact')
-	const blog = pick<Json>('en', 'globals.blog')
 	const projects = pick<CopyProject[]>('en', 'collections.projects')
 	const experience = pick<Record<string, Json[]>>('en', 'collections.experience')
 	const skills = (resume.skillGroups as { title: string; skills: string[] }[]).map(
 		group => `${group.title}: ${group.skills.map(skill => skill.replace(/\*$/, '')).join(', ')}`
 	)
 	const name = (title: string) => title.replace(/\.$/, '')
+	const address = (locale: Locale, target: string) => (locale === 'cs' ? `${siteUrl}/cs${target}`.replace(/\/$/, '') : siteUrl + target)
+	const keyPages = (locale: Locale) => [
+		`- [${locale === 'cs' ? 'Domů' : 'Home'}](${address(locale, '/')}): ${pick<string>(locale, 'globals.home.hero.headline').replace(/\n/g, ' ')}`,
+		`- [${navLabel(locale, '/resume')}](${address(locale, '/resume')}): ${pick<string>(locale, 'globals.resume.bio')}`,
+		`- [${navLabel(locale, '/contact')}](${address(locale, '/contact')}): ${pick<string>(locale, 'globals.contact.intro')}`,
+		`- [${navLabel(locale, '/blog')}](${address(locale, '/blog')}): ${pick<string>(locale, 'globals.blog.lead')}`,
+		...pick<CopyPage[]>(locale, 'collections.pages')
+			.filter(page => page.language === 'both' || page.language === locale)
+			.map(page => `- [${name(page.title)}](${address(locale, `/${page.slug}`)}): ${page.lede}`)
+	]
+	const links = (locale: Locale, folder: string, rows: { slug: string; title: string; lede?: string }[]) =>
+		rows.map(row => `- [${name(row.title)}](${address(locale, `/${folder}/${row.slug}`)})${row.lede ? `: ${row.lede}` : ''}`)
+	const posts = (locale: Locale) => Object.entries(pick<Record<string, CopyPost>>(locale, 'collections.posts')).map(([slug, { title }]) => ({ slug, title }))
 
 	const head = [
 		'# Jan Komínek · Fullstack Engineer',
@@ -883,17 +895,21 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 		'',
 		'## Key pages',
 		'',
-		`- [Home](${siteUrl}/): ${String(hero.headline).replace(/\n/g, ' ')}`,
-		`- [Résumé](${siteUrl}/resume): ${resume.bio}`,
-		`- [Contact](${siteUrl}/contact): ${contact.intro}`,
-		`- [Blog](${siteUrl}/blog): ${blog.lead}`,
-		...pick<CopyPage[]>('en', 'collections.pages')
-			.filter(page => page.language !== 'cs')
-			.map(page => `- [${name(page.title)}](${siteUrl}/${page.slug}): ${page.lede}`),
+		...keyPages('en'),
 		'',
 		'## Case studies',
 		'',
-		...projects.map(project => `- [${name(project.title)}](${siteUrl}/projects/${project.slug}): ${project.lede}`),
+		...links('en', 'projects', projects),
+		'',
+		'## Blog',
+		'',
+		...links('en', 'blog', posts('en')),
+		'',
+		'## Česky',
+		'',
+		...keyPages('cs'),
+		...links('cs', 'projects', pick<CopyProject[]>('cs', 'collections.projects')),
+		...links('cs', 'blog', posts('cs')),
 		'',
 		'## Profiles',
 		'',
@@ -915,7 +931,7 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 		'',
 		`${project.kicker} · ${project.role} · ${project.timeline} · ${project.sector}`,
 		'',
-		...project.challenge.flatMap(paragraph => [paragraph, '']),
+		...project.challenge.flatMap(paragraph => [paragraph.replaceAll('](/', `](${siteUrl}/`), '']),
 		...project.contributions.map(item => `- ${item.title}: ${item.body}`),
 		'',
 		`Stack: ${project.stack.join(', ')}`,
@@ -1000,7 +1016,8 @@ async function importExperience(): Promise<void> {
 		for (const [index, { role, organization }] of entries.entries()) {
 			order += 1
 			const position = order
-			const id = idOf(stored.docs.find(doc => doc.kind === kind && doc.role === role && doc.organization === organization))
+			// The role of an own product holds its name, and the line under it may change.
+			const id = idOf(stored.docs.find(doc => doc.kind === kind && doc.role === role && (kind === 'ownProduct' || doc.organization === organization)))
 			await writeDocument('experience', `${kind}/${String(role)}, ${String(organization)}`, id, locale => {
 				const entry = pick<Record<string, Json[]>>(locale, 'collections.experience')[kind]![index]!
 				return {
@@ -1035,6 +1052,9 @@ interface CopyProject {
 	kicker: string
 	title: string
 	lede: string
+	/** For search results and shared links, where the title alone says too little and the intro is too long. */
+	metaTitle: string
+	metaDescription: string
 	role: string
 	timeline: string
 	sector: string
@@ -1052,32 +1072,30 @@ interface CopyProject {
 }
 
 /**
- * Domains of client sites. The case study shows the domain in the hero window and the status tile. Set `live` once the site answers there and seed again:
- * only then the tile says Live and the page links to it, so nothing ever links to a domain the client does not run yet.
+ * Domains of client sites. Set `live` once the site answers there and seed again: only then the case study names the domain, says Live and links to it.
+ * Until then anybody could register the name, so nothing on the page may show it.
  */
 const CLIENT_DOMAINS: Record<string, { domain: string; live: boolean }> = { kmk_family: { domain: 'kmkbusiness.cz', live: false } }
 
-const CLIENT_COPY: Record<Locale, { moving: string; status: string; sentence: string; visit: string }> = {
-	en: { moving: 'Moving to', status: 'Live', sentence: 'The site is live at', visit: 'Visit' },
-	cs: { moving: 'Stěhuje se na', status: 'V provozu', sentence: 'Web běží na', visit: 'Otevřít' }
+const CLIENT_COPY: Record<Locale, { status: string; sentence: string; visit: string }> = {
+	en: { status: 'Live', sentence: 'The site is live at', visit: 'Visit' },
+	cs: { status: 'V provozu', sentence: 'Web běží na', visit: 'Otevřít' }
 }
 
 function withClientDomain(project: CopyProject, locale: Locale): Json {
 	const client = CLIENT_DOMAINS[project.slug]
-	if (!client) return projectData(project, locale)
-	const { domain, live } = client
-	const { moving, status, sentence, visit } = CLIENT_COPY[locale]
-	const tile = live ? { value: status, sub: domain } : { sub: `${moving} ${domain}` }
+	if (!client?.live) return projectData(project, locale)
+	const { domain } = client
+	const { status, sentence, visit } = CLIENT_COPY[locale]
 	const data = projectData(
 		{
 			...project,
 			hero: { ...project.hero, path: domain },
-			impact: project.impact.map((row, index) => (index === project.impact.length - 1 ? { ...row, ...tile } : row)),
-			links: live ? [{ label: `${visit} ${domain}`, href: `https://${domain}` }] : project.links
+			impact: project.impact.map((row, index) => (index === project.impact.length - 1 ? { ...row, value: status, sub: domain } : row)),
+			links: [{ label: `${visit} ${domain}`, href: `https://${domain}` }]
 		},
 		locale
 	)
-	if (!live) return data
 	const markdown = [...project.challenge, `${sentence} [${domain}](https://${domain}).`].join('\n\n')
 	return { ...data, content: convertMarkdownToLexical({ editorConfig, markdown }) }
 }
@@ -1098,7 +1116,6 @@ async function findProject(slug: string): Promise<{ id: number; slug: string } |
 function projectData(project: CopyProject, locale: Locale): Json {
 	// Localized upload fields fall back to English, so the Czech screenshot is only ever written in Czech.
 	const local = (row: { imageCs?: string }) => (locale === 'cs' ? { imageLocal: image(row.imageCs) } : {})
-	const share = shareImage(project.slug, locale)
 	const card = project.card.show
 		? {
 				size: project.card.size,
@@ -1149,7 +1166,7 @@ function projectData(project: CopyProject, locale: Locale): Json {
 		learned: project.learned ?? null,
 		video: image(project.video),
 		videoLabel: project.video ? ALT[project.video]?.[locale] : null,
-		...(share ? { meta: { image: share } } : {}),
+		meta: { title: project.metaTitle, description: project.metaDescription, image: shareImage(project.slug, locale) },
 		heroPath: project.hero.path,
 		heroPlaceholderLabel: project.hero.placeholder?.label ?? null,
 		heroPlaceholderSpec: project.hero.placeholder?.spec ?? null,
@@ -1222,7 +1239,7 @@ function postTags(tags: string[], locale: Locale): string[] {
 }
 
 /** The day the text of the Traefik post was corrected, see TRAEFIK_UPDATE_MARK. */
-const TRAEFIK_UPDATED_ON = '2026-12-24T00:00:00.000Z'
+const TRAEFIK_UPDATED_ON = '2026-12-28T00:00:00.000Z'
 
 async function importPostCover(): Promise<void> {
 	const cover = image('post-traefik-diagram-hd')
@@ -1330,7 +1347,6 @@ const TRAEFIK_FILENAMES: [string, string][] = [
 	['networks:\n    public:', '~/traefik/docker-compose.yml']
 ]
 
-/** Its presence in the stored post means the 2026-12 corrections below are in. */
 const TRAEFIK_UPDATE_MARK = 'Updated December 2026'
 
 /** Corrections to the Traefik post's prose, run in Docker against traefik:v3.8. The paragraph or list item that starts with the first string becomes the markdown. */
@@ -1401,15 +1417,46 @@ const TRAEFIK_CODE: [string, string][] = [
 	]
 ]
 
-function correctTraefik(content: unknown): unknown {
-	if (lexicalText(content).includes(TRAEFIK_UPDATE_MARK)) return content
-	const pending = new Set([...TRAEFIK_BLOCKS, ...TRAEFIK_CODE].map(([from]) => from))
+interface TraefikRound {
+	/** Its presence in the stored post means that this round is in. */
+	mark: string
+	blocks: [string, string][]
+	codes: [string, string][]
+}
+
+/** One after the other, because a post that has the first round still needs the second. Compose names the container itself, so `docker logs traefik` finds none. */
+const TRAEFIK_ROUNDS: TraefikRound[] = [
+	{ mark: TRAEFIK_UPDATE_MARK, blocks: TRAEFIK_BLOCKS, codes: TRAEFIK_CODE },
+	{
+		mark: 'docker compose logs -f traefik',
+		blocks: [
+			[
+				'A few things worth noting:',
+				'Save it next to `.env` and start Traefik from that folder with `docker compose up -d`.\n\nA few things worth noting:'
+			],
+			[
+				'The first certificate takes several minutes.',
+				"**The first certificate takes several minutes.** DNS propagation plus Let's Encrypt's polling window both take time. Your browser will show a TLS warning until the cert is issued. Watch Traefik's logs with `docker compose logs -f traefik` in the same folder: you'll see the challenge being created, verified, and the cert being stored."
+			]
+		],
+		codes: [
+			[
+				'networks:\n    - public\n\nlabels:\n    - traefik.enable=true\n\n    # Subdomain for this service\n    - traefik.http.routers.yourservice.rule=Host(`service.yourdomain.com`)\n\n    # The port your container listens on internally\n    - traefik.http.services.yourservice.loadbalancer.server.port=3333\n\n    - traefik.http.routers.yourservice.entrypoints=websecure',
+				'services:\n    yourservice:\n        image: your-image\n\n        networks:\n            - public\n\n        labels:\n            - traefik.enable=true\n\n            # Subdomain for this service\n            - traefik.http.routers.yourservice.rule=Host(`service.yourdomain.com`)\n\n            # The port your container listens on internally\n            - traefik.http.services.yourservice.loadbalancer.server.port=3333\n\n            - traefik.http.routers.yourservice.entrypoints=websecure\n\n# The network from step 2\nnetworks:\n    public:\n        external: true'
+			]
+		]
+	}
+]
+
+function correctTraefik(content: unknown, { mark, blocks, codes }: TraefikRound): unknown {
+	if (lexicalText(content).includes(mark)) return content
+	const pending = new Set([...blocks, ...codes].map(([from]) => from))
 	const walk = (node: unknown): unknown[] => {
 		if (!isObject(node)) return [node]
 		const fields = node.fields
 		if (node.type === 'block' && isObject(fields) && typeof fields.code === 'string') {
 			let code = fields.code
-			for (const [from, to] of TRAEFIK_CODE) {
+			for (const [from, to] of codes) {
 				if (!code.includes(from)) continue
 				code = code.split(from).join(to)
 				pending.delete(from)
@@ -1417,7 +1464,7 @@ function correctTraefik(content: unknown): unknown {
 			return [{ ...node, fields: { ...fields, code } }]
 		}
 		if (node.type === 'paragraph' || node.type === 'listitem') {
-			const block = TRAEFIK_BLOCKS.find(([from]) => lexicalText({ root: node }).startsWith(from))
+			const block = blocks.find(([from]) => lexicalText({ root: node }).startsWith(from))
 			if (!block) return [node]
 			pending.delete(block[0])
 			const next = convertMarkdownToLexical({ editorConfig, markdown: block[1] }).root.children as unknown as Json[]
@@ -1463,7 +1510,7 @@ async function importPostText(): Promise<void> {
 	if (!post) return
 	const cleaned = cleanTree(post.content)
 	setFilenames(cleaned)
-	const content = correctTraefik(cleaned)
+	const content = TRAEFIK_ROUNDS.reduce(correctTraefik, cleaned)
 	const description = fixDashes(post.description ?? '')
 	if (JSON.stringify([content, description]).includes('\u2014'))
 		throw new Error(
