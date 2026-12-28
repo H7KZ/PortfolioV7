@@ -61,7 +61,7 @@
     },
     "footer": {
       "cta": {
-        "title": "Let's take yours\nto production.",
+        "title": "Let’s take yours\nto production.",
         "titleAccent": "production.",
         "body": "Part-time B2B, around 10 hours a week. Hybrid in Prague or fully remote. I reply within 24 hours on weekdays.",
         "primaryCta": {
@@ -88,7 +88,7 @@
           ]
         }
       },
-      "copyright": "© 2026 Jan Komínek · Prague, CZ",
+      "copyright": "© Jan Komínek · Prague, CZ",
       "links": [
         {
           "label": "Privacy",
@@ -204,7 +204,7 @@
           {
             "meta": "VEROC Group · since 2026",
             "title": "upcomers.com",
-            "description": "Fullstack engineer on the group's trader funding product.",
+            "description": "Fullstack engineer on the group’s trader funding product.",
             "linkLabel": "upcomers.com ↗",
             "href": "https://upcomers.com",
             "external": true
@@ -300,9 +300,9 @@
       "closeLabel": "Close",
       "playLabel": "Play the tour",
       "pauseLabel": "Pause",
-      "videoErrorLabel": "Video didn't load",
+      "videoErrorLabel": "Video didn’t load",
       "diagramLabel": "Show the diagram",
-      "aboutLine": "I'm Jan Komínek, a freelance fullstack engineer in Prague.",
+      "aboutLine": "I’m Jan Komínek, a freelance fullstack engineer in Prague.",
       "aboutCtaLabel": "Need something like this? Write to me"
     },
     "resume": {
@@ -342,7 +342,7 @@
         }
       ],
       "experience": {
-        "heading": "Where I've worked.",
+        "heading": "Where I’ve worked.",
         "sub": ""
       },
       "ownProduct": {
@@ -401,7 +401,7 @@
     },
     "contact": {
       "label": "Freelance",
-      "heading": "Let's work\ntogether.",
+      "heading": "Let’s work\ntogether.",
       "intro": "Available for part-time B2B work, around 10 hours a week, hybrid in Prague (on-site Thursdays and Fridays) or fully remote. I reply within 24 hours on weekdays.",
       "emailLabel": "Email me",
       "emailSub": "contact@jankominek.com",
@@ -415,7 +415,7 @@
       "briefStep": "3 required fields",
       "briefSentLabel": "sent",
       "skipFormLabel": "Prefer to skip the form?",
-      "skipFormText": "Grab 30 minutes. We'll chat through your project and see if it's a fit.",
+      "skipFormText": "Grab 30 minutes. We’ll chat through your project and see if it’s a fit.",
       "skipFormCta": "Book a 30-min call"
     },
     "contact-form": {
@@ -431,7 +431,7 @@
         "label": "Message *",
         "placeholder": "",
         "placeholderShort": "",
-        "hint": "Useful to know: the problem, how big it should be, your team and technology if you have any, and the deadline."
+        "hint": "It helps me to know the problem, how big it should be, the deadline, and your team and technology if you have any."
       },
       "budget": {
         "label": "Expected budget",
@@ -530,17 +530,17 @@
       "success": {
         "title": "Thanks, your message is in.",
         "titleNoName": "Thanks, your message is in.",
-        "body": "I reply within 24 hours on weekdays, from contact@jankominek.com. If it's urgent, book a call and skip the wait.",
+        "body": "I reply within 24 hours on weekdays, from contact@jankominek.com. If it’s urgent, book a call and skip the wait.",
         "sendAnotherLabel": "Send another message"
       },
-      "errorMessage": "The message didn't send. Check your connection and try again, or email contact@jankominek.com.",
+      "errorMessage": "The message didn’t send. Check your connection and try again, or email contact@jankominek.com.",
       "validation": {
         "summaryOne": "One field needs a fix before this can send: {fields}.",
         "summaryMany": "{count} fields need a fix before this can send: {fields}.",
-        "required": "This field is required.",
+        "required": "Please fill in this field.",
         "invalidEmail": "Enter a full email address, like jana@company.cz",
         "tooShort": "Add a few sentences about the project, at least 20 characters.",
-        "tooLong": "Keep it under {max} characters.",
+        "tooLong": "Use at most {max} characters.",
         "invalidOption": "Pick one of the options.",
         "invalidDate": "Enter a valid date."
       },
@@ -552,13 +552,13 @@
       "backLabel": "Back to home",
       "fallbackTitle": "Something broke.",
       "fallbackMessage": "The fault is on my side. Try again in a minute, or write to me.",
-      "offlineTitle": "You're offline.",
-      "offlineMessage": "This page can't load without a connection. Check it and try again.",
+      "offlineTitle": "You’re offline.",
+      "offlineMessage": "This page can’t load without a connection. Check it and try again.",
       "retryLabel": "Try again",
       "messages": [
         {
           "status": 404,
-          "title": "This page doesn't exist.",
+          "title": "This page doesn’t exist.",
           "message": "It may have moved when the site was rebuilt, or the link has a typo. These are probably what you were after."
         }
       ],
@@ -593,7 +593,7 @@
       "backLabel": "← All posts",
       "tocLabel": "On this page",
       "shareLabel": "Found this useful?",
-      "shareText": "Share it with someone who'd benefit.",
+      "shareText": "Share it with someone who’d benefit.",
       "readLabel": "Read the post",
       "copyLabel": "copy",
       "copiedLabel": "copied",
@@ -697,7 +697,7 @@
         "name": "Amelie Engelmaierová",
         "initials": "AE",
         "role": "Teammate on two projects",
-        "quote": "I've worked with Jan on two projects so far. On both occasions, his problem-solving skills and experienced approach shined through. He is familiar with a variety of tools and procedures and is excellent at explaining them thoroughly to less experienced team members. He is also eager to learn new technologies, always dedicated to finding solutions that work best for both the project and the team. Anyone would be lucky to have him!"
+        "quote": "I’ve worked with Jan on two projects so far. On both occasions, his problem-solving skills and experienced approach shined through. He is familiar with a variety of tools and procedures and is excellent at explaining them thoroughly to less experienced team members. He is also eager to learn new technologies, always dedicated to finding solutions that work best for both the project and the team. Anyone would be lucky to have him!"
       }
     ],
     "testimonialsNote": "Quotes are LinkedIn recommendations, quoted verbatim in English in both locales. The home shows three; the cut point and 'Read more' come from home.testimonials.quoteLimit. Marek Vospěl, Petr Krejci and Zdeněk Glazer stay in the CMS with home visibility off.",
@@ -1192,7 +1192,7 @@
             {
               "key": "insis",
               "name": "InSIS",
-              "tech": "VŠE's public course pages",
+              "tech": "VŠE’s public course pages",
               "external": true
             }
           ],
@@ -1255,7 +1255,7 @@
             "async": "Async refresh over BullMQ"
           },
           "observability": "Observability: Alloy → Prometheus and Loki → Grafana. Alertmanager → Discord. Umami for analytics.",
-          "caption": "A pnpm and Turborepo monorepo. The API owns every database write. The scraper only fetches and parses InSIS, then hands results back over a queue, so a slow university server never blocks a student's search. The MCP server reads the same MySQL data for AI clients.",
+          "caption": "A pnpm and Turborepo monorepo. The API owns every database write. The scraper only fetches and parses InSIS, then hands results back over a queue, so a slow university server never blocks a student’s search. The MCP server reads the same MySQL data for AI clients.",
           "textAlternative": "The browser loads the Vue app and calls the API through Traefik. The API reads and writes MySQL and queues scrape jobs in Redis. A scraper worker takes jobs from Redis, fetches InSIS course pages and returns results through Redis. AI clients reach a separate MCP server through Traefik; it only reads MySQL."
         },
         "stack": ["TypeScript", "Vue.js", "Node.js", "Redis", "BullMQ", "Docker", "Traefik", "CI/CD", "Git"],
@@ -1593,7 +1593,7 @@
         },
         "kicker": "Bachelor thesis · 2026",
         "title": "InSIS MCP.",
-        "lede": "A public server that lets AI assistants answer questions about studying at VŠE: courses, timetables, study plans and study offices. It needs no sign-in, cannot see anyone's grades or enrollment, and has been live since December 2026.",
+        "lede": "A public server that lets AI assistants answer questions about studying at VŠE: courses, timetables, study plans and study offices. It needs no sign-in, cannot see anyone’s grades or enrollment, and has been live since December 2026.",
         "role": "Author and maintainer",
         "timeline": "Aug 2026 – present",
         "sector": "EdTech · Higher education",
@@ -1615,7 +1615,7 @@
           }
         ],
         "challenge": [
-          "InSIS is the study information system of the Prague University of Economics and Business. What students need to know is in it, but one question can take them through the course catalogue, the timetable and the study plan. [InSIS MCP](https://bpmcp.vse.cz) gives an AI assistant the same public data through the Model Context Protocol, so a student can simply ask.",
+          "InSIS is the study information system of the Prague University of Economics and Business. What students need to know is in it, but one question can take them through the course catalog, the timetable and the study plan. [InSIS MCP](https://bpmcp.vse.cz) gives an AI assistant the same public data through the Model Context Protocol, so a student can simply ask.",
           "A language model can state a guess as if it were a fact. Much of the work was therefore in what the server sends and in what it says it does not know. Every answer carries the date of the data, and the website lists what the service cannot do. It is my bachelor thesis at FIS VŠE, not an official part of InSIS."
         ],
         "contributions": [
@@ -1665,7 +1665,7 @@
             {
               "key": "source",
               "name": "InSIS",
-              "tech": "Copy of VŠE's study data",
+              "tech": "Copy of VŠE’s study data",
               "external": true
             },
             {
@@ -1718,13 +1718,13 @@
             }
           ],
           "legend": {
-            "request": "Student's question",
+            "request": "Student’s question",
             "sync": "Website visit",
             "async": "Nightly data copy"
           },
           "observability": "Observability: Alloy → Prometheus and Loki → Grafana. Alertmanager → Discord.",
           "caption": "The public server and the nightly job share only the database. The job puts a finished snapshot into PostgreSQL and the server just reads it, so a question from a student never reaches InSIS.",
-          "textAlternative": "An AI assistant sends a student's question through Traefik to the MCP server, which reads PostgreSQL. A browser opens the website with setup guides through the same Traefik and server. Separately, a nightly job takes a copy of VŠE's study data from InSIS and stores a new snapshot in PostgreSQL."
+          "textAlternative": "An AI assistant sends a student’s question through Traefik to the MCP server, which reads PostgreSQL. A browser opens the website with setup guides through the same Traefik and server. Separately, a nightly job takes a copy of VŠE’s study data from InSIS and stores a new snapshot in PostgreSQL."
         },
         "hero": {
           "path": "~/projects/insis_mcp",
@@ -1803,7 +1803,7 @@
           },
           {
             "title": "Every night on Disenchantment",
-            "body": "The plugin's suite has 177 tests and runs every night on eight servers, from Paper 1.18.2 to Paper and Folia 26.3. Depending on the version, one to three tests are skipped."
+            "body": "The plugin’s suite has 177 tests and runs every night on eight servers, from Paper 1.18.2 to Paper and Folia 26.3. Depending on the version, one to three tests are skipped."
           },
           {
             "title": "Set up for AI agents",
@@ -1846,7 +1846,7 @@
             {
               "key": "plugin",
               "name": "Tested plugin",
-              "tech": "The author's jar",
+              "tech": "The author’s jar",
               "external": true
             },
             {
