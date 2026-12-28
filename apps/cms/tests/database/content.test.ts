@@ -222,8 +222,8 @@ describe('a file', () => {
 		const req = await createLocalReq({}, payload)
 		const uses = await findUses(req, { id: file.id, filename: file.filename as string })
 		expect(uses).toHaveLength(3)
-		expect(uses.join('\n')).toMatch(/^Post "Live", \S.*\nPage "Old", .* \(in the bin\)$|Project "Later", Thumbnail \(draft\)/m)
-		expect(uses.join('\n')).toContain('Project "Later", Thumbnail (draft)')
+		expect(uses.join('\n')).toMatch(/^Post "Live", \S.*\nPage "Old", .* \(in the bin\)$|Project "Later", Main picture \(draft\)/m)
+		expect(uses.join('\n')).toContain('Project "Later", Main picture (draft)')
 		expect(uses.join('\n')).toContain('(in the bin)')
 
 		expect(await call('DELETE', `/media/${file.id}`)).toMatchObject({ status: 400, error: expect.stringMatching(/is still used, so it was not deleted/) })
