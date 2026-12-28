@@ -98,6 +98,29 @@ test.describe('services', () => {
 			await expect(services(page).getByRole('listitem').filter({ hasText: title })).toContainText(`Price number ${index}`)
 	})
 
+	test('look the same on a page from the CMS', async ({ page }) => {
+		await page.setViewportSize(DESKTOP)
+		const home = await content(page, 'cs')
+		const list = (scope: Locator) =>
+			scope.evaluate(section => {
+				const [intro, cards] = [section.querySelector('h2')!.parentElement!, section.querySelector('ul')!].map(part => part.getBoundingClientRect())
+				return { text: section.querySelector('h2')!.parentElement!.innerText, gap: Math.round(cards!.top - intro!.bottom) }
+			})
+		await open(page, '/cs')
+		const expected = await list(services(page))
+		const data = await (await page.request.get('/api/content/pages/vyvoj-aplikaci?locale=cs')).json()
+		await page.route('**/api/content/pages/vyvoj-aplikaci?*', route =>
+			route.fulfill({ json: { ...data, services: home.services, servicesHeader: home.page.services } })
+		)
+		await page.evaluate(() =>
+			(window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push('/cs/vyvoj-aplikaci')
+		)
+		const section = page.locator('main section').filter({ has: page.getByRole('heading', { name: home.page.services.heading! }) })
+		await expect(section.getByRole('heading', { level: 3 })).toHaveCount(home.services.length)
+		expect(expected.text).toContain(home.services[0]!.price!)
+		expect(await list(section)).toEqual(expected)
+	})
+
 	test('open the form with their topic', async ({ page }) => {
 		await open(page, '/')
 		for (const { title, topic } of (await content(page)).services)
@@ -235,6 +258,7 @@ test.describe('pictures and cards', () => {
 			data.page.more.items![0]!.title = null as unknown as string
 		})
 		await expect(page.locator('#work article')).toHaveCount(projects.length - 1)
+		await expect(page.locator('#work > ul > li:not(:has(h3))')).toHaveCount(0)
 		await expect(more(page).locator('li:not(:has(h3, h4))')).toHaveCount(0)
 		await expect(more(page).getByRole('heading').filter({ hasNotText: /\S/ })).toHaveCount(0)
 		expect(errors).toEqual([])
@@ -262,6 +286,8 @@ test('an empty intro or caption leaves no gap', async ({ page }) => {
 })
 
 test('service and row titles follow the text size of the browser', async ({ page }) => {
+	/** Narrow screens cap a title so that no word breaks. */
+	await page.setViewportSize(DESKTOP)
 	await open(page, '/')
 	const titles = [services(page).locator('li h3').first(), more(page).locator('li h4').first()]
 	const sizes = () => Promise.all(titles.map(title => title.evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize))))
