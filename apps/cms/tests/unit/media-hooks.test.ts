@@ -158,7 +158,7 @@ describe('a file is refused before the old one is deleted', () => {
 
 	it('when it is a video that says where it was recorded', async () => {
 		const place = Buffer.from('\0\0\0\x0cftypisom\0\0\0\x1cmoov\0\0\0\x14udta\0\0\0\x0c\xa9xyz+50.', 'latin1')
-		await expect(replace('video/mp4', place)).rejects.toThrow(/says where it was recorded/)
+		await expect(replace('video/mp4', place)).rejects.toThrow(/says where it was recorded, or/)
 	})
 
 	it('when the disk is full', async () => {

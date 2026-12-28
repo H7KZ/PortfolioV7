@@ -86,7 +86,7 @@ describe('the slug of a published document changes', () => {
 	it('changes nothing when an old version is restored as a draft', async () => {
 		await post.save('second')
 		const before = structuredClone(post.rows())
-		Object.assign(post.req, { context: { isRestoringVersion: true }, query: { draft: 'true' } })
+		Object.assign(post.req, { context: { isRestoringVersion: true }, query: { draft: true } })
 		await post.save('first', { _status: 'published' })
 		expect(post.rows()).toEqual(before)
 	})
