@@ -87,6 +87,11 @@ it.each([
 	[
 		{ '/old': '/a', '/a': '/cs/b', '/b': '/a' },
 		{ '/old': ['/old', '/a'], '/cs/old': ['/cs/old', '/cs/a'] }
+	],
+	// Without the two Czech rows, which lead to each other, the English ones close a circle of their own.
+	[
+		{ '/cs/b': '/cs/c', '/cs/c': '/cs/b', '/b': '/cs/c', '/c': '/b' },
+		{ '/b': ['/b'], '/c': ['/c'], '/cs/b': ['/cs/b'], '/cs/c': ['/cs/c'] }
 	]
 ])('with %j every address comes to an end, the Czech ones too', async (rows, journeys) => {
 	for (const [from, passed] of Object.entries(journeys)) expect(await journey(from, rows as unknown as Record<string, string>)).toEqual(passed)
