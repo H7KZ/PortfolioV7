@@ -3,9 +3,9 @@ import { published, StubCms } from './stub-cms'
 import { newFolder, startWeb, type Web } from './web-process'
 
 const HOUR = 60 * 60 * 1000
-const row = { live: 'pluginDownloads', liveSource: 'modrinth:x, spigot:1', liveSub: 'read daily', value: '23,000+', sub: 'Dec 2026' }
-const typed = { value: '23,000+', sub: 'Dec 2026' }
-const counted = { value: '24,000+', sub: 'read daily' }
+const typed = { label: 'Downloads', value: '23,000+', sub: 'Dec 2026' }
+const row = { ...typed, live: 'pluginDownloads', liveSource: 'modrinth:x, spigot:1', liveSub: 'read daily' }
+const counted = { ...typed, value: '24,000+', sub: 'read daily' }
 
 let cms: StubCms
 
