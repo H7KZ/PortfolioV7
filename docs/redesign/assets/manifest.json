@@ -831,196 +831,212 @@
       "files": ["kreditozrouti-tour.mp4"]
     },
     {
-      "name": "share-ohlidame-en-v1",
+      "name": "share-site-en-v2",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, site, en",
+      "files": ["share-site-en-v2.jpg"]
+    },
+    {
+      "name": "share-ohlidame-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, ohlidame, en",
-      "files": ["share-ohlidame-en-v1.jpg"]
+      "files": ["share-ohlidame-en-v2.jpg"]
     },
     {
-      "name": "share-iont_platform-en-v1",
+      "name": "share-iont_platform-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, iont_platform, en",
-      "files": ["share-iont_platform-en-v1.jpg"]
+      "files": ["share-iont_platform-en-v2.jpg"]
     },
     {
-      "name": "share-deeptrace-en-v1",
+      "name": "share-deeptrace-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, deeptrace, en",
-      "files": ["share-deeptrace-en-v1.jpg"]
+      "files": ["share-deeptrace-en-v2.jpg"]
     },
     {
-      "name": "share-kreditozrouti-en-v1",
+      "name": "share-kreditozrouti-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, kreditozrouti, en",
-      "files": ["share-kreditozrouti-en-v1.jpg"]
+      "files": ["share-kreditozrouti-en-v2.jpg"]
     },
     {
-      "name": "share-kmk_family-en-v1",
+      "name": "share-kmk_family-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, kmk_family, en",
-      "files": ["share-kmk_family-en-v1.jpg"]
+      "files": ["share-kmk_family-en-v2.jpg"]
     },
     {
-      "name": "share-intedat-en-v1",
+      "name": "share-intedat-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, intedat, en",
-      "files": ["share-intedat-en-v1.jpg"]
+      "files": ["share-intedat-en-v2.jpg"]
     },
     {
-      "name": "share-corac_scorecard-en-v1",
+      "name": "share-corac_scorecard-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, corac_scorecard, en",
-      "files": ["share-corac_scorecard-en-v1.jpg"]
+      "files": ["share-corac_scorecard-en-v2.jpg"]
     },
     {
-      "name": "share-disenchantment-en-v1",
+      "name": "share-disenchantment-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, disenchantment, en",
-      "files": ["share-disenchantment-en-v1.jpg"]
+      "files": ["share-disenchantment-en-v2.jpg"]
     },
     {
-      "name": "share-insis_mcp-en-v1",
+      "name": "share-insis_mcp-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, insis_mcp, en",
-      "files": ["share-insis_mcp-en-v1.jpg"]
+      "files": ["share-insis_mcp-en-v2.jpg"]
     },
     {
-      "name": "share-proofstone-en-v1",
+      "name": "share-proofstone-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, proofstone, en",
-      "files": ["share-proofstone-en-v1.jpg"]
+      "files": ["share-proofstone-en-v2.jpg"]
     },
     {
-      "name": "share-ohlidame_61_days_with_ai_agents-en-v1",
+      "name": "share-ohlidame_61_days_with_ai_agents-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, ohlidame_61_days_with_ai_agents, en",
-      "files": ["share-ohlidame_61_days_with_ai_agents-en-v1.jpg"]
+      "files": ["share-ohlidame_61_days_with_ai_agents-en-v2.jpg"]
     },
     {
-      "name": "share-traefik_with_cloudflare_inside_docker_simplified-en-v1",
+      "name": "share-traefik_with_cloudflare_inside_docker_simplified-en-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, traefik_with_cloudflare_inside_docker_simplified, en",
-      "files": ["share-traefik_with_cloudflare_inside_docker_simplified-en-v1.jpg"]
+      "files": ["share-traefik_with_cloudflare_inside_docker_simplified-en-v2.jpg"]
     },
     {
-      "name": "share-ohlidame-cs-v1",
+      "name": "share-site-cs-v2",
+      "source": "share/build.mjs",
+      "width": 1200,
+      "height": 630,
+      "description": "Share image, site, cs",
+      "files": ["share-site-cs-v2.jpg"]
+    },
+    {
+      "name": "share-ohlidame-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, ohlidame, cs",
-      "files": ["share-ohlidame-cs-v1.jpg"]
+      "files": ["share-ohlidame-cs-v2.jpg"]
     },
     {
-      "name": "share-iont_platform-cs-v1",
+      "name": "share-iont_platform-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, iont_platform, cs",
-      "files": ["share-iont_platform-cs-v1.jpg"]
+      "files": ["share-iont_platform-cs-v2.jpg"]
     },
     {
-      "name": "share-deeptrace-cs-v1",
+      "name": "share-deeptrace-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, deeptrace, cs",
-      "files": ["share-deeptrace-cs-v1.jpg"]
+      "files": ["share-deeptrace-cs-v2.jpg"]
     },
     {
-      "name": "share-kreditozrouti-cs-v1",
+      "name": "share-kreditozrouti-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, kreditozrouti, cs",
-      "files": ["share-kreditozrouti-cs-v1.jpg"]
+      "files": ["share-kreditozrouti-cs-v2.jpg"]
     },
     {
-      "name": "share-kmk_family-cs-v1",
+      "name": "share-kmk_family-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, kmk_family, cs",
-      "files": ["share-kmk_family-cs-v1.jpg"]
+      "files": ["share-kmk_family-cs-v2.jpg"]
     },
     {
-      "name": "share-intedat-cs-v1",
+      "name": "share-intedat-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, intedat, cs",
-      "files": ["share-intedat-cs-v1.jpg"]
+      "files": ["share-intedat-cs-v2.jpg"]
     },
     {
-      "name": "share-corac_scorecard-cs-v1",
+      "name": "share-corac_scorecard-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, corac_scorecard, cs",
-      "files": ["share-corac_scorecard-cs-v1.jpg"]
+      "files": ["share-corac_scorecard-cs-v2.jpg"]
     },
     {
-      "name": "share-disenchantment-cs-v1",
+      "name": "share-disenchantment-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, disenchantment, cs",
-      "files": ["share-disenchantment-cs-v1.jpg"]
+      "files": ["share-disenchantment-cs-v2.jpg"]
     },
     {
-      "name": "share-insis_mcp-cs-v1",
+      "name": "share-insis_mcp-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, insis_mcp, cs",
-      "files": ["share-insis_mcp-cs-v1.jpg"]
+      "files": ["share-insis_mcp-cs-v2.jpg"]
     },
     {
-      "name": "share-proofstone-cs-v1",
+      "name": "share-proofstone-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, proofstone, cs",
-      "files": ["share-proofstone-cs-v1.jpg"]
+      "files": ["share-proofstone-cs-v2.jpg"]
     },
     {
-      "name": "share-ohlidame_61_days_with_ai_agents-cs-v1",
+      "name": "share-ohlidame_61_days_with_ai_agents-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, ohlidame_61_days_with_ai_agents, cs",
-      "files": ["share-ohlidame_61_days_with_ai_agents-cs-v1.jpg"]
+      "files": ["share-ohlidame_61_days_with_ai_agents-cs-v2.jpg"]
     },
     {
-      "name": "share-traefik_with_cloudflare_inside_docker_simplified-cs-v1",
+      "name": "share-traefik_with_cloudflare_inside_docker_simplified-cs-v2",
       "source": "share/build.mjs",
       "width": 1200,
       "height": 630,
       "description": "Share image, traefik_with_cloudflare_inside_docker_simplified, cs",
-      "files": ["share-traefik_with_cloudflare_inside_docker_simplified-cs-v1.jpg"]
+      "files": ["share-traefik_with_cloudflare_inside_docker_simplified-cs-v2.jpg"]
     }
   ]
 }

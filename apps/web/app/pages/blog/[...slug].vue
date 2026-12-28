@@ -16,7 +16,7 @@ const page = computed(() => data.value.page)
 const site = computed(() => layout.value?.site)
 
 const body = computed(() => {
-	const html = articleHtml(post.value.contentHtml)
+	const html = articleHtml(post.value.contentHtml, data.value.zoomLabel)
 	const lead = /^[\s\S]*?<\/p>/.exec(html)?.[0] ?? html
 	return { lead, rest: html.slice(lead.length) }
 })
