@@ -82,7 +82,7 @@ Application runtime secrets live only in the GitHub Environments and in the priv
    docker exec -it portfolio-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\\password"'
    ```
 
-3. Run **Deploy**. A later rollback to a release from before brings the old password back into the CMS; repeat step 2 with the old value then.
+3. Run **Deploy**. A release from before still has the old password: to roll back to it, repeat step 2 with the old value first. If you forget, the run ends red after about four minutes and the newer release comes back by itself; pages stay up meanwhile, but the contact form refuses messages.
 
 ## New messages: Discord and the alarm
 
