@@ -1,12 +1,13 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook, PayloadRequest } from 'payload'
 import { config } from '../config'
 import { webAddresses } from '../webs'
+import { isOn } from './restored'
 
 /**
  * Never awaited by a hook: the save and its transaction would wait for every web. The web reads the CMS again after
  * a moment, when the save is committed, and every five minutes in case this call gets lost.
  */
-async function notifySites(source: string): Promise<void> {
+export async function tellWebs(source: string): Promise<void> {
 	if (!config.revalidateSecret) return
 
 	await Promise.allSettled(
@@ -29,20 +30,20 @@ async function notifySites(source: string): Promise<void> {
 
 /** The admin saves a draft every two seconds while someone types, and no visitor sees a draft. */
 function isAutosavedDraft(req: PayloadRequest, doc: { _status?: string | null }): boolean {
-	return req.query?.autosave === 'true' && doc._status === 'draft'
+	return isOn(req.query?.autosave) && doc._status === 'draft'
 }
 
 export const revalidateCollectionAfterChange: CollectionAfterChangeHook = ({ collection, doc, req }) => {
-	if (!isAutosavedDraft(req, doc)) void notifySites(collection.slug)
+	if (!isAutosavedDraft(req, doc)) void tellWebs(collection.slug)
 	return doc
 }
 
 export const revalidateCollectionAfterDelete: CollectionAfterDeleteHook = ({ collection, doc }) => {
-	void notifySites(collection.slug)
+	void tellWebs(collection.slug)
 	return doc
 }
 
 export const revalidateGlobalAfterChange: GlobalAfterChangeHook = ({ global, doc, req }) => {
-	if (!isAutosavedDraft(req, doc)) void notifySites(global.slug)
+	if (!isAutosavedDraft(req, doc)) void tellWebs(global.slug)
 	return doc
 }
