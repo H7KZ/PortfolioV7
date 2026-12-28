@@ -109,8 +109,11 @@ test('a change of the language without a connection says so in the new language 
 	await expect(title(page)).toHaveText(czech.offlineTitle!)
 	await expect(description(page)).not.toBeEmpty()
 	await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
+	// The change of the page tries again by itself for a moment and must not win against the button.
+	await expect(page).toHaveURL(/\/cs\/resume$/)
+	await page.waitForLoadState('networkidle')
 	await context.setOffline(false)
-	await page.locator('main button').click()
+	await page.getByRole('button', { name: czech.retryLabel! }).click()
 	await expect(page.locator('#experience')).toBeVisible()
 	await expect(page).toHaveURL(/\/cs\/resume$/)
 })

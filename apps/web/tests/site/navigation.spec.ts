@@ -188,8 +188,13 @@ test.describe('header', () => {
 		const hidden: string[] = []
 		let stops = 0
 		for (; stops < 80; stops++) {
-			// Safari leaves links out of the Tab order unless Alt is held.
-			await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab')
+			// The WebKit of the tests leaves links out of the Tab order, so there the focus is set. The browser scrolls to it in the same way.
+			if (browserName !== 'webkit') await page.keyboard.press('Shift+Tab')
+			else
+				await page.evaluate(() => {
+					const stops = [...document.querySelectorAll<HTMLElement>('a[href], button, summary')].filter(stop => stop.checkVisibility())
+					stops[stops.indexOf(document.activeElement as HTMLElement) - 1]!.focus()
+				})
 			const stop = await page.evaluate(() => {
 				const active = document.activeElement!
 				const bar = document.querySelector('header')!
