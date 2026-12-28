@@ -11,12 +11,20 @@ import { richTextWithHtml } from '../rich-text/fields'
 
 const WINDOW_PATH = 'Small gray text in the bar above the picture, e.g. ~/projects/ohlidame. Up to about 40 characters. Empty hides it.'
 
+const boxesOf = (data: unknown) => (data as { architecture?: { nodes?: { key?: string | null }[] | null } }).architecture?.nodes ?? []
+
+/** Two boxes with one key get the same place and are drawn over each other. */
+const ownKey: TextFieldSingleValidation = (value, options) => {
+	const valid = validateText(value, options)
+	if (valid !== true) return valid
+	return boxesOf(options.data).filter(node => node.key === value).length < 2 || `Another box also has the internal name "${value}". Give each box its own.`
+}
+
 /** An edge to a key that no node has would leave the line out of the drawing without a word. */
 const nodeKey: TextFieldSingleValidation = (value, options) => {
 	const valid = validateText(value, options)
 	if (valid !== true) return valid
-	const nodes = (options.data as { architecture?: { nodes?: { key?: string | null }[] | null } }).architecture?.nodes ?? []
-	return nodes.some(node => node.key === value) || `No box in this diagram has the internal name "${value}".`
+	return boxesOf(options.data).some(node => node.key === value) || `No box in this diagram has the internal name "${value}".`
 }
 
 export const Projects: CollectionConfig = {
@@ -273,7 +281,7 @@ export const Projects: CollectionConfig = {
 											hint: 'For whom and as what, e.g. IONT tech / Fullstack. Up to about 35 characters.'
 										}),
 										text('year', { label: 'Years', localized: false, hint: 'After that line, e.g. 2023–2024.' }),
-										text('badge', { label: 'Green mark', hint: 'Before that line, with a green dot, e.g. Live. One word. Empty hides it.' })
+										text('badge', { label: 'Green mark', hint: 'Beside the name, with a green dot, e.g. Live. One word. Empty hides it.' })
 									]
 								},
 								chips,
@@ -323,6 +331,7 @@ export const Projects: CollectionConfig = {
 												label: 'Internal name',
 												localized: false,
 												required: true,
+												validate: ownKey,
 												hint: 'One short word, different for each box, e.g. api. Lines below point to it.'
 											})
 										]

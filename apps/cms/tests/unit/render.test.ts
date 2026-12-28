@@ -37,6 +37,16 @@ describe('a picture in an article', () => {
 	})
 })
 
+it.each([
+	['~/a "b" $&/.env', '~/a &quot;b&quot; $&amp;/.env'],
+	['', 'yaml']
+])('names a block of code with the file name %j, else with its language', async (filename, name) => {
+	const block = { type: 'block', version: 2, fields: { id: '1', blockType: 'Code', language: 'yaml', code: 'a: 1', filename } }
+	const html = await renderRichText({ root: { type: 'root', children: [block] } } as never, { payload: {}, locale: 'en' } as never)
+	expect(html).toContain(`<pre role="region" aria-label="${name}" class="shiki`)
+	expect(html).toContain('tabindex="0"')
+})
+
 describe('text that shows a file', () => {
 	it('is found at any depth and by nothing but the file', () => {
 		const nested = { type: 'root', children: [{ type: 'quote', children: [{ type: 'upload', relationTo: 'media', value: { id: 3 } }] }] }

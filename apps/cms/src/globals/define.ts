@@ -14,13 +14,16 @@ interface Options {
 	previewPath?: string
 }
 
+/** Without drafts nothing is saved while someone types, and Payload loads the form anew for the other language. */
+const NO_DRAFTS = 'Every save is public at once. Save before you switch the language, or what you typed is lost.'
+
 export function defineGlobal({ slug, label, group, fields, description, previewPath }: Options): GlobalConfig {
 	return {
 		slug,
 		label,
 		admin: {
 			group,
-			description,
+			description: previewPath ? description : [description, NO_DRAFTS].filter(Boolean).join(' '),
 			preview: previewPath ? (_doc, { locale }) => previewUrl(previewPath, locale) : undefined
 		},
 		versions: previewPath ? { drafts: drafts(), max: 25 } : { max: 25 },

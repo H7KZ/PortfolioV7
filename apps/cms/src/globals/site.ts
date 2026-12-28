@@ -6,7 +6,7 @@ export const Site = defineGlobal({
 	slug: 'site',
 	label: 'Site settings',
 	group: 'Every page',
-	description: 'Your name and contacts, and what search engines and AI assistants read. Every save is public at once.',
+	description: 'Your name and contacts, and what search engines and AI assistants read.',
 	fields: [
 		{
 			type: 'tabs',

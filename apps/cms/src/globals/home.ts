@@ -189,10 +189,10 @@ export const Home = defineGlobal({
 								{
 									type: 'row',
 									fields: [
-										text('clientLabel', { label: 'Heading above client work', hint: 'Small green heading. Up to about 25 characters.' }),
+										text('clientLabel', { label: 'Heading above client work', hint: 'Small gray heading. Up to about 25 characters.' }),
 										text('openLabel', {
 											label: 'Heading above open source and study',
-											hint: 'Small green heading. Up to about 25 characters.'
+											hint: 'Small gray heading. Up to about 25 characters.'
 										})
 									]
 								},

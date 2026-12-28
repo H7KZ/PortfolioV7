@@ -1,4 +1,4 @@
-import { link, list, sectionHeader, text, textarea } from '../fields'
+import { group, href, list, sectionHeader, text, textarea, unused } from '../fields'
 import { defineGlobal } from './define'
 
 const ONLY_PDF = { mimeType: { equals: 'application/pdf' } }
@@ -53,7 +53,7 @@ export const Resume = defineGlobal({
 							required: true,
 							hint: 'Green button under the text. Up to about 20 characters.'
 						}),
-						link('hireCta', 'Contact button', 'Outlined button beside the download. Two or three words, up to about 10 characters.')
+						unused(group('hireCta', [unused(text('label', { required: true })), unused(href('href', { required: true }))]))
 					]
 				},
 				{

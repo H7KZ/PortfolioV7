@@ -20,14 +20,13 @@ export const Blog = defineGlobal({
 							hint: 'Largest text of the page. One or two words. A full stop at the end gets the accent color.'
 						}),
 						textarea('lead', { label: 'Text under the heading', hint: 'What you write about. One sentence, up to about 100 characters.' }),
-						text('label', { label: 'Small line above the heading', required: true, hint: 'One word, up to about 10 characters.' }),
 						text('readLabel', {
 							label: 'Text at the bottom of each post',
 							hint: 'Up to about 15 characters. The site adds the arrow. Empty hides it.'
 						}),
 						text('untranslatedNote', {
 							label: 'Note on a post without this language',
-							hint: 'In the list and above the post. One short sentence, up to about 40 characters. Empty hides it.'
+							hint: 'Above the post. One short sentence, up to about 40 characters. Empty hides it. The list marks such a post with its language instead.'
 						}),
 						rarely('Line about the next post', [
 							{
@@ -41,7 +40,9 @@ export const Blog = defineGlobal({
 								]
 							}
 						]),
-						unused(text('minutesShort'))
+						unused(text('label', { required: true })),
+						unused(text('minutesShort')),
+						unused(text('rssLabel'))
 					]
 				},
 				{
@@ -72,8 +73,7 @@ export const Blog = defineGlobal({
 							type: 'row',
 							fields: [
 								text('shareOnLinkedInLabel', { label: 'LinkedIn button', hint: 'Up to about 20 characters. Empty hides it.' }),
-								text('shareOnXLabel', { label: 'X button', required: true, hint: 'Up to about 20 characters.' }),
-								text('rssLabel', { label: 'RSS button', hint: 'In the share box, opens the feed. One word.' })
+								text('shareOnXLabel', { label: 'X button', required: true, hint: 'Up to about 20 characters.' })
 							]
 						},
 						{
