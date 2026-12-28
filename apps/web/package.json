@@ -25,7 +25,6 @@
     "@iconify-json/tabler": "^1.2.52",
     "@nuxtjs/i18n": "^10.8.0",
     "@playwright/test": "^1.66.0",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "catalog:",
     "h3": "^1.15.11",

@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import './fonts.css';
 
-@plugin '@tailwindcss/typography';
-
 /* Classes the CMS writes into stored rich-text HTML. */
 @source inline('flex justify-center items-center mb-16 w-3/4 object-cover');
 

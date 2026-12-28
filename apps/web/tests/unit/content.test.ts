@@ -108,7 +108,7 @@ describe('a document that must not be seen', () => {
 
 		const home = await loaders.home('en', false)
 		expect(home.projects.map(card => card.slug)).toEqual(['two'])
-		expect(home.projectCount).toBe(1)
+		expect(home.projects).toHaveLength(1)
 		expect(await loaders.project('one', 'en', false)).toBeNull()
 		expect((await loaders.sitemap()).projects.map(entry => entry.slug)).toEqual(['two'])
 		expect((await loaders.page('page', 'en', false))?.projects).toEqual([])

@@ -1,3 +1,14 @@
+<script lang="ts">
+interface Answer {
+	ok: boolean
+	code?: string
+	errors?: ContactFormErrors
+}
+
+/** The message on its way. It outlives the form, because the visitor can switch the language or leave before the answer comes. */
+let pending: { form: ReturnType<typeof initialContactValues>; answer: Promise<Answer | null> } | null = null
+</script>
+
 <script setup lang="ts">
 import {
 	buildContactSchema,
@@ -43,6 +54,8 @@ const errors = ref<ContactFormErrors>({})
 const failure = ref<string | null>(null)
 const submitted = ref(false)
 const sending = ref(false)
+let isGone = false
+onBeforeUnmount(() => (isGone = true))
 const hydrated = ref(false)
 /** The first name of the sender once the message is in. Empty when the page only knows that it was sent. */
 const sentName = ref<string | null>(saysSent ? '' : null)
@@ -174,14 +187,23 @@ async function submit(): Promise<void> {
 	errors.value = findErrors()
 	if (broken.value.length) return showProblem()
 
-	sending.value = true
-	const response = await $fetch<{ ok: boolean; code?: string; errors?: ContactFormErrors }>('/api/contact', {
+	const answer = $fetch<Answer>('/api/contact', {
 		method: 'POST',
 		body: { locale: locale.value, submissionId: submissionId.value, website: website.value, values: values() },
 		ignoreResponseError: true,
 		// The server itself gives up after about twenty seconds. Sending again is safe, it knows the id.
 		timeout: 30_000
 	}).catch(() => null)
+	pending = { form: { ...form.value }, answer }
+	return finish(pending)
+}
+
+async function finish(message: NonNullable<typeof pending>): Promise<void> {
+	sending.value = true
+	const response = await message.answer
+	// The form of the other language, or the next one that opens, takes the answer over.
+	if (isGone) return
+	pending = null
 	sending.value = false
 
 	if (!response?.ok) {
@@ -190,6 +212,8 @@ async function submit(): Promise<void> {
 	}
 
 	track('contact-sent')
+	// The thanks show what was sent, not what was typed while it was on its way.
+	form.value = message.form
 	sentName.value = form.value.fullName.trim().split(/\s+/)[0] ?? ''
 	submissionId.value = newId()
 	saveDraft()
@@ -230,7 +254,7 @@ onMounted(() => {
 		const found = ['invalid', 'too_long', 'too_large'].includes(String(query.error)) ? findErrors() : {}
 		if (Object.keys(found).length) refuse(query.error, found)
 		void showProblem()
-	}
+	} else if (pending) void finish(pending)
 })
 
 if (query.sent || query.error) {

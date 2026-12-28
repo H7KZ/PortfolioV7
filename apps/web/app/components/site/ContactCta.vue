@@ -56,7 +56,7 @@ const title = computed(() => {
 					<dt class="w-20 text-faint lg:w-22">{{ row.key }}</dt>
 					<dd class="m-0 min-w-0 [overflow-wrap:anywhere]">
 						<a
-							:href="row.href!"
+							:href="href(row.href)"
 							:target="row.external ? '_blank' : undefined"
 							:rel="row.external ? 'noopener' : undefined"
 							class="flex min-h-target items-center text-accent no-underline hover:text-accent-hover"
