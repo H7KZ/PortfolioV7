@@ -42,7 +42,9 @@ describe('where a file is used', () => {
 	it('leaves out a field nobody can empty', () => expect(used({ gallery: [5] })).toEqual([]))
 
 	it('names at most five places', () => {
-		expect(inUseMessage('a.png', ['Post "A", Thumbnail'])).toBe('a.png is still used, so it was not deleted. Take it out here first: Post "A", Thumbnail.')
-		expect(inUseMessage('a.png', ['1', '2', '3', '4', '5', '6', '7'])).toMatch(/1; 2; 3; 4; 5; and 2 more\.$/)
+		expect(inUseMessage('a.png', ['Post "A", Thumbnail'])).toBe(
+			'a.png was not deleted, because it is still used in Post "A", Thumbnail. Take it out there first.'
+		)
+		expect(inUseMessage('a.png', ['1', '2', '3', '4', '5', '6', '7'])).toMatch(/1; 2; 3; 4; 5; and 2 more\. Take it out there first\.$/)
 	})
 })

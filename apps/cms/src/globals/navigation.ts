@@ -45,7 +45,10 @@ export const Navigation = defineGlobal({
 					[
 						{
 							type: 'row',
-							fields: [text('label', { label: 'Text', required: true, hint: 'One word, up to about 10 characters.' }), href('href', { required: true })]
+							fields: [
+								text('label', { label: 'Text', required: true, hint: 'One word, up to about 10 characters.' }),
+								href('href', { required: true })
+							]
 						}
 					],
 					{ hint: 'Only in the menu on a phone, after the links from the header.' }

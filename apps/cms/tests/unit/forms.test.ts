@@ -59,7 +59,7 @@ describe('the forms', () => {
 	it('use plain words instead of the names in the code', () => {
 		// Payload makes the label from the name when there is none, so "ctaLabel" would read "Cta Label".
 		const unlabelled = visible.filter(({ name, label }) => label === undefined && /[a-z][A-Z]|lede|kicker/.test(name))
-		expect(paths(unlabelled)).toEqual(['resume.cvLocal'])
+		expect(paths(unlabelled)).toEqual([])
 		expect(visible.filter(({ label }) => /\b(lede|kicker|cta|eyebrow|value prop|placeholder)\b/i.test(String(label))).map(({ path }) => path)).toEqual([])
 	})
 
@@ -93,7 +93,9 @@ describe('the forms', () => {
 	})
 
 	it('begin a post with what every post needs', () => {
-		const top = Posts.fields.flatMap(field => ('name' in field && field.admin && 'position' in field.admin && field.admin.position ? [] : 'name' in field ? [field.name] : []))
+		const top = Posts.fields.flatMap(field =>
+			'name' in field && field.admin && 'position' in field.admin && field.admin.position ? [] : 'name' in field ? [field.name] : []
+		)
 		expect(top.slice(0, 6)).toEqual(['title', 'slug', 'date', 'thumbnail', 'description', 'content'])
 	})
 })
