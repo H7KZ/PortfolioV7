@@ -1,6 +1,5 @@
 import { createHmac } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
-import { isSlug } from '../../server/utils/cms'
 import { isLocalPath, verifyPreviewLink } from '../../server/utils/preview'
 import { escapeXml } from '../../server/utils/text'
 import { runtimeConfig } from './setup'
@@ -8,11 +7,6 @@ import { runtimeConfig } from './setup'
 describe('isLocalPath', () => {
 	it.each(['/', '/blog/post', '/cs?x=1'])('accepts %j', path => expect(isLocalPath(path)).toBe(true))
 	it.each(['', 'blog', '//host', '/\\host', '/\thost', '/\nhost', 'https://host'])('refuses %j', path => expect(isLocalPath(path)).toBe(false))
-})
-
-describe('isSlug', () => {
-	it.each(['now', 'ohlidame_61_days', 'v1.2-x'])('accepts %j', slug => expect(isSlug(slug)).toBe(true))
-	it.each([undefined, '', 'a/b', 'můj', 'a b', 'x'.repeat(121)])('refuses %j', slug => expect(isSlug(slug)).toBe(false))
 })
 
 describe('verifyPreviewLink', () => {

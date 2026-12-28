@@ -37,6 +37,9 @@ import type {
 	Term,
 	Testimonial
 } from '@portfolio/content'
+import { readCms } from './cms'
+import { withLiveValues } from './live'
+import { czechOnlyPath, globalPath, listPath, liveCount, stored, type CollectionSlug, type GlobalSlug } from './store'
 
 const HEADING = /<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g
 
@@ -86,47 +89,17 @@ function withHeadingIds(html: string | null | undefined): { html: string; toc: T
 	return { html: body, toc }
 }
 
-interface ListResponse<T> {
-	docs: T[]
-	totalDocs: number
+/** Visitors get what is stored; only a preview asks the CMS, and nothing it reads is kept. */
+async function read<T>(path: string, draft: boolean): Promise<T> {
+	return draft ? readCms<T>(path) : stored<T>(path)
 }
 
-type GlobalSlug = 'site' | 'navigation' | 'footer' | 'home' | 'resume' | 'blog' | 'contact' | 'contact-form' | 'project-page' | 'errors' | 'privacy' | 'terms'
-type CollectionSlug = 'pages' | 'projects' | 'posts' | 'experience' | 'testimonials' | 'services' | 'redirects'
-
-interface Options {
-	locale?: Locale
-	draft?: boolean
-	/** False leaves a field empty that has no value in this language, instead of filling it with the English one. */
-	fallback?: boolean
-	where?: Record<string, unknown>
-	sort?: string
-	limit?: number
+function global<T>(slug: GlobalSlug, locale: Locale, draft = false): Promise<Resolved<T>> {
+	return read(globalPath(slug, locale, draft), draft)
 }
 
-const PUBLISHED = { _status: { equals: 'published' } }
-
-async function global<T>(slug: GlobalSlug, { locale, draft }: Options): Promise<Resolved<T>> {
-	const doc = await cmsFetch<T>(`/globals/${slug}`, { locale, draft: draft ? 'true' : undefined, depth: 1 })
-	return resolve(doc) as Resolved<T>
-}
-
-async function list<T>(
-	collection: CollectionSlug,
-	{ locale, draft, fallback, where, sort, limit }: Options,
-	drafts = false
-): Promise<ListResponse<Resolved<T>>> {
-	const filter = drafts && !draft ? { and: [PUBLISHED, ...(where ? [where] : [])] } : where
-	const response = await cmsFetch<ListResponse<T>>(`/${collection}`, {
-		locale,
-		'fallback-locale': fallback === false ? 'none' : undefined,
-		draft: draft ? 'true' : undefined,
-		depth: 1,
-		sort,
-		limit: limit ?? 100,
-		where: filter as never
-	})
-	return { docs: resolve(response.docs) as Resolved<T>[], totalDocs: response.totalDocs }
+async function list<T>(slug: CollectionSlug, locale: Locale, draft = false): Promise<Resolved<T>[]> {
+	return (await read<{ docs: Resolved<T>[] }>(listPath(slug, locale, draft), draft)).docs
 }
 
 /** Puts the Czech screenshots in place of the shared ones, so components only ever see one image per slot. */
@@ -141,10 +114,15 @@ function withLocalImages<T extends Partial<Pick<Resolved<Project>, 'thumbnail' |
 	}
 }
 
-/** The query filter covers only the document itself: a relation is filled in even when it points at an unpublished one. */
+/** The lists hold no such document, but a relation is filled in even when it points at an unpublished one or one without a title. */
 function visibleProjects(relations: unknown[], draft: boolean): Resolved<Project>[] {
 	return (relations as (Resolved<Project> | number | null | undefined)[]).filter(
-		(project): project is Resolved<Project> => typeof project === 'object' && project !== null && (draft || project._status === 'published')
+		(project): project is Resolved<Project> =>
+			typeof project === 'object' &&
+			project !== null &&
+			!project.deletedAt &&
+			Boolean(project.title?.trim()) &&
+			(draft || project._status === 'published')
 	)
 }
 
@@ -155,46 +133,50 @@ function publicQuote({ id, name, initials, role, quote, quoteLanguage }: Resolve
 /** Ids of the posts without a Czech title or text. Every other read fills a gap with the English value, so this one goes without that fallback. */
 async function untranslatedPosts(locale: Locale, draft: boolean): Promise<Set<number>> {
 	if (locale !== 'cs') return new Set()
-	const own = await list<Post>('posts', { locale, draft, sort: '-date', fallback: false }, true)
+	const own = await read<{ docs: Resolved<Post>[] }>(czechOnlyPath(draft), draft)
 	return new Set(own.docs.filter(post => !post.title || !post.contentHtml).map(post => post.id))
+}
+
+function idOf(relation: { id: number } | number | null | undefined): number | undefined {
+	return typeof relation === 'object' ? relation?.id : relation
 }
 
 const plainTitle = (title: string) => title.replace(/\.$/, '')
 
 async function fetchRedirects(): Promise<Record<string, { to: string; permanent: boolean }>> {
-	const redirects = await list<Redirect>('redirects', { limit: 1000 })
-	return Object.fromEntries(redirects.docs.map(row => [row.from, { to: row.to, permanent: row.permanent !== false }]))
+	const redirects = await list<Redirect>('redirects', 'en')
+	return Object.fromEntries(redirects.map(row => [row.from, { to: row.to, permanent: row.permanent !== false }]))
 }
 
 export const loaders = {
 	async layout(locale: Locale, draft: boolean): Promise<LayoutData> {
 		const [site, navigation, footer, pages, errors] = await Promise.all([
-			global<Site>('site', { locale, draft }),
-			global<Navigation>('navigation', { locale, draft }),
-			global<Footer>('footer', { locale, draft }),
-			list<Page>('pages', { locale, draft, limit: 100 }, true),
-			global<ErrorPage>('errors', { locale, draft })
+			global<Site>('site', locale, draft),
+			global<Navigation>('navigation', locale, draft),
+			global<Footer>('footer', locale, draft),
+			list<Page>('pages', locale, draft),
+			global<ErrorPage>('errors', locale, draft)
 		])
-		const hidden = pages.docs.filter(page => page.language !== 'both' && page.language !== locale).map(page => `/${page.slug}`)
+		const hidden = pages.filter(page => page.language !== 'both' && page.language !== locale).map(page => `/${page.slug}`)
 		// The text files have their own routes; leaving them out keeps them out of every page payload.
 		const { humansTxt: _humans, llmsTxt: _llms, llmsFullTxt: _llmsFull, ...pageSite } = site
 		return {
 			site: pageSite,
 			navigation,
 			footer: { ...footer, links: footer.links?.filter(link => !hidden.includes(link.href)) },
-			singleLanguagePaths: pages.docs.filter(page => page.language !== 'both').map(page => `/${page.slug}`),
+			singleLanguagePaths: pages.filter(page => page.language !== 'both').map(page => `/${page.slug}`),
 			errors: { offlineTitle: errors.offlineTitle, offlineMessage: errors.offlineMessage, retryLabel: errors.retryLabel }
 		}
 	},
 
 	async home(locale: Locale, draft: boolean): Promise<HomeData> {
 		const [page, projects, services, testimonials] = await Promise.all([
-			global<Home>('home', { locale, draft }),
-			list<Project>('projects', { locale, draft, sort: 'order' }, true),
-			list<Service>('services', { locale, draft, sort: 'order' }, true),
-			list<Testimonial>('testimonials', { locale, draft, sort: 'order' }, true)
+			global<Home>('home', locale, draft),
+			list<Project>('projects', locale, draft),
+			list<Service>('services', locale, draft),
+			list<Testimonial>('testimonials', locale, draft)
 		])
-		const cards: ProjectCard[] = projects.docs
+		const cards: ProjectCard[] = projects
 			.filter(project => project.card?.show)
 			.map(withLocalImages)
 			.map(({ id, slug, title, date, accent, thumbnail, heroPlaceholderLabel, heroPlaceholderSpec, card }) => ({
@@ -213,28 +195,25 @@ export const loaders = {
 		return {
 			page: homePage,
 			projects: cards,
-			projectCount: projects.totalDocs,
-			testimonialCount: testimonials.totalDocs,
-			services: services.docs,
-			testimonials: testimonials.docs.filter(testimonial => testimonial.show !== false).map(publicQuote)
+			projectCount: projects.length,
+			testimonialCount: testimonials.length,
+			services,
+			testimonials: testimonials.filter(testimonial => testimonial.show !== false).map(publicQuote)
 		}
 	},
 
 	async resume(locale: Locale, draft: boolean): Promise<ResumeData> {
-		const [page, experience] = await Promise.all([
-			global<Resume>('resume', { locale, draft }),
-			list<Experience>('experience', { locale, draft, sort: 'order' }, true)
-		])
-		return { page, experience: experience.docs }
+		const [page, experience] = await Promise.all([global<Resume>('resume', locale, draft), list<Experience>('experience', locale, draft)])
+		return { page, experience }
 	},
 
 	async blog(locale: Locale, draft: boolean): Promise<BlogData> {
 		const [page, posts, untranslated] = await Promise.all([
-			global<Blog>('blog', { locale, draft }),
-			list<Post>('posts', { locale, draft, sort: '-date' }, true),
+			global<Blog>('blog', locale, draft),
+			list<Post>('posts', locale, draft),
 			untranslatedPosts(locale, draft)
 		])
-		const summaries: PostSummary[] = posts.docs.map(({ id, slug, title, date, updatedOn, description, tags, readingTime, thumbnail }) => ({
+		const summaries: PostSummary[] = posts.map(({ id, slug, title, date, updatedOn, description, tags, readingTime, thumbnail }) => ({
 			id,
 			slug,
 			title,
@@ -250,16 +229,15 @@ export const loaders = {
 	},
 
 	async post(slug: string, locale: Locale, draft: boolean): Promise<PostData | null> {
-		const [page, posts, all, untranslated] = await Promise.all([
-			global<Blog>('blog', { locale, draft }),
-			list<Post>('posts', { locale, draft, where: { slug: { equals: slug } }, limit: 1 }, true),
-			list<Post>('posts', { locale, draft, sort: '-date' }, true),
+		const [page, posts, untranslated] = await Promise.all([
+			global<Blog>('blog', locale, draft),
+			list<Post>('posts', locale, draft),
 			untranslatedPosts(locale, draft)
 		])
-		if (!posts.docs[0]) return null
-		const { relatedProject, ...post } = posts.docs[0]
-		const index = all.docs.findIndex(doc => doc.slug === slug)
-		const next = all.docs.length > 1 ? all.docs[(index + 1) % all.docs.length] : undefined
+		const index = posts.findIndex(doc => doc.slug === slug)
+		if (!posts[index]) return null
+		const { relatedProject, ...post } = posts[index]
+		const next = posts.length > 1 ? posts[(index + 1) % posts.length] : undefined
 		const project = visibleProjects([relatedProject], draft)[0]
 		const { html, toc } = withHeadingIds(post.contentHtml)
 		return {
@@ -272,23 +250,20 @@ export const loaders = {
 	},
 
 	async project(slug: string, locale: Locale, draft: boolean): Promise<ProjectData | null> {
-		const [labels, projects, all, redirects] = await Promise.all([
-			global<ProjectPage>('project-page', { locale, draft }),
-			list<Project>('projects', { locale, draft, where: { slug: { equals: slug } }, limit: 1 }, true),
-			list<Project>('projects', { locale, draft, sort: 'order' }, true),
+		const [labels, projects, testimonials, posts, redirects] = await Promise.all([
+			global<ProjectPage>('project-page', locale, draft),
+			list<Project>('projects', locale, draft),
+			list<Testimonial>('testimonials', locale, draft),
+			list<Post>('posts', locale, draft),
 			fetchRedirects()
 		])
-		const project = projects.docs[0]
+		const project = projects.find(doc => doc.slug === slug)
 		if (!project) return null
-		const [quotes, posts, impact] = await Promise.all([
-			list<Testimonial>('testimonials', { locale, draft, where: { project: { equals: project.id } }, sort: 'order', limit: 1 }, true),
-			list<Post>('posts', { locale, draft, where: { relatedProject: { equals: project.id } }, sort: '-date', limit: 1 }, true),
-			withLiveValues(project.impact, locale)
-		])
-		const quote = quotes.docs[0]
-		const post = posts.docs[0]
+		const impact = withLiveValues(project.impact, locale, liveCount)
+		const quote = testimonials.find(doc => idOf(doc.project) === project.id)
+		const post = posts.find(doc => idOf(doc.relatedProject) === project.id)
 		// Archived V6 projects have no kicker and are never linked, so the case study sequence skips them, as it does redirected slugs.
-		const sequence = all.docs.filter(doc => doc.kicker && !redirects[`/projects/${doc.slug}`])
+		const sequence = projects.filter(doc => doc.kicker && !redirects[`/projects/${doc.slug}`])
 		const index = sequence.findIndex(doc => doc.slug === slug)
 		const following = sequence.length > 1 ? sequence[(index + 1) % sequence.length] : undefined
 		return {
@@ -302,19 +277,19 @@ export const loaders = {
 	},
 
 	async page(slug: string, locale: Locale, draft: boolean): Promise<PageData | null> {
-		const pages = await list<Page>('pages', { locale, draft, where: { slug: { equals: slug } }, limit: 1 }, true)
-		if (!pages.docs[0]) return null
-		const { projects: related, ...page } = pages.docs[0]
+		const found = (await list<Page>('pages', locale, draft)).find(doc => doc.slug === slug)
+		if (!found) return null
+		const { projects: related, ...page } = found
 		if (page.language !== 'both' && page.language !== locale) return { page: null, now: null, servicesHeader: null, services: [], projects: [] }
 		const [home, services] = await Promise.all([
-			page.showNow || page.showServices ? global<Home>('home', { locale, draft }) : null,
-			page.showServices ? list<Service>('services', { locale, draft, sort: 'order' }, true) : null
+			page.showNow || page.showServices ? global<Home>('home', locale, draft) : null,
+			page.showServices ? list<Service>('services', locale, draft) : null
 		])
 		return {
 			page,
 			now: page.showNow ? (home?.now ?? null) : null,
 			servicesHeader: page.showServices ? (home?.services ?? null) : null,
-			services: services?.docs ?? [],
+			services: services ?? [],
 			projects: visibleProjects(related ?? [], draft).map(({ slug, title, kicker, lede }) => ({
 				slug,
 				title: plainTitle(title),
@@ -325,41 +300,25 @@ export const loaders = {
 	},
 
 	async contact(locale: Locale, draft: boolean): Promise<ContactData> {
-		const [page, form] = await Promise.all([global<Contact>('contact', { locale, draft }), global<ContactForm>('contact-form', { locale, draft })])
+		const [page, form] = await Promise.all([global<Contact>('contact', locale, draft), global<ContactForm>('contact-form', locale, draft)])
 		return { page, form }
 	},
 
 	async legal(slug: 'privacy' | 'terms', locale: Locale, draft: boolean): Promise<LegalPage> {
-		const page = slug === 'privacy' ? await global<Privacy>('privacy', { locale, draft }) : await global<Term>('terms', { locale, draft })
+		const page = slug === 'privacy' ? await global<Privacy>('privacy', locale, draft) : await global<Term>('terms', locale, draft)
 		const { html, toc } = withHeadingIds(page.contentHtml)
 		return { ...page, contentHtml: html, toc }
 	},
 
-	/** Published slugs, so a request for any other slug is answered without a CMS query or a cache entry of its own. */
-	async slugs(): Promise<{ posts: string[]; projects: string[]; pages: string[] }> {
-		const query = { locale: 'en' as const, depth: 0, limit: 500, select: { slug: true }, where: PUBLISHED }
-		const [posts, projects, pages] = await Promise.all([
-			cmsFetch<{ docs?: { slug: string }[] } | null>('/posts', query),
-			cmsFetch<{ docs?: { slug: string }[] } | null>('/projects', query),
-			cmsFetch<{ docs?: { slug: string }[] } | null>('/pages', query)
-		])
-		const names = (response: { docs?: { slug: string }[] } | null) => (response?.docs ?? []).map(doc => doc.slug)
-		return { posts: names(posts), projects: names(projects), pages: names(pages) }
-	},
-
 	async errors(locale: Locale, draft: boolean): Promise<ErrorsData> {
-		return global<ErrorPage>('errors', { locale, draft })
+		return global<ErrorPage>('errors', locale, draft)
 	},
 
 	redirects: fetchRedirects,
 
 	async feed(): Promise<{ blog: Resolved<Blog>; site: Resolved<Site>; posts: Resolved<Post>[] }> {
-		const [blog, site, posts] = await Promise.all([
-			global<Blog>('blog', { locale: 'en' }),
-			global<Site>('site', { locale: 'en' }),
-			list<Post>('posts', { locale: 'en', sort: '-date' }, true)
-		])
-		return { blog, site, posts: posts.docs }
+		const [blog, site, posts] = await Promise.all([global<Blog>('blog', 'en'), global<Site>('site', 'en'), list<Post>('posts', 'en')])
+		return { blog, site, posts }
 	},
 
 	async sitemap(): Promise<{
@@ -368,25 +327,27 @@ export const loaders = {
 		pages: { slug: string; updatedAt: string; language: Page['language'] }[]
 	}> {
 		const [projects, posts, pages, redirects] = await Promise.all([
-			list<Project>('projects', { locale: 'en', sort: 'order' }, true),
-			list<Post>('posts', { locale: 'en', sort: '-date' }, true),
-			list<Page>('pages', { locale: 'en', sort: 'slug' }, true),
+			list<Project>('projects', 'en'),
+			list<Post>('posts', 'en'),
+			list<Page>('pages', 'en'),
 			fetchRedirects()
 		])
 		return {
-			projects: projects.docs.filter(({ slug, kicker }) => kicker && !redirects[`/projects/${slug}`]).map(({ slug, updatedAt }) => ({ slug, updatedAt })),
-			posts: posts.docs.map(({ slug, updatedAt }) => ({ slug, updatedAt })),
-			pages: pages.docs.map(({ slug, updatedAt, language }) => ({ slug, updatedAt, language }))
+			projects: projects.filter(({ slug, kicker }) => kicker && !redirects[`/projects/${slug}`]).map(({ slug, updatedAt }) => ({ slug, updatedAt })),
+			posts: posts.map(({ slug, updatedAt }) => ({ slug, updatedAt })),
+			pages: pages.map(({ slug, updatedAt, language }) => ({ slug, updatedAt, language }))
 		}
 	},
 
 	async cv(locale: Locale): Promise<string | null> {
-		const resume = await global<Resume>('resume', { locale })
+		const resume = await global<Resume>('resume', locale)
 		const file = (locale === 'cs' ? resume.cvLocal : null) ?? resume.cv
 		return typeof file === 'object' && file ? (file.filename ?? null) : null
 	},
 
 	async site(): Promise<Resolved<Site>> {
-		return global<Site>('site', { locale: 'en' })
+		return global<Site>('site', 'en')
 	}
 }
+
+export const content = () => loaders

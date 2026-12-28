@@ -1,41 +1,59 @@
 import type { Locale, MediaView } from '#shared/types/content'
 import type { H3Event } from 'h3'
 
-type QueryValue = string | number | boolean | undefined | null | QueryObject | QueryValue[]
-interface QueryObject {
-	[key: string]: QueryValue
+/** A list whose documents have a title that pages print. */
+const TITLED = /^\/(projects|posts|pages)\?/
+
+interface Listed {
+	id: number
+	slug?: string
+	title?: string | null
+	/** Pages only. */
+	language?: string | null
+	_status?: string | null
+	deletedAt?: string | null
 }
 
-function flatten(prefix: string, value: QueryValue, out: URLSearchParams): void {
-	if (value === undefined || value === null) return
-	if (Array.isArray(value)) {
-		value.forEach((item, index) => flatten(`${prefix}[${index}]`, item, out))
-		return
-	}
-	if (typeof value === 'object') {
-		for (const [key, nested] of Object.entries(value)) flatten(prefix ? `${prefix}[${key}]` : key, nested, out)
-		return
-	}
-	out.append(prefix, String(value))
+export const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** A CMS that is half up, empty or not a CMS at all can answer 200. An empty database gives `{}` for every global, and `updatedAt` tells it apart. */
+export function hasShape(path: string, value: unknown): boolean {
+	if (!isObject(value)) return false
+	if (path.startsWith('/globals/site?')) return typeof value.updatedAt === 'string'
+	return path.startsWith('/globals/') || (Array.isArray(value.docs) && value.docs.every(isObject))
 }
 
-export class CmsUnavailableError extends Error {}
+const reported = new Map<string, string>()
 
-export async function cmsFetch<T>(path: string, query: QueryObject = {}): Promise<T> {
+/** The query already asks for published documents only; this holds whatever the CMS makes of the query. */
+function visible(path: string, docs: Listed[]): Listed[] {
+	const draft = path.includes('&draft=true')
+	const shown = docs.filter(doc => !doc.deletedAt && (draft || doc._status !== 'draft'))
+	if (!TITLED.test(path) || path.includes('fallback-locale=none')) return shown
+
+	// A page of one language needs no title in the other. It stays in that list, so its address there leads home.
+	const other = path.includes('locale=cs') ? 'en' : 'cs'
+	const titled = shown.filter(doc => doc.title?.trim() || (path.startsWith('/pages?') && doc.language === other))
+	const untitled = shown.filter(doc => !titled.includes(doc)).map(doc => doc.slug ?? doc.id)
+	const names = untitled.join(',')
+	if (names && reported.get(path) !== names) console.warn(`content.untitled path=${path.split('&')[0]} left_out=${names}`)
+	reported.set(path, names)
+	return titled
+}
+
+/** One answer of the CMS, checked and ready for the loaders. Throws for everything else, a 404 included. */
+export async function readCms<T>(path: string): Promise<T> {
 	const { cmsInternalUrl, cmsReadApiKey } = useRuntimeConfig()
-	const params = new URLSearchParams()
-	flatten('', query, params)
-
-	const response = await fetch(`${cmsInternalUrl}/api${path}?${params.toString()}`, {
+	const response = await fetch(`${cmsInternalUrl}/api${path}`, {
 		headers: cmsReadApiKey ? { authorization: `users API-Key ${cmsReadApiKey}` } : {},
 		signal: AbortSignal.timeout(10_000)
-	}).catch(error => {
-		throw new CmsUnavailableError(`cms unreachable: ${(error as Error).message}`)
 	})
+	if (!response.ok) throw new Error(`status ${response.status}`)
+	const value: unknown = await response.json()
+	if (!hasShape(path, value)) throw new Error('unexpected answer')
 
-	if (response.status === 404) return null as T
-	if (!response.ok) throw new CmsUnavailableError(`cms ${path} responded ${response.status}`)
-	return (await response.json()) as T
+	const answer = resolve(value) as Record<string, unknown>
+	return (path.startsWith('/globals/') ? answer : { docs: visible(path, answer.docs as Listed[]) }) as T
 }
 
 function isMedia(value: Record<string, unknown>): boolean {
@@ -79,11 +97,6 @@ export function resolve<T>(value: T): T {
 		out[key] = resolve(nested)
 	}
 	return out as T
-}
-
-/** Slugs are lowercase ASCII words. Anything else cannot match a document, so it never reaches the CMS or the content cache. */
-export function isSlug(value: string | undefined): value is string {
-	return value !== undefined && /^[A-Za-z0-9._-]{1,120}$/.test(value)
 }
 
 export function readLocale(event: H3Event): Locale {
