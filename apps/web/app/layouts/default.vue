@@ -1,7 +1,10 @@
 <script setup lang="ts">
 const { contactCta = true } = defineProps<{ contactCta?: boolean }>()
 
+const offlineTexts = useOfflineTexts()
 const { data: layout } = await useLayoutContent()
+// Only in the browser, so that the texts are not sent twice.
+if (import.meta.client && layout.value) offlineTexts.value = layout.value.offline
 const absoluteUrl = useAbsoluteUrl()
 const { public: config } = useRuntimeConfig()
 const localeHead = useLocaleHead()

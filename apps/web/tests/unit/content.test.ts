@@ -81,8 +81,9 @@ it('a picture carries its important part, and none when the CMS has none', async
 	])
 })
 
-it('the layout carries the offline texts and leaves the other error texts out', async () => {
-	expect((await loaders.layout('en', false)).errors).toEqual({ offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' })
+it('the layout carries the offline texts of both languages and leaves the other error texts out', async () => {
+	const texts = { offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' }
+	expect((await loaders.layout('en', false)).offline).toEqual({ en: texts, cs: texts })
 })
 
 describe('a document that must not be seen', () => {
@@ -171,4 +172,11 @@ it('asks the CMS for every document, and only for published ones', () => {
 		if (StubCms.nameOf(url) !== 'redirects') expect(url.searchParams.get('where[_status][equals]')).toBe('published')
 		expect(url.searchParams.has('draft')).toBe(false)
 	}
+})
+
+it('a post brings the label that opens its pictures, which it shares with the case studies', async () => {
+	expect((await loaders.post('post-1', 'en', false))?.zoomLabel).toBeNull()
+	cms.globals['project-page'] = { zoomLabel: 'Open full size' }
+	await start()
+	expect((await loaders.post('post-1', 'en', false))?.zoomLabel).toBe('Open full size')
 })

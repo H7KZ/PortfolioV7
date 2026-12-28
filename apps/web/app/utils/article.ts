@@ -26,17 +26,22 @@ export function postFacts(
 
 /**
  * Stored rich text, ready for the page. The size attributes of a picture are its size on the page, so its place is kept until it loads,
- * and every copy button says which file it copies.
+ * and every copy button says which file it copies. With `zoomLabel` each picture links to its file, where it can be seen in full size.
  */
-export function articleHtml(html: string | null | undefined): string {
+export function articleHtml(html: string | null | undefined, zoomLabel?: string | null): string {
 	return demoteHeadings(html)
 		.replace(/<img [^>]*>/g, tag => {
 			const height = Number(/ height="(\d+)"/.exec(tag)?.[1] ?? 0)
 			const scale = Math.min(1, MAX_PICTURE_HEIGHT / height)
-			return tag
+			const picture = tag
 				.replace(/ class="[^"]*"/, '')
 				.replace(/ (width|height)="(\d+)"/g, (_match, side: string, size: string) => ` ${side}="${Math.round(Number(size) * scale)}"`)
 				.replace(/<img(?![^>]* loading=)/, '<img loading="lazy" decoding="async"')
+			const file = / src="([^"]+)"/.exec(tag)?.[1]
+			if (!zoomLabel || !file) return picture
+			const label = zoomLabel.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+			const alt = / alt="([^"]+)"/.exec(tag)?.[1]
+			return `<a href="${file}" aria-label="${alt ? `${label}: ${alt}` : label}">${picture}</a>`
 		})
 		.replace(/(<span class="code-file">([^<]*)<\/span><button type="button" class="code-copy")([^>]*>([^<]*)<)/g, '$1 aria-label="$4 $2"$3')
 }

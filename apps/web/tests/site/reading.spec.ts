@@ -413,3 +413,51 @@ test.describe('pictures', () => {
 			}
 		})
 })
+
+test.describe('pictures of a post in full size', () => {
+	for (const locale of LOCALES)
+		test(`${locale}: each one is a named link to its file`, async ({ page }) => {
+			await open(page, localized(GUIDE, locale))
+			const { zoomLabel } = await guide(page, locale)
+			expect(zoomLabel).toMatch(/\S/)
+			const links = await page.locator('.prose-site a:has(> img)').all()
+			expect(links.length).toBeGreaterThan(0)
+			await expect(page.locator('.prose-site img')).toHaveCount(links.length)
+			for (const link of links) {
+				const picture = link.locator('img')
+				await expect(link).toHaveAccessibleName(`${zoomLabel}: ${await picture.getAttribute('alt')}`)
+				const file = await link.getAttribute('href')
+				expect(file).toBe(await picture.getAttribute('src'))
+				expect((await page.request.get(file!)).headers()['content-type']).toMatch(/^image\//)
+				// The link is as large as the picture, so its focus ring goes around it.
+				expect(await link.boundingBox()).toEqual(await picture.boundingBox())
+			}
+		})
+
+	test.describe('without JavaScript', () => {
+		test.use({ javaScriptEnabled: false })
+
+		test('a picture still opens', async ({ page }) => {
+			await page.goto(GUIDE)
+			await page.locator('.prose-site a:has(> img)').first().click()
+			await expect(page).toHaveURL(/\/media\/[^/]+$/)
+		})
+	})
+})
+
+test.describe('project rows of a page from the CMS', () => {
+	for (const viewport of [PHONE, DESKTOP])
+		test(`each has an arrow at its end at ${viewport.width}`, async ({ page }) => {
+			await page.setViewportSize(viewport)
+			await open(page, '/ai-workflow')
+			const rows = await page.locator('main li:has(h3 a[href^="/projects/"])').all()
+			expect(rows.length).toBeGreaterThan(0)
+			for (const row of rows) {
+				const arrow = row.locator('svg')
+				await expect(arrow).toBeVisible()
+				const [box, end] = await Promise.all([row.boundingBox(), arrow.boundingBox()])
+				expect(end!.x + end!.width).toBeCloseTo(box!.x + box!.width, 0)
+				expect(end!.y + end!.height / 2).toBeCloseTo(box!.y + box!.height / 2, 0)
+			}
+		})
+})

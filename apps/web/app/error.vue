@@ -10,8 +10,7 @@ const href = useHref()
 const route = useRoute()
 const { contactEmail } = useRuntimeConfig().public
 const { data: layout } = useNuxtData<LayoutData>(`content:layout:${locale.value}`)
-/** Read before anything is asked for again, because without a connection the answer would be empty. */
-const offlineTexts = layout.value?.errors
+const offlineTexts = useOfflineTexts().value?.[locale.value]
 const { data: content, error: contentError } = await useFetch<ErrorsData>('/api/content/errors', {
 	key: computed(() => `content:errors:${locale.value}`),
 	query: { locale }

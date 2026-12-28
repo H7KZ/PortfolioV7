@@ -283,3 +283,28 @@ test('service and row titles follow the text size of the browser', async ({ page
 	await page.addStyleTag({ content: 'html { font-size: 200% }' })
 	expect(await sizes()).toEqual(before.map(size => size * 2))
 })
+
+test.describe('size of the headline on a phone', () => {
+	const headline = (page: Page) => page.locator('main h1')
+
+	for (const width of [320, 360, 375, 390, 430])
+		test(`the Czech one keeps its two lines at ${width}`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 })
+			await open(page, '/cs')
+			const lines = await headline(page).evaluate(element => {
+				const range = document.createRange()
+				range.selectNodeContents(element)
+				return new Set([...range.getClientRects()].filter(({ width }) => width > 1).map(({ top }) => Math.round(top))).size
+			})
+			expect(lines).toBe((await headline(page).innerText()).trim().split('\n').length)
+		})
+
+	test('the English one and the Czech one on a tablet keep their size', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 800 })
+		await open(page, '/')
+		await expect(headline(page)).toHaveCSS('font-size', '40px')
+		await page.setViewportSize({ width: 768, height: 900 })
+		await open(page, '/cs')
+		await expect(headline(page)).toHaveCSS('font-size', '52px')
+	})
+})
