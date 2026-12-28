@@ -15,7 +15,7 @@ interface Case {
 async function save({ locale, data, newest = null, visible = null, specific = false, isNew = false, restore }: Case): Promise<string> {
 	const req = {
 		locale,
-		query: { ...(specific ? { publishSpecificLocale: locale } : {}), ...(restore === 'draft' ? { draft: 'true' } : {}) },
+		query: { ...(specific ? { publishSpecificLocale: locale } : {}), ...(restore === 'draft' ? { draft: true } : {}) },
 		context: restore ? { isRestoringVersion: true } : {},
 		payload: { findByID: async ({ draft }: { draft: boolean }) => ({ title: draft ? newest : visible }) }
 	}
