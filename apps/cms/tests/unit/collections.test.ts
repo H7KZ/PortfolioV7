@@ -1,11 +1,16 @@
 import type { Field } from 'payload'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Media } from '../../src/collections/media'
+import { Pages } from '../../src/collections/pages'
+import { Posts } from '../../src/collections/posts'
 import { Projects } from '../../src/collections/projects'
 import { Redirects } from '../../src/collections/redirects'
 import { Users } from '../../src/collections/users'
 import { ContactForm } from '../../src/globals/contact-form'
 import { Resume } from '../../src/globals/resume'
+import { requireEnglishTitle } from '../../src/hooks/english-title'
+import { redirectOldSlug } from '../../src/hooks/slug'
+import { deleteVariants, prepareUpload, refreshUses, refuseWhenUsed, saveVariants } from '../../src/media/hooks'
 import config from '../../src/payload.config'
 import { richTextWithHtml } from '../../src/rich-text/fields'
 
@@ -107,5 +112,37 @@ describe('live numbers of a case study', () => {
 describe('stored article HTML', () => {
 	it('has room for a long article with much code', () => {
 		expect((richTextWithHtml('content')[1] as { maxLength?: number }).maxLength).toBe(2_000_000)
+	})
+})
+
+describe('the rules', () => {
+	// tests/database/content.test.ts shows what they do. It needs a database, so this is what notices a lost one everywhere.
+	it.each([Posts, Projects, Pages])('of an address and a title hold in $slug', ({ hooks }) => {
+		expect(hooks!.beforeChange).toEqual(expect.arrayContaining([requireEnglishTitle, redirectOldSlug]))
+	})
+
+	it('of files hold in the media library', () => {
+		expect(Media.hooks).toMatchObject({
+			beforeOperation: [prepareUpload],
+			beforeChange: [saveVariants],
+			afterChange: expect.arrayContaining([refreshUses]),
+			beforeDelete: [refuseWhenUsed],
+			afterDelete: expect.arrayContaining([deleteVariants])
+		})
+	})
+
+	it('of roles hold in every collection and global', async () => {
+		const { collections, globals } = await config
+		const content = [...collections, ...globals].filter(({ slug }) => slug !== 'contact-submissions' && !slug.startsWith('payload-'))
+		expect(content).toHaveLength(9 + 12)
+		for (const { slug, access } of content) {
+			const { create, update, delete: remove } = access as unknown as Record<string, ((args: never) => unknown) | undefined>
+			for (const change of [create, update, remove].filter(rule => rule !== undefined)) {
+				for (const role of ['reader', 'contact']) expect(change(as(role)), `${role} in ${slug}`).toBe(false)
+				expect(change({ req: { user: null } } as never), `nobody in ${slug}`).toBe(false)
+				expect(change(as('admin')), `admin in ${slug}`).toBe(true)
+			}
+			expect(update, slug).toBeDefined()
+		}
 	})
 })
