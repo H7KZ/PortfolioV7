@@ -70,7 +70,7 @@
           "href": "/contact"
         },
         "secondaryCta": {
-          "label": "Domluvit hovor (30 min zdarma)",
+          "label": "Domluvit hovor zdarma (30 min)",
           "action": "cal"
         },
         "terminal": {
@@ -89,7 +89,7 @@
           ]
         }
       },
-      "copyright": "© 2026 Jan Komínek · Praha, CZ",
+      "copyright": "© Jan Komínek · Praha, CZ",
       "links": [
         {
           "label": "Soukromí",
@@ -270,7 +270,7 @@
       "services": {
         "heading": "Tři způsoby spolupráce.",
         "sub": "Part-time spolupráce na IČO. Za svou oblast nesu plnou odpovědnost: architekturu, kód, dodání i nasazení.",
-        "moreLabel": "Jak spolupráce probíhá a na co se klienti ptají",
+        "moreLabel": "Průběh spolupráce a časté otázky",
         "moreHref": "/vyvoj-aplikaci"
       },
       "testimonials": {
@@ -432,7 +432,7 @@
         "label": "Zpráva *",
         "placeholder": "",
         "placeholderShort": "",
-        "hint": "Hodí se vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie, pokud nějaké jsou, a dokdy to potřebujete."
+        "hint": "Pomůže mi vědět, jaký problém řešíte, jak velké to má být, dokdy to potřebujete a případně jaký máte tým a technologie."
       },
       "budget": {
         "label": "Předpokládaný rozpočet",
@@ -538,7 +538,7 @@
       "validation": {
         "summaryOne": "Před odesláním je potřeba opravit jedno pole: {fields}.",
         "summaryMany": "Před odesláním je potřeba opravit pole ({count}): {fields}.",
-        "required": "Toto pole je povinné.",
+        "required": "Vyplňte prosím tohle pole.",
         "invalidEmail": "Zadejte celou e-mailovou adresu, třeba jana@firma.cz",
         "tooShort": "Napište o projektu pár vět, alespoň 20 znaků.",
         "tooLong": "Maximálně {max} znaků.",
@@ -1617,7 +1617,7 @@
         ],
         "challenge": [
           "InSIS je studijní informační systém Vysoké školy ekonomické v Praze. Co student potřebuje vědět, v něm je, jenže kvůli jedné otázce může procházet katalog předmětů, rozvrh i studijní plán. [InSIS MCP](https://bpmcp.vse.cz) dává stejná veřejná data AI asistentovi přes Model Context Protocol, takže se student prostě zeptá.",
-          "Jazykový model umí podat odhad, jako by to byl fakt. Velká část práce proto byla v tom, co server posílá a kdy přizná, že něco neví. Každá odpověď nese datum dat a web vypisuje, co služba neumí. Je to moje bakalářská práce na FIS VŠE, ne oficiální součást InSIS."
+          "Jazykový model umí podat odhad, jako by to byl fakt. Velká část práce proto byla v tom, co server posílá a kdy přizná, že něco neví. Každá odpověď nese datum dat a web vypisuje, co služba neumí. Je to moje bakalářská práce na FIS VŠE, ne oficiální součást InSISu."
         ],
         "contributions": [
           {
@@ -1630,7 +1630,7 @@
           },
           {
             "title": "Noční kopie dat",
-            "body": "Server se InSIS sám nikdy neptá. Samostatná úloha zkopíruje studijní data do PostgreSQL, vedle současného snímku postaví celý nový a na konci je prohodí. Když běh selže, zůstanou předchozí data."
+            "body": "Server se InSISu sám nikdy neptá. Samostatná úloha zkopíruje studijní data do PostgreSQL, vedle současného snímku postaví celý nový a na konci je prohodí. Když běh selže, zůstanou předchozí data."
           },
           {
             "title": "Soukromí",
@@ -1724,8 +1724,8 @@
             "async": "Noční kopie dat"
           },
           "observability": "Monitoring: Alloy → Prometheus a Loki → Grafana. Alertmanager → Discord.",
-          "caption": "Veřejný server a noční úloha mají společnou jen databázi. Úloha uloží do PostgreSQL hotový snímek a server ho pouze čte, takže se otázka studenta k InSIS nikdy nedostane.",
-          "textAlternative": "AI asistent posílá otázku studenta přes Traefik na MCP server, který čte z PostgreSQL. Prohlížeč otevírá web s návody přes stejný Traefik a server. Nezávisle na tom noční úloha vezme z InSIS kopii studijních dat VŠE a uloží do PostgreSQL nový snímek."
+          "caption": "Veřejný server a noční úloha mají společnou jen databázi. Úloha uloží do PostgreSQL hotový snímek a server ho pouze čte, takže se otázka studenta k InSISu nikdy nedostane.",
+          "textAlternative": "AI asistent posílá otázku studenta přes Traefik na MCP server, který čte z PostgreSQL. Prohlížeč otevírá web s návody přes stejný Traefik a server. Nezávisle na tom noční úloha vezme z InSISu kopii studijních dat VŠE a uloží do PostgreSQL nový snímek."
         },
         "hero": {
           "path": "~/projects/insis_mcp",
@@ -2186,6 +2186,7 @@
         "language": "cs",
         "label": "Vývoj na míru",
         "title": "Webová aplikace, která se opravdu spustí.",
+        "metaTitle": "Vývoj webových aplikací na míru, Praha",
         "lede": "Pomáhám českým firmám a zakladatelům dostat do provozu první verzi produktu, nebo opravit aplikaci, na které se vývoj zastavil. Mluvíte přímo s tím, kdo ji píše.",
         "ctaLabel": "Popsat projekt",
         "ctaHref": "/contact",

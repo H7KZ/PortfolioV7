@@ -79,7 +79,7 @@ const ALT: Record<string, Record<Locale, string>> = {
 		cs: 'Veřejná příručka Ohlídáme pro e-shopy s hledáním, filtry témat a kartami, první o tlačítku pro odstoupení od smlouvy povinném od ledna 2027'
 	},
 	'ohlidame-shop-hd': {
-		en: 'Fictional test e-shop used to exercise Ohlídáme, labelled as selling nothing, with a list of made-up paper machines',
+		en: 'Fictional test e-shop used to exercise Ohlídáme, labeled as selling nothing, with a list of made-up paper machines',
 		cs: 'Smyšlený testovací e-shop pro ověřování Ohlídáme, označený jako nic neprodávající, se seznamem vymyšlených papírových strojů'
 	},
 	'iont-photos-hd': {
@@ -88,7 +88,7 @@ const ALT: Record<string, Record<Locale, string>> = {
 	},
 	'kreditozrouti-usage-hd2': {
 		en: 'Umami dashboard of Kreditožrouti from 16 June to 24 December 2026: 742 visitors, 972 visits, 2.74k views, 14% bounce rate and a bar for every day',
-		cs: 'Přehled Umami pro Kreditožrouty od 16. června do 24. prosince 2026: 742 návštěvníků, 972 návštěv, 2,74 tis. zobrazení, 14 % míra okamžitého opuštění a sloupec za každý den'
+		cs: 'Přehled Umami pro Kreditožrouty od 16. června do 24. prosince 2026: 742 návštěvníků, 972 návštěv, 2,74 tis. zobrazení, míra okamžitého opuštění 14 % a sloupec za každý den'
 	},
 	'scorecard-report-hd': {
 		en: 'Two pages of an exported Scorecard PDF: the compliance overview with charts and the cyber-risk treatment table, demo data',
@@ -291,7 +291,7 @@ const TRAEFIK_IMAGE_ALT: Record<string, Record<Locale, string>> = {
 /** Strings the design needs that the copy JSON does not carry yet. */
 const EXTRA: Record<
 	Locale,
-	{ homeTitle: string; navLabel: string; newTabLabel: string; primarySkillLabel: string; locality: string; personDescription: string }
+	{ homeTitle: string; navLabel: string; newTabLabel: string; primarySkillLabel: string; locality: string; jobTitle: string; personDescription: string }
 > = {
 	en: {
 		homeTitle: 'Jan Komínek · Fullstack Engineer · Prague',
@@ -299,6 +299,7 @@ const EXTRA: Record<
 		newTabLabel: '(opens in a new tab)',
 		primarySkillLabel: '(daily)',
 		locality: 'Prague',
+		jobTitle: 'Fullstack Engineer',
 		personDescription:
 			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for freelance work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
 	},
@@ -308,6 +309,7 @@ const EXTRA: Record<
 		newTabLabel: '(otevře se v nové kartě)',
 		primarySkillLabel: '(denně)',
 		locality: 'Praha',
+		jobTitle: 'Fullstack vývojář',
 		personDescription:
 			'Fullstack vývojář na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, fungující plánovač rozvrhu. Bere zakázky na IČO, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
 	}
@@ -326,9 +328,12 @@ function isObject(value: unknown): value is Json {
 const payload: Payload = await getPayload({ config })
 const DRY_RUN = !seedWrites(process.env, await readDatabase(payload))
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
-/** Czech typography: a one-letter word stays with the next word, and a number with its unit. */
+/** Czech typography: a one-letter word stays with the next word, a number with its unit and the thousands of a number with the rest of it. */
 function czechSpaces(text: string): string {
-	return text.replace(/(?<=^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1 ').replace(/(\d) (Kč|%|min|km|kW|GB|MB)(?![\p{L}])/gu, '$1 $2')
+	return text
+		.replace(/(?<=^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1 ')
+		.replace(/(\d) (?=(?:Kč|%|min|km|kW|GB|MB|h|hodin|minut|dní|měsíců)(?!\p{L})|(?:tis|měs)\.)/gu, '$1 ')
+		.replace(/(?<![\p{L}\d.,])(\d{1,3}) (?=\d{3}(?!\d))/gu, '$1 ')
 }
 
 function withCzechSpaces<T>(value: T): T {
@@ -837,7 +842,7 @@ async function importGlobals(): Promise<void> {
 			llmsFullTxt: texts.full,
 			newTabLabel: EXTRA[locale].newTabLabel,
 			locality: EXTRA[locale].locality,
-			jobTitle: 'Fullstack Engineer',
+			jobTitle: EXTRA[locale].jobTitle,
 			personDescription: EXTRA[locale].personDescription,
 			description: EXTRA[locale].personDescription,
 			sameAs: ['https://www.linkedin.com/in/jan-kominek', 'https://github.com/H7KZ'],
@@ -1537,6 +1542,8 @@ interface CopyPage {
 	faqHeading?: string
 	faq?: { question: string; answer: string }[]
 	metaDescription?: string
+	/** Title for search results, where the heading says too little. */
+	metaTitle?: string
 }
 
 async function importPages(): Promise<void> {
@@ -1563,7 +1570,7 @@ async function importPages(): Promise<void> {
 				projects: projects.filter(id => id !== null),
 				faqHeading: copy.faqHeading ?? null,
 				...(copy.faq || locale === 'en' ? { faq: copy.faq ?? shared.faq ?? [] } : {}),
-				meta: { title: copy.title.replace(/\.$/, ''), description: copy.metaDescription ?? null },
+				meta: { title: copy.metaTitle ?? copy.title.replace(/\.$/, ''), description: copy.metaDescription ?? null },
 				_status: 'published'
 			}
 		})
