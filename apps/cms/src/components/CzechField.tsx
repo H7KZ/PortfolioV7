@@ -22,5 +22,5 @@ export function CzechField() {
 		return () => controller.abort()
 	}, [url, lastUpdateTime])
 
-	return czech && <p style={{ margin: 0 }}>Czech: {czechStatus(czech)}</p>
+	return czech && <p style={{ margin: '0 0 24px' }}>Czech: {czechStatus(czech)}</p>
 }
