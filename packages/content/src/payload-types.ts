@@ -171,96 +171,95 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Case studies and their cards on the home page. Shared headings are in Case study pages: shared texts. After you publish one language, the status says "Draft (has published version)". That language is on the site. The dashboard shows what still waits.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
 export interface Project {
   id: number;
   /**
-   * Name of the project: on the card, above the case study and on a shared link. Up to about 15 characters. A full stop at the end gets the accent color.
-   */
-  title: string;
-  /**
    * Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.
    */
   slug: string;
+  date: string;
   /**
-   * For whom and when, e.g. CORAC Engineering · 2025–2026. Up to about 30 characters. When empty, no other case study leads here and search engines are not told about the page.
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Color of this case study, e.g. #ffc94d. Must be readable on the dark background. Empty keeps the green.
+   */
+  accent?: string | null;
+  title: string;
+  layout: 'caseStudy' | 'simple';
+  tags?: string[] | null;
+  /**
+   * Small line above the title, e.g. "CORAC Engineering · 2025–2026".
    */
   kicker?: string | null;
   /**
-   * What it is and what you did. Two or three sentences, up to about 235 characters. Also in search results when SEO below is empty.
-   */
-  lede?: string | null;
-  /**
-   * Large under the intro, and on the card on the home page.
+   * Hero image of the case study and image of the home card.
    */
   thumbnail?: (number | null) | Media;
   /**
-   * Beside the title. Up to about 35 characters. Empty hides it.
+   * Set it in Czech to show another hero there, e.g. a screenshot of the Czech interface.
    */
-  role?: string | null;
+  thumbnailLocal?: (number | null) | Media;
   /**
-   * Beside the title, e.g. Aug 2023 – Sep 2024. Up to about 30 characters. Empty hides it.
+   * Short silent MP4 that plays in the hero window when the visitor starts it.
    */
-  timeline?: string | null;
+  video?: (number | null) | Media;
   /**
-   * Beside the title, e.g. Compliance · Czech e-commerce. Up to about 35 characters. Empty hides it.
+   * What the video shows, read by screen readers.
    */
-  sector?: string | null;
+  videoLabel?: string | null;
   /**
-   * The first one is the main button. Each opens in a new tab.
+   * Path shown in the window title bar of the hero.
+   */
+  heroPath?: string | null;
+  /**
+   * Shown instead of the hero image while none is uploaded.
+   */
+  heroPlaceholderLabel?: string | null;
+  heroPlaceholderSpec?: string | null;
+  /**
+   * Intro under the title. Also used as the meta description when no SEO description is set.
+   */
+  lede?: string | null;
+  /**
+   * Buttons under the intro. The first one is the main button.
    */
   links?:
     | {
-        /**
-         * Up to about 25 characters.
-         */
         label: string;
-        /**
-         * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-         */
         href: string;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Under the main picture. Three fit on one line.
-   */
+  client?: string | null;
+  role?: string | null;
+  team?: string | null;
+  timeline?: string | null;
+  sector?: string | null;
   impact?:
     | {
-        /**
-         * Large text, e.g. 61 days. Up to about 20 characters.
-         */
-        value: string;
-        /**
-         * What the number says. Up to about 20 characters.
-         */
         label: string;
-        /**
-         * Up to about 45 characters. Empty hides it.
-         */
+        value: string;
         sub?: string | null;
         /**
-         * Read about once a day. The number above shows while the source does not answer.
+         * Reads the number once a day. The value above is shown while the source does not answer.
          */
-        live?: ('none' | 'pluginDownloads' | 'umamiVisitors') | null;
+        live?: ('none' | 'pluginDownloads') | null;
         /**
-         * Downloads: modrinth:disenchantment,spigot:110741. Umami: the letters at the end of the share link.
+         * Downloads: modrinth:<slug>, spigot:<id>.
          */
         liveSource?: string | null;
         /**
-         * Instead of the small text above, e.g. Updated daily. Up to about 45 characters.
+         * Replaces the small text while the number is live, e.g. "Updated daily".
          */
         liveSub?: string | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * What the problem was. A few paragraphs. The heading above it is in Case study pages: shared texts.
-   */
   content?: {
     root: {
       type: string;
@@ -277,66 +276,48 @@ export interface Project {
     [k: string]: unknown;
   } | null;
   contentHtml?: string | null;
-  /**
-   * The main part of the case study.
-   */
   contributions?:
     | {
-        /**
-         * Up to about 40 characters.
-         */
+        num?: string | null;
         title: string;
-        /**
-         * Under the heading. Two to four sentences, up to about 405 characters.
-         */
         body?: string | null;
         /**
-         * Proves the point, beside the text. Parts without a picture stand together below the others.
+         * Screenshot that proves this point, shown beside the text.
          */
         image?: (number | null) | Media;
         /**
-         * Set it in Czech to show another picture there.
+         * Set it in Czech to show another screenshot there.
          */
         imageLocal?: (number | null) | Media;
         /**
-         * Small gray text in the bar above the picture, e.g. ~/projects/ohlidame. Up to about 40 characters. Empty hides it.
+         * Path in the window title bar.
          */
         path?: string | null;
-        num?: string | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Under its own heading. A few sentences, up to about 335 characters. Empty hides it.
+   * Shown under its own heading. Leave empty to hide it.
    */
   learned?: string | null;
-  /**
-   * Small labels under the text, the same in both languages. Press Enter after each.
-   */
   stack?: string[] | null;
   /**
-   * Pictures at the end, two beside each other on a computer. With an odd number the first is large.
+   * Window frames under the stack. A row without an image shows its placeholder label and spec until one is uploaded.
    */
   screens?:
     | {
-        /**
-         * A row without a picture does not show.
-         */
         image?: (number | null) | Media;
         /**
-         * What to look at. One sentence, up to about 70 characters.
+         * Set it in Czech to show another image there.
+         */
+        imageLocal?: (number | null) | Media;
+        path?: string | null;
+        /**
+         * One line under the window that says what to look at.
          */
         caption?: string | null;
         /**
-         * Set it in Czech to show another picture there.
-         */
-        imageLocal?: (number | null) | Media;
-        /**
-         * Small gray text in the bar above the picture, e.g. ~/projects/ohlidame. Up to about 40 characters. Empty hides it.
-         */
-        path?: string | null;
-        /**
-         * The strip suits wide, low pictures.
+         * How the image is framed in its window. Strip suits wide, short crops of phone or admin screens.
          */
         crop?: ('default' | 'strip') | null;
         placeholderLabel?: string | null;
@@ -344,154 +325,81 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Short silent MP4 that plays in place of the main picture when the visitor starts it.
-   */
-  video?: (number | null) | Media;
-  /**
-   * Only read by screen readers. One sentence.
-   */
-  videoLabel?: string | null;
-  /**
-   * Set it in Czech to show another picture there, e.g. a screenshot of the Czech interface.
-   */
-  thumbnailLocal?: (number | null) | Media;
-  /**
-   * Small gray text in the bar above the picture, e.g. ~/projects/ohlidame. Up to about 40 characters. Empty hides it.
-   */
-  heroPath?: string | null;
-  layout: 'caseStudy' | 'simple';
-  tags?: string[] | null;
-  client?: string | null;
-  team?: string | null;
-  heroPlaceholderLabel?: string | null;
-  heroPlaceholderSpec?: string | null;
   gallery?: (number | Media)[] | null;
-  card?: {
-    show?: boolean | null;
-    /**
-     * Under the name. One or two sentences, up to about 180 characters.
-     */
-    description?: string | null;
-    /**
-     * For whom and as what, e.g. IONT tech / Fullstack. Up to about 35 characters.
-     */
-    meta?: string | null;
-    /**
-     * After that line, e.g. 2023–2024.
-     */
-    year?: string | null;
-    /**
-     * Beside the name, with a green dot, e.g. Live. One word. Empty hides it.
-     */
-    badge?: string | null;
-    /**
-     * Small labels at the bottom of the card, the same in both languages. Three or four, one or two words each.
-     */
-    chips?: string[] | null;
-    /**
-     * Only one card is large: the first by order that has it set. Without any it is the first card.
-     */
-    size?: ('featured' | 'wide' | 'narrow' | 'default') | null;
-    company?: string | null;
-    role?: string | null;
-    cta?: ('viewProject' | 'readCaseStudy') | null;
-  };
   architecture?: {
+    /**
+     * The key ties a node to its place in the diagram and must stay stable.
+     */
     nodes?:
       | {
-          /**
-           * First line in the box. Up to about 20 characters.
-           */
+          key: string;
           name: string;
-          /**
-           * Small second line. Up to about 45 characters.
-           */
           tech?: string | null;
           /**
-           * One short word, different for each box, e.g. api. Lines below point to it.
+           * Outside the system, drawn with a dashed border.
            */
-          key: string;
+          external?: boolean | null;
           /**
-           * 1 to 8 from the top. Leave empty and the site picks a free place.
+           * Row of the drawing, 1 to 8 from the top. Leave empty for automatic placing.
            */
           row?: number | null;
           /**
-           * Side of that row. Leave empty and the site picks a free place.
+           * Side of that row. Leave empty for automatic placing.
            */
           column?: ('left' | 'right' | 'full') | null;
-          /**
-           * Drawn with a dashed border.
-           */
-          external?: boolean | null;
           id?: string | null;
         }[]
       | null;
-    /**
-     * Arrows between the boxes.
-     */
     edges?:
       | {
           /**
-           * Internal name of a box above.
+           * Key of a node above.
            */
           from: string;
           /**
-           * Internal name of a box above.
+           * Key of a node above.
            */
           to: string;
           kind: 'request' | 'sync' | 'async';
           bidirectional?: boolean | null;
-          /**
-           * Up to about 20 characters, or empty.
-           */
           label?: string | null;
           /**
-           * Up to about 10 characters. When empty, the longer text shows.
+           * Used on phones.
            */
           labelShort?: string | null;
           id?: string | null;
         }[]
       | null;
     legend?: {
-      /**
-       * Under the drawing. Up to about 35 characters. Empty hides it.
-       */
       request?: string | null;
-      /**
-       * In the same place. Up to about 35 characters. Empty hides it.
-       */
       sync?: string | null;
-      /**
-       * In the same place. Up to about 35 characters. Empty hides it.
-       */
       async?: string | null;
     };
-    /**
-     * How you watch the system. Up to about 145 characters. Empty hides it.
-     */
     observability?: string | null;
-    /**
-     * Why it is built like this. Two or three sentences, up to about 300 characters.
-     */
     caption?: string | null;
     /**
-     * Read by screen readers instead of the drawing. Two to four sentences, up to about 330 characters.
+     * Read by screen readers instead of the drawing. Describe the flow in sentences.
      */
     textAlternative?: string | null;
   };
-  /**
-   * Place in the list on the site. Lower numbers come first.
-   */
-  order?: number | null;
-  /**
-   * When the project was made. Only for search engines.
-   */
-  date: string;
-  /**
-   * Color of the buttons and small lines in this case study, e.g. #ffc94d. Must be readable on the dark background. Empty keeps the green.
-   */
-  accent?: string | null;
+  card?: {
+    show?: boolean | null;
+    size?: ('featured' | 'wide' | 'narrow' | 'default') | null;
+    /**
+     * Line above the title, e.g. "IONT tech / Fullstack".
+     */
+    meta?: string | null;
+    /**
+     * e.g. 2023–2024
+     */
+    year?: string | null;
+    company?: string | null;
+    role?: string | null;
+    badge?: string | null;
+    description?: string | null;
+    chips?: string[] | null;
+    cta?: ('viewProject' | 'readCaseStudy') | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -506,7 +414,7 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Images and files. Every file is public at /media/<filename> as soon as it is uploaded, even when no page uses it yet. Location and camera data are removed from pictures. A file can have up to 20 MB. A picture can also have up to 50 megapixels as JPEG or PNG, 25 as WebP or GIF (all frames together) and 10 as AVIF.
+ * Images and files. Every file is public at /media/<filename> as soon as it is uploaded, even when no page uses it yet. Location and camera data are removed from pictures.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -514,7 +422,7 @@ export interface Project {
 export interface Media {
   id: number;
   /**
-   * What is in the picture, in one sentence, for people who cannot see it and for search engines. Write it in both languages. Leave it empty when the picture only decorates.
+   * Describes the image for screen readers and search engines.
    */
   alt?: string | null;
   /**
@@ -546,36 +454,33 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * Blog posts. The words around them are in Blog: shared texts. After you publish one language, the status says "Draft (has published version)". That language is on the site. The dashboard shows what still waits.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
   id: number;
   /**
-   * In the list, above the post and on a shared link. Up to about 70 characters.
-   */
-  title: string;
-  /**
    * Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.
    */
   slug: string;
-  /**
-   * Beside the title. The newest post is the first in the list.
-   */
   date: string;
   /**
-   * In the list of posts and on a shared link. The post itself does not show it. A wide picture, because the edges are cut off.
+   * Set it when the text really changed. Shown next to the date.
    */
+  updatedOn?: string | null;
+  author?: string | null;
+  /**
+   * Minutes, counted from the text of this language on every save.
+   */
+  readingTime?: number | null;
+  title: string;
+  description?: string | null;
+  tags?: string[] | null;
   thumbnail?: (number | null) | Media;
   /**
-   * In the list under the title, and in search results when SEO below is empty. One or two sentences, up to about 180 characters.
+   * Case study linked at the end of the post. The case study links back.
    */
-  description?: string | null;
-  /**
-   * The first paragraph shows larger. Headings of the second level make the contents.
-   */
+  relatedProject?: (number | null) | Project;
   content?: {
     root: {
       type: string;
@@ -592,26 +497,6 @@ export interface Post {
     [k: string]: unknown;
   } | null;
   contentHtml?: string | null;
-  /**
-   * Small labels in the list and above the post. One or two words each. Press Enter after each.
-   */
-  tags?: string[] | null;
-  /**
-   * Linked at the end of the post. The case study links back.
-   */
-  relatedProject?: (number | null) | Project;
-  /**
-   * Set it when the text really changed. Shown next to the date.
-   */
-  updatedOn?: string | null;
-  /**
-   * Minutes, counted from the text of this language on every save.
-   */
-  readingTime?: number | null;
-  /**
-   * Only for search engines.
-   */
-  author?: string | null;
   legacyMarkdown?: string | null;
   meta?: {
     title?: string | null;
@@ -627,7 +512,7 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Single pages, such as /now. Home, Resume, Blog, Contact and the legal pages are under Pages in the menu. After you publish one language, the status says "Draft (has published version)". That language is on the site. The dashboard shows what still waits.
+ * Single pages at /<slug>, such as Now. Slugs of built-in pages (resume, blog, contact, privacy, terms) are taken.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -635,34 +520,29 @@ export interface Post {
 export interface Page {
   id: number;
   /**
-   * Largest text of the page. Up to about 45 characters. A full stop at the end gets the accent color.
-   */
-  title: string;
-  /**
    * Last part of the address: small letters, digits, "-" and "_". When it changes on a published document, the old address redirects here.
    */
   slug: string;
   /**
-   * Two or three words, up to about 20 characters. Empty hides it.
+   * A page in one language sends visitors of the other one to the home page.
+   */
+  language: 'both' | 'en' | 'cs';
+  /**
+   * Small line above the title.
    */
   label?: string | null;
+  title: string;
   /**
-   * One or two sentences, up to about 165 characters. Also in search results when SEO below is empty.
+   * Intro under the title.
    */
   lede?: string | null;
   /**
-   * Under that text. Up to about 15 characters. Empty hides the button.
+   * Button under the intro. Leave empty to hide it.
    */
   ctaLabel?: string | null;
-  /**
-   * Without it the button does not show. Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-   */
   ctaHref?: string | null;
   showNow?: boolean | null;
   showServices?: boolean | null;
-  /**
-   * The main text of the page, under the rows and services above. May stay empty.
-   */
   content?: {
     root: {
       type: string;
@@ -679,38 +559,16 @@ export interface Page {
     [k: string]: unknown;
   } | null;
   contentHtml?: string | null;
-  /**
-   * Above the projects below, needed when there are some. Up to about 15 characters.
-   */
   projectsHeading?: string | null;
-  /**
-   * Links to case studies, in this order. Empty hides the part.
-   */
   projects?: (number | Project)[] | null;
-  /**
-   * Above the questions below, needed when there are some. Up to about 15 characters.
-   */
   faqHeading?: string | null;
-  /**
-   * At the end of the page. Search engines read them too. Empty hides the part.
-   */
   faq?:
     | {
-        /**
-         * One sentence, up to about 40 characters.
-         */
         question: string;
-        /**
-         * Under the question. One or two sentences, up to about 115 characters.
-         */
         answer: string;
         id?: string | null;
       }[]
     | null;
-  /**
-   * A page in one language sends visitors of the other one to the home page.
-   */
-  language: 'both' | 'en' | 'cs';
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -725,157 +583,111 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Jobs, own products, teaching and schools on the resume page.
+ * Resume timeline entries.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience".
  */
 export interface Experience {
   id: number;
+  kind: 'work' | 'ownProduct' | 'leadership' | 'education';
   /**
-   * Heading of the entry: the position, product or field of study. Up to about 55 characters.
+   * Lower numbers come first.
    */
+  order?: number | null;
+  /**
+   * Highlights the timeline dot.
+   */
+  current?: boolean | null;
+  dates: string;
+  duration?: string | null;
   role: string;
-  /**
-   * Small line under it: company, kind of contract, place. Up to about 55 characters.
-   */
   organization: string;
   /**
-   * Above the heading, e.g. Apr 2025 – Aug 2026. Up to about 25 characters.
+   * Links the organization line to a case study (/projects/...) or a site (https://...).
    */
-  dates: string;
-  /**
-   * After the dates, e.g. 1 yr 10 mos. Up to about 30 characters.
-   */
-  duration?: string | null;
-  /**
-   * Under the place. One to three sentences, up to about 205 characters.
-   */
+  href?: string | null;
   description?: string | null;
-  /**
-   * Lines with a dash under the text. The page shows the first three.
-   */
   highlights?:
     | {
-        /**
-         * One sentence, up to about 175 characters.
-         */
         text: string;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Small labels at the end of the entry, the same in both languages. Schools do not show them.
-   */
   chips?:
     | {
-        /**
-         * One or two words, up to about 20 characters.
-         */
         label: string;
         accent?: boolean | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Makes the line with the place a link, e.g. to a case study: /projects/ohlidame. Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-   */
-  href?: string | null;
-  kind: 'work' | 'ownProduct' | 'leadership' | 'education';
-  /**
-   * Fills the dot with the accent color and keeps the entry open on a phone.
-   */
-  current?: boolean | null;
-  /**
-   * Place in the list on the site. Lower numbers come first.
-   */
-  order?: number | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * What others say about you, on the home page and in case studies.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
  */
 export interface Testimonial {
   id: number;
   /**
-   * Shown in full, word for word. The first one on the home page is the largest. Up to about 435 characters.
+   * Lower numbers come first.
    */
+  order?: number | null;
+  name: string;
+  initials: string;
+  role: string;
   quote: string;
   /**
-   * Under the quote. First name and surname.
-   */
-  name: string;
-  /**
-   * Two letters in the circle beside the name.
-   */
-  initials: string;
-  /**
-   * Under the name: company and how you worked together. Up to about 25 characters.
-   */
-  role: string;
-  /**
-   * The quote also appears in this case study. With more quotes the first by order shows.
+   * The quote also appears in this case study.
    */
   project?: (number | null) | Project;
+  /**
+   * Where "Read more" points for long quotes.
+   */
+  linkedinUrl?: string | null;
   show?: boolean | null;
   /**
    * Language the quote is written in on this version of the site, so screen readers pronounce it correctly.
    */
   quoteLanguage?: ('en' | 'cs') | null;
-  /**
-   * Place in the list on the site. Lower numbers come first.
-   */
-  order?: number | null;
-  linkedinUrl?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Cards on the home page and on pages that show the services.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
  */
 export interface Service {
   id: number;
   /**
-   * Heading of the card. Up to about 40 characters.
+   * Lower numbers come first.
    */
-  title: string;
+  order?: number | null;
   /**
-   * What the client gets. One to three sentences, up to about 160 characters.
+   * Status label on the card, e.g. "From scratch".
    */
+  label?: string | null;
+  number?: string | null;
+  title: string;
   description: string;
   /**
-   * Under the text, e.g. From 30,000 CZK a week. Up to about 40 characters. Empty hides it.
+   * e.g. "From 30,000 CZK a week". Leave empty to hide it.
    */
   price?: string | null;
   /**
-   * At the bottom of the card. Up to about 25 characters. Empty hides it.
+   * Link at the bottom of the card. Leave empty to hide it.
    */
   ctaLabel?: string | null;
   /**
-   * Internal name from Contact page: form (From a service card). The form then says which service the visitor came from.
+   * Key of a project type in the contact form. The link opens the form with it selected.
    */
   topic?: string | null;
-  /**
-   * Place in the list on the site. Lower numbers come first.
-   */
-  order?: number | null;
-  label?: string | null;
-  /**
-   * Small labels at the bottom of the card, the same in both languages. Three or four, one or two words each.
-   */
   chips?: string[] | null;
-  number?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -893,11 +705,11 @@ export interface ContactSubmission {
   email: string;
   company?: string | null;
   /**
-   * Internal name of the budget range the visitor picked.
+   * Key of the budget option the visitor picked.
    */
   budgetRange?: string | null;
   /**
-   * Amount from the form of the old site.
+   * V6 slider value, kept for older submissions.
    */
   budget?: number | null;
   message: string;
@@ -920,7 +732,7 @@ export interface ContactSubmission {
    */
   possibleSpam?: boolean | null;
   /**
-   * When the notice went to Discord. Empty while it still waits.
+   * When the notice went to Discord. Empty: it is still waiting.
    */
   notifiedAt?: string | null;
   /**
@@ -946,9 +758,6 @@ export interface Redirect {
    * A page of this site, for example /resume, or a full https:// address.
    */
   to: string;
-  /**
-   * Leave it off unless the old address will never be used again. Browsers remember a permanent redirect even after you change or delete it.
-   */
   permanent?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -1198,14 +1007,22 @@ export interface PayloadMigration {
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
+  date?: T;
+  order?: T;
+  accent?: T;
+  title?: T;
+  layout?: T;
+  tags?: T;
   kicker?: T;
-  lede?: T;
   thumbnail?: T;
-  role?: T;
-  timeline?: T;
-  sector?: T;
+  thumbnailLocal?: T;
+  video?: T;
+  videoLabel?: T;
+  heroPath?: T;
+  heroPlaceholderLabel?: T;
+  heroPlaceholderSpec?: T;
+  lede?: T;
   links?:
     | T
     | {
@@ -1213,11 +1030,16 @@ export interface ProjectsSelect<T extends boolean = true> {
         href?: T;
         id?: T;
       };
+  client?: T;
+  role?: T;
+  team?: T;
+  timeline?: T;
+  sector?: T;
   impact?:
     | T
     | {
-        value?: T;
         label?: T;
+        value?: T;
         sub?: T;
         live?: T;
         liveSource?: T;
@@ -1229,12 +1051,12 @@ export interface ProjectsSelect<T extends boolean = true> {
   contributions?:
     | T
     | {
+        num?: T;
         title?: T;
         body?: T;
         image?: T;
         imageLocal?: T;
         path?: T;
-        num?: T;
         id?: T;
       };
   learned?: T;
@@ -1243,51 +1065,27 @@ export interface ProjectsSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
-        caption?: T;
         imageLocal?: T;
         path?: T;
+        caption?: T;
         crop?: T;
         placeholderLabel?: T;
         placeholderSpec?: T;
         id?: T;
       };
-  video?: T;
-  videoLabel?: T;
-  thumbnailLocal?: T;
-  heroPath?: T;
-  layout?: T;
-  tags?: T;
-  client?: T;
-  team?: T;
-  heroPlaceholderLabel?: T;
-  heroPlaceholderSpec?: T;
   gallery?: T;
-  card?:
-    | T
-    | {
-        show?: T;
-        description?: T;
-        meta?: T;
-        year?: T;
-        badge?: T;
-        chips?: T;
-        size?: T;
-        company?: T;
-        role?: T;
-        cta?: T;
-      };
   architecture?:
     | T
     | {
         nodes?:
           | T
           | {
+              key?: T;
               name?: T;
               tech?: T;
-              key?: T;
+              external?: T;
               row?: T;
               column?: T;
-              external?: T;
               id?: T;
             };
         edges?:
@@ -1312,9 +1110,20 @@ export interface ProjectsSelect<T extends boolean = true> {
         caption?: T;
         textAlternative?: T;
       };
-  order?: T;
-  date?: T;
-  accent?: T;
+  card?:
+    | T
+    | {
+        show?: T;
+        size?: T;
+        meta?: T;
+        year?: T;
+        company?: T;
+        role?: T;
+        badge?: T;
+        description?: T;
+        chips?: T;
+        cta?: T;
+      };
   meta?:
     | T
     | {
@@ -1332,18 +1141,18 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
   date?: T;
-  thumbnail?: T;
+  updatedOn?: T;
+  author?: T;
+  readingTime?: T;
+  title?: T;
   description?: T;
+  tags?: T;
+  thumbnail?: T;
+  relatedProject?: T;
   content?: T;
   contentHtml?: T;
-  tags?: T;
-  relatedProject?: T;
-  updatedOn?: T;
-  readingTime?: T;
-  author?: T;
   legacyMarkdown?: T;
   meta?:
     | T
@@ -1362,9 +1171,10 @@ export interface PostsSelect<T extends boolean = true> {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
+  language?: T;
   label?: T;
+  title?: T;
   lede?: T;
   ctaLabel?: T;
   ctaHref?: T;
@@ -1382,7 +1192,6 @@ export interface PagesSelect<T extends boolean = true> {
         answer?: T;
         id?: T;
       };
-  language?: T;
   meta?:
     | T
     | {
@@ -1400,10 +1209,14 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "experience_select".
  */
 export interface ExperienceSelect<T extends boolean = true> {
-  role?: T;
-  organization?: T;
+  kind?: T;
+  order?: T;
+  current?: T;
   dates?: T;
   duration?: T;
+  role?: T;
+  organization?: T;
+  href?: T;
   description?: T;
   highlights?:
     | T
@@ -1418,10 +1231,6 @@ export interface ExperienceSelect<T extends boolean = true> {
         accent?: T;
         id?: T;
       };
-  href?: T;
-  kind?: T;
-  current?: T;
-  order?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -1432,15 +1241,15 @@ export interface ExperienceSelect<T extends boolean = true> {
  * via the `definition` "testimonials_select".
  */
 export interface TestimonialsSelect<T extends boolean = true> {
-  quote?: T;
+  order?: T;
   name?: T;
   initials?: T;
   role?: T;
+  quote?: T;
   project?: T;
+  linkedinUrl?: T;
   show?: T;
   quoteLanguage?: T;
-  order?: T;
-  linkedinUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -1451,15 +1260,15 @@ export interface TestimonialsSelect<T extends boolean = true> {
  * via the `definition` "services_select".
  */
 export interface ServicesSelect<T extends boolean = true> {
+  order?: T;
+  label?: T;
+  number?: T;
   title?: T;
   description?: T;
   price?: T;
   ctaLabel?: T;
   topic?: T;
-  order?: T;
-  label?: T;
   chips?: T;
-  number?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -1623,66 +1432,20 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Home {
   id: number;
   /**
-   * The largest text of the page. Cannot be empty. Two lines, up to about 35 characters together. A line break shows on the page. The last word gets the accent color when there are two lines.
-   */
-  headline?: string | null;
-  /**
-   * What you do, for whom and why they can believe it. Two or three sentences, up to about 235 characters.
-   */
-  valueProp: string;
-  availability: {
-    status: string;
-    /**
-     * Under "Right now", below the headline. One sentence, up to about 100 characters. The hours are also written in: Footer (Text under the title), Resume page (Numbers, the tile about your status), Contact page (Text under the heading, SEO description), Site settings (Default SEO, Search engines, Text files), Pages: vyvoj-aplikaci (Questions) and both CV files. Change all of them, in both languages.
-     */
-    detail?: string | null;
-  };
-  primaryCta: {
-    /**
-     * Green button under the headline. Two or three words, up to about 20 characters.
-     */
-    label: string;
-    /**
-     * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-     */
-    href: string;
-  };
-  secondaryCta: {
-    /**
-     * Outlined button beside the first one. Two or three words, up to about 20 characters.
-     */
-    label: string;
-    /**
-     * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-     */
-    href: string;
-  };
-  /**
-   * Beside the headline, below it on a phone. An upright photo, because the sides are cut off.
-   */
-  portrait?: (number | null) | Media;
-  /**
-   * Small line that looks like a terminal command. Up to about 70 characters. The site draws the $ in front of it.
+   * Monospace command line above the headline. The $ prompt is drawn by the site.
    */
   eyebrowCommand?: string | null;
   /**
-   * Up to about 30 characters, e.g. whoami  # Jan Komínek · Prague. Two spaces before the #. When empty, a phone shows the long line.
+   * Shorter command line for phones, e.g. whoami  # Prague, CZ. Two spaces before the #. Falls back to the main command line when empty.
    */
   eyebrowCommandShort?: string | null;
-  portraitCaption?: {
-    /**
-     * One word, up to about 10 characters, e.g. jan@prague. Empty hides the whole caption.
-     */
-    user?: string | null;
-    /**
-     * Only on a computer. A few characters, e.g. ~
-     */
-    path?: string | null;
-    /**
-     * After a dot. Two or three words, or empty.
-     */
-    note?: string | null;
-  };
+  /**
+   * A line break in the text becomes a line break on the page.
+   */
+  headline?: string | null;
+  /**
+   * Small line above the name. The first item is highlighted.
+   */
   taglines?:
     | {
         text: string;
@@ -1691,6 +1454,18 @@ export interface Home {
     | null;
   firstName: string;
   lastName: string;
+  /**
+   * Wrap words in **double asterisks** to highlight them.
+   */
+  valueProp: string;
+  primaryCta: {
+    label: string;
+    href: string;
+  };
+  secondaryCta: {
+    label: string;
+    href: string;
+  };
   stats?:
     | {
         value: string;
@@ -1698,46 +1473,56 @@ export interface Home {
         id?: string | null;
       }[]
     | null;
+  portrait?: (number | null) | Media;
+  /**
+   * Terminal-style caption bar under the portrait, e.g. jan@prague ~ · shipping since 2022.
+   */
+  portraitCaption?: {
+    user?: string | null;
+    path?: string | null;
+    note?: string | null;
+  };
+  /**
+   * The detail text is the availability line under the buttons.
+   */
+  availability: {
+    status: string;
+    detail?: string | null;
+  };
+  /**
+   * Hidden paragraph for screen readers and AI crawlers.
+   */
   geoSummary?: string | null;
   now: {
-    /**
-     * Heading of the block under the headline and on the page /now. Two words, up to about 10 characters.
-     */
     label: string;
     /**
-     * What you work on, most important first.
+     * Key and value rows, e.g. "Running" and "Kreditožrouti, 200+ VŠE students".
      */
     items?:
       | {
-          /**
-           * Gray word at the start of the row, e.g. Building. One or two words.
-           */
           key: string;
-          /**
-           * The row itself. Up to about 40 characters.
-           */
           value: string;
           /**
-           * Optional. Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
+           * Optional link, e.g. /projects/ohlidame.
            */
           href?: string | null;
           /**
-           * Only on the page /now. One or two sentences, up to about 115 characters.
+           * One or two sentences, shown only on the Now page.
            */
           detail?: string | null;
           /**
-           * The page /now always shows every row.
+           * The Now page always shows every row.
            */
           onHome?: boolean | null;
           id?: string | null;
         }[]
       | null;
     /**
-     * On the home page, under the sentence about your hours. Two to four words, up to about 15 characters. Empty hides it.
+     * Link from the block to the Now page.
      */
     moreLabel?: string | null;
     /**
-     * Only on the page /now, e.g. Updated December 2026. Up to about 30 characters.
+     * Shown on the Now page, e.g. "Updated 24 December 2026".
      */
     updated?: string | null;
     title?: string | null;
@@ -1747,102 +1532,32 @@ export interface Home {
   };
   work: {
     label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
     heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
     sub?: string | null;
   };
-  /**
-   * Two or three words, up to about 25 characters. The site adds the arrow.
-   */
-  readCaseStudyLabel: string;
   viewProjectLabel: string;
-  services: {
-    label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
-    heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
-    sub?: string | null;
-    /**
-     * One sentence, up to about 50 characters. Empty in a language hides it there.
-     */
-    moreLabel?: string | null;
-    /**
-     * Page of this site, without /cs: /vyvoj-aplikaci. Each language has its own.
-     */
-    moreHref?: string | null;
-  };
-  testimonials: {
-    label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
-    heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
-    sub?: string | null;
-  };
-  /**
-   * Leads to LinkedIn. Up to about 50 characters. {count} becomes the number of recommendations, e.g. See all {count} recommendations on LinkedIn. Empty hides it.
-   */
-  allRecommendationsLabel?: string | null;
-  /**
-   * The whole address, https://... When empty, the link leads to your profile from Site settings.
-   */
-  allRecommendationsUrl?: string | null;
-  readMoreLabel?: string | null;
-  quoteLimit?: number | null;
+  readCaseStudyLabel: string;
   more: {
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
     heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
     sub?: string | null;
     /**
-     * Small gray heading. Up to about 25 characters.
+     * Heading above the client rows.
      */
     clientLabel?: string | null;
     /**
-     * Small gray heading. Up to about 25 characters.
+     * Heading above the open source and study rows.
      */
     openLabel?: string | null;
     /**
-     * Rows under the project cards, in this order.
+     * Rows without a link render as plain text.
      */
     items?:
       | {
-          /**
-           * Up to about 15 characters.
-           */
-          title: string;
-          /**
-           * Small gray line, e.g. Client website · 2026. Up to about 30 characters.
-           */
           meta: string;
-          /**
-           * Under the name. One or two sentences, up to about 130 characters.
-           */
+          title: string;
           description?: string | null;
           kind?: ('client' | 'open') | null;
-          /**
-           * At the end of the row, always on one line. Up to about 25 characters.
-           */
           linkLabel?: string | null;
-          /**
-           * A row without a link is plain text. Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-           */
           href?: string | null;
           /**
            * Opens in a new tab.
@@ -1852,6 +1567,34 @@ export interface Home {
         }[]
       | null;
   };
+  services: {
+    label: string;
+    heading: string;
+    sub?: string | null;
+    /**
+     * Link under the service cards, one line. Empty in a language hides it there.
+     */
+    moreLabel?: string | null;
+    /**
+     * Where that link leads, e.g. /vyvoj-aplikaci. Without the language prefix.
+     */
+    moreHref?: string | null;
+  };
+  testimonials: {
+    label: string;
+    heading: string;
+    sub?: string | null;
+  };
+  readMoreLabel?: string | null;
+  /**
+   * Link under the quotes to all LinkedIn recommendations. {count} becomes the number of testimonials, e.g. "See all {count} recommendations on LinkedIn ↗".
+   */
+  allRecommendationsLabel?: string | null;
+  /**
+   * LinkedIn recommendations page. Falls back to the LinkedIn profile from Site settings.
+   */
+  allRecommendationsUrl?: string | null;
+  quoteLimit?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1865,90 +1608,79 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
- * The page /resume without the jobs and schools. Those are in Experience.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resume".
  */
 export interface Resume {
   id: number;
-  /**
-   * When you last changed the page. Up to about 30 characters.
-   */
   label: string;
-  /**
-   * Largest text of the page. A full stop at the end gets the accent color.
-   */
   name: string;
-  /**
-   * What you do and where. Up to about 45 characters.
-   */
   subtitle: string;
-  /**
-   * Under that line. Three or four sentences, up to about 295 characters.
-   */
   bio: string;
-  /**
-   * Beside the name, cut to a square. Empty hides it.
-   */
   portrait?: (number | null) | Media;
   /**
-   * Opens at /cv.pdf. The Czech page has its own file in the field below, so replace both.
+   * The PDF served at /cv.pdf. Upload a new file here to replace it everywhere.
    */
   cv?: (number | null) | Media;
   /**
-   * Set it in Czech, opens at /cs/cv.pdf. When empty, the file above is used.
+   * CV in this language, served at /cs/cv.pdf for Czech. Empty offers the main one.
    */
   cvLocal?: (number | null) | Media;
-  /**
-   * Green button under the text. Up to about 20 characters.
-   */
   downloadLabel: string;
   hireCta: {
     label: string;
-    /**
-     * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-     */
     href: string;
   };
-  /**
-   * Under the name and the buttons. Four at most.
-   */
   impact?:
     | {
-        /**
-         * Large text of the tile. Up to about 15 characters.
-         */
-        value: string;
-        /**
-         * What the number says. Up to about 20 characters.
-         */
         label: string;
-        /**
-         * Up to about 25 characters. Empty hides it. One of the tiles says your hours.
-         */
+        value: string;
         sub?: string | null;
         style?: ('number' | 'text' | 'accent') | null;
         id?: string | null;
       }[]
     | null;
+  experience: {
+    label: string;
+    heading: string;
+    sub?: string | null;
+  };
+  ownProduct: {
+    label: string;
+    heading: string;
+    sub?: string | null;
+  };
+  leadership: {
+    label: string;
+    heading: string;
+    sub?: string | null;
+  };
+  education: {
+    label: string;
+    heading: string;
+  };
+  skills: {
+    label: string;
+    heading: string;
+    sub?: string | null;
+  };
   /**
-   * Columns at the end of the page.
+   * Button that opens the details of an older role on phones.
    */
+  showMoreLabel?: string | null;
+  showLessLabel?: string | null;
+  /**
+   * Read by screen readers after a skill with the accent dot, e.g. (daily).
+   */
+  primarySkillLabel?: string | null;
   skillGroups?:
     | {
-        /**
-         * Small gray heading. Up to about 35 characters.
-         */
         title: string;
         skills?:
           | {
-              /**
-               * One to three words, up to about 35 characters.
-               */
               name: string;
               /**
-               * Adds the green dot.
+               * Daily tool, gets the accent dot.
                */
               primary?: boolean | null;
               id?: string | null;
@@ -1957,69 +1689,6 @@ export interface Resume {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Only read by screen readers, after the skill, e.g. (daily).
-   */
-  primarySkillLabel?: string | null;
-  experience: {
-    label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
-    heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
-    sub?: string | null;
-  };
-  ownProduct: {
-    label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
-    heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
-    sub?: string | null;
-  };
-  leadership: {
-    label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
-    heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
-    sub?: string | null;
-  };
-  education: {
-    label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
-    heading: string;
-  };
-  skills: {
-    label: string;
-    /**
-     * Large heading of the section. Up to about 45 characters. A line break shows on the page.
-     */
-    heading: string;
-    /**
-     * One or two sentences, up to about 115 characters. Empty hides it.
-     */
-    sub?: string | null;
-  };
-  /**
-   * Only on a phone. Up to about 20 characters. When empty, everything is open.
-   */
-  showMoreLabel?: string | null;
-  /**
-   * In the same place. Up to about 20 characters.
-   */
-  showLessLabel?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -2033,103 +1702,71 @@ export interface Resume {
   createdAt?: string | null;
 }
 /**
- * The page with the list of posts and the words around every post. The posts themselves are in Posts.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog".
  */
 export interface Blog {
   id: number;
-  /**
-   * Largest text of the page. One or two words. A full stop at the end gets the accent color.
-   */
+  label: string;
   heading: string;
-  /**
-   * What you write about. One sentence, up to about 100 characters.
-   */
   lead?: string | null;
   /**
-   * Up to about 15 characters. The site adds the arrow. Empty hides it.
+   * Link label on each post card.
    */
   readLabel?: string | null;
+  draftingLabel?: string | null;
+  nextUpText?: string | null;
+  minutesShort?: string | null;
   /**
-   * Above the post. One short sentence, up to about 40 characters. Empty hides it. The list marks such a post with its language instead.
+   * Shown at a post that has no text in this language yet, in the list and above the post. One short sentence. Empty shows nothing.
    */
   untranslatedNote?: string | null;
   /**
-   * Under the list, with a dot. One word, e.g. Drafting.
-   */
-  draftingLabel?: string | null;
-  /**
-   * Beside the mark: what comes next. One sentence. Leave both empty to hide the line.
-   */
-  nextUpText?: string | null;
-  label: string;
-  minutesShort?: string | null;
-  rssLabel?: string | null;
-  /**
-   * Above the title, leads to the list. Up to about 20 characters.
+   * Link above the post title that returns to the blog list, e.g. All posts.
    */
   backLabel?: string | null;
   /**
-   * After the number, e.g. min read. Up to about 10 characters.
-   */
-  minutesLong: string;
-  /**
-   * Beside the date of the post. One word, e.g. updated.
-   */
-  updatedLabel?: string | null;
-  /**
-   * Beside the text on a computer, after the first paragraph on a phone. Up to about 15 characters. Empty hides the contents.
+   * Heading of the contents box beside a post, e.g. On this page.
    */
   tocLabel?: string | null;
   /**
-   * Under the text. Up to about 20 characters.
+   * After the reading time on a post, e.g. min read
    */
+  minutesLong: string;
   shareLabel: string;
-  /**
-   * One sentence, up to about 40 characters.
-   */
   shareText: string;
-  /**
-   * Up to about 20 characters. Empty hides it.
-   */
-  shareOnLinkedInLabel?: string | null;
-  /**
-   * Up to about 20 characters.
-   */
   shareOnXLabel: string;
+  shareOnLinkedInLabel?: string | null;
+  rssLabel?: string | null;
   /**
-   * In the share box. Up to about 20 characters. Empty hides it.
+   * Before the date a post was updated, next to its date. One word, e.g. updated.
+   */
+  updatedLabel?: string | null;
+  /**
+   * Button that copies the address of the post. Two or three words. Empty hides the button.
    */
   copyLinkLabel?: string | null;
   /**
-   * For a moment. Up to about 20 characters.
+   * Button text for a moment after copying the address, e.g. Link copied.
    */
   copiedLinkLabel?: string | null;
   /**
-   * At the end of a post with a case study. Up to about 20 characters. Empty hides the case study.
-   */
-  relatedProjectLabel?: string | null;
-  /**
-   * At the end of a post. Up to about 15 characters. Empty hides the post.
+   * Above the link to another post.
    */
   nextPostLabel?: string | null;
   /**
-   * Above each piece of code. One word. Empty hides it.
+   * Above the link to the case study.
+   */
+  relatedProjectLabel?: string | null;
+  /**
+   * Button in the header of each code block, e.g. copy.
    */
   copyLabel?: string | null;
   /**
-   * For a moment. One word.
+   * Button text for a moment after copying, e.g. copied.
    */
   copiedLabel?: string | null;
-  /**
-   * In the list of a reader. A few words.
-   */
   feedTitle: string;
-  /**
-   * One sentence, up to about 105 characters.
-   */
   feedDescription: string;
   meta?: {
     title?: string | null;
@@ -2144,60 +1781,28 @@ export interface Blog {
   createdAt?: string | null;
 }
 /**
- * Everything on the page except the form itself. The form is in Contact page: form.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact".
  */
 export interface Contact {
   id: number;
-  /**
-   * Largest text of the page. Two lines, up to about 25 characters together. On a computer a line break shows. A full stop at the end gets the accent color.
-   */
-  heading: string;
-  /**
-   * Two or three sentences, up to about 170 characters. Your hours are written here too.
-   */
-  intro: string;
-  /**
-   * Up to about 30 characters.
-   */
-  briefTitle: string;
-  /**
-   * What to expect, e.g. 3 required fields. Up to about 20 characters.
-   */
-  briefStep?: string | null;
-  /**
-   * One word, e.g. sent.
-   */
-  briefSentLabel?: string | null;
-  /**
-   * Beside the form, below it on a phone. Up to about 15 characters.
-   */
-  emailLabel: string;
-  /**
-   * When empty, the address from Site settings shows. Up to about 25 characters.
-   */
-  emailSub?: string | null;
-  /**
-   * Under the e-mail. Up to about 15 characters.
-   */
-  linkedinLabel: string;
-  /**
-   * e.g. /in/jan-kominek. Up to about 25 characters. Empty hides it.
-   */
-  linkedinSub?: string | null;
-  /**
-   * Under LinkedIn, and the button after a message is sent. Up to about 25 characters.
-   */
-  bookCallLabel: string;
-  /**
-   * Up to about 20 characters. Empty hides it.
-   */
-  bookCallSub?: string | null;
   label: string;
+  heading: string;
+  intro: string;
+  emailLabel: string;
+  emailSub?: string | null;
+  linkedinLabel: string;
+  linkedinSub?: string | null;
+  bookCallLabel: string;
+  bookCallSub?: string | null;
   includeLabel?: string | null;
   includeText?: string | null;
+  briefTitle: string;
+  briefStep?: string | null;
+  /**
+   * Replaces the step label after the brief is sent.
+   */
+  briefSentLabel?: string | null;
   skipFormLabel?: string | null;
   skipFormText?: string | null;
   skipFormCta?: string | null;
@@ -2214,97 +1819,67 @@ export interface Contact {
   createdAt?: string | null;
 }
 /**
- * Headings and buttons that all case studies share. The case studies themselves are in Projects. Every save is public at once. Save before you switch the language, or what you typed is lost.
+ * Labels shared by every project page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "project-page".
  */
 export interface ProjectPage {
   id: number;
-  /**
-   * Under the intro of every case study. One sentence, up to about 60 characters.
-   */
-  aboutLine?: string | null;
-  /**
-   * Right after that sentence. Up to about 40 characters. Empty hides the link.
-   */
-  aboutCtaLabel?: string | null;
-  /**
-   * On every case study that has this part. Up to about 30 characters.
-   */
+  backLabel: string;
+  caseStudyLabel: string;
+  roleLabel: string;
+  teamLabel: string;
+  timelineLabel: string;
+  sectorLabel: string;
   challengeLabel: string;
-  /**
-   * On every case study that has this part. Up to about 30 characters.
-   */
   contributionsLabel: string;
-  /**
-   * On every case study that has this part. Up to about 30 characters.
-   */
-  quoteLabel?: string | null;
-  /**
-   * On every case study that has this part. Up to about 30 characters. Cannot be empty.
-   */
+  stackLabel: string;
   architectureLabel?: string | null;
+  nextLabel?: string | null;
+  placeholderLabel?: string | null;
+  placeholderSuffix?: string | null;
   /**
-   * On every case study that has this part. Up to about 30 characters. Empty hides this part everywhere.
+   * Heading above "What I would do differently".
    */
   learnedLabel?: string | null;
   /**
-   * On every case study that has this part. Up to about 30 characters.
+   * Heading above the client quote.
    */
-  stackLabel: string;
+  quoteLabel?: string | null;
   /**
-   * Small gray word beside the title. One word.
-   */
-  roleLabel: string;
-  /**
-   * Small gray word beside the title. One word.
-   */
-  timelineLabel: string;
-  /**
-   * Small gray word beside the title. One word.
-   */
-  sectorLabel: string;
-  /**
-   * Above the title, leads to the projects on the home page. Up to about 20 characters.
-   */
-  backLabel: string;
-  /**
-   * At the end of the page. Up to about 25 characters.
-   */
-  nextLabel?: string | null;
-  /**
-   * At the end of the page. Up to about 15 characters. Empty hides the post.
+   * Above the link to a post about this project.
    */
   relatedPostLabel?: string | null;
   /**
-   * Above the picture. Up to about 15 characters. Empty hides the video.
+   * Accessible name of the button that opens a screenshot, e.g. Open full size.
+   */
+  zoomLabel?: string | null;
+  closeLabel?: string | null;
+  /**
+   * Button that starts the product video.
    */
   playLabel?: string | null;
-  /**
-   * In the same place. One word. Empty hides the video.
-   */
   pauseLabel?: string | null;
   /**
-   * In the same place. Up to about 20 characters.
+   * Shown in the hero window when the video cannot load. A few words.
    */
   videoErrorLabel?: string | null;
   /**
-   * Only read by screen readers, e.g. Open full size. When empty, pictures cannot be enlarged.
-   */
-  zoomLabel?: string | null;
-  /**
-   * Only read by screen readers. One word. Cannot be empty.
-   */
-  closeLabel?: string | null;
-  /**
-   * Only on a phone. Up to about 20 characters. When empty, the diagram is always open.
+   * Button that opens the architecture diagram on phones. A few words, e.g. Show the diagram.
    */
   diagramLabel?: string | null;
-  caseStudyLabel: string;
-  teamLabel: string;
-  placeholderLabel?: string | null;
-  placeholderSuffix?: string | null;
+  /**
+   * One or two sentences under the intro of every case study: who you are. Shown with the button below.
+   */
+  aboutLine?: string | null;
+  /**
+   * Link to the contact form next to that text. Up to about 45 characters. Empty hides the link.
+   */
+  aboutCtaLabel?: string | null;
+  /**
+   * Appended to meta descriptions, e.g. "A project by Jan Komínek, Fullstack Engineer."
+   */
   metaSuffix?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2315,17 +1890,18 @@ export interface ProjectPage {
  */
 export interface Privacy {
   id: number;
-  /**
-   * Largest text of the page. Up to about 25 characters. A full stop at the end gets the accent color.
-   */
+  label: string;
   title: string;
   /**
    * The day this version starts to apply, shown under the title. Only you change it. Empty hides the date.
    */
   effectiveDate?: string | null;
+  updatedLabel: string;
+  bindingNote?: string | null;
   /**
-   * The whole page. Headings of the second level make the contents. A section with nothing but a bullet list becomes the summary box at the top.
+   * Heading of the contents box beside the text, e.g. On this page.
    */
+  tocLabel?: string | null;
   content: {
     root: {
       type: string;
@@ -2342,41 +1918,16 @@ export interface Privacy {
     [k: string]: unknown;
   };
   contentHtml?: string | null;
-  /**
-   * One or two words, e.g. Legal.
-   */
-  label: string;
-  /**
-   * One word, e.g. Updated.
-   */
-  updatedLabel: string;
-  /**
-   * Which language counts. One or two sentences, up to about 75 characters. Empty hides it.
-   */
-  bindingNote?: string | null;
-  /**
-   * Beside the text on a computer, above it on a phone. Up to about 15 characters. Empty hides the contents.
-   */
-  tocLabel?: string | null;
-  /**
-   * Small gray heading of the box under the text. A few words.
-   */
   optOutTitle: string;
   /**
-   * One sentence.
+   * Shown while this browser is counted.
    */
   optOutActive: string;
   /**
-   * One sentence, in the same place.
+   * Shown after opting out.
    */
   optOutInactive: string;
-  /**
-   * Two or three words.
-   */
   optOutButton: string;
-  /**
-   * Two or three words, in the same place.
-   */
   optInButton: string;
   meta?: {
     title?: string | null;
@@ -2396,17 +1947,18 @@ export interface Privacy {
  */
 export interface Term {
   id: number;
-  /**
-   * Largest text of the page. Up to about 25 characters. A full stop at the end gets the accent color.
-   */
+  label: string;
   title: string;
   /**
    * The day this version starts to apply, shown under the title. Only you change it. Empty hides the date.
    */
   effectiveDate?: string | null;
+  updatedLabel: string;
+  bindingNote?: string | null;
   /**
-   * The whole page. Headings of the second level make the contents. A section with nothing but a bullet list becomes the summary box at the top.
+   * Heading of the contents box beside the text, e.g. On this page.
    */
+  tocLabel?: string | null;
   content: {
     root: {
       type: string;
@@ -2423,22 +1975,6 @@ export interface Term {
     [k: string]: unknown;
   };
   contentHtml?: string | null;
-  /**
-   * One or two words, e.g. Legal.
-   */
-  label: string;
-  /**
-   * One word, e.g. Updated.
-   */
-  updatedLabel: string;
-  /**
-   * Which language counts. One or two sentences, up to about 75 characters. Empty hides it.
-   */
-  bindingNote?: string | null;
-  /**
-   * Beside the text on a computer, above it on a phone. Up to about 15 characters. Empty hides the contents.
-   */
-  tocLabel?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -2452,35 +1988,46 @@ export interface Term {
   createdAt?: string | null;
 }
 /**
- * What a visitor sees when an address does not exist or something breaks. Every save is public at once. Save before you switch the language, or what you typed is lost.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "errors".
  */
 export interface Error {
   id: number;
+  backLabel: string;
   /**
-   * 404 is an address that does not exist.
+   * Small status line, {status} becomes the HTTP status code.
    */
+  codeLabel?: string | null;
+  /**
+   * Heading of an error page whose status is not in the list below. A few words.
+   */
+  fallbackTitle?: string | null;
+  /**
+   * One or two sentences under that heading.
+   */
+  fallbackMessage: string;
+  /**
+   * Heading shown when a page cannot load because the visitor has no connection. A few words.
+   */
+  offlineTitle?: string | null;
+  /**
+   * One or two sentences under that heading.
+   */
+  offlineMessage?: string | null;
+  /**
+   * Button that loads the page again after an error. Two words. Empty hides the button.
+   */
+  retryLabel?: string | null;
   messages?:
     | {
-        /**
-         * e.g. 404
-         */
         status: number;
-        /**
-         * Large text. Up to about 25 characters.
-         */
         title: string;
-        /**
-         * Under the heading: what happened and what to do. Up to about 110 characters.
-         */
         message: string;
         id?: string | null;
       }[]
     | null;
   /**
-   * Where a lost visitor can go.
+   * Links on the 404 page.
    */
   suggestions?:
     | {
@@ -2488,49 +2035,12 @@ export interface Error {
          * e.g. cv, @ or ~/
          */
         icon: string;
-        /**
-         * One to three words, up to about 20 characters.
-         */
         label: string;
-        /**
-         * A few words. Leave empty to hide it.
-         */
         sub?: string | null;
-        /**
-         * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-         */
         href: string;
         id?: string | null;
       }[]
     | null;
-  /**
-   * When the number is not in the list above. Up to about 20 characters.
-   */
-  fallbackTitle?: string | null;
-  /**
-   * Under that heading. One or two sentences, up to about 70 characters.
-   */
-  fallbackMessage: string;
-  /**
-   * When the visitor is offline. Up to about 15 characters.
-   */
-  offlineTitle?: string | null;
-  /**
-   * Under that heading. One or two sentences, up to about 75 characters.
-   */
-  offlineMessage?: string | null;
-  /**
-   * When the visitor is offline. Two words. Empty hides the button.
-   */
-  retryLabel?: string | null;
-  /**
-   * On error pages other than 404. Two or three words, up to about 15 characters.
-   */
-  backLabel: string;
-  /**
-   * {status} becomes the number of the error, e.g. HTTP {status}. Empty hides it.
-   */
-  codeLabel?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2540,18 +2050,22 @@ export interface Error {
  */
 export interface Navigation {
   id: number;
+  monogram?: string | null;
   /**
-   * Beside the logo on a computer, in the menu on a phone.
+   * Text logo in the top left, e.g. jankominek.com.
    */
+  wordmark?: string | null;
+  /**
+   * Accessible name of the main navigation landmark.
+   */
+  navLabel?: string | null;
+  /**
+   * Accessible label of the monogram link.
+   */
+  homeLabel: string;
   items?:
     | {
-        /**
-         * One word, up to about 10 characters, because the header has one line.
-         */
         label: string;
-        /**
-         * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-         */
         href: string;
         match?: ('exact' | 'prefix') | null;
         visible?: boolean | null;
@@ -2559,101 +2073,61 @@ export interface Navigation {
       }[]
     | null;
   hire: {
-    /**
-     * In the header of every page, also on a phone. Up to about 10 characters.
-     */
     label: string;
-    /**
-     * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-     */
     href: string;
+  };
+  /**
+   * Language switcher labels, English first, separated by a slash: EN / CS.
+   */
+  toggleLanguageLabel: string;
+  toggleMenuLabel: string;
+  closeMenuLabel?: string | null;
+  /**
+   * Accessible name of the theme button on the dark theme.
+   */
+  lightThemeLabel?: string | null;
+  /**
+   * Accessible name of the theme button on the light theme.
+   */
+  darkThemeLabel?: string | null;
+  /**
+   * Name of the language switch, read by screen readers. One word, e.g. Language.
+   */
+  languageLabel?: string | null;
+  /**
+   * Marker next to the current page in the mobile menu.
+   */
+  currentLabel?: string | null;
+  /**
+   * Names in the language switcher, each written in its own language.
+   */
+  languageNames?: {
+    en?: string | null;
+    cs?: string | null;
   };
   mobileMenu?: {
     /**
-     * Only in the menu on a phone, after the links from the header.
+     * Links shown only in the mobile menu, after the main items.
      */
     extraItems?:
       | {
-          /**
-           * One word, up to about 10 characters.
-           */
           label: string;
-          /**
-           * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-           */
           href: string;
           id?: string | null;
         }[]
       | null;
     primaryCta?: {
-      /**
-       * Green button in the menu. Two or three words, up to about 15 characters.
-       */
       label?: string | null;
-      /**
-       * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-       */
       href?: string | null;
     };
-    /**
-     * Under the button. Only the address. Empty hides it.
-     */
     email?: string | null;
   };
-  /**
-   * Top left on every page, e.g. jankominek.com. Cannot be empty. Up to about 15 characters. The last dot gets the accent color.
-   */
-  wordmark?: string | null;
-  /**
-   * Short names, English first, with a slash between them: EN / CS
-   */
-  toggleLanguageLabel: string;
-  /**
-   * Only read by screen readers. One word, e.g. Language.
-   */
-  languageLabel?: string | null;
-  languageNames?: {
-    /**
-     * In the menu on a phone. In its own language: English
-     */
-    en?: string | null;
-    /**
-     * In the menu on a phone. In its own language: Čeština
-     */
-    cs?: string | null;
-  };
-  /**
-   * Beside the link of the open page in the menu on a phone. One or two words.
-   */
-  currentLabel?: string | null;
-  /**
-   * Only read by screen readers. Two words.
-   */
-  toggleMenuLabel: string;
-  /**
-   * Only read by screen readers. Two words.
-   */
-  closeMenuLabel?: string | null;
-  /**
-   * Only read by screen readers, e.g. Switch to the light theme.
-   */
-  lightThemeLabel?: string | null;
-  /**
-   * Only read by screen readers, e.g. Switch to the dark theme.
-   */
-  darkThemeLabel?: string | null;
-  /**
-   * Only read by screen readers. One or two words.
-   */
-  navLabel?: string | null;
-  monogram?: string | null;
-  homeLabel: string;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * The large contact block at the end of pages and the line with small links under it.
+ * The "Contact me" block at the bottom of pages, plus the legal links line.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
@@ -2661,85 +2135,67 @@ export interface Navigation {
 export interface Footer {
   id: number;
   /**
-   * At the end of every page except Contact, errors and the legal pages.
+   * Shown above the footer on every page except Contact, errors and the legal pages.
    */
   cta?: {
     /**
-     * Large text. Two lines, up to about 35 characters together. A line break shows on the page. Empty hides the whole block.
+     * A line break in the text becomes a line break on the page.
      */
     title?: string | null;
     /**
-     * Copy the last words of the title exactly, with the full stop. Anything else has no effect.
+     * Words at the end of the title drawn in the accent color.
      */
     titleAccent?: string | null;
-    /**
-     * Two or three short sentences, up to about 115 characters. Your hours are written here too.
-     */
     body?: string | null;
     primaryCta?: {
-      /**
-       * Green button. Two or three words, up to about 15 characters.
-       */
       label?: string | null;
-      /**
-       * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-       */
       href?: string | null;
     };
     /**
-     * Opens the Cal.com event from Site settings. Up to about 30 characters. Empty hides the button.
+     * Label of the button that opens the Cal.com booking page.
      */
     secondaryCtaLabel?: string | null;
-    /**
-     * Beside the title on a computer, under the buttons on a phone.
-     */
+    terminalPrompt?: string | null;
     terminalRows?:
       | {
           /**
-           * Gray word at the start of the line, e.g. email. One short word.
+           * Word at the start of the row, e.g. email. One short word.
            */
           key: string;
-          /**
-           * The address as people read it. Up to about 25 characters.
-           */
           value: string;
-          /**
-           * A line without a link does not show. Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-           */
           href?: string | null;
+          /**
+           * Adds the green live dot.
+           */
           live?: boolean | null;
           id?: string | null;
         }[]
       | null;
-    terminalPrompt?: string | null;
   };
-  /**
-   * On the last line of every page.
-   */
-  links?:
-    | {
-        /**
-         * One to three words, up to about 20 characters. The site adds the arrow to links to other sites.
-         */
-        label: string;
-        /**
-         * Page of this site: /contact (without /cs). Place on a page: /#work. Other site: https://... E-mail: mailto:...
-         */
-        href: string;
-        external?: boolean | null;
-        arrow?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * e.g. © 2026 Jan Komínek · Prague, CZ. Up to about 35 characters.
-   */
   copyright?: string | null;
   label?: string | null;
+  /**
+   * Text before the button. A line break becomes a line break.
+   */
   headingBefore: string;
   ctaLabel: string;
   ctaHref: string;
   headingAfter?: string | null;
+  links?:
+    | {
+        label: string;
+        href: string;
+        /**
+         * Opens in a new tab.
+         */
+        external?: boolean | null;
+        /**
+         * Shows ↗ after the label.
+         */
+        arrow?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   privacyLabel: string;
   termsLabel: string;
   _status?: ('draft' | 'published') | null;
@@ -2747,205 +2203,129 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
- * Your name and contacts, and what search engines and AI assistants read. Every save is public at once. Save before you switch the language, or what you typed is lost.
+ * Identity, contact details, structured data for search engines and default SEO.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site".
  */
 export interface Site {
   id: number;
+  name: string;
+  alternateName?: string | null;
   /**
-   * On the contact page, on error pages and in print. Also written in Footer (Contact lines), Header and menu (Mobile menu), Contact page (Small text in the e-mail row), Contact page: form (After sending, Errors), Privacy policy, Terms of use and both CV files.
+   * Canonical origin, e.g. https://jankominek.com
    */
+  siteUrl: string;
   email: string;
-  /**
-   * On the contact page. The whole address, https://... The Footer has its own link.
-   */
   linkedinUrl: string;
   /**
-   * Where every button for booking a call leads. Only the part after cal.com/, e.g. jankominek/30min
+   * Cal.com event, e.g. jankominek/30min
    */
   calLink: string;
   /**
-   * At the end of page titles in the browser and in search results, e.g. Blog · Jan Komínek.
-   */
-  name: string;
-  /**
-   * Only for search engines.
-   */
-  alternateName?: string | null;
-  /**
-   * Only for search engines, without a slash at the end: https://jankominek.com
-   */
-  siteUrl: string;
-  /**
-   * Shows only to people who use the keyboard, and screen readers read it. A few words.
+   * Screen-reader link at the top of every page.
    */
   skipToContent: string;
   /**
-   * Only read by screen readers, e.g. (opens in a new tab).
+   * Read by screen readers after links that open in a new tab, e.g. (opens in a new tab).
    */
   newTabLabel?: string | null;
-  /**
-   * In the browser tab, in search results and on a shared link. A few words.
-   */
   title: string;
-  /**
-   * What the site is about. Search results show only the beginning, so the most important goes first. Your hours are written here too.
-   */
   description: string;
-  /**
-   * Not visible. Most search engines ignore them.
-   */
   keywords?: string | null;
-  /**
-   * Shows when somebody shares a page that has no picture of its own.
-   */
   image?: (number | null) | Media;
-  /**
-   * One short sentence, read by screen readers.
-   */
   imageAlt?: string | null;
   /**
-   * Goes into the text when a visitor shares a post on X, e.g. @jankominek
+   * Used in the blog "Share on X" link, e.g. @jankominek
    */
   twitterHandle?: string | null;
-  /**
-   * Two or three words, e.g. Fullstack Engineer.
-   */
   jobTitle: string;
-  /**
-   * A few sentences of facts. Your hours are written here too.
-   */
   personDescription: string;
-  /**
-   * One or two sentences.
-   */
   profileDescription?: string | null;
   portrait?: (number | null) | Media;
   /**
-   * Written in this language: Prague, Praha.
+   * City for search engines, written in this language.
    */
   locality?: string | null;
-  /**
-   * Two letters, e.g. CZ.
-   */
   country?: string | null;
   /**
-   * Whole addresses: LinkedIn, GitHub. Press Enter after each.
+   * Profile URLs (LinkedIn, GitHub, ...)
    */
   sameAs?: string[] | null;
-  /**
-   * One technology or topic each. Press Enter after each.
-   */
   knowsAbout?: string[] | null;
-  /**
-   * The most important ones on one line, with commas between them.
-   */
   occupationSkills?: string | null;
   alumniOf?:
     | {
-        /**
-         * The full name.
-         */
         name: string;
-        /**
-         * e.g. VŠE
-         */
         alternateName?: string | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * e.g. Freelance Engineering Services.
-   */
   offerCatalogName?: string | null;
   services?:
     | {
-        /**
-         * One line. The cards that visitors see are in Services.
-         */
         name: string;
         id?: string | null;
       }[]
     | null;
   /**
-   * Who made the site. Opens at /humans.txt
+   * Served at /humans.txt
    */
   humansTxt?: string | null;
   /**
-   * Short facts about you for AI assistants. Opens at /llms.txt. Your hours are written here too.
+   * Served at /llms.txt
    */
   llmsTxt?: string | null;
   /**
-   * The longer version for AI assistants. Opens at /llms-full.txt. Your hours are written here too.
+   * Served at /llms-full.txt
    */
   llmsFullTxt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * The form on the page /contact. Every save is public at once. Save before you switch the language, or what you typed is lost.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-form".
  */
 export interface ContactForm {
   id: number;
   fullName: {
-    /**
-     * Up to about 20 characters. End it with * when the field is required.
-     */
     label: string;
-    /**
-     * Gray example inside the empty field. Up to about 15 characters.
-     */
     placeholder?: string | null;
   };
   email: {
-    /**
-     * Up to about 20 characters. End it with * when the field is required.
-     */
     label: string;
-    /**
-     * Gray example inside the empty field. Up to about 15 characters.
-     */
     placeholder?: string | null;
   };
   message: {
-    /**
-     * Up to about 20 characters. End it with *, because the field is required.
-     */
     label: string;
-    /**
-     * With the field: what is worth writing. Up to about 130 characters.
-     */
-    hint?: string | null;
     placeholder?: string | null;
-    placeholderShort?: string | null;
-  };
-  budget: {
     /**
-     * Up to about 25 characters.
+     * Placeholder on tablets and phones.
      */
+    placeholderShort?: string | null;
+    /**
+     * Help under the message field: what is worth including.
+     */
+    hint?: string | null;
+  };
+  /**
+   * Line above the message when the visitor came from a service card. {topic} becomes the chosen option.
+   */
+  topicLine?: string | null;
+  budget: {
     label: string;
     /**
-     * One word, e.g. optional.
+     * Small text after the label, e.g. optional.
      */
     hint?: string | null;
     /**
-     * Ranges the visitor can pick. Without any the whole question is hidden.
+     * Preset ranges shown as chips. The key is stored with each submission and must stay stable.
      */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label: string;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key: string;
+          label: string;
           id?: string | null;
         }[]
       | null;
@@ -2956,61 +2336,31 @@ export interface ContactForm {
     default?: number | null;
   };
   /**
-   * Company and deadline are behind it. Up to about 30 characters.
+   * Title of the collapsible section below.
    */
   advancedLabel: string;
-  /**
-   * Only on a computer. What is inside. Up to about 20 characters.
-   */
   advancedHint?: string | null;
-  company: {
-    /**
-     * Up to about 20 characters. End it with * when the field is required.
-     */
-    label: string;
-    /**
-     * Gray example inside the empty field. Up to about 15 characters.
-     */
-    placeholder?: string | null;
-  };
-  deadline: {
-    /**
-     * Up to about 20 characters. End it with * when the field is required.
-     */
-    label: string;
-  };
   /**
-   * Two words, up to about 15 characters.
-   */
-  sendLabel: string;
-  /**
-   * One word, up to about 10 characters.
-   */
-  sendingLabel: string;
-  /**
-   * What happens with the message. Up to about 60 characters.
+   * Small line next to the send button.
    */
   privacyNote?: string | null;
+  company: {
+    label: string;
+    placeholder?: string | null;
+  };
   /**
-   * {topic} becomes the name of the service, e.g. About: {topic}. Empty hides the line.
+   * A service card opens the form with one of these chosen. The card names it by its key (Services, field Topic), so keep the keys stable.
    */
-  topicLine?: string | null;
   projectType: {
     label: string;
     emptyOption: string;
     /**
-     * A card in Services names one of these by its internal name, in the field Service in the contact form.
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
      */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label: string;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key: string;
+          label: string;
           id?: string | null;
         }[]
       | null;
@@ -3018,16 +2368,13 @@ export interface ContactForm {
   features?: {
     label?: string | null;
     placeholder?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -3035,16 +2382,13 @@ export interface ContactForm {
   technologies?: {
     label?: string | null;
     placeholder?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -3052,16 +2396,13 @@ export interface ContactForm {
   assets?: {
     label?: string | null;
     placeholder?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -3069,16 +2410,13 @@ export interface ContactForm {
   audiences?: {
     label?: string | null;
     placeholder?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -3086,16 +2424,13 @@ export interface ContactForm {
   hosting?: {
     label?: string | null;
     emptyOption?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -3103,16 +2438,13 @@ export interface ContactForm {
   support?: {
     label?: string | null;
     emptyOption?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -3120,100 +2452,75 @@ export interface ContactForm {
   legals?: {
     label?: string | null;
     placeholder?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
+  };
+  deadline: {
+    label: string;
   };
   priority?: {
     label?: string | null;
     emptyOption?: string | null;
+    /**
+     * The key is stored with each submission and must stay stable; the label is what visitors see.
+     */
     options?:
       | {
-          /**
-           * What the visitor sees. Up to about 25 characters.
-           */
-          label?: string | null;
-          /**
-           * Stored with each message. Never change it once it is used.
-           */
           key?: string | null;
+          label?: string | null;
           id?: string | null;
         }[]
       | null;
   };
+  sendLabel: string;
+  sendingLabel: string;
+  successMessage?: string | null;
   success?: {
     /**
-     * Up to about 30 characters. {name} becomes the first name of the visitor. Cannot be empty.
+     * {name} becomes the first name.
      */
     title?: string | null;
     /**
-     * When the page does not know the name. Up to about 30 characters. Cannot be empty.
+     * Used when the name has no first word.
      */
     titleNoName?: string | null;
-    /**
-     * What happens next. One or two sentences, up to about 115 characters.
-     */
     body?: string | null;
-    /**
-     * Up to about 20 characters. Empty hides it.
-     */
     sendAnotherLabel?: string | null;
   };
-  successMessage?: string | null;
-  /**
-   * Above the form. What to do now, with your e-mail address. Up to about 105 characters.
-   */
   errorMessage: string;
   /**
-   * In the same place. Up to about 105 characters. When empty, the text above shows.
+   * Too many messages in a short time.
    */
   errorRateLimited?: string | null;
   /**
-   * In the same place. Up to about 110 characters. When empty, the first text shows.
+   * The server refused the request.
    */
   errorForbidden?: string | null;
   validation: {
     /**
-     * Above the form. {fields} becomes a link to the field. Up to about 60 characters. Cannot be empty.
+     * {fields} becomes the field name.
      */
     summaryOne?: string | null;
     /**
-     * In the same place. {count} becomes their number, {fields} the links. Up to about 60 characters. Cannot be empty.
+     * {count} and {fields} become the number and the field names.
      */
     summaryMany?: string | null;
-    /**
-     * Under the field, in red. Up to about 60 characters.
-     */
     required: string;
-    /**
-     * Under the field, in red. Up to about 60 characters.
-     */
     invalidEmail: string;
     /**
-     * Under the field, in red. Up to about 60 characters.
+     * Message shorter than 20 characters.
      */
     tooShort?: string | null;
-    /**
-     * Under the field, in red. Up to about 60 characters. {max} becomes the limit.
-     */
     tooLong: string;
-    /**
-     * Under the field, in red. Up to about 60 characters.
-     */
     invalidOption: string;
-    /**
-     * Under the field, in red. Up to about 60 characters.
-     */
     invalidDate: string;
     budgetRange?: string | null;
   };
@@ -3243,14 +2550,18 @@ export interface PayloadJobsStat {
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
+  eyebrowCommand?: T;
+  eyebrowCommandShort?: T;
   headline?: T;
-  valueProp?: T;
-  availability?:
+  taglines?:
     | T
     | {
-        status?: T;
-        detail?: T;
+        text?: T;
+        id?: T;
       };
+  firstName?: T;
+  lastName?: T;
+  valueProp?: T;
   primaryCta?:
     | T
     | {
@@ -3263,9 +2574,14 @@ export interface HomeSelect<T extends boolean = true> {
         label?: T;
         href?: T;
       };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
   portrait?: T;
-  eyebrowCommand?: T;
-  eyebrowCommandShort?: T;
   portraitCaption?:
     | T
     | {
@@ -3273,20 +2589,11 @@ export interface HomeSelect<T extends boolean = true> {
         path?: T;
         note?: T;
       };
-  taglines?:
+  availability?:
     | T
     | {
-        text?: T;
-        id?: T;
-      };
-  firstName?: T;
-  lastName?: T;
-  stats?:
-    | T
-    | {
-        value?: T;
-        label?: T;
-        id?: T;
+        status?: T;
+        detail?: T;
       };
   geoSummary?: T;
   now?:
@@ -3317,8 +2624,28 @@ export interface HomeSelect<T extends boolean = true> {
         heading?: T;
         sub?: T;
       };
-  readCaseStudyLabel?: T;
   viewProjectLabel?: T;
+  readCaseStudyLabel?: T;
+  more?:
+    | T
+    | {
+        heading?: T;
+        sub?: T;
+        clientLabel?: T;
+        openLabel?: T;
+        items?:
+          | T
+          | {
+              meta?: T;
+              title?: T;
+              description?: T;
+              kind?: T;
+              linkLabel?: T;
+              href?: T;
+              external?: T;
+              id?: T;
+            };
+      };
   services?:
     | T
     | {
@@ -3335,30 +2662,10 @@ export interface HomeSelect<T extends boolean = true> {
         heading?: T;
         sub?: T;
       };
+  readMoreLabel?: T;
   allRecommendationsLabel?: T;
   allRecommendationsUrl?: T;
-  readMoreLabel?: T;
   quoteLimit?: T;
-  more?:
-    | T
-    | {
-        heading?: T;
-        sub?: T;
-        clientLabel?: T;
-        openLabel?: T;
-        items?:
-          | T
-          | {
-              title?: T;
-              meta?: T;
-              description?: T;
-              kind?: T;
-              linkLabel?: T;
-              href?: T;
-              external?: T;
-              id?: T;
-            };
-      };
   meta?:
     | T
     | {
@@ -3393,26 +2700,12 @@ export interface ResumeSelect<T extends boolean = true> {
   impact?:
     | T
     | {
-        value?: T;
         label?: T;
+        value?: T;
         sub?: T;
         style?: T;
         id?: T;
       };
-  skillGroups?:
-    | T
-    | {
-        title?: T;
-        skills?:
-          | T
-          | {
-              name?: T;
-              primary?: T;
-              id?: T;
-            };
-        id?: T;
-      };
-  primarySkillLabel?: T;
   experience?:
     | T
     | {
@@ -3449,6 +2742,20 @@ export interface ResumeSelect<T extends boolean = true> {
       };
   showMoreLabel?: T;
   showLessLabel?: T;
+  primarySkillLabel?: T;
+  skillGroups?:
+    | T
+    | {
+        title?: T;
+        skills?:
+          | T
+          | {
+              name?: T;
+              primary?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   meta?:
     | T
     | {
@@ -3466,27 +2773,27 @@ export interface ResumeSelect<T extends boolean = true> {
  * via the `definition` "blog_select".
  */
 export interface BlogSelect<T extends boolean = true> {
+  label?: T;
   heading?: T;
   lead?: T;
   readLabel?: T;
-  untranslatedNote?: T;
   draftingLabel?: T;
   nextUpText?: T;
-  label?: T;
   minutesShort?: T;
-  rssLabel?: T;
+  untranslatedNote?: T;
   backLabel?: T;
-  minutesLong?: T;
-  updatedLabel?: T;
   tocLabel?: T;
+  minutesLong?: T;
   shareLabel?: T;
   shareText?: T;
-  shareOnLinkedInLabel?: T;
   shareOnXLabel?: T;
+  shareOnLinkedInLabel?: T;
+  rssLabel?: T;
+  updatedLabel?: T;
   copyLinkLabel?: T;
   copiedLinkLabel?: T;
-  relatedProjectLabel?: T;
   nextPostLabel?: T;
+  relatedProjectLabel?: T;
   copyLabel?: T;
   copiedLabel?: T;
   feedTitle?: T;
@@ -3508,20 +2815,20 @@ export interface BlogSelect<T extends boolean = true> {
  * via the `definition` "contact_select".
  */
 export interface ContactSelect<T extends boolean = true> {
+  label?: T;
   heading?: T;
   intro?: T;
-  briefTitle?: T;
-  briefStep?: T;
-  briefSentLabel?: T;
   emailLabel?: T;
   emailSub?: T;
   linkedinLabel?: T;
   linkedinSub?: T;
   bookCallLabel?: T;
   bookCallSub?: T;
-  label?: T;
   includeLabel?: T;
   includeText?: T;
+  briefTitle?: T;
+  briefStep?: T;
+  briefSentLabel?: T;
   skipFormLabel?: T;
   skipFormText?: T;
   skipFormCta?: T;
@@ -3542,30 +2849,30 @@ export interface ContactSelect<T extends boolean = true> {
  * via the `definition` "project-page_select".
  */
 export interface ProjectPageSelect<T extends boolean = true> {
-  aboutLine?: T;
-  aboutCtaLabel?: T;
-  challengeLabel?: T;
-  contributionsLabel?: T;
-  quoteLabel?: T;
-  architectureLabel?: T;
-  learnedLabel?: T;
-  stackLabel?: T;
+  backLabel?: T;
+  caseStudyLabel?: T;
   roleLabel?: T;
+  teamLabel?: T;
   timelineLabel?: T;
   sectorLabel?: T;
-  backLabel?: T;
+  challengeLabel?: T;
+  contributionsLabel?: T;
+  stackLabel?: T;
+  architectureLabel?: T;
   nextLabel?: T;
+  placeholderLabel?: T;
+  placeholderSuffix?: T;
+  learnedLabel?: T;
+  quoteLabel?: T;
   relatedPostLabel?: T;
+  zoomLabel?: T;
+  closeLabel?: T;
   playLabel?: T;
   pauseLabel?: T;
   videoErrorLabel?: T;
-  zoomLabel?: T;
-  closeLabel?: T;
   diagramLabel?: T;
-  caseStudyLabel?: T;
-  teamLabel?: T;
-  placeholderLabel?: T;
-  placeholderSuffix?: T;
+  aboutLine?: T;
+  aboutCtaLabel?: T;
   metaSuffix?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3576,14 +2883,14 @@ export interface ProjectPageSelect<T extends boolean = true> {
  * via the `definition` "privacy_select".
  */
 export interface PrivacySelect<T extends boolean = true> {
+  label?: T;
   title?: T;
   effectiveDate?: T;
-  content?: T;
-  contentHtml?: T;
-  label?: T;
   updatedLabel?: T;
   bindingNote?: T;
   tocLabel?: T;
+  content?: T;
+  contentHtml?: T;
   optOutTitle?: T;
   optOutActive?: T;
   optOutInactive?: T;
@@ -3606,14 +2913,14 @@ export interface PrivacySelect<T extends boolean = true> {
  * via the `definition` "terms_select".
  */
 export interface TermsSelect<T extends boolean = true> {
+  label?: T;
   title?: T;
   effectiveDate?: T;
-  content?: T;
-  contentHtml?: T;
-  label?: T;
   updatedLabel?: T;
   bindingNote?: T;
   tocLabel?: T;
+  content?: T;
+  contentHtml?: T;
   meta?:
     | T
     | {
@@ -3631,6 +2938,13 @@ export interface TermsSelect<T extends boolean = true> {
  * via the `definition` "errors_select".
  */
 export interface ErrorsSelect<T extends boolean = true> {
+  backLabel?: T;
+  codeLabel?: T;
+  fallbackTitle?: T;
+  fallbackMessage?: T;
+  offlineTitle?: T;
+  offlineMessage?: T;
+  retryLabel?: T;
   messages?:
     | T
     | {
@@ -3648,13 +2962,6 @@ export interface ErrorsSelect<T extends boolean = true> {
         href?: T;
         id?: T;
       };
-  fallbackTitle?: T;
-  fallbackMessage?: T;
-  offlineTitle?: T;
-  offlineMessage?: T;
-  retryLabel?: T;
-  backLabel?: T;
-  codeLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -3664,6 +2971,10 @@ export interface ErrorsSelect<T extends boolean = true> {
  * via the `definition` "navigation_select".
  */
 export interface NavigationSelect<T extends boolean = true> {
+  monogram?: T;
+  wordmark?: T;
+  navLabel?: T;
+  homeLabel?: T;
   items?:
     | T
     | {
@@ -3678,6 +2989,19 @@ export interface NavigationSelect<T extends boolean = true> {
     | {
         label?: T;
         href?: T;
+      };
+  toggleLanguageLabel?: T;
+  toggleMenuLabel?: T;
+  closeMenuLabel?: T;
+  lightThemeLabel?: T;
+  darkThemeLabel?: T;
+  languageLabel?: T;
+  currentLabel?: T;
+  languageNames?:
+    | T
+    | {
+        en?: T;
+        cs?: T;
       };
   mobileMenu?:
     | T
@@ -3697,23 +3021,6 @@ export interface NavigationSelect<T extends boolean = true> {
             };
         email?: T;
       };
-  wordmark?: T;
-  toggleLanguageLabel?: T;
-  languageLabel?: T;
-  languageNames?:
-    | T
-    | {
-        en?: T;
-        cs?: T;
-      };
-  currentLabel?: T;
-  toggleMenuLabel?: T;
-  closeMenuLabel?: T;
-  lightThemeLabel?: T;
-  darkThemeLabel?: T;
-  navLabel?: T;
-  monogram?: T;
-  homeLabel?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3737,6 +3044,7 @@ export interface FooterSelect<T extends boolean = true> {
               href?: T;
             };
         secondaryCtaLabel?: T;
+        terminalPrompt?: T;
         terminalRows?:
           | T
           | {
@@ -3746,8 +3054,13 @@ export interface FooterSelect<T extends boolean = true> {
               live?: T;
               id?: T;
             };
-        terminalPrompt?: T;
       };
+  copyright?: T;
+  label?: T;
+  headingBefore?: T;
+  ctaLabel?: T;
+  ctaHref?: T;
+  headingAfter?: T;
   links?:
     | T
     | {
@@ -3757,12 +3070,6 @@ export interface FooterSelect<T extends boolean = true> {
         arrow?: T;
         id?: T;
       };
-  copyright?: T;
-  label?: T;
-  headingBefore?: T;
-  ctaLabel?: T;
-  ctaHref?: T;
-  headingAfter?: T;
   privacyLabel?: T;
   termsLabel?: T;
   _status?: T;
@@ -3775,12 +3082,12 @@ export interface FooterSelect<T extends boolean = true> {
  * via the `definition` "site_select".
  */
 export interface SiteSelect<T extends boolean = true> {
-  email?: T;
-  linkedinUrl?: T;
-  calLink?: T;
   name?: T;
   alternateName?: T;
   siteUrl?: T;
+  email?: T;
+  linkedinUrl?: T;
+  calLink?: T;
   skipToContent?: T;
   newTabLabel?: T;
   title?: T;
@@ -3840,10 +3147,11 @@ export interface ContactFormSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
-        hint?: T;
         placeholder?: T;
         placeholderShort?: T;
+        hint?: T;
       };
+  topicLine?: T;
   budget?:
     | T
     | {
@@ -3852,8 +3160,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
         currency?: T;
@@ -3864,21 +3172,13 @@ export interface ContactFormSelect<T extends boolean = true> {
       };
   advancedLabel?: T;
   advancedHint?: T;
+  privacyNote?: T;
   company?:
     | T
     | {
         label?: T;
         placeholder?: T;
       };
-  deadline?:
-    | T
-    | {
-        label?: T;
-      };
-  sendLabel?: T;
-  sendingLabel?: T;
-  privacyNote?: T;
-  topicLine?: T;
   projectType?:
     | T
     | {
@@ -3887,8 +3187,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
@@ -3900,8 +3200,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
@@ -3913,8 +3213,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
@@ -3926,8 +3226,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
@@ -3939,8 +3239,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
@@ -3952,8 +3252,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
@@ -3965,8 +3265,8 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
@@ -3978,10 +3278,15 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
+      };
+  deadline?:
+    | T
+    | {
+        label?: T;
       };
   priority?:
     | T
@@ -3991,11 +3296,14 @@ export interface ContactFormSelect<T extends boolean = true> {
         options?:
           | T
           | {
-              label?: T;
               key?: T;
+              label?: T;
               id?: T;
             };
       };
+  sendLabel?: T;
+  sendingLabel?: T;
+  successMessage?: T;
   success?:
     | T
     | {
@@ -4004,7 +3312,6 @@ export interface ContactFormSelect<T extends boolean = true> {
         body?: T;
         sendAnotherLabel?: T;
       };
-  successMessage?: T;
   errorMessage?: T;
   errorRateLimited?: T;
   errorForbidden?: T;

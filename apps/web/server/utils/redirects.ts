@@ -1,3 +1,4 @@
+import { isReserved, localizePath, normalizePath } from '@portfolio/content/addresses'
 import { isLocalPath } from './preview'
 
 interface RedirectRow {
@@ -8,14 +9,12 @@ interface RedirectRow {
 type RedirectTable = Map<string, RedirectRow>
 
 /** Answers that exist once for both languages, so a Czech address must not put `/cs` in front of them. */
-const ONE_LANGUAGE = /^\/((api|media|fonts|favicon|logo)\/|(?!cv\.pdf)[^?#]*\.(xml|txt|ico|png)(?=$|[?#]))/
+const hasOneLanguage = (path: string) => isReserved(path) || /^[^?#]*\.(xml|txt|ico|png)(?=$|[?#])/.test(path)
 
-/** The one form in which addresses are compared: lower case, one leading slash, none at the end. */
-export function normalizePath(path: string): string {
-	return path.toLowerCase().replace(/\/+$/, '').replace(/^\/+/, '/') || '/'
+/** The row that decides about an address. A Czech one without a row of its own follows the row of the English one. */
+function sourceOf(table: RedirectTable, path: string): string {
+	return table.has(path) || !/^\/cs(\/|$)/.test(path) ? path : normalizePath(path.slice('/cs'.length) || '/')
 }
-
-const pathOf = (target: string) => normalizePath(target.replace(/[?#].*$/, ''))
 
 /** A path for a target on this site, a full address for one elsewhere, null for anything a browser could read differently. */
 function readTarget(value: string | null | undefined): string | null {
@@ -29,16 +28,17 @@ function readTarget(value: string | null | undefined): string | null {
 	return isLocalPath(local) ? local : null
 }
 
-/** True when following the rows from this one leads back to it. */
+/** True when a visitor who starts at this row would be sent in a circle that uses it. */
 function loops(table: RedirectTable, from: string): boolean {
-	const seen = new Set<string>()
-	let row = table.get(from)
-	while (row) {
-		const next = pathOf(row.to)
-		if (next === from) return true
-		if (seen.has(next)) return false
-		seen.add(next)
-		row = table.get(next)
+	const passed: string[] = []
+	let path = from
+	for (let row = findRedirect(table, path); row; row = findRedirect(table, path)) {
+		passed.push(path)
+		path = normalizePath(row.to)
+		if (passed.includes(path)) {
+			const circle = passed.slice(passed.indexOf(path))
+			return circle.some(address => sourceOf(table, address) === from)
+		}
 	}
 	return false
 }
@@ -53,30 +53,31 @@ export function redirectTable(rows: Record<string, RedirectRow>): RedirectTable 
 	const table: RedirectTable = new Map()
 	const ignore = (from: string, reason: string) => console.warn(`redirect.ignored from=${JSON.stringify(from)} reason=${reason}`)
 	for (const [address, row] of Object.entries(rows)) {
-		const from = normalizePath(address.trim())
+		const from = normalizePath(address)
 		const to = readTarget(row.to)
 		if (from === '/robots.txt') ignore(from, 'health_path')
 		else if (!to) ignore(from, 'unusable_target')
 		else table.set(from, { to, permanent: row.permanent })
 	}
-	const looping = [...table.keys()].filter(from => loops(table, from))
-	for (const from of looping) {
-		table.delete(from)
-		ignore(from, 'loop')
+	// Without its own row a Czech address follows the English one, and that can close another circle.
+	const looping = () => [...table.keys()].filter(from => loops(table, from))
+	for (let rows = looping(); rows.length > 0; rows = looping()) {
+		for (const from of rows) {
+			table.delete(from)
+			ignore(from, 'loop')
+		}
 	}
 
 	built = { source, table }
 	return table
 }
 
-/** A Czech address without a row of its own follows the row of the English one and stays Czech. */
+/** Where an address leads. A Czech visitor who follows the row of an English address stays in Czech. */
 export function findRedirect(table: RedirectTable, path: string): RedirectRow | undefined {
 	const from = normalizePath(path)
-	const own = table.get(from)
-	if (own || !/^\/cs(\/|$)/.test(from)) return own
-
-	const row = table.get(normalizePath(from.slice('/cs'.length)))
-	if (!row || !row.to.startsWith('/') || ONE_LANGUAGE.test(row.to)) return row
-	const to = /^\/cs(?=$|[/?#])/.test(row.to) ? row.to : `/cs${row.to.replace(/^\/(?=$|[?#])/, '')}`
-	return pathOf(to) === from ? undefined : { ...row, to }
+	const source = sourceOf(table, from)
+	const row = table.get(source)
+	if (!row || source === from || !row.to.startsWith('/') || hasOneLanguage(row.to)) return row
+	const to = /^\/cs(?=$|[/?#])/.test(row.to) ? row.to : localizePath(row.to, 'cs')
+	return normalizePath(to) === from ? undefined : { ...row, to }
 }

@@ -14,7 +14,7 @@ sharp.cache(false)
  */
 const MAX_MEGAPIXELS: Record<string, number> = { jpeg: 50, png: 50, webp: 25, gif: 25, avif: 10 }
 
-export type FileKind = 'picture' | 'pdf' | 'video'
+export type FileFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'gif' | 'pdf' | 'mp4'
 
 export interface Variant {
 	width: (typeof VARIANT_WIDTHS)[number]
@@ -27,9 +27,9 @@ export class FileProblem extends Error {}
 const TYPES = 'Upload a JPEG, PNG, WebP, AVIF or GIF picture, a PDF or an MP4 video.'
 const DAMAGED = 'This picture is damaged and cannot be read. Export or download it again and upload the new file.'
 
-function pictureFormat({ format, compression }: Metadata): string | null {
+function pictureFormat({ format, compression }: Metadata): FileFormat | null {
 	if (format === 'heif') return compression === 'av1' ? 'avif' : null
-	return ['jpeg', 'png', 'webp', 'gif'].includes(format) ? format : null
+	return format === 'jpeg' || format === 'png' || format === 'webp' || format === 'gif' ? format : null
 }
 
 async function readMetadata(data: Buffer): Promise<Metadata> {
@@ -37,13 +37,14 @@ async function readMetadata(data: Buffer): Promise<Metadata> {
 }
 
 /** What the file is by its content; its name and the type the browser sends can both be wrong. */
-export async function fileKind(data: Buffer): Promise<FileKind> {
+export async function fileFormat(data: Buffer): Promise<FileFormat> {
 	const text = (from: number, to: number) => data.subarray(from, to).toString('latin1')
 	if (text(0, 5) === '%PDF-') return 'pdf'
-	if (text(4, 8) === 'ftyp' && !/^(hei|hev|mif|msf|avi)/.test(text(8, 12))) return 'video'
+	if (text(4, 8) === 'ftyp' && !/^(hei|hev|mif|msf|avi)/.test(text(8, 12))) return 'mp4'
 
 	const metadata = await readMetadata(data).catch(() => null)
-	if (metadata && pictureFormat(metadata)) return 'picture'
+	const format = metadata && pictureFormat(metadata)
+	if (format) return format
 	const looksLikePicture = /^(\xff\xd8\xff|\x89PNG|GIF8|RIFF....WEBP)/s.test(text(0, 12))
 	throw new FileProblem(looksLikePicture ? DAMAGED : TYPES)
 }

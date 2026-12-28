@@ -3,6 +3,8 @@ import { isolateObjectProperty, type CollectionSlug, type FlattenedField, type G
 interface File {
 	id: number
 	filename: string
+	/** Looks only for the address in texts and in the copies of other pictures. A field that shows the file follows it to a new address. */
+	byAddress?: boolean
 }
 
 type Json = Record<string, unknown>
@@ -25,7 +27,7 @@ function mentions(value: unknown, file: File): boolean {
 	if (typeof value === 'string') return value.includes(`/media/${encodeURIComponent(file.filename)}`)
 	if (typeof value !== 'object' || value === null) return false
 	const node = value as Json
-	if (node.type === 'upload' && node.relationTo === 'media') return idOf(node.value) === file.id
+	if (node.type === 'upload' && node.relationTo === 'media') return !file.byAddress && idOf(node.value) === file.id
 	return Object.values(value).some(nested => mentions(nested, file))
 }
 
@@ -43,7 +45,7 @@ export function fieldsUsing(file: File, fields: FlattenedField[], data: Json, in
 			const inside = values.flat().flatMap(row => fieldsUsing(file, field.flattenedFields, (row ?? {}) as Json, insideLocalized || isPerLocale))
 			return [...new Set(inside)].map(name => `${label(field)} > ${name}`)
 		}
-		const isUsed = pointsAtMedia(field) ? values.flat().some(value => idOf(value) === file.id) : mentions(values, file)
+		const isUsed = pointsAtMedia(field) ? !file.byAddress && values.flat().some(value => idOf(value) === file.id) : mentions(values, file)
 		return isUsed ? [label(field)] : []
 	})
 }

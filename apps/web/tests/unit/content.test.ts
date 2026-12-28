@@ -86,6 +86,12 @@ it('the layout carries the offline texts of both languages and leaves the other 
 	expect((await loaders.layout('en', false)).offline).toEqual({ en: texts, cs: texts })
 })
 
+it('gives every page the address the site runs at, whatever is typed in the CMS', async () => {
+	cms.globals.site = { name: 'Name', siteUrl: 'https://typo.test/' }
+	await start()
+	expect((await loaders.layout('en', false)).site).toMatchObject({ name: 'Name', siteUrl: 'https://site.test' })
+})
+
 describe('a document that must not be seen', () => {
 	const project = { id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show: true } }
 	const related = (change: object) => [
@@ -120,6 +126,31 @@ describe('a document that must not be seen', () => {
 		expect(lines()).toHaveLength(expected)
 		await web.refresh()
 		expect(lines()).toHaveLength(expected)
+	})
+})
+
+describe('a project whose address is redirected', () => {
+	const project = (id: number, slug: string) => ({ id, slug, title: slug, kicker: 'x' })
+	const reachable = async () => {
+		const sitemap = await loaders.sitemap()
+		const next = (await loaders.project('one', 'en', false))?.next?.slug
+		return { sitemap: sitemap.projects.map(entry => entry.slug), next }
+	}
+	beforeEach(() => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {})
+		cms.lists.projects = published([project(1, 'one'), project(2, 'two'), project(3, 'three')])
+	})
+
+	it.each(['/projects/two', '/Projects/Two', '/projects/two/', ' /projects/two'])('is in no list, however the row %j is written', async from => {
+		cms.lists.redirects = () => [{ id: 1, from, to: '/resume' }]
+		await start()
+		expect(await reachable()).toEqual({ sitemap: ['one', 'three'], next: 'three' })
+	})
+
+	it('stays in the lists when the row is one that no visitor is sent by', async () => {
+		cms.lists.redirects = () => [{ id: 1, from: '/projects/two', to: '/projects/two' }]
+		await start()
+		expect(await reachable()).toEqual({ sitemap: ['one', 'two', 'three'], next: 'two' })
 	})
 })
 

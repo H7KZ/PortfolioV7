@@ -13,7 +13,7 @@ interface Row {
 function site(slug: string | null) {
 	let rows: Row[] = []
 	let next = 1
-	const doc = { id: 7, slug: slug ?? 'draft', _status: slug === null ? 'draft' : 'published' }
+	const doc = { id: 7, slug: slug ?? 'draft', _status: slug === null ? 'draft' : 'published', deletedAt: null as string | null }
 	const payload = {
 		findByID: async () => ({ ...doc }),
 		find: async ({ where }: { where: { from: { equals: string } } }) => ({ docs: rows.filter(row => row.from === where.from.equals) }),
@@ -36,7 +36,7 @@ function site(slug: string | null) {
 		}
 		return null
 	}
-	return { save, follow, req, rows: () => rows, add: (row: Omit<Row, 'id'>) => rows.push({ id: next++, ...row }) }
+	return { doc, save, follow, req, rows: () => rows, add: (row: Omit<Row, 'id'>) => rows.push({ id: next++, ...row }) }
 }
 
 describe('the slug of a published document changes', () => {
@@ -83,6 +83,30 @@ describe('the slug of a published document changes', () => {
 		expect(post.rows()).toEqual([])
 	})
 
+	it('changes nothing when an old version is restored as a draft', async () => {
+		await post.save('second')
+		const before = structuredClone(post.rows())
+		Object.assign(post.req, { context: { isRestoringVersion: true }, query: { draft: true } })
+		await post.save('first', { _status: 'published' })
+		expect(post.rows()).toEqual(before)
+	})
+
+	it('is changed back when an old version is restored for visitors', async () => {
+		await post.save('second')
+		Object.assign(post.req, { context: { isRestoringVersion: true }, query: {} })
+		await post.save('first')
+		expect(post.follow('/blog/second')).toBe('/blog/first')
+		expect(post.follow('/blog/first')).toBe('/blog/first')
+	})
+
+	it('comes back from the bin although its address was sent elsewhere meanwhile', async () => {
+		post.doc.deletedAt = '2026-12-27'
+		post.add({ from: '/blog/first', to: '/blog', permanent: true })
+		post.add({ from: '/cs/blog/first', to: '/cs/blog', permanent: true })
+		await post.save('first', { _status: 'published', deletedAt: null })
+		expect(post.rows()).toEqual([])
+	})
+
 	it('needs no redirect while nobody could have seen the old address', async () => {
 		const draft = site(null)
 		await draft.save('second')
@@ -111,6 +135,13 @@ describe('an odd slug', () => {
 
 	it('stays valid in a published document that already has it', async () => {
 		expect(await check('MyPost', 'MyPost', 7)).toBe(true)
+	})
+
+	it('stays valid in one that comes back from the bin', async () => {
+		const binned = site('MyPost')
+		binned.doc.deletedAt = '2026-12-27'
+		const options = { req: Object.assign(binned.req, { t: (key: string) => key }), id: 7, collectionSlug: 'posts', required: true }
+		expect(await validateSlug('MyPost', options as never)).toBe(true)
 	})
 
 	it('is still required', async () => {
