@@ -88,7 +88,7 @@ When moving or rebuilding a server, change only `SSH_HOST`, `SSH_PORT` and `SSH_
 Run each workflow from the Actions tab and wait for it to finish before the next.
 
 1. **Host Sync** (`host-sync.yml`). Deploy runs it too; alone first, it surfaces missing secrets early.
-2. **Deploy** with `environment` `production`. Builds web and CMS images and starts Postgres, CMS, web and Adminer. **On an empty server this run ends red, and that is expected**: the web stays `unhealthy` until the CMS has content, because it has nothing to show. The containers keep running. Note the release ID from the run summary.
+2. **Deploy** with `environment` `production`. Builds web and CMS images and starts Postgres, CMS, web and Adminer. **On an empty server this run ends red, and that is expected**: the web stays `unhealthy` until the CMS has content, because it has nothing to show. After about four minutes the run stops with `docker failed (exit 1); private diagnostic: ...`. On the server `docker ps` must then show the two web containers `unhealthy` and all others `healthy`; anything else is a real problem ([Troubleshooting](troubleshooting.md)). The containers keep running. Note the release ID from the run summary.
 3. Fill the CMS: [step 6](#6-fill-the-cms). The web then turns healthy by itself within two minutes.
 4. **Rollback** with `operation` `activate` and `release_id` that ID. It must end green. Only now does the server have a `current` release, so only now do the boot reconcile and the backup before each deploy work.
 
