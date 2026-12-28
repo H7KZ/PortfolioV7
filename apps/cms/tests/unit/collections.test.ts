@@ -1,8 +1,10 @@
 import type { Field } from 'payload'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Media } from '../../src/collections/media'
+import { Projects } from '../../src/collections/projects'
 import { Redirects } from '../../src/collections/redirects'
 import { Users } from '../../src/collections/users'
+import { ContactForm } from '../../src/globals/contact-form'
 import { Resume } from '../../src/globals/resume'
 import config from '../../src/payload.config'
 import { richTextWithHtml } from '../../src/rich-text/fields'
@@ -73,6 +75,32 @@ describe('the CV', () => {
 		for (const name of ['cv', 'cvLocal']) {
 			expect(header.find(field => field.name === name)!.filterOptions, name).toEqual({ mimeType: { equals: 'application/pdf' } })
 		}
+	})
+})
+
+describe('the contact form', () => {
+	/** Every field called `key`, with whether an editor can see it. */
+	function keys(fields: Field[], isHidden = false): { isHidden: boolean; maxLength?: number }[] {
+		return fields.flatMap(field => {
+			const hidden = isHidden || Boolean(field.admin && 'hidden' in field.admin && field.admin.hidden)
+			if (field.type === 'tabs') return field.tabs.flatMap(tab => keys(tab.fields, hidden))
+			if ('fields' in field) return keys(field.fields, hidden)
+			return 'name' in field && field.name === 'key' ? [{ isHidden: hidden, maxLength: (field as { maxLength?: number }).maxLength }] : []
+		})
+	}
+
+	it('offers no choice whose key the site would refuse, and no hidden error', () => {
+		const found = keys(ContactForm.fields)
+		expect(found.filter(key => !key.isHidden).map(key => key.maxLength)).toEqual([50, 50])
+		expect(found.filter(key => key.isHidden).every(key => key.maxLength === undefined)).toBe(true)
+	})
+})
+
+describe('live numbers of a case study', () => {
+	it('come only from the source the site can read', () => {
+		const text = JSON.stringify(Projects.fields)
+		expect(text).toContain('"value":"pluginDownloads"')
+		expect(text).not.toMatch(/umami/i)
 	})
 })
 
