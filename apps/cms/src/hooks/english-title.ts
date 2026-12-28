@@ -1,4 +1,5 @@
 import { APIError, isolateObjectProperty, type CollectionBeforeChangeHook } from 'payload'
+import { isRestoredAsDraft } from './restored'
 
 const isFilled = (title: unknown) => typeof title === 'string' && title.trim() !== ''
 
@@ -8,7 +9,7 @@ const isFilled = (title: unknown) => typeof title === 'string' && title.trim() !
  * site shows nothing of its English side: that address leads to the home page and the sitemap leaves it out.
  */
 export const requireEnglishTitle: CollectionBeforeChangeHook = async ({ collection, data, originalDoc, req }) => {
-	if (data._status !== 'published' || data.deletedAt) return data
+	if (data._status !== 'published' || data.deletedAt || isRestoredAsDraft(req)) return data
 	const onlyCzech = data.language === 'cs'
 
 	if (req.locale === 'en' || req.locale === 'all' || !req.locale) {
