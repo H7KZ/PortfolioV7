@@ -112,6 +112,13 @@ describe('the name of an uploaded file', () => {
 		expect(await nameOf('cv', pdf)).toMatchObject({ name: expect.stringMatching(/^cv-[0-9a-f]{8}\.pdf$/), mimetype: 'application/pdf' })
 	})
 
+	it('of a video comes from what is left without its notes', async () => {
+		const film = (place: string) => Buffer.from(`\0\0\0\x0cftypisom\0\0\0\x0cudta${place}`, 'latin1')
+		const [here, there] = [await nameOf('a.mp4', film('+50.')), await nameOf('a.mp4', film('+49.'))]
+		expect(here.name).toBe(there.name)
+		expect((here as unknown as { data: Buffer }).data.toString('latin1')).toBe('\0\0\0\x0cftypisom\0\0\0\x0cfree\0\0\0\0')
+	})
+
 	it('is another one for another content and the same one for the same', async () => {
 		const [first, second, again] = [
 			await nameOf('photo.jpg', await jpeg('#357')),
@@ -156,9 +163,8 @@ describe('a file is refused before the old one is deleted', () => {
 		await expect(Promise.resolve(withPages({ title: 'Services', picture: 1 }))).resolves.toBeUndefined()
 	})
 
-	it('when it is a video that says where it was recorded', async () => {
-		const place = Buffer.from('\0\0\0\x0cftypisom\0\0\0\x1cmoov\0\0\0\x14udta\0\0\0\x0c\xa9xyz+50.', 'latin1')
-		await expect(replace('video/mp4', place)).rejects.toThrow(/says where it was recorded, or/)
+	it('when it is a video with a track of camera data', async () => {
+		await expect(replace('video/mp4', Buffer.from('\0\0\0\x0cftypisom\0\0\0\x10moov\0\0\0\x08trak', 'latin1'))).rejects.toThrow(/neither picture nor sound/)
 	})
 
 	it('when the disk is full', async () => {

@@ -14,7 +14,7 @@ import { isAdmin } from '../access'
 import { renderStoredHtml } from '../rich-text/stored-html'
 import { fileFormat, FileProblem, preparePicture, type FileFormat, type Variant } from './picture'
 import { findUses, otherFiles } from './usage'
-import { refuseLocation } from './video'
+import { cleanVideo } from './video'
 
 /** Request context of the scripts that bring files with ready-made copies. */
 export const KEEP_FILE = { keepFile: true }
@@ -116,9 +116,9 @@ export const prepareUpload: CollectionBeforeOperationHook = async ({ args, opera
 		if (links.length > 0) throw refuse(linkedMessage(old!.filename!, links))
 	}
 
-	if (format === 'mp4') await orRefuse(Promise.resolve().then(() => refuseLocation(file.data)))
 	const picture = kind === 'picture' ? await orRefuse(preparePicture(file.data)) : null
-	const data = picture?.data ?? file.data
+	const film = format === 'mp4' ? await orRefuse(Promise.resolve().then(() => cleanVideo(file.data))) : null
+	const data = picture?.data ?? film ?? file.data
 	const variants = picture?.variants ?? []
 
 	const directory = mediaDir(req)
