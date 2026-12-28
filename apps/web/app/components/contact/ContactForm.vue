@@ -140,11 +140,18 @@ function refuse(code: unknown, found: ContactFormErrors = {}): void {
 
 /** After a refused form without JavaScript the address names the field but not what was in it, so this is the fault the browser lets through. */
 function refusedField(): ContactFormErrors {
-	const { required, invalidEmail, invalidOption, invalidDate, tooShort, tooLong } = config.validation
-	const long = tooLong?.replace('{max}', '100')
-	const texts = { fullName: long, email: invalidEmail, message: tooShort || required, budget: invalidOption, company: long, deadline: invalidDate }
 	const field = FIELDS.find(name => name === query.field)
-	return field && query.error === 'invalid' ? { [field]: texts[field] ?? '' } : {}
+	if (!field || (query.error !== 'invalid' && query.error !== 'too_long')) return {}
+	const { required, invalidEmail, invalidOption, invalidDate, tooShort, tooLong } = config.validation
+	const limits: Partial<Record<Field, number>> = { fullName: 100, email: 254, message: MESSAGE_MAX_LENGTH, company: 100 }
+	const faults: Partial<Record<Field, string | null>> = {
+		email: invalidEmail,
+		message: tooShort || required,
+		budget: invalidOption,
+		deadline: invalidDate
+	}
+	const isTooLong = query.error === 'too_long' || !(field in faults)
+	return { [field]: (isTooLong ? tooLong?.replace('{max}', String(limits[field] ?? '')) : faults[field]) ?? '' }
 }
 
 if (query.error && sentName.value === null) refuse(query.error, refusedField())
