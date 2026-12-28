@@ -1,0 +1,4 @@
+/* Payload has no mail server here, so this link would promise a mail that never comes. See components/LoginHelp.tsx. */
+.login__form a[href$='/forgot'] {
+	display: none;
+}

@@ -30,7 +30,7 @@ export const Home = defineGlobal({
 								unused(text('status', { required: true })),
 								text('detail', {
 									label: 'Sentence about your hours',
-									hint: 'Under "Right now", below the headline. One sentence, up to about 100 characters. The hours are also written in: Footer (Text under the title), Resume page (Numbers, the tile about your status), Contact page (Text under the heading, SEO description), Site settings (Default SEO, Search engines, Text files) and Pages: vyvoj-aplikaci (Questions). Change all of them, in both languages.'
+									hint: 'Under "Right now", below the headline. One sentence, up to about 100 characters. The hours are also written in: Footer (Text under the title), Resume page (Numbers, the tile about your status), Contact page (Text under the heading, SEO description), Site settings (Default SEO, Search engines, Text files), Pages: vyvoj-aplikaci (Questions) and both CV files. Change all of them, in both languages.'
 								})
 							],
 							{ label: 'Availability' }
@@ -59,7 +59,10 @@ export const Home = defineGlobal({
 									{
 										type: 'row',
 										fields: [
-											text('user', { label: 'Name', hint: 'One word, up to about 10 characters, e.g. jan@prague. Empty hides the whole caption.' }),
+											text('user', {
+												label: 'Name',
+												hint: 'One word, up to about 10 characters, e.g. jan@prague. Empty hides the whole caption.'
+											}),
 											text('path', { label: 'Path', hint: 'Only on a computer. A few characters, e.g. ~' }),
 											text('note', { label: 'Note', hint: 'After a dot. Two or three words, or empty.' })
 										]
@@ -94,7 +97,11 @@ export const Home = defineGlobal({
 										{
 											type: 'row',
 											fields: [
-												text('key', { label: 'What it is', required: true, hint: 'Gray word at the start of the row, e.g. Building. One or two words.' }),
+												text('key', {
+													label: 'What it is',
+													required: true,
+													hint: 'Gray word at the start of the row, e.g. Building. One or two words.'
+												}),
 												text('value', { label: 'Text', required: true, hint: 'The row itself. Up to about 40 characters.' }),
 												href('href', { hint: `Optional. ${LINK_HINT}` })
 											]
@@ -117,7 +124,10 @@ export const Home = defineGlobal({
 									label: 'Link to the page /now',
 									hint: 'On the home page, under the sentence about your hours. Two to four words, up to about 15 characters. Empty hides it.'
 								}),
-								text('updated', { label: 'When you last changed it', hint: 'Only on the page /now, e.g. Updated December 2026. Up to about 30 characters.' }),
+								text('updated', {
+									label: 'When you last changed it',
+									hint: 'Only on the page /now, e.g. Updated December 2026. Up to about 30 characters.'
+								}),
 								unused(text('title')),
 								unused(textarea('description')),
 								unused(text('date')),
@@ -146,7 +156,10 @@ export const Home = defineGlobal({
 											label: 'Link under the service cards',
 											hint: 'One sentence, up to about 50 characters. Empty in a language hides it there.'
 										}),
-										href('moreHref', { localized: true, hint: 'Page of this site, without /cs: /vyvoj-aplikaci. Each language has its own.' })
+										href('moreHref', {
+											localized: true,
+											hint: 'Page of this site, without /cs: /vyvoj-aplikaci. Each language has its own.'
+										})
 									]
 								}
 							]
@@ -176,8 +189,11 @@ export const Home = defineGlobal({
 								{
 									type: 'row',
 									fields: [
-										text('clientLabel', { label: 'Heading above client work', hint: 'Small green heading. Up to about 25 characters.' }),
-										text('openLabel', { label: 'Heading above open source and study', hint: 'Small green heading. Up to about 25 characters.' })
+										text('clientLabel', { label: 'Heading above client work', hint: 'Small gray heading. Up to about 25 characters.' }),
+										text('openLabel', {
+											label: 'Heading above open source and study',
+											hint: 'Small gray heading. Up to about 25 characters.'
+										})
 									]
 								},
 								list(
@@ -196,7 +212,10 @@ export const Home = defineGlobal({
 												})
 											]
 										},
-										textarea('description', { label: 'Description', hint: 'Under the name. One or two sentences, up to about 130 characters.' }),
+										textarea('description', {
+											label: 'Description',
+											hint: 'Under the name. One or two sentences, up to about 130 characters.'
+										}),
 										{
 											type: 'row',
 											fields: [
@@ -210,9 +229,17 @@ export const Home = defineGlobal({
 														{ label: 'Open source and study', value: 'open' }
 													]
 												},
-												text('linkLabel', { label: 'Text of the link', hint: 'At the end of the row, always on one line. Up to about 25 characters.' }),
+												text('linkLabel', {
+													label: 'Text of the link',
+													hint: 'At the end of the row, always on one line. Up to about 25 characters.'
+												}),
 												href('href', { hint: `A row without a link is plain text. ${LINK_HINT}` }),
-												{ name: 'external', type: 'checkbox', label: 'Leads to another site', admin: { description: 'Opens in a new tab.' } }
+												{
+													name: 'external',
+													type: 'checkbox',
+													label: 'Leads to another site',
+													admin: { description: 'Opens in a new tab.' }
+												}
 											]
 										}
 									],

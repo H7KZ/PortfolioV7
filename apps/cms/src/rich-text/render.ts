@@ -82,7 +82,11 @@ function codeBlockHtml(shiki: Highlighter, fields: Record<string, unknown>): str
 	const lang = language in CODE_LANGUAGES && language !== 'plaintext' ? language : 'text'
 	const filename = typeof fields.filename === 'string' ? fields.filename.trim() : ''
 	const label = filename || (language === 'plaintext' ? 'text' : language)
-	const pre = shiki.codeToHtml(code, { lang, theme: THEME_NAME }).replace(/ style="[^"]*"/, '')
+	// It takes the focus so that long lines can be scrolled with the keyboard, and what takes the focus needs a name.
+	const pre = shiki
+		.codeToHtml(code, { lang, theme: THEME_NAME })
+		.replace(/ style="[^"]*"/, '')
+		.replace('<pre ', () => `<pre role="region" aria-label="${escapeHtml(label)}" `)
 	return (
 		'<div class="code-block"><div class="code-bar">' +
 		'<span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +

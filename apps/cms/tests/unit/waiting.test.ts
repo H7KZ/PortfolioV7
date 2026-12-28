@@ -9,7 +9,7 @@ const drafts = { drafts: { autosave: true } }
 interface Query {
 	collection: string
 	draft?: boolean
-	where?: { createdAt?: { greater_than: string } }
+	where?: { and: [{ createdAt: { greater_than: string } }, { possibleSpam: { equals?: true; not_equals?: true } }] }
 }
 
 /** What visitors see and, when it differs, the newest version. */
@@ -22,22 +22,26 @@ interface Entries {
 	entries?: Record<string, Entry[]>
 	home?: Entry
 	messages?: number
+	spam?: number
 }
 
 const published = (title: object) => ({ _status: 'published', title })
 const written = { en: 'Title', cs: 'Název' }
 
-function cms({ entries = {}, home = { online: published(written) }, messages = 0 }: Entries = {}) {
+function cms({ entries = {}, home = { online: published(written) }, messages = 0, spam = 0 }: Entries = {}) {
 	const pick = ({ online, newest = online }: Entry, draft?: boolean) => (draft ? newest : online)
 	const collections = ['projects', 'posts', 'pages', 'services'].map(slug => ({ slug, versions: drafts, labels: { plural: `The ${slug}` } }))
 	const queries: Query[] = []
 	const payload = {
 		config: {
 			collections: [...collections, { slug: 'contact-submissions', labels: { plural: 'Messages' } }],
-			globals: [{ slug: 'home', label: 'Home page', versions: drafts }, { slug: 'site', label: 'Site settings', versions: { max: 25 } }]
+			globals: [
+				{ slug: 'home', label: 'Home page', versions: drafts },
+				{ slug: 'site', label: 'Site settings', versions: { max: 25 } }
+			]
 		},
 		collections: Object.fromEntries(collections.map(({ slug }) => [slug, { config: { fields: [title] } }])),
-		count: async (query: Query) => (queries.push(query), { totalDocs: messages }),
+		count: async (query: Query) => (queries.push(query), { totalDocs: query.where?.and[1].possibleSpam.equals ? spam : messages }),
 		find: async ({ collection, draft }: Query) => ({ docs: (entries[collection] ?? []).map((entry, index) => ({ id: index + 1, ...pick(entry, draft) })) }),
 		findGlobal: async ({ draft }: { draft: boolean }) => pick(home, draft)
 	}
@@ -49,10 +53,26 @@ const query = (path: string) => Object.fromEntries(new URL(path, 'http://admin')
 it('counts the messages of the last seven days and links to exactly those', async () => {
 	const { read, queries } = cms({ messages: 3 })
 	const { messages } = await read()
-	expect(messages.count).toBe(3)
-	expect(queries).toMatchObject([{ collection: 'contact-submissions', overrideAccess: false, where: { createdAt: { greater_than: WEEK_AGO } } }])
-	expect(messages.path).toMatch(/^\/collections\/contact-submissions\?/)
-	expect(query(messages.path)).toEqual({ 'where[or][0][and][0][createdAt][greater_than]': WEEK_AGO })
+	expect(messages.map(({ count }) => count)).toEqual([3])
+	const inbox = { collection: 'contact-submissions', overrideAccess: false }
+	expect(queries).toMatchObject([
+		{ ...inbox, where: { and: [{ createdAt: { greater_than: WEEK_AGO } }, { possibleSpam: { not_equals: true } }] } },
+		{ ...inbox, where: { and: [{ createdAt: { greater_than: WEEK_AGO } }, { possibleSpam: { equals: true } }] } }
+	])
+	expect(messages[0]!.path).toMatch(/^\/collections\/contact-submissions\?/)
+	expect(query(messages[0]!.path)).toEqual({
+		'where[or][0][and][0][createdAt][greater_than]': WEEK_AGO,
+		'where[or][0][and][1][possibleSpam][not_equals]': 'true'
+	})
+})
+
+it('counts possible spam apart and only when there is some', async () => {
+	const { messages } = await cms({ messages: 3, spam: 40 }).read()
+	expect(messages.map(({ label, count }) => [label, count])).toEqual([
+		['New messages in the last 7 days', 3],
+		['Possible spam in the last 7 days', 40]
+	])
+	expect(query(messages[1]!.path)).toMatchObject({ 'where[or][0][and][1][possibleSpam][equals]': 'true' })
 })
 
 it('lists where drafts wait, also a page of its own, and nothing else', async () => {
@@ -79,5 +99,5 @@ it('links to the entries without Czech and opens them in Czech', async () => {
 })
 
 it('says nothing waits when everything is done', async () => {
-	expect(await cms().read()).toMatchObject({ messages: { count: 0 }, drafts: [], czech: [] })
+	expect(await cms().read()).toMatchObject({ messages: [{ count: 0 }], drafts: [], czech: [] })
 })
