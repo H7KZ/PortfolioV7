@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { day, drafts, slug, text, textarea } from '../fields'
+import { day, drafts, inForm, PUBLISH_NOTE, rarely, slug, text, textarea, withHint } from '../fields'
+import { czech, czechEndpoint } from '../hooks/content/translations'
 import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
 import { redirectOldSlug } from '../hooks/slug'
@@ -26,7 +27,8 @@ export const Posts: CollectionConfig = {
 	admin: {
 		group: 'Content',
 		useAsTitle: 'title',
-		defaultColumns: ['title', 'slug', 'date', '_status'],
+		defaultColumns: ['title', 'czech', 'date', '_status'],
+		description: `Blog posts. The words around them are in Blog: shared texts. ${PUBLISH_NOTE}`,
 		preview: (doc, { locale }) => previewUrl(`/blog/${doc.slug as string}`, locale)
 	},
 	trash: true,
@@ -38,6 +40,7 @@ export const Posts: CollectionConfig = {
 		delete: isAdmin
 	},
 	defaultSort: '-date',
+	endpoints: [czechEndpoint],
 	hooks: {
 		beforeChange: [
 			({ data }) => {
@@ -51,27 +54,43 @@ export const Posts: CollectionConfig = {
 		afterDelete: [revalidateCollectionAfterDelete]
 	},
 	fields: [
-		slug,
-		day('date', { required: true, defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar' } }),
-		day('updatedOn', { admin: { position: 'sidebar', description: 'Set it when the text really changed. Shown next to the date.' } }),
-		{ name: 'author', type: 'text', defaultValue: 'Jan Komínek', admin: { position: 'sidebar' } },
+		text('title', { required: true, hint: 'In the list, above the post and on a shared link. Up to about 70 characters.' }),
+		inForm(slug),
+		day('date', {
+			required: true,
+			defaultValue: () => new Date().toISOString(),
+			admin: { description: 'Beside the title. The newest post is the first in the list.' }
+		}),
 		{
-			name: 'readingTime',
-			type: 'number',
-			localized: true,
-			admin: { position: 'sidebar', readOnly: true, description: 'Minutes, counted from the text of this language on every save.' }
+			name: 'thumbnail',
+			type: 'upload',
+			relationTo: 'media',
+			label: 'Cover',
+			admin: { description: 'In the list of posts and on a shared link. The post itself does not show it. A wide picture, because the edges are cut off.' }
 		},
-		text('title', { required: true }),
-		textarea('description'),
-		{ name: 'tags', type: 'text', hasMany: true, localized: true },
-		{ name: 'thumbnail', type: 'upload', relationTo: 'media' },
+		textarea('description', {
+			label: 'Short description',
+			hint: 'In the list under the title, and in search results when SEO below is empty. One or two sentences, up to about 180 characters.'
+		}),
+		...withHint(richTextWithHtml('content', { label: 'Text' }), 'The first paragraph shows larger. Headings of the second level make the contents.'),
+		text('tags', { hasMany: true, hint: 'Small labels in the list and above the post. One or two words each. Press Enter after each.' }),
 		{
 			name: 'relatedProject',
 			type: 'relationship',
 			relationTo: 'projects',
-			admin: { description: 'Case study linked at the end of the post. The case study links back.' }
+			label: 'Case study',
+			admin: { description: 'Linked at the end of the post. The case study links back.' }
 		},
-		...richTextWithHtml('content'),
+		czech,
+		day('updatedOn', { label: 'Changed on', admin: { position: 'sidebar', description: 'Set it when the text really changed. Shown next to the date.' } }),
+		{
+			name: 'readingTime',
+			type: 'number',
+			localized: true,
+			label: 'Reading time',
+			admin: { position: 'sidebar', readOnly: true, description: 'Minutes, counted from the text of this language on every save.' }
+		},
+		rarely('Author', [text('author', { localized: false, defaultValue: 'Jan Komínek', hint: 'Only for search engines.' })]),
 		{
 			name: 'legacyMarkdown',
 			type: 'textarea',
