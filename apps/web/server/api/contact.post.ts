@@ -87,7 +87,9 @@ export default defineEventHandler(async event => {
 	const backToPage = (query: string) => sendRedirect(event, localizePath(`/contact?${query}`, locale), 303)
 	const refuse = (status: number, code: Code, reason: string, errors?: ContactFormErrors) => {
 		console.warn(`contact.refused status=${status} reason=${reason}`)
-		if (isForm) return backToPage(`error=${code}`)
+		// The page can only say which field is wrong when the address names it. The names are those of the form, never something the visitor sent.
+		const field = Object.keys(errors ?? {})[0]
+		if (isForm) return backToPage(field ? `error=${code}&field=${field}#brief` : `error=${code}`)
 		setResponseStatus(event, status)
 		return errors ? { ok: false, errors } : { ok: false, code }
 	}
