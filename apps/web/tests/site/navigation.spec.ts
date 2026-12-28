@@ -207,6 +207,14 @@ test.describe('header', () => {
 		expect(hidden).toEqual([])
 	})
 
+	test('does not move the page when the focus comes to it', async ({ page }) => {
+		await page.setViewportSize(DESKTOP)
+		await open(page, '/resume')
+		await scrollTo(page, 1500)
+		for (const link of await header(page).getByRole('link').filter({ visible: true }).all()) await link.focus()
+		expect(await scrollY(page)).toBe(1500)
+	})
+
 	test('leads to the form on the contact page itself', async ({ page }) => {
 		await page.setViewportSize(PHONE)
 		await open(page, '/contact')
@@ -367,7 +375,7 @@ test.describe('language', () => {
 		await header(page).locator('a[href="/cs/blog"]').first().click()
 		await expect(page).toHaveURL(/\/cs\/blog$/)
 		expect(await cookies(page)).toEqual([])
-		await header(page).locator('a[hreflang="en"]').click()
+		await header(page).locator('a[hreflang="en"]').filter({ visible: true }).click()
 		await expect(page).toHaveURL(/[^s]\/blog$/)
 		expect(await cookies(page)).toEqual(['en'])
 	})
@@ -388,7 +396,7 @@ test.describe('language', () => {
 
 	test('a page in one language leads to the services in the other', async ({ page }) => {
 		await open(page, '/cs/vyvoj-aplikaci')
-		await header(page).locator('a[hreflang="en"]').click()
+		await header(page).locator('a[hreflang="en"]').filter({ visible: true }).click()
 		await expect(page).toHaveURL(`${BASE_URL}/#services`)
 		await expect(page.locator('#services')).toBeInViewport()
 	})

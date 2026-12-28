@@ -9,8 +9,10 @@ const locale = useLocaleCode()
 const href = useHref()
 const route = useRoute()
 const { contactEmail } = useRuntimeConfig().public
-const { data: layout } = useNuxtData<LayoutData>(`content:layout:${locale.value}`)
-const offlineTexts = useOfflineTexts().value?.[locale.value]
+const nuxtApp = useNuxtApp()
+/** Follows the language: this page stays while a visitor switches it, also when nothing can be fetched any more. */
+const layout = computed(() => nuxtApp.payload.data[`content:layout:${locale.value}`] as LayoutData | undefined)
+const offlineTexts = useOfflineTexts()
 const { data: content, error: contentError } = await useFetch<ErrorsData>('/api/content/errors', {
 	key: computed(() => `content:errors:${locale.value}`),
 	query: { locale }
@@ -18,23 +20,27 @@ const { data: content, error: contentError } = await useFetch<ErrorsData>('/api/
 
 const status = computed(() => error.statusCode ?? 500)
 /** A request that got no answer at all has a cause without a response. */
-const unanswered = Boolean(contentError.value && !(contentError.value.cause as { response?: Response } | undefined)?.response)
-const offline = import.meta.client && status.value >= 500 && (!navigator.onLine || unanswered) && offlineTexts?.offlineTitle ? offlineTexts : null
+const unanswered = computed(() => Boolean(contentError.value && !(contentError.value.cause as { response?: Response } | undefined)?.response))
+const offline = computed(() => {
+	const texts = offlineTexts.value?.[locale.value]
+	return import.meta.client && status.value >= 500 && (unanswered.value || !navigator.onLine) && texts?.offlineTitle ? texts : null
+})
 const entry = computed(() => content.value?.messages?.find(message => message.status === status.value))
-const title = computed(() => offline?.offlineTitle ?? entry.value?.title ?? content.value?.fallbackTitle ?? String(status.value))
-const message = computed(() => (offline ? offline.offlineMessage : (entry.value?.message ?? content.value?.fallbackMessage)))
+const title = computed(() => offline.value?.offlineTitle ?? entry.value?.title ?? content.value?.fallbackTitle ?? String(status.value))
+const message = computed(() => (offline.value ? offline.value.offlineMessage : (entry.value?.message ?? content.value?.fallbackMessage)))
 const suggestions = computed(() => (status.value === 404 ? withTexts(content.value?.suggestions, 'label') : []))
-const codeLabel = computed(() => !offline && content.value?.codeLabel?.replace('{status}', String(status.value)))
+const codeLabel = computed(() => !offline.value && content.value?.codeLabel?.replace('{status}', String(status.value)))
 const email = computed(() => layout.value?.site.email ?? contactEmail)
 const domain = contactEmail.split('@')[1]!
 
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
-const nuxtApp = useNuxtApp()
 
 /** An error after the first load takes the page away with its focus and the announcer of page changes. */
 onMounted(() => {
 	if (!nuxtApp.isHydrating) heading.value?.focus()
 })
+// The switch goes with the header when the texts of the other language never came.
+watch(title, () => heading.value?.focus(), { flush: 'post' })
 
 /** The error replaces the page without a route change, so leaving it has to clear it. */
 function leave(target: string): void {

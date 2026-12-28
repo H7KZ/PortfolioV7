@@ -22,9 +22,10 @@ const mounted = ref(false)
 /** The last heading that reached the top is being read. The end of the page belongs to the last section, which may be too short to get there. */
 function mark(): void {
 	const headings = items.flatMap(({ id }) => document.getElementById(id) ?? [])
+	if (!headings[0]) return
 	// Twice the distance at which a link to the heading stops, so the section just opened counts and the next one does not.
 	const { scrollHeight, clientHeight } = document.documentElement
-	const stop = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+	const stop = Number.parseFloat(getComputedStyle(headings[0]).scrollMarginTop)
 	const passed = headings.filter(heading => heading.getBoundingClientRect().top <= 2 * stop)
 	const atEnd = window.scrollY > 0 && window.scrollY + clientHeight >= scrollHeight - 2
 	active.value = (atEnd ? headings : passed).at(-1)?.id

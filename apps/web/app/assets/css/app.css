@@ -420,8 +420,11 @@
 		-moz-osx-font-smoothing: grayscale;
 		text-rendering: optimizeLegibility;
 		color-scheme: light;
-		/* Links to a place and the keyboard stop below the sticky header instead of behind it. */
-		scroll-padding-top: 6rem;
+	}
+
+	/* Links to a place and the keyboard stop below the sticky header instead of behind it. The header itself has none, or the page would jump when the focus is in it. */
+	:where([id], a, button, input, textarea, summary):not(header.sticky *) {
+		scroll-margin-top: 6rem;
 	}
 
 	@media screen {

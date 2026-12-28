@@ -57,7 +57,8 @@ export async function openWith<T extends object>(page: Page, endpoint: string, p
 	await open(page, localized('/privacy', endpoint === 'layout' ? (locale === 'cs' ? 'en' : 'cs') : locale))
 	const before = await page.locator('main h1').innerText()
 	await page.evaluate(to => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push(to), path)
-	await expect(page.locator('main h1')).not.toHaveText(before)
+	// The new page may have no heading at all, when its title is what was taken away.
+	await expect(page.locator('main h1', { hasText: before })).toHaveCount(0)
 	await expect.poll(() => used, `${path} asks for the changed ${endpoint}`).toBeGreaterThan(0)
 	return data
 }

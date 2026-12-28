@@ -43,7 +43,10 @@ export function shareImage(image: Relation | string, alt: string | null | undefi
 
 /** Structured data for the page. A value the CMS does not have is left out, because `null` tells a search engine something else than no value. */
 export function jsonLd(data: object): string {
-	return JSON.stringify(data, (_key, value: unknown) => (value === null || value === '' ? undefined : value))
+	return JSON.stringify(data, (_key, value: unknown) => {
+		if (Array.isArray(value)) return value.filter(entry => entry !== null && entry !== '')
+		return value === null || value === '' ? undefined : value
+	})
 }
 
 export function useSeo(input: () => SeoInput) {
