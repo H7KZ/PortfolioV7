@@ -44,13 +44,13 @@
           "name": "Product development from scratch, idea to production"
         },
         {
-          "name": "Legacy rescue and stabilisation"
+          "name": "Legacy rescue and stabilization"
         },
         {
           "name": "Fractional senior engineer: architecture, code review, mentoring"
         }
       ],
-      "humansTxt": "/* TEAM */\r\nDeveloper: Jan Komínek\r\nRole: Fullstack Engineer\r\nSite: https://jankominek.com\r\nLinkedIn: https://www.linkedin.com/in/jan-kominek\r\nLocation: Prague, Czech Republic\r\n\r\n/* SITE */\r\nLast update: 2026-09-22\r\nLanguage: English, Czech\r\nStandards: HTML5, CSS3, ES2022\r\nFramework: Nuxt 4, Vue 3\r\nStyling: Tailwind CSS 4\r\nDeployment: Docker on a VPS, behind Traefik and Cloudflare\r\nContent: Payload CMS\r\n"
+      "humansTxt": "/* TEAM */\r\nDeveloper: Jan Komínek\r\nRole: Fullstack Engineer\r\nSite: https://jankominek.com\r\nLinkedIn: https://www.linkedin.com/in/jan-kominek\r\nLocation: Prague, Czech Republic\r\n\r\n/* SITE */\r\nLanguage: English, Czech\r\nStandards: HTML5, CSS3, ES2022\r\nFramework: Nuxt 4, Vue 3\r\nStyling: Tailwind CSS 4\r\nDeployment: Docker on a VPS, behind Traefik and Cloudflare\r\nContent: Payload CMS\r\n"
     },
     "cs": {
       "name": "Jan Komínek",
@@ -69,7 +69,7 @@
       },
       "imageAlt": "Jan Komínek, fullstack vývojář",
       "twitterHandle": "@jankominek",
-      "jobTitle": "Fullstack Engineer",
+      "jobTitle": "Fullstack vývojář",
       "personDescription": "Fullstack vývojář na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, fungující plánovač rozvrhu. Bere zakázky na IČO, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.",
       "profileDescription": "Portfolio Jana Komínka, fullstack vývojáře z Prahy. Nejde o stejnojmenného českého herce.",
       "portrait": {
@@ -90,19 +90,19 @@
           "alternateName": "SSPŠ"
         }
       ],
-      "offerCatalogName": "Freelance Engineering Services",
+      "offerCatalogName": "Vývoj webových aplikací na volné noze",
       "services": [
         {
-          "name": "Product development from scratch, idea to production"
+          "name": "Vývoj nového produktu od nápadu po spuštění"
         },
         {
-          "name": "Legacy rescue and stabilisation"
+          "name": "Oprava a stabilizace stávající aplikace"
         },
         {
-          "name": "Fractional senior engineer: architecture, code review, mentoring"
+          "name": "Zkušený vývojář na část týdne: architektura, code review, mentoring"
         }
       ],
-      "humansTxt": "/* TEAM */\r\nDeveloper: Jan Komínek\r\nRole: Fullstack Engineer\r\nSite: https://jankominek.com\r\nLinkedIn: https://www.linkedin.com/in/jan-kominek\r\nLocation: Prague, Czech Republic\r\n\r\n/* SITE */\r\nLast update: 2026-09-22\r\nLanguage: English, Czech\r\nStandards: HTML5, CSS3, ES2022\r\nFramework: Nuxt 4, Vue 3\r\nStyling: Tailwind CSS 4\r\nDeployment: Docker on a VPS, behind Traefik and Cloudflare\r\nContent: Payload CMS\r\n"
+      "humansTxt": "/* TEAM */\r\nDeveloper: Jan Komínek\r\nRole: Fullstack Engineer\r\nSite: https://jankominek.com\r\nLinkedIn: https://www.linkedin.com/in/jan-kominek\r\nLocation: Prague, Czech Republic\r\n\r\n/* SITE */\r\nLanguage: English, Czech\r\nStandards: HTML5, CSS3, ES2022\r\nFramework: Nuxt 4, Vue 3\r\nStyling: Tailwind CSS 4\r\nDeployment: Docker on a VPS, behind Traefik and Cloudflare\r\nContent: Payload CMS\r\n"
     }
   },
   "navigation": {
@@ -248,7 +248,7 @@
           }
         ]
       },
-      "copyright": "© 2026 Jan Komínek · Prague, CZ",
+      "copyright": "© Jan Komínek · Prague, CZ",
       "label": "Contact me",
       "headingBefore": "Let's discuss your\nvision",
       "ctaLabel": "Let's talk →",
@@ -316,7 +316,7 @@
           "label": "Popsat projekt",
           "href": "/contact"
         },
-        "secondaryCtaLabel": "Domluvit hovor (30 min zdarma)",
+        "secondaryCtaLabel": "Domluvit hovor zdarma (30 min)",
         "terminalPrompt": "contact --jan",
         "terminalRows": [
           {
@@ -333,7 +333,7 @@
           }
         ]
       },
-      "copyright": "© 2026 Jan Komínek · Praha, CZ",
+      "copyright": "© Jan Komínek · Praha, CZ",
       "label": "Kontaktujte mě",
       "headingBefore": "Probereme",
       "ctaLabel": "Napišme si →",
@@ -1351,7 +1351,7 @@
         "label": "Message *",
         "placeholder": "",
         "placeholderShort": "",
-        "hint": "Useful to know: the problem, how big it should be, your team and technology if you have any, and the deadline."
+        "hint": "It helps me to know the problem, how big it should be, the deadline, and your team and technology if you have any."
       },
       "budget": {
         "label": "Expected budget",
@@ -1787,10 +1787,10 @@
       "validation": {
         "summaryOne": "One field needs a fix before this can send: {fields}.",
         "summaryMany": "{count} fields need a fix before this can send: {fields}.",
-        "required": "This field is required.",
+        "required": "Please fill in this field.",
         "invalidEmail": "Enter a full email address, like jana@company.cz",
         "tooShort": "Add a few sentences about the project, at least 20 characters.",
-        "tooLong": "Keep it under {max} characters.",
+        "tooLong": "Use at most {max} characters.",
         "invalidOption": "Pick one of the options.",
         "invalidDate": "Enter a valid date.",
         "budgetRange": "Choose a budget within the range."
@@ -1809,7 +1809,7 @@
         "label": "Zpráva *",
         "placeholder": "",
         "placeholderShort": "",
-        "hint": "Hodí se vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie, pokud nějaké jsou, a dokdy to potřebujete."
+        "hint": "Pomůže mi vědět, jaký problém řešíte, jak velké to má být, dokdy to potřebujete a případně jaký máte tým a technologie."
       },
       "budget": {
         "label": "Předpokládaný rozpočet",
@@ -1851,7 +1851,7 @@
       "privacyNote": "Uloženo na mém vlastním serveru, smazáno po 12 měsících.",
       "company": {
         "label": "Název firmy",
-        "placeholder": "Firma s.r.o."
+        "placeholder": "Firma s. r. o."
       },
       "projectType": {
         "label": "Typ projektu",
@@ -2245,7 +2245,7 @@
       "validation": {
         "summaryOne": "Před odesláním je potřeba opravit jedno pole: {fields}.",
         "summaryMany": "Před odesláním je potřeba opravit pole ({count}): {fields}.",
-        "required": "Toto pole je povinné.",
+        "required": "Vyplňte prosím tohle pole.",
         "invalidEmail": "Zadejte celou e-mailovou adresu, třeba jana@firma.cz",
         "tooShort": "Napište o projektu pár vět, alespoň 20 znaků.",
         "tooLong": "Maximálně {max} znaků.",

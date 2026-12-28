@@ -18,7 +18,7 @@ const { newTabLabel } = useSiteText()
 		<div
 			v-for="item in items"
 			:key="item.id ?? item.key"
-			class="grid gap-x-6 gap-y-1 border-b border-line last:border-b-0 md:grid-cols-[120px_minmax(0,1fr)] md:items-baseline"
+			class="grid gap-x-6 gap-y-1 border-b border-line last:border-b-0 md:grid-cols-[7.5rem_minmax(0,1fr)] md:items-baseline"
 			:class="detailed ? 'py-5 lg:py-6' : 'py-2.5 first:pt-0 last:pb-0'"
 		>
 			<dt class="type-mono-s text-mute">{{ item.key }}</dt>

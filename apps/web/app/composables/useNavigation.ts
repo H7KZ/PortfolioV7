@@ -7,21 +7,42 @@ interface NavItem {
 	match?: 'exact' | 'prefix' | null
 }
 
-export function useNavigation(layout: Ref<LayoutData | undefined>) {
+/** The language the visitor picked with the switch, kept for a year. */
+export function useLanguageChoice() {
+	const secure = useRuntimeConfig().public.siteUrl.startsWith('https:')
+	return useCookie<Locale | null>('locale', { maxAge: 365 * 24 * 60 * 60, sameSite: 'lax', secure })
+}
+
+/** The address without its language prefix. */
+export function useBarePath() {
 	const route = useRoute()
+	return computed(() => route.path.replace(/^\/cs(?=\/|$)/, '') || '/')
+}
+
+/** Language of a post's title where the page has another one, because the post has no Czech text yet. */
+export function usePostLang(): (slug: string) => 'en' | undefined {
 	const locale = useLocaleCode()
+	const { data: layout } = useLayoutContent()
+	return slug => (locale.value === 'cs' && layout.value?.untranslatedPaths.includes(`/blog/${slug}`) ? 'en' : undefined)
+}
+
+export function useNavigation(layout: Ref<LayoutData | undefined>) {
+	const locale = useLocaleCode()
+	const barePath = useBarePath()
 	const switchLocalePath = useSwitchLocalePath()
+	const choice = useLanguageChoice()
 	const { track } = useAnalytics()
 
 	const otherLocale = computed<Locale>(() => (locale.value === 'en' ? 'cs' : 'en'))
-	const barePath = computed(() => route.path.replace(/^\/cs(?=\/|$)/, '') || '/')
-	const items = computed(() => (layout.value?.navigation.items ?? []).filter(item => item.visible !== false))
+	const items = computed(() => withTexts(layout.value?.navigation.items, 'label').filter(item => item.visible !== false))
 	const languageNames = computed(() => layout.value?.navigation.languageNames)
 
-	/** Hash links such as /#work count as the page they live on. */
+	/** The work section stands for the start page; a link to any other section is not a page. */
 	function isActive(item: NavItem): boolean {
-		const path = item.href.split('#')[0] || '/'
-		return item.match === 'prefix' ? barePath.value.startsWith(path) : barePath.value === path
+		const [before, hash] = item.href.split('#')
+		const path = before || '/'
+		if (hash && hash !== 'work') return false
+		return barePath.value === path || (item.match === 'prefix' && path !== '/' && barePath.value.startsWith(`${path}/`))
 	}
 
 	/** Case studies belong to the work section, so its link is current there without being the page itself. */
@@ -32,13 +53,17 @@ export function useNavigation(layout: Ref<LayoutData | undefined>) {
 		return undefined
 	}
 
+	/** A page without a version in the other language leads to the services there, the closest content. */
 	function localePath(target: Locale): string {
-		return switchLocalePath(target) || (target === 'cs' ? '/cs' : '/')
+		const home = target === 'cs' ? '/cs' : '/'
+		if (target !== locale.value && layout.value?.singleLanguagePaths.includes(barePath.value)) return `${home}#services`
+		return switchLocalePath(target) || home
 	}
 
-	function trackSwitch(target: Locale): void {
-		track('locale-switch', { to: target })
+	function chooseLocale(target: Locale): void {
+		choice.value = target
+		if (target !== locale.value) track('locale-switch', { to: target })
 	}
 
-	return { items, isActive, currentOf, locales: LOCALES, currentLocale: locale, otherLocale, languageNames, localePath, trackSwitch }
+	return { items, currentOf, locales: LOCALES, currentLocale: locale, otherLocale, languageNames, localePath, chooseLocale }
 }

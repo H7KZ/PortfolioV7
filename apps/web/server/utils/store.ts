@@ -7,7 +7,7 @@ import { hasShape, readCms } from './cms'
 import { downloads, liveSources } from './live'
 
 /** Raise it when `readCms` returns something else for the same CMS answer. A file with another number is ignored. */
-const FORMAT = 1
+const FORMAT = 2
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND

@@ -6,6 +6,7 @@ import type {
 	LayoutData,
 	LegalPage,
 	Locale,
+	OfflineTexts,
 	PageData,
 	PostData,
 	PostSummary,
@@ -61,6 +62,17 @@ function withCodeLabels(html: string, copy: string | null | undefined, copied: s
 
 function escapeHtml(value: string): string {
 	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+/** Files have one address for both languages. */
+const FILE = /^\/(?:media|fonts|favicon|files|images)\/|^\/[^?#]*\.[a-z0-9]+(?:[?#]|$)/i
+
+/** A link typed into a text leads to `/contact` in both languages, so in Czech it gets its `/cs`, as every other link of the CMS does. */
+function withLocalLinks(html: string | null | undefined, locale: Locale): string {
+	if (locale === 'en' || !html) return html ?? ''
+	return html.replace(/(<a\s(?:[^>]*\s)?href=")(\/(?![/"])[^"]*|\/)(?=")/g, (link, start: string, target: string) =>
+		FILE.test(target) || /^\/cs(?:[/?#]|$)/.test(target) ? link : `${start}/cs${target.replace(/^\/(?=$|[?#])/, '')}`
+	)
 }
 
 /** Gives every h2 a stable id and lists them, so the contents box and the in-page links need nothing at render time. */
@@ -130,11 +142,15 @@ function publicQuote({ id, name, initials, role, quote, quoteLanguage }: Resolve
 	return { id, name, initials, role, quote, quoteLanguage }
 }
 
-/** Ids of the posts without a Czech title or text. Every other read fills a gap with the English value, so this one goes without that fallback. */
-async function untranslatedPosts(locale: Locale, draft: boolean): Promise<Set<number>> {
-	if (locale !== 'cs') return new Set()
+/** The posts without a Czech title or text. Every other read fills a gap with the English value, so this one goes without that fallback. */
+async function untranslatedPosts(draft: boolean): Promise<Resolved<Post>[]> {
 	const own = await read<{ docs: Resolved<Post>[] }>(czechOnlyPath(draft), draft)
-	return new Set(own.docs.filter(post => !post.title || !post.contentHtml).map(post => post.id))
+	return own.docs.filter(post => !post.title || !post.contentHtml)
+}
+
+/** Ids of the posts that show their English text in this language. */
+async function shownInEnglish(locale: Locale, draft: boolean): Promise<Set<number>> {
+	return new Set(locale === 'cs' ? (await untranslatedPosts(draft)).map(post => post.id) : [])
 }
 
 function idOf(relation: { id: number } | number | null | undefined): number | undefined {
@@ -143,6 +159,10 @@ function idOf(relation: { id: number } | number | null | undefined): number | un
 
 const plainTitle = (title: string) => title.replace(/\.$/, '')
 
+function offlineTexts({ offlineTitle, offlineMessage, retryLabel }: Resolved<ErrorPage>): OfflineTexts {
+	return { offlineTitle, offlineMessage, retryLabel }
+}
+
 async function fetchRedirects(): Promise<Record<string, { to: string; permanent: boolean }>> {
 	const redirects = await list<Redirect>('redirects', 'en')
 	return Object.fromEntries(redirects.map(row => [row.from, { to: row.to, permanent: row.permanent !== false }]))
@@ -150,12 +170,14 @@ async function fetchRedirects(): Promise<Record<string, { to: string; permanent:
 
 export const loaders = {
 	async layout(locale: Locale, draft: boolean): Promise<LayoutData> {
-		const [site, navigation, footer, pages, errors] = await Promise.all([
+		const [site, navigation, footer, pages, errorsEn, errorsCs, untranslated] = await Promise.all([
 			global<Site>('site', locale, draft),
 			global<Navigation>('navigation', locale, draft),
 			global<Footer>('footer', locale, draft),
 			list<Page>('pages', locale, draft),
-			global<ErrorPage>('errors', locale, draft)
+			global<ErrorPage>('errors', 'en', draft),
+			global<ErrorPage>('errors', 'cs', draft),
+			untranslatedPosts(draft)
 		])
 		const hidden = pages.filter(page => page.language !== 'both' && page.language !== locale).map(page => `/${page.slug}`)
 		// The text files have their own routes; leaving them out keeps them out of every page payload.
@@ -165,7 +187,8 @@ export const loaders = {
 			navigation,
 			footer: { ...footer, links: footer.links?.filter(link => !hidden.includes(link.href)) },
 			singleLanguagePaths: pages.filter(page => page.language !== 'both').map(page => `/${page.slug}`),
-			errors: { offlineTitle: errors.offlineTitle, offlineMessage: errors.offlineMessage, retryLabel: errors.retryLabel }
+			untranslatedPaths: untranslated.map(post => `/blog/${post.slug}`),
+			offline: { en: offlineTexts(errorsEn), cs: offlineTexts(errorsCs) }
 		}
 	},
 
@@ -179,15 +202,13 @@ export const loaders = {
 		const cards: ProjectCard[] = projects
 			.filter(project => project.card?.show)
 			.map(withLocalImages)
-			.map(({ id, slug, title, date, accent, thumbnail, heroPlaceholderLabel, heroPlaceholderSpec, card }) => ({
+			.map(({ id, slug, title, date, accent, thumbnail, card }) => ({
 				id,
 				slug,
 				title,
 				date,
 				accent,
 				thumbnail,
-				heroPlaceholderLabel,
-				heroPlaceholderSpec,
 				card
 			}))
 		// The V6 hidden summary is not shown since V7 (SPEC 8.4), so it stays out of the payload too.
@@ -195,7 +216,6 @@ export const loaders = {
 		return {
 			page: homePage,
 			projects: cards,
-			projectCount: projects.length,
 			testimonialCount: testimonials.length,
 			services,
 			testimonials: testimonials.filter(testimonial => testimonial.show !== false).map(publicQuote)
@@ -211,7 +231,7 @@ export const loaders = {
 		const [page, posts, untranslated] = await Promise.all([
 			global<Blog>('blog', locale, draft),
 			list<Post>('posts', locale, draft),
-			untranslatedPosts(locale, draft)
+			shownInEnglish(locale, draft)
 		])
 		const summaries: PostSummary[] = posts.map(({ id, slug, title, date, updatedOn, description, tags, readingTime, thumbnail }) => ({
 			id,
@@ -229,20 +249,22 @@ export const loaders = {
 	},
 
 	async post(slug: string, locale: Locale, draft: boolean): Promise<PostData | null> {
-		const [page, posts, untranslated] = await Promise.all([
+		const [page, labels, posts, untranslated] = await Promise.all([
 			global<Blog>('blog', locale, draft),
+			global<ProjectPage>('project-page', locale, draft),
 			list<Post>('posts', locale, draft),
-			untranslatedPosts(locale, draft)
+			shownInEnglish(locale, draft)
 		])
 		const index = posts.findIndex(doc => doc.slug === slug)
 		if (!posts[index]) return null
 		const { relatedProject, ...post } = posts[index]
 		const next = posts.length > 1 ? posts[(index + 1) % posts.length] : undefined
 		const project = visibleProjects([relatedProject], draft)[0]
-		const { html, toc } = withHeadingIds(post.contentHtml)
+		const { html, toc } = withHeadingIds(withLocalLinks(post.contentHtml, locale))
 		return {
 			page,
 			post: { ...post, contentHtml: withCodeLabels(html, page.copyLabel, page.copiedLabel), untranslated: untranslated.has(post.id) },
+			zoomLabel: labels.zoomLabel ?? null,
 			toc,
 			next: next ? { slug: next.slug, title: next.title } : null,
 			project: project ? { slug: project.slug, title: plainTitle(project.title), lede: project.lede ?? null } : null
@@ -268,7 +290,7 @@ export const loaders = {
 		const following = sequence.length > 1 ? sequence[(index + 1) % sequence.length] : undefined
 		return {
 			labels,
-			project: withLocalImages({ ...project, impact }),
+			project: withLocalImages({ ...project, contentHtml: withLocalLinks(project.contentHtml, locale), impact }),
 			backTo: project.card?.show ? 'work' : 'more',
 			next: following && following.slug !== slug ? { slug: following.slug, title: following.title } : null,
 			quote: quote ? { name: quote.name, initials: quote.initials, role: quote.role, quote: quote.quote, quoteLanguage: quote.quoteLanguage } : null,
@@ -286,7 +308,7 @@ export const loaders = {
 			page.showServices ? list<Service>('services', locale, draft) : null
 		])
 		return {
-			page,
+			page: { ...page, contentHtml: withLocalLinks(page.contentHtml, locale) },
 			now: page.showNow ? (home?.now ?? null) : null,
 			servicesHeader: page.showServices ? (home?.services ?? null) : null,
 			services: services ?? [],
@@ -306,7 +328,7 @@ export const loaders = {
 
 	async legal(slug: 'privacy' | 'terms', locale: Locale, draft: boolean): Promise<LegalPage> {
 		const page = slug === 'privacy' ? await global<Privacy>('privacy', locale, draft) : await global<Term>('terms', locale, draft)
-		const { html, toc } = withHeadingIds(page.contentHtml)
+		const { html, toc } = withHeadingIds(withLocalLinks(page.contentHtml, locale))
 		return { ...page, contentHtml: html, toc }
 	},
 
