@@ -7,6 +7,10 @@ import { runtimeConfig } from './setup'
 import { published, StubCms, type Doc } from './stub-cms'
 import { newFolder, startWeb, until, type Web } from './web-process'
 
+/** The real ones, taken before a test replaces them. */
+const realTimeout = setTimeout
+const abortAfter = AbortSignal.timeout
+
 const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
@@ -73,7 +77,7 @@ beforeEach(() => {
 	cms.lists.projects = published([project(1), project(2)])
 	cms.lists.posts = published([post(1), post(2)])
 	cms.lists.pages = published([{ id: 1, slug: 'now', language: 'both', title: 'Now', showNow: true, projects: [{ ...project(1), _status: 'published' }] }])
-	cms.lists.testimonials = published([{ id: 1, name: 'A', project: 1 }])
+	cms.lists.testimonials = published([{ id: 1, name: 'A', role: 'Boss', quote: 'Good.', project: 1 }])
 	cms.lists.redirects = () => [{ id: 1, from: '/a', to: '/b' }]
 	return () => {
 		timers.mockRestore()
@@ -173,6 +177,24 @@ describe('a wrong answer', () => {
 		await web.refresh()
 		expect(web.storeState().missing).toEqual([])
 	})
+})
+
+it.each([
+	['nothing', {}],
+	['no time of a save', { updatedAt: undefined, title: 'empty' }]
+])('a global with %s never replaces a saved one, and counts as a failed read', async (_name, answer) => {
+	const web = await startWeb()
+	await web.refresh()
+	cms.answer = url => (StubCms.nameOf(url) === 'home' ? Response.json(answer) : undefined)
+	cms.globals.privacy!.title = 'new'
+	warn.mockClear()
+	vi.setSystemTime(Date.now() + MINUTE)
+	await web.refresh()
+	expect((await titleOf(web)).title).toBe('old')
+	expect((await web.loaders.legal('privacy', 'en', false)).title).toBe('new')
+	expect(web.storeState().ageSeconds).toBe(60)
+	expect(warn).toHaveBeenCalledOnce()
+	expect(warn.mock.calls[0]![0]).toMatch(/^content\.refresh_failed kept=\/globals\/home\?locale=en,\/globals\/home\?locale=cs error=/)
 })
 
 it('keeps the published text of a global that was unpublished, over a restart too', async () => {
@@ -275,6 +297,70 @@ it('reads the CMS every five minutes without any call, and believes an older dat
 	expect((await web.loaders.site()).name).toBe('restored')
 })
 
+it('a web that started with the stored file asks every five seconds until it has read everything once', async () => {
+	await (await startWeb()).refresh()
+	// The first web is gone, so its plans must not count as those of the second.
+	vi.clearAllTimers()
+	const web = await startWeb(runtimeConfig.contentDir)
+	cms.globals.home!.title = 'new'
+	cms.answer = url => (StubCms.nameOf(url) === 'terms' ? new Response('', { status: 500 }) : undefined)
+	await web.refresh()
+	cms.globals.home!.title = 'newer'
+	await pass(5 * SECOND)
+	expect((await titleOf(web)).title).toBe('newer')
+	cms.answer = () => undefined
+	await pass(5 * SECOND)
+	cms.requests = []
+	await pass(5 * MINUTE - SECOND)
+	expect(cms.requests).toEqual([])
+	await pass(SECOND)
+	expect(cms.requests).toHaveLength(39)
+})
+
+it('asks the CMS at most four things at once', async () => {
+	let open = 0
+	let most = 0
+	cms.answer = async url => {
+		most = Math.max(most, ++open)
+		await new Promise(resolve => setImmediate(resolve))
+		open--
+		return Response.json(cms.read(url))
+	}
+	await (await startWeb()).refresh()
+	expect(most).toBe(4)
+})
+
+it('an answer that does not come is given up after ten seconds', async () => {
+	const web = await startWeb()
+	await web.refresh()
+	cms.globals.home!.title = 'too late'
+	const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => abortAfter(20))
+	cms.answer = (url, signal) => {
+		if (StubCms.nameOf(url) !== 'home') return undefined
+		return new Promise((resolve, reject) => {
+			signal?.addEventListener('abort', () => reject(signal.reason))
+			// It answers in the end, so a web without the limit is found out and not waited for.
+			realTimeout(() => resolve(Response.json(cms.read(url))), 300)
+		})
+	}
+	await web.refresh()
+	expect((await titleOf(web)).title).toBe('old')
+	expect(timeout.mock.calls.every(([ms]) => ms === 10 * SECOND)).toBe(true)
+})
+
+it('a run that breaks is followed by the next one', async () => {
+	const web = await startWeb()
+	await web.refresh()
+	const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+	cms.lists.projects = published([project(1, { impact: 'not a list' })])
+	await web.refresh()
+	expect(error.mock.calls.flat().join()).toContain('content.refresh_crashed')
+	cms.lists.projects = published([project(1)])
+	cms.globals.home!.title = 'new'
+	await pass(5 * MINUTE)
+	expect((await titleOf(web)).title).toBe('new')
+})
+
 describe('the stored file', () => {
 	async function withFile(change: (text: string) => string): Promise<Web> {
 		const web = await startWeb()
@@ -297,10 +383,10 @@ describe('the stored file', () => {
 		['without answers', edited(content => delete content.answers)]
 	])('counts as absent when it is %s', async (_name, change) => {
 		const web = await withFile(change)
-		expect(web.storeState()).toEqual({ missing: [...web.WANTED], ageSeconds: null })
+		expect(web.storeState()).toEqual({ missing: [...web.WANTED], ageSeconds: null, written: null })
 		expect(warn).toHaveBeenCalledOnce()
 		await web.refresh()
-		expect(web.storeState()).toEqual({ missing: [], ageSeconds: 0 })
+		expect(web.storeState()).toEqual({ missing: [], ageSeconds: 0, written: true })
 	})
 
 	it('gives only the answers that are wanted and have the right shape', async () => {
@@ -359,14 +445,28 @@ describe('the health check', () => {
 		cms.answer = url => (StubCms.nameOf(url) === 'terms' && url.searchParams.get('locale') === 'cs' ? new Response('', { status: 500 }) : undefined)
 		const web = await startWeb()
 		await web.refresh()
-		expect(await check(web)).toEqual({ status: 503, body: { ok: false, media: true, missing: ['/globals/terms?locale=cs&depth=1'], ageSeconds: null } })
+		expect(await check(web)).toEqual({
+			status: 503,
+			body: { ok: false, media: true, missing: ['/globals/terms?locale=cs&depth=1'], ageSeconds: null, written: true }
+		})
 	})
 
 	it('is green with old content and shows its age', async () => {
 		const web = await startWeb()
 		await web.refresh()
 		vi.setSystemTime(Date.now() + 48 * HOUR)
-		expect(await check(web)).toEqual({ status: 200, body: { ok: true, media: true, missing: [], ageSeconds: 48 * 3600 } })
+		expect(await check(web)).toEqual({ status: 200, body: { ok: true, media: true, missing: [], ageSeconds: 48 * 3600, written: true } })
+	})
+
+	it('says that the content could not be written, without turning red, until it is written again', async () => {
+		const folder = path.join(newFolder(), 'content')
+		writeFileSync(folder, 'a file where the folder should be')
+		const web = await startWeb(folder)
+		await web.refresh()
+		expect(await check(web)).toMatchObject({ status: 200, body: { ok: true, written: false } })
+		rmSync(folder)
+		await web.refresh()
+		expect(await check(web)).toMatchObject({ status: 200, body: { ok: true, written: true } })
 	})
 
 	it('is red without the uploads', async () => {

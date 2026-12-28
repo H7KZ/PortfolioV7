@@ -35,6 +35,8 @@ interface Health {
 	media: boolean
 	missing: string[]
 	ageSeconds: number | null
+	/** Whether its last try to keep the content in a file worked. Null before the first one. */
+	written?: boolean | null
 }
 
 async function problemOf(address: string): Promise<string | undefined> {
@@ -43,12 +45,13 @@ async function problemOf(address: string): Promise<string | undefined> {
 	try {
 		const response = await within(signal, fetch(new URL('/_internal/health', address).href, { signal }))
 		status = response.status
-		const { media, missing, ageSeconds } = (await within(signal, response.json())) as Health
+		const { media, missing, ageSeconds, written } = (await within(signal, response.json())) as Health
 		const problems = []
 		if (missing.length > 0) problems.push(`missing=${missing.length}`)
 		if (!media) problems.push('no_uploads')
 		if (ageSeconds === null) problems.push('age=unknown')
 		else if (!(ageSeconds < MAX_AGE_SECONDS)) problems.push(`age=${ageSeconds}s`)
+		if (written === false) problems.push('content_file_not_written')
 		if (problems.length === 0 && !response.ok) problems.push(`status=${status}`)
 		return problems.join(',') || undefined
 	} catch {

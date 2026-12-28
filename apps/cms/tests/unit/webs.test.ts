@@ -40,6 +40,7 @@ it.each([
 	['misses the uploads', says({ ...good, ok: false, media: false }, 503), 'no_uploads'],
 	['has content that is fifteen minutes old', says({ ...good, ageSeconds: 900 }), 'age=900s'],
 	['never read all of its content', says({ ...good, ageSeconds: null }), 'age=unknown'],
+	['cannot keep its content over a restart', says({ ...good, written: false }), 'content_file_not_written'],
 	['misses everything', says({ ok: false, media: false, missing: ['/a'], ageSeconds: null }, 503), 'missing=1,no_uploads,age=unknown'],
 	['is unwell for a reason of its own', says({ ...good, ok: false }, 503), 'status=503'],
 	['is something else', () => Promise.resolve(new Response('<html>', { status: 404 })), 'unreadable_status=404'],
@@ -50,6 +51,11 @@ it.each([
 ])('names the one web that %s', async (_name, answer, problem) => {
 	answers['10.0.0.2:3000'] = answer
 	expect(await webProblems()).toEqual([`web=10.0.0.2:3000 ${problem}`])
+})
+
+it.each([true, null])('finds nothing wrong when the content was written: %j', async written => {
+	answers['10.0.0.2:3000'] = says({ ...good, written })
+	expect(await webProblems()).toEqual([])
 })
 
 it('names a web whose name has no address, and one whose name is never answered', async () => {
