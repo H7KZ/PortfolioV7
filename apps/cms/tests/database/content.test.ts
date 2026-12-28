@@ -226,7 +226,7 @@ describe('a file', () => {
 		expect(uses.join('\n')).toContain('Project "Later", Main picture (draft)')
 		expect(uses.join('\n')).toContain('(in the bin)')
 
-		expect(await call('DELETE', `/media/${file.id}`)).toMatchObject({ status: 400, error: expect.stringMatching(/is still used, so it was not deleted/) })
+		expect(await call('DELETE', `/media/${file.id}`)).toMatchObject({ status: 400, error: expect.stringMatching(/was not deleted, because it is still used in .*"Later".*"Live".*"Old"/) })
 		const replacing = await call('PATCH', `/media/${file.id}`, {}, 'admin', { data: await jpeg('#778'), name: 'used.jpg' })
 		expect(replacing).toMatchObject({ status: 400, error: expect.stringMatching(/is linked by its address.* Linked in Page "Old"/) })
 		expect(replacing.error).not.toContain('Live')
