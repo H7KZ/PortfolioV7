@@ -26,7 +26,11 @@ export const Experience: CollectionConfig = {
 		afterDelete: [revalidateCollectionAfterDelete]
 	},
 	fields: [
-		text('role', { label: 'What you did', required: true, hint: 'Heading of the entry: the position, product or field of study. Up to about 55 characters.' }),
+		text('role', {
+			label: 'What you did',
+			required: true,
+			hint: 'Heading of the entry: the position, product or field of study. Up to about 55 characters.'
+		}),
 		text('organization', { label: 'Where', required: true, hint: 'Small line under it: company, kind of contract, place. Up to about 55 characters.' }),
 		{
 			type: 'row',
@@ -36,13 +40,9 @@ export const Experience: CollectionConfig = {
 			]
 		},
 		textarea('description', { hint: 'Under the place. One to three sentences, up to about 205 characters.' }),
-		list(
-			'highlights',
-			'Results',
-			'result',
-			[text('text', { label: 'Result', required: true, hint: 'One sentence, up to about 175 characters.' })],
-			{ hint: 'Lines with a dash under the text. The page shows the first three.' }
-		),
+		list('highlights', 'Results', 'result', [text('text', { label: 'Result', required: true, hint: 'One sentence, up to about 175 characters.' })], {
+			hint: 'Lines with a dash under the text. The page shows the first three.'
+		}),
 		list(
 			'chips',
 			'Technologies',

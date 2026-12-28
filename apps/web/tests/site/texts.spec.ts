@@ -55,7 +55,7 @@ async function visit(page: Page, endpoint: string, path: string, from: string, c
 	await expect(page.locator('main h1', { hasText: before })).toHaveCount(0)
 }
 
-/** Everything a visitor or a screen reader is told, and the controls and headings that say nothing. */
+/** Everything a visitor, a screen reader or a search engine is told, and the controls and headings that say nothing. */
 function readPage() {
 	const attributes = ['aria-label', 'alt', 'title', 'placeholder', 'content']
 	const told = [...document.querySelectorAll('*')].flatMap(element => attributes.map(name => element.getAttribute(name) ?? ''))
@@ -64,8 +64,9 @@ function readPage() {
 		copy.querySelectorAll('[aria-hidden="true"]').forEach(part => part.remove())
 		return !copy.textContent?.trim() && !element.getAttribute('aria-label') && !copy.querySelector('img[alt]:not([alt=""])')
 	})
+	const structured = [...document.querySelectorAll('script[type="application/ld+json"]')].map(script => script.textContent)
 	return {
-		text: [document.title, document.body.innerText, ...told].join('\n'),
+		text: [document.title, document.body.innerText, ...told, ...structured].join('\n'),
 		nameless: nameless.map(element => element.outerHTML.slice(0, 160))
 	}
 }

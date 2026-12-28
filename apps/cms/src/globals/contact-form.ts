@@ -1,12 +1,15 @@
 import type { ArrayField, Field } from 'payload'
 import { group, list, text, textarea, unused } from '../fields'
+import { needed } from '../hooks/content/checks'
 import { defineGlobal } from './define'
 
 const EXAMPLE = 'Gray example inside the empty field. Up to about 15 characters.'
 const ERROR = 'Under the field, in red. Up to about 60 characters.'
 
 function input(name: string, label: string, example = true): Field {
-	const fields = [text('label', { label: 'Text above the field', required: true, hint: 'Up to about 20 characters. End it with * when the field is required.' })]
+	const fields = [
+		text('label', { label: 'Text above the field', required: true, hint: 'Up to about 20 characters. End it with * when the field is required.' })
+	]
 	if (example) fields.push(text('placeholder', { label: 'Example', hint: EXAMPLE }))
 	return group(name, [{ type: 'row', fields }], { label })
 }
@@ -41,7 +44,7 @@ export const ContactForm = defineGlobal({
 	slug: 'contact-form',
 	label: 'Contact page: form',
 	group: 'Pages',
-	description: 'The form on the page /contact. Every save is public at once.',
+	description: 'The form on the page /contact.',
 	fields: [
 		{
 			type: 'tabs',
@@ -54,7 +57,11 @@ export const ContactForm = defineGlobal({
 						group(
 							'message',
 							[
-								text('label', { label: 'Text above the field', required: true, hint: 'Up to about 20 characters. End it with *, because the field is required.' }),
+								text('label', {
+									label: 'Text above the field',
+									required: true,
+									hint: 'Up to about 20 characters. End it with *, because the field is required.'
+								}),
 								textarea('hint', { label: 'Help', hint: 'With the field: what is worth writing. Up to about 130 characters.' }),
 								unused(text('placeholder')),
 								unused(text('placeholderShort'))
@@ -142,9 +149,14 @@ export const ContactForm = defineGlobal({
 									fields: [
 										text('title', {
 											label: 'Heading',
-											hint: 'Up to about 30 characters. {name} becomes the first name of the visitor.'
+											validate: needed('Write the heading. Without it the thanks start with an empty line.'),
+											hint: 'Up to about 30 characters. {name} becomes the first name of the visitor. Cannot be empty.'
 										}),
-										text('titleNoName', { label: 'Heading without a name', hint: 'When the page does not know the name. Up to about 30 characters.' })
+										text('titleNoName', {
+											label: 'Heading without a name',
+											validate: needed('Write the heading. Without it the thanks start with an empty line.'),
+											hint: 'When the page does not know the name. Up to about 30 characters. Cannot be empty.'
+										})
 									]
 								},
 								textarea('body', { label: 'Text', hint: 'What happens next. One or two sentences, up to about 115 characters.' }),
@@ -176,11 +188,13 @@ export const ContactForm = defineGlobal({
 							[
 								text('summaryOne', {
 									label: 'One field is wrong',
-									hint: 'Above the form. {fields} becomes a link to the field. Up to about 60 characters.'
+									validate: needed('Write the sentence. Without it the visitor sees only an exclamation mark.'),
+									hint: 'Above the form. {fields} becomes a link to the field. Up to about 60 characters. Cannot be empty.'
 								}),
 								text('summaryMany', {
 									label: 'More fields are wrong',
-									hint: 'In the same place. {count} becomes their number, {fields} the links. Up to about 60 characters.'
+									validate: needed('Write the sentence. Without it the visitor sees only an exclamation mark.'),
+									hint: 'In the same place. {count} becomes their number, {fields} the links. Up to about 60 characters. Cannot be empty.'
 								}),
 								text('required', { label: 'Empty field', required: true, hint: ERROR }),
 								text('invalidEmail', { label: 'Wrong e-mail address', required: true, hint: ERROR }),

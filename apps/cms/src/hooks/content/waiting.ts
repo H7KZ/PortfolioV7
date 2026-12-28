@@ -12,20 +12,20 @@ export interface Count {
 }
 
 export interface Waiting {
-	messages: Count
+	messages: Count[]
 	drafts: Count[]
 	czech: Count[]
 }
 
 function listPath(collection: string, conditions: Record<string, string>, locale?: string): `/${string}` {
-	const params = new URLSearchParams(Object.entries(conditions).map(([condition, value]) => [`where[or][0][and][0]${condition}`, value]))
+	const params = new URLSearchParams(Object.entries(conditions).map(([condition, value]) => [`where[or][0][and]${condition}`, value]))
 	if (locale) params.set('locale', locale)
 	return `/collections/${collection}?${params}`
 }
 
 /** Opens the list with exactly these entries. */
 function entriesPath(collection: string, ids: (number | string)[], locale?: string): `/${string}` {
-	return listPath(collection, Object.fromEntries(ids.map((id, index) => [`[id][in][${index}]`, String(id)])), locale)
+	return listPath(collection, Object.fromEntries(ids.map((id, index) => [`[0][id][in][${index}]`, String(id)])), locale)
 }
 
 const text = (label: unknown, slug: string) => (typeof label === 'string' ? label : slug)
@@ -36,9 +36,20 @@ export async function readWaiting(payload: Payload, user: TypedUser | undefined,
 	const own = { user, overrideAccess: false, depth: 0 }
 	const plural = (slug: string) => text(collections.find(collection => collection.slug === slug)?.labels.plural, slug)
 	const since = new Date(now - 7 * DAY_MS).toISOString()
+	/** A wave of robots must not read as new clients. */
+	const messagesOf = async (label: string, operator: 'equals' | 'not_equals') => {
+		const { totalDocs } = await payload.count({
+			...own,
+			collection: 'contact-submissions',
+			where: { and: [{ createdAt: { greater_than: since } }, { possibleSpam: { [operator]: true } }] }
+		})
+		const path = listPath('contact-submissions', { '[0][createdAt][greater_than]': since, [`[1][possibleSpam][${operator}]`]: 'true' })
+		return { label, count: totalDocs, path }
+	}
 
-	const [messages, drafts, pages, czech] = await Promise.all([
-		payload.count({ ...own, collection: 'contact-submissions', where: { createdAt: { greater_than: since } } }),
+	const [messages, spam, drafts, pages, czech] = await Promise.all([
+		messagesOf('New messages in the last 7 days', 'not_equals'),
+		messagesOf('Possible spam in the last 7 days', 'equals'),
 		Promise.all(
 			collections
 				.filter(({ versions }) => versions?.drafts)
@@ -69,11 +80,7 @@ export async function readWaiting(payload: Payload, user: TypedUser | undefined,
 
 	const some = (counts: Count[]) => counts.filter(({ count }) => count > 0)
 	return {
-		messages: {
-			label: 'New messages in the last 7 days',
-			count: messages.totalDocs,
-			path: listPath('contact-submissions', { '[createdAt][greater_than]': since })
-		},
+		messages: [messages, ...some([spam])],
 		drafts: some([...drafts, ...pages]),
 		czech: some(czech)
 	}

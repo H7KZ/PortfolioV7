@@ -41,6 +41,11 @@ export function shareImage(image: Relation | string, alt: string | null | undefi
 	]
 }
 
+/** Structured data for the page. A value the CMS does not have is left out, because `null` tells a search engine something else than no value. */
+export function jsonLd(data: object): string {
+	return JSON.stringify(data, (_key, value: unknown) => (value === null || value === '' ? undefined : value))
+}
+
 export function useSeo(input: () => SeoInput) {
 	const route = useRoute()
 	const locale = useLocaleCode()
@@ -67,7 +72,7 @@ export function useSeo(input: () => SeoInput) {
 			script: (seo.extra ?? []).map((data, index) => ({
 				key: `ld-${index}`,
 				type: 'application/ld+json',
-				innerHTML: JSON.stringify({ inLanguage: locale.value, ...data })
+				innerHTML: jsonLd({ inLanguage: locale.value, ...data })
 			}))
 		}
 	})

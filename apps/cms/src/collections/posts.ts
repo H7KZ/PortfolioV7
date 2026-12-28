@@ -66,7 +66,9 @@ export const Posts: CollectionConfig = {
 			type: 'upload',
 			relationTo: 'media',
 			label: 'Cover',
-			admin: { description: 'In the list of posts and on a shared link. The post itself does not show it. A wide picture, because the edges are cut off.' }
+			admin: {
+				description: 'In the list of posts and on a shared link. The post itself does not show it. A wide picture, because the edges are cut off.'
+			}
 		},
 		textarea('description', {
 			label: 'Short description',

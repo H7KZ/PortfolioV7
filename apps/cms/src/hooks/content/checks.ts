@@ -10,7 +10,7 @@ const CAL_EVENT = /^[\w.-]+(\/[\w.-]+)+$/
 /** What is wrong with the target of a link, or null. */
 export function linkProblem(value: string): string | null {
 	if (LINK.test(value.trim())) return null
-	return 'Start with / for a page of this site or # for a place on the same page, or paste the whole address of another site. No spaces. An e-mail address needs mailto in front.'
+	return 'Start with / for a page of this site or # for a place on the same page, or paste the whole address of another site. For an e-mail address write mailto, a colon and the address, without spaces.'
 }
 
 /** For addresses that also leave the site as data, where a path of this site means nothing. */

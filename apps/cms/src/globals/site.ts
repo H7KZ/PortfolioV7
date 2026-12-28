@@ -6,7 +6,7 @@ export const Site = defineGlobal({
 	slug: 'site',
 	label: 'Site settings',
 	group: 'Every page',
-	description: 'Your name and contacts, and what search engines and AI assistants read. Every save is public at once.',
+	description: 'Your name and contacts, and what search engines and AI assistants read.',
 	fields: [
 		{
 			type: 'tabs',
@@ -21,7 +21,7 @@ export const Site = defineGlobal({
 							required: true,
 							admin: {
 								description:
-									'On the contact page, on error pages and in print. Also written in Footer (Contact lines), Header and menu (Mobile menu) and Contact page: form (After sending, Errors).'
+									'On the contact page, on error pages and in print. Also written in Footer (Contact lines), Header and menu (Mobile menu), Contact page (Small text in the e-mail row), Contact page: form (After sending, Errors), Privacy policy, Terms of use and both CV files.'
 							}
 						},
 						href('linkedinUrl', {
