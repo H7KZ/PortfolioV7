@@ -28,12 +28,12 @@
     "@portfolio/content": "workspace:*",
     "cross-env": "^10.1.0",
     "graphql": "^16.15.0",
-    "next": "16.5.2",
+    "next": "16.5.3",
     "payload": "3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
-    "shiki": "^4.6.1"
+    "shiki": "^4.7.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",

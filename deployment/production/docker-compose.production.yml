@@ -213,7 +213,7 @@ services:
   # can only ever reach this environment's Postgres. Adminer reads only the last path segment of
   # the request, so the prefix is stripped and the bare path is redirected to a trailing slash.
   adminer:
-    image: adminer:6.3.2-standalone@sha256:0880577b7461faa752da5b2387c208ff9fa4ce07e797c489d3ad87810ba0f2bd
+    image: adminer:6.3.2-standalone@sha256:9e38317aec122ba839744361d2d05d0ada789a2374973c78692473cb7b3785ae
     restart: unless-stopped
     # No read_only: Compose cannot write the inline config below into a read-only container.
     cap_drop: [ALL]
