@@ -1,3 +1,4 @@
+/** Three attempts fit into the time a visitor waits. */
 const ATTEMPT_MS = 5000
 const PAUSE_MS = 500
 

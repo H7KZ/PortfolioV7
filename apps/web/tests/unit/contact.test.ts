@@ -185,6 +185,17 @@ it('waits for the words of the form when the CMS is just coming back', async () 
 	expect(rows).toHaveLength(1)
 })
 
+it('leaves time for a second attempt when the words of the form came at the last moment', async () => {
+	const now = Date.now
+	contact.mockImplementationOnce(async () => {
+		vi.spyOn(Date, 'now').mockImplementation(() => now() + 14_900)
+		return { form }
+	})
+	failures = ['drop']
+	expect(await sendJson({ values })).toMatchObject({ status: 200, json: { ok: true } })
+	expect(rows).toHaveLength(1)
+})
+
 it('does not repeat a message the CMS refuses, and logs only the field', async () => {
 	failures = [400, 400]
 	expect(await sendJson({ values })).toMatchObject({ status: 503, json: { ok: false, code: 'unavailable' } })

@@ -49,6 +49,8 @@ it.each([
 it('a draft that saves itself tells nobody', async () => {
 	await save(revalidateCollectionAfterChange, { _status: 'draft' }, { autosave: 'true', draft: 'true' })
 	await save(revalidateGlobalAfterChange, { _status: 'draft' }, { autosave: 'true', draft: 'true' })
+	// What the hooks really get: Payload turns the text of the address into a boolean first.
+	await save(revalidateCollectionAfterChange, { _status: 'draft' }, { autosave: true, draft: true })
 	await new Promise(resolve => setTimeout(resolve, 50))
 	expect(calls).not.toHaveBeenCalled()
 })

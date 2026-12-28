@@ -41,6 +41,11 @@ describe('contact form schema', () => {
 		expect(errors({ message: 'x'.repeat(5000) })).toEqual({})
 		expect(errors({ message: 'x'.repeat(5001) })).toEqual({ message: 'max 5000' })
 	})
+	it('takes keys and as many choices as the form can offer, and explains more in the right words', () => {
+		expect(errors({ projectType: 'x'.repeat(50), features: Array(20).fill('web') })).toEqual({})
+		expect(errors({ projectType: 'x'.repeat(51) })).toEqual({ projectType: 'max 50' })
+		expect(errors({ features: Array(21).fill('web') })).toEqual({ features: 'option' })
+	})
 	it('stores choices as the labels the visitor saw', () =>
 		expect(describeSelections({ ...valid, projectType: 'web', features: ['web'] }, config)).toEqual({ Type: 'Website', Features: ['Website'] }))
 	it('takes a plain calendar date as the deadline and nothing else', () => {

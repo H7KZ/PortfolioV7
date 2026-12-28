@@ -2,6 +2,8 @@ import { convertLexicalToHTML, type HTMLConvertersFunction } from '@payloadcms/r
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import type { FieldHook, PayloadRequest } from 'payload'
 import { createHighlighter, type Highlighter, type ThemeRegistration } from 'shiki'
+import { mediaPath } from '@portfolio/content/addresses'
+import { escapeHtml } from '@portfolio/content/html'
 import { smartypants } from './smartypants'
 
 export const CODE_LANGUAGES = {
@@ -92,10 +94,6 @@ function codeBlockHtml(shiki: Highlighter, fields: Record<string, unknown>): str
 	)
 }
 
-function escapeHtml(value: string): string {
-	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-}
-
 function walk(node: LexicalNode, visit: (node: LexicalNode) => void): void {
 	visit(node)
 	node.children?.forEach(child => walk(child, visit))
@@ -143,10 +141,6 @@ interface MediaValue {
 	width?: number
 	height?: number
 	formats?: Record<string, unknown> | null
-}
-
-function mediaPath(filename: string): string {
-	return `/media/${encodeURIComponent(filename)}`
 }
 
 /** The smaller copies of a picture. An article is at most 800 px wide and shows a picture at three quarters of that. */
