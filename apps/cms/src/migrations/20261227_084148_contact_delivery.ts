@@ -7,7 +7,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "contact_submissions" ADD COLUMN "possible_spam" boolean DEFAULT false;
   ALTER TABLE "contact_submissions" ADD COLUMN "notified_at" timestamp(3) with time zone;
   ALTER TABLE "contact_submissions" ADD COLUMN "submission_id" varchar;
-  -- The owner already knows these; without a time each would be announced again.
+  -- These are from before notices were stored; without a time every one of them would be announced now.
   UPDATE "contact_submissions" SET "notified_at" = "created_at";
   CREATE INDEX "contact_submissions_notified_at_idx" ON "contact_submissions" USING btree ("notified_at");
   CREATE UNIQUE INDEX "contact_submissions_submission_id_idx" ON "contact_submissions" USING btree ("submission_id");`)
