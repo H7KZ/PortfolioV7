@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import type { LayoutData } from '../../shared/types/content'
-import { BASE_URL } from './_routes'
+import { BASE_URL, LOCALES, localized } from './_routes'
 import { expect, openWith, test } from './_test'
 
 const meta = (page: Page, property: string) => page.locator(`meta[property="${property}"]`)
@@ -67,3 +67,12 @@ test('structured data of an article names its language', async ({ page }) => {
 	await page.goto('/cs/projects/ohlidame')
 	expect((await structured(page)).map(data => data.inLanguage)).toEqual(['cs'])
 })
+
+for (const locale of LOCALES)
+	test(`${locale}: pages without a picture of their own share the card of the site in their language`, async ({ page }) => {
+		for (const path of ['/', '/resume', '/contact', '/blog', '/privacy', '/ai-workflow']) {
+			await page.goto(localized(path, locale))
+			await expect(meta(page, 'og:image')).toHaveAttribute('content', new RegExp(`/media/share-site-${locale}-v2\\.jpg$`))
+			await expect(meta(page, 'og:image:alt')).toHaveAttribute('content', /^Jan Komínek · /)
+		}
+	})

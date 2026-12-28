@@ -539,15 +539,22 @@ async function uploadFile(filename: string): Promise<number | null> {
 }
 
 /** Built by docs/redesign/share/build.mjs, which names the files with the same version. */
-const SHARE_VERSION = 'v1'
+const SHARE_VERSION = 'v2'
 
-/** A share image shows the title, so its alt text is that title. */
+/** A share image shows the title, so its alt text is that title. The one of the site shows the name and the trade. */
 function shareAlt(name: string): Record<Locale, string> | undefined {
 	const match = new RegExp(`^share-(.+)-(?:en|cs)-${SHARE_VERSION}$`).exec(name)
 	if (!match) return undefined
-	const title = (locale: Locale) =>
-		pick<CopyProject[]>(locale, 'collections.projects').find(project => project.slug === match[1])?.title ??
-		pick<Record<string, CopyPost>>(locale, 'collections.posts')[match[1]!]!.title
+	const title = (locale: Locale) => {
+		if (match[1] === 'site') {
+			const { name, subtitle } = pick<Json>(locale, 'globals.resume')
+			return `${String(name).replace(/\.$/, '')} · ${String(subtitle)}`
+		}
+		return (
+			pick<CopyProject[]>(locale, 'collections.projects').find(project => project.slug === match[1])?.title ??
+			pick<Record<string, CopyPost>>(locale, 'collections.posts')[match[1]!]!.title
+		)
+	}
 	return { en: title('en'), cs: title('cs') }
 }
 
@@ -712,7 +719,7 @@ async function importGlobals(): Promise<void> {
 				allRecommendationsLabel: testimonials.allRecommendationsLabel,
 				allRecommendationsUrl: testimonials.allRecommendationsUrl,
 				quoteLimit: testimonials.quoteLimit,
-				meta: { title: EXTRA[locale].homeTitle, description: hero.valueProp }
+				meta: { title: EXTRA[locale].homeTitle, description: hero.valueProp, image: shareImage('site', locale) }
 			}
 		},
 		true
@@ -752,7 +759,7 @@ async function importGlobals(): Promise<void> {
 				education: header('education'),
 				skills: header('skills'),
 				primarySkillLabel: EXTRA[locale].primarySkillLabel,
-				meta: { title: navLabel(locale, '/resume'), description: resume.bio },
+				meta: { title: navLabel(locale, '/resume'), description: resume.bio, image: shareImage('site', locale) },
 				skillGroups: (resume.skillGroups as { title: string; skills: string[] }[]).map(group => ({
 					title: group.title,
 					skills: group.skills.map(skill => ({ name: skill.replace(/\*$/, ''), primary: skill.endsWith('*') }))
@@ -764,7 +771,7 @@ async function importGlobals(): Promise<void> {
 
 	await writeGlobal('contact', locale => {
 		const contact = pick<Json>(locale, 'globals.contact')
-		return { ...contact, meta: { title: navLabel(locale, '/contact'), description: contact.intro } }
+		return { ...contact, meta: { title: navLabel(locale, '/contact'), description: contact.intro, image: shareImage('site', locale) } }
 	})
 
 	await writeGlobal('contact-form', locale => {
@@ -805,7 +812,7 @@ async function importGlobals(): Promise<void> {
 
 	await writeGlobal('blog', locale => {
 		const blog = pick<Json>(locale, 'globals.blog')
-		return { ...blog, meta: { title: navLabel(locale, '/blog'), description: blog.lead } }
+		return { ...blog, meta: { title: navLabel(locale, '/blog'), description: blog.lead, image: shareImage('site', locale) } }
 	})
 
 	// effectiveDate is a legal date that only the owner sets, so just the wording around it is seeded.
@@ -820,7 +827,7 @@ async function importGlobals(): Promise<void> {
 					updatedLabel: page.updatedLabel,
 					bindingNote: page.bindingNote,
 					tocLabel: page.tocLabel,
-					meta: { description: page.metaDescription }
+					meta: { description: page.metaDescription, image: shareImage('site', locale) }
 				}
 			},
 			true
@@ -840,6 +847,8 @@ async function importGlobals(): Promise<void> {
 			jobTitle: 'Fullstack Engineer',
 			personDescription: EXTRA[locale].personDescription,
 			description: EXTRA[locale].personDescription,
+			// The field holds one picture for both languages. It shows only on an address without a page of its own; every page has its card in `meta`.
+			image: shareImage('site', 'en'),
 			sameAs: ['https://www.linkedin.com/in/jan-kominek', 'https://github.com/H7KZ'],
 			knowsAbout: skills.map(skill => skill.replace(/\*$/, ''))
 		}
@@ -1563,7 +1572,7 @@ async function importPages(): Promise<void> {
 				projects: projects.filter(id => id !== null),
 				faqHeading: copy.faqHeading ?? null,
 				...(copy.faq || locale === 'en' ? { faq: copy.faq ?? shared.faq ?? [] } : {}),
-				meta: { title: copy.title.replace(/\.$/, ''), description: copy.metaDescription ?? null },
+				meta: { title: copy.title.replace(/\.$/, ''), description: copy.metaDescription ?? null, image: shareImage('site', locale) },
 				_status: 'published'
 			}
 		})

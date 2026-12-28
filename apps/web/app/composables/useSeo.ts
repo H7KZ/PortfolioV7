@@ -57,7 +57,7 @@ export function useSeo(input: () => SeoInput) {
 				{ key: 'og:title', property: 'og:title', content: title },
 				{ key: 'og:description', property: 'og:description', content: seo.description ?? undefined },
 				{ key: 'og:url', property: 'og:url', content: url },
-				...shareImage(seo.image, seo.imageAlt ?? seo.title, absoluteUrl),
+				...shareImage(seo.image, seo.imageAlt ?? (asMedia(typeof seo.image === 'string' ? null : seo.image)?.alt || seo.title), absoluteUrl),
 				{ key: 'twitter:card', name: 'twitter:card', content: 'summary_large_image' },
 				{ key: 'twitter:title', name: 'twitter:title', content: title },
 				{ key: 'twitter:description', name: 'twitter:description', content: seo.description ?? undefined }
