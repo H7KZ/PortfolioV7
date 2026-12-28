@@ -25,13 +25,14 @@ const lang = computed(() => (quoteLanguage && quoteLanguage !== locale.value ? q
 		<blockquote class="m-0" :class="large ? 'max-w-[1000px] type-quote-l text-ink' : 'type-quote text-ink-soft'" :lang="lang">
 			<p>{{ quote }}</p>
 		</blockquote>
-		<figcaption class="flex items-center gap-3">
+		<!-- The name moves under the initials only when its longest word has no room beside them. -->
+		<figcaption class="flex flex-wrap items-center gap-3">
 			<span
 				class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-2 type-mono-s text-ink"
 				aria-hidden="true"
 				>{{ initials }}</span
 			>
-			<span class="flex flex-col gap-0.5">
+			<span class="flex flex-1 basis-[min-content] flex-col gap-0.5">
 				<span class="type-body-medium text-ink">{{ name }}</span>
 				<span class="type-mono-s text-mute">{{ role }}</span>
 			</span>
