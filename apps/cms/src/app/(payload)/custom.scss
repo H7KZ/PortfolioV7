@@ -2,3 +2,20 @@
 .login__form a[href$='/forgot'] {
 	display: none;
 }
+
+/* Payload cuts what is wrong with a field to one line and hides it on a phone. Here it stands above the field in full. */
+.field-error.tooltip {
+	position: static;
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-bottom: 4px;
+	padding: 4px 8px;
+	line-height: 1.5;
+	white-space: normal;
+	transform: none;
+
+	&::after {
+		display: none;
+	}
+}

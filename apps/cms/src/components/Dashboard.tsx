@@ -12,7 +12,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
 
 	const row = (title: string, counts: Count[], nothing: string) => (
 		<div>
-			<h3 style={{ margin: 0 }}>{title}</h3>
+			<h3 style={{ margin: '0 0 4px' }}>{title}</h3>
 			{counts.length ? (
 				<ul style={LIST}>
 					{counts.map(({ label, count, path }) => (
@@ -30,7 +30,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
 	)
 
 	return (
-		<section aria-label="What is waiting" style={{ display: 'grid', gap: 24, marginBottom: 40 }}>
+		<section aria-label="What is waiting" style={{ display: 'grid', gap: 24, margin: '24px 0 40px', padding: '0 6px' }}>
 			{row('Inbox', messages, '')}
 			{row('Not published', drafts, 'Everything is published.')}
 			{row('Projects, posts and pages without complete Czech', czech, 'Every project, post and page is in Czech.')}

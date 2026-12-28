@@ -57,7 +57,7 @@ docker exec portfolio-web-1 node -e "fetch('http://127.0.0.1:3000/_internal/heal
 
 ## New messages do not arrive
 
-Nothing is lost while the row is in the CMS (Inbox, Contact Submissions): an empty `notifiedAt` means that the notice still waits, and it goes out by itself once the cause is gone. Read the CMS log on the VPS: `docker logs --since 1h portfolio-cms-1 | grep -E 'contact|api_key|site\.'`.
+Nothing is lost while the row is in the CMS (Inbox, Messages): an empty `notifiedAt` means that the notice still waits, and it goes out by itself once the cause is gone. Read the CMS log on the VPS: `docker logs --since 1h portfolio-cms-1 | grep -E 'contact|api_key|site\.'`.
 
 | Symptom                                                                                                               | Cause                                                                                                                                                                | Fix                                                                                                                                                  |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
