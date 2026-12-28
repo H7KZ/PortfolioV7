@@ -102,6 +102,8 @@ test('a change of the language without a connection says so in the new language 
 	const [english, czech] = [await texts(page), await texts(page, 'cs')]
 	await open(page, '/')
 	await page.waitForLoadState('networkidle')
+	const failed: string[] = []
+	page.on('requestfailed', request => failed.push(new URL(request.url()).pathname + new URL(request.url()).search))
 	await context.setOffline(true)
 	await link(page, '/resume').click()
 	await expect(title(page)).toHaveText(english.offlineTitle!)
@@ -109,9 +111,9 @@ test('a change of the language without a connection says so in the new language 
 	await expect(title(page)).toHaveText(czech.offlineTitle!)
 	await expect(description(page)).not.toBeEmpty()
 	await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
-	// The change of the page tries again by itself for a moment and must not win against the button.
 	await expect(page).toHaveURL(/\/cs\/resume$/)
-	await page.waitForLoadState('networkidle')
+	// The page asks twice by itself. With a connection in that moment it would open without the button.
+	await expect.poll(() => failed.filter(url => url === '/api/content/resume?locale=cs').length).toBe(2)
 	await context.setOffline(false)
 	await page.getByRole('button', { name: czech.retryLabel! }).click()
 	await expect(page.locator('#experience')).toBeVisible()
