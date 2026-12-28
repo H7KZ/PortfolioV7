@@ -40,7 +40,15 @@ describe('changes that visitors do not see', () => {
 
 	it('are not the ids of rows, stored HTML, the order of keys or another way to say empty', () => {
 		const { title, ...rest } = snapshot
-		const same = { ...rest, impact: [{ id: 'b', label: { en: 'Users' } }], contentHtml: { en: '<p>Older</p>' }, lede: null, faq: [], meta: { title: '' }, title }
+		const same = {
+			...rest,
+			impact: [{ id: 'b', label: { en: 'Users' } }],
+			contentHtml: { en: '<p>Older</p>' },
+			lede: null,
+			faq: [],
+			meta: { title: '' },
+			title
+		}
 		expect(isPending(same, online)).toBe(false)
 	})
 })

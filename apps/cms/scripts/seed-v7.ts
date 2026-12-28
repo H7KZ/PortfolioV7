@@ -1645,8 +1645,10 @@ async function importPrivacyFixes(): Promise<void> {
 	for (const locale of LOCALES) {
 		const fixes = pick<{ from: string; to: string }[]>(locale, 'globals.privacy.corrections')
 		const stored = await payload.findGlobal({ slug: 'privacy', locale, depth: 0 })
-		const plain = (markdown: string) => lexicalText(convertMarkdownToLexical({ editorConfig, markdown }))
-		const text = lexicalText(stored.content)
+		// Which spaces do not break is a matter of typography, not of wording.
+		const flat = (value: string) => value.replace(/\s+/g, ' ')
+		const plain = (markdown: string) => flat(lexicalText(convertMarkdownToLexical({ editorConfig, markdown })))
+		const text = flat(lexicalText(stored.content))
 		if (fixes.every(fix => text.includes(plain(fix.to)))) {
 			report(`privacy text [${locale}]`, [])
 			continue
@@ -1655,7 +1657,7 @@ async function importPrivacyFixes(): Promise<void> {
 		const walk = (node: unknown): unknown[] => {
 			if (!isObject(node)) return [node]
 			if (node.type === 'paragraph' || node.type === 'listitem') {
-				const fix = fixes.find(entry => lexicalText({ root: { ...node, type: 'inline' } }).startsWith(entry.from))
+				const fix = fixes.find(entry => flat(lexicalText({ root: { ...node, type: 'inline' } })).startsWith(flat(entry.from)))
 				if (!fix) return [node]
 				pending.delete(fix.from)
 				const next = convertMarkdownToLexical({ editorConfig, markdown: fix.to }).root.children as unknown as Json[]

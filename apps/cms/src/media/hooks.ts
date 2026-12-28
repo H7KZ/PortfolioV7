@@ -38,7 +38,7 @@ export function variantName(filename: string, { width, data }: Variant): string 
 export function inUseMessage(filename: string, uses: string[]): string {
 	const rest = uses.length - NAMED_USES
 	const places = `${uses.slice(0, NAMED_USES).join('; ')}${rest > 0 ? `; and ${rest} more` : ''}`
-	return `${filename} is still used, so it was not deleted. Take it out here first: ${places}.`
+	return `${filename} was not deleted, because it is still used in ${places}. Take it out there first.`
 }
 
 function mediaDir(req: PayloadRequest): string {
@@ -83,7 +83,8 @@ export const prepareUpload: CollectionBeforeOperationHook = async ({ args, opera
 	await fs.mkdir(directory, { recursive: true })
 	const { bavail, bsize } = await fs.statfs(directory)
 	const needed = [data, ...variants.map(variant => variant.data)].reduce((sum, { length }) => sum + length, 0)
-	if (bavail * bsize < needed + SPARE_BYTES) throw refuse('The disk of the server is almost full, so the file was not saved and nothing was changed.')
+	if (bavail * bsize < needed + SPARE_BYTES)
+		throw refuse('The disk of the server is almost full, so the file was not saved. Delete files you no longer use, then upload it again.')
 
 	// The site does not serve a name with two dots in a row.
 	req.file = { ...file, name: file.name.replace(/\.{2,}/g, '.'), data, size: data.length }

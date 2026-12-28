@@ -27,12 +27,22 @@ describe('the target of a link', () => {
 		expect(links.filter(link => linkProblem(link))).toEqual([])
 	})
 
-	it.each(['/', '#brief', 'http://example.com', 'mailto:jan@example.com?subject=Hello', ' /contact '])('may be %j', link => expect(linkProblem(link)).toBeNull())
-
-	it.each(['contcat', 'example.com', 'www.example.com', '//example.com', '#', 'https://', 'mailto:jan', 'javascript:alert(1)', '/my page', 'https:/example.com'])(
-		'may not be %j',
-		link => expect(linkProblem(link)).toMatch(/^Start with \//)
+	it.each(['/', '#brief', 'http://example.com', 'mailto:jan@example.com?subject=Hello', ' /contact '])('may be %j', link =>
+		expect(linkProblem(link)).toBeNull()
 	)
+
+	it.each([
+		'contcat',
+		'example.com',
+		'www.example.com',
+		'//example.com',
+		'#',
+		'https://',
+		'mailto:jan',
+		'javascript:alert(1)',
+		'/my page',
+		'https:/example.com'
+	])('may not be %j', link => expect(linkProblem(link)).toMatch(/^Start with \//))
 })
 
 describe('an address outside the site', () => {
