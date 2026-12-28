@@ -102,8 +102,11 @@ it('takes a form sent without JavaScript and sends the browser back to the page'
 })
 
 it('tells a form sent without JavaScript why it was refused', async () => {
-	expect(await sendForm({ ...values, email: 'jana@' })).toMatchObject({ status: 303, location: '/contact?error=invalid' })
-	expect(await sendForm({ ...values, message: 'x'.repeat(5001), locale: 'cs' })).toMatchObject({ status: 303, location: '/cs/contact?error=too_long' })
+	expect(await sendForm({ ...values, email: 'jana@' })).toMatchObject({ status: 303, location: '/contact?error=invalid&field=email#brief' })
+	expect(await sendForm({ ...values, message: 'x'.repeat(5001), locale: 'cs' })).toMatchObject({
+		status: 303,
+		location: '/cs/contact?error=too_long&field=message#brief'
+	})
 	const huge = { ...values, message: 'x'.repeat(100_000) }
 	expect(await sendForm(huge, { origin: ORIGIN, referer: `${ORIGIN}/cs/contact` })).toMatchObject({ status: 303, location: '/cs/contact?error=too_large' })
 	expect(rows).toHaveLength(0)
@@ -182,6 +185,17 @@ it.each([[['drop', 503]], [['store-and-drop', 500]], [[403]]] as (typeof failure
 it('waits for the words of the form when the CMS is just coming back', async () => {
 	contact.mockRejectedValueOnce(new Error('cms unreachable'))
 	expect(await sendJson({ values })).toMatchObject({ status: 200 })
+	expect(rows).toHaveLength(1)
+})
+
+it('leaves time for a second attempt when the words of the form came at the last moment', async () => {
+	const now = Date.now
+	contact.mockImplementationOnce(async () => {
+		vi.spyOn(Date, 'now').mockImplementation(() => now() + 14_900)
+		return { form }
+	})
+	failures = ['drop']
+	expect(await sendJson({ values })).toMatchObject({ status: 200, json: { ok: true } })
 	expect(rows).toHaveLength(1)
 })
 

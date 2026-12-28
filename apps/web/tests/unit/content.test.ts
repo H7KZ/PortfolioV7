@@ -67,6 +67,12 @@ it('the layout carries the offline texts and leaves the other error texts out', 
 	expect((await loaders.layout('en', false)).errors).toEqual({ offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' })
 })
 
+it('gives every page the address the site runs at, whatever is typed in the CMS', async () => {
+	cms.globals.site = { name: 'Name', siteUrl: 'https://typo.test/' }
+	await start()
+	expect((await loaders.layout('en', false)).site).toMatchObject({ name: 'Name', siteUrl: 'https://site.test' })
+})
+
 describe('a document that must not be seen', () => {
 	const project = { id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show: true } }
 	const related = (change: object) => [
@@ -101,6 +107,178 @@ describe('a document that must not be seen', () => {
 		expect(lines()).toHaveLength(expected)
 		await web.refresh()
 		expect(lines()).toHaveLength(expected)
+	})
+})
+
+describe('a project whose address is redirected', () => {
+	const project = (id: number, slug: string) => ({ id, slug, title: slug, kicker: 'x' })
+	const reachable = async () => {
+		const sitemap = await loaders.sitemap()
+		const next = (await loaders.project('one', 'en', false))?.next?.slug
+		return { sitemap: sitemap.projects.map(entry => entry.slug), next }
+	}
+	beforeEach(() => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {})
+		cms.lists.projects = published([project(1, 'one'), project(2, 'two'), project(3, 'three')])
+	})
+
+	it.each(['/projects/two', '/Projects/Two', '/projects/two/', ' /projects/two'])('is in no list, however the row %j is written', async from => {
+		cms.lists.redirects = () => [{ id: 1, from, to: '/resume' }]
+		await start()
+		expect(await reachable()).toEqual({ sitemap: ['one', 'three'], next: 'three' })
+	})
+
+	it('stays in the lists when the row is one that no visitor is sent by', async () => {
+		cms.lists.redirects = () => [{ id: 1, from: '/projects/two', to: '/projects/two' }]
+		await start()
+		expect(await reachable()).toEqual({ sitemap: ['one', 'two', 'three'], next: 'two' })
+	})
+})
+
+describe('a page only in Czech without an English title', () => {
+	const updatedAt = '2026-01-01T00:00:00.000Z'
+	let warn: ReturnType<typeof vi.spyOn>
+
+	beforeEach(async () => {
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		cms.globals.footer = { links: ['/jen-cesky', '/obe', '/other'].map(href => ({ href, label: href })) }
+		cms.lists.pages = query => {
+			const english = query.get('locale') === 'en'
+			return published([
+				{ id: 1, slug: 'jen-cesky', language: 'cs', title: english ? null : 'Jen česky', updatedAt },
+				{ id: 2, slug: 'obe', language: 'both', title: english ? ' ' : 'Obě', updatedAt },
+				{ id: 3, slug: 'bez-nazvu', language: 'cs', title: null, updatedAt }
+			])()
+		}
+		await start()
+	})
+
+	it('opens in Czech, and is known but empty in English', async () => {
+		expect((await loaders.page('jen-cesky', 'cs', false))?.page?.title).toBe('Jen česky')
+		expect(await loaders.page('jen-cesky', 'en', false)).toEqual({ page: null, now: null, servicesHeader: null, services: [], projects: [] })
+	})
+
+	it('is in the sitemap and among the pages of one language', async () => {
+		expect((await loaders.sitemap()).pages).toContainEqual({ slug: 'jen-cesky', updatedAt, language: 'cs' })
+		for (const locale of ['en', 'cs'] as const) expect((await loaders.layout(locale, false)).singleLanguagePaths).toContain('/jen-cesky')
+	})
+
+	it('is linked in the Czech footer only', async () => {
+		const links = async (locale: 'cs' | 'en') => (await loaders.layout(locale, false)).footer.links?.map(link => link.href)
+		expect(await links('cs')).toContain('/jen-cesky')
+		expect(await links('en')).toEqual(['/obe', '/other'])
+	})
+
+	it('changes nothing for a page of both languages, or without a title in its own', async () => {
+		expect(await loaders.page('obe', 'en', false)).toBeNull()
+		expect((await loaders.page('obe', 'cs', false))?.page?.title).toBe('Obě')
+		expect(await loaders.page('bez-nazvu', 'cs', false)).toBeNull()
+		expect(warn).toHaveBeenCalledWith('content.untitled path=/pages?locale=en left_out=obe')
+		expect(warn).toHaveBeenCalledWith('content.untitled path=/pages?locale=cs left_out=bez-nazvu')
+	})
+})
+
+describe('what is only written in Czech', () => {
+	let warn: ReturnType<typeof vi.spyOn>
+	const lines = () => warn.mock.calls.map(([line]) => String(line)).filter(line => line.startsWith('content.untitled'))
+	/** A text that English does not have. */
+	const czechOnly = (query: URLSearchParams, text: string) => (query.get('locale') === 'cs' ? text : null)
+
+	beforeEach(() => {
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		cms.lists.projects = published([{ id: 1, slug: 'one', title: 'One.', kicker: 'x' }])
+		cms.lists.pages = published([{ id: 1, slug: 'page', language: 'both', title: 'Page', showServices: true }])
+	})
+
+	it.each([
+		['services', { title: 'Web', description: 'Popis' }],
+		['testimonials', { name: 'A', initials: 'A', role: 'Šéf', quote: 'Dobré.', project: 1 }],
+		['experience', { kind: 'work', role: 'Vývojář', organization: 'Firma', dates: '2025' }]
+	])('an entry of %s is on every Czech page and on no English one', async (name, texts) => {
+		cms.lists[name] = query =>
+			published([
+				{ id: 7, ...Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, typeof text === 'string' ? czechOnly(query, text) : text])) }
+			])()
+		await start()
+		const shown = async (locale: 'cs' | 'en') => {
+			const home = await loaders.home(locale, false)
+			const quote = (await loaders.project('one', locale, false))?.quote
+			return [
+				home.services.length + home.testimonials.length + home.testimonialCount + (await loaders.resume(locale, false)).experience.length,
+				((await loaders.page('page', locale, false))?.services.length ?? 0) + (quote ? 1 : 0)
+			]
+		}
+		expect((await shown('cs'))[0]).toBeGreaterThan(0)
+		expect((await shown('cs'))[1]).toBe(name === 'experience' ? 0 : 1)
+		expect(await shown('en')).toEqual([0, 0])
+		expect(lines()).toEqual([`content.untitled path=/${name}?locale=en left_out=7`])
+	})
+
+	it('an entry needs each of its required texts', async () => {
+		cms.lists.services = published([
+			{ id: 1, title: 'Web', description: ' ' },
+			{ id: 2, title: 'Web', description: 'Text' }
+		])
+		await start()
+		expect((await loaders.home('en', false)).services.map(({ id }) => id)).toEqual([2])
+	})
+
+	it('a row of a global is left out in English and named once', async () => {
+		const read = cms.read.bind(cms)
+		cms.answer = url => {
+			const own = (text: string) => czechOnly(url.searchParams, text)
+			const both = { label: 'Both', href: '/both', key: 'k', value: 'v' }
+			const change: Doc | undefined = {
+				navigation: { items: [both, { label: own('Nové'), href: '/new' }], mobileMenu: { extraItems: [{ label: own('Nové'), href: '/new' }] } },
+				footer: { links: [{ label: own('Nové'), href: '/new' }, both], cta: { terminalRows: [both, { key: 'k', value: own('Nové') }] } },
+				home: { now: { items: [both, { key: own('Nové'), value: 'v' }] } }
+			}[StubCms.nameOf(url)]
+			return change && Response.json({ ...read(url), ...change })
+		}
+		const web = await start()
+		const counts = async (locale: 'cs' | 'en') => {
+			const { navigation, footer } = await loaders.layout(locale, false)
+			return [
+				navigation.items,
+				navigation.mobileMenu?.extraItems,
+				footer.links,
+				footer.cta?.terminalRows,
+				(await loaders.home(locale, false)).page.now.items
+			].map(rows => rows?.length)
+		}
+		expect(await counts('cs')).toEqual([2, 1, 2, 2, 2])
+		expect(await counts('en')).toEqual([1, 0, 1, 1, 1])
+		await web.refresh()
+		expect(lines()).toEqual([
+			'content.untitled path=/globals/navigation?locale=en left_out=items,mobileMenu.extraItems',
+			'content.untitled path=/globals/footer?locale=en left_out=links,cta.terminalRows',
+			'content.untitled path=/globals/home?locale=en left_out=now.items'
+		])
+	})
+
+	it('a row of a document is left out in English, and the case study opens', async () => {
+		cms.lists.projects = query => {
+			const live = { live: 'pluginDownloads', liveSource: 'modrinth:x' }
+			return published([
+				{
+					id: 1,
+					slug: 'one',
+					title: 'One.',
+					impact: [
+						{ label: 'Both', value: '1' },
+						{ label: czechOnly(query, 'Stažení'), value: czechOnly(query, '1'), ...live }
+					],
+					architecture: { nodes: [{ key: 'a', name: czechOnly(query, 'Uzel') }] }
+				}
+			])()
+		}
+		cms.outside['api.modrinth.com'] = () => Response.json({ downloads: 5000 })
+		await start()
+		expect((await loaders.project('one', 'cs', false))?.project.impact).toHaveLength(2)
+		const { project } = (await loaders.project('one', 'en', false))!
+		expect(project.impact).toEqual([{ label: 'Both', value: '1' }])
+		expect(project.architecture?.nodes).toEqual([])
+		expect(lines()).toEqual(['content.untitled path=/projects?locale=en left_out=one.impact,one.architecture.nodes'])
 	})
 })
 

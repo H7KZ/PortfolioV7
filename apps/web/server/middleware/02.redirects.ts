@@ -1,19 +1,20 @@
-// These have no address that an editor could redirect.
-const SKIP = /^\/((api|_nuxt|__nuxt\w*|_internal|_preview|media|fonts|favicon)(\/|$)|robots\.txt$)/
+import { isReserved, localizePath, normalizePath } from '@portfolio/content/addresses'
+
+/** These have no address that an editor could redirect. */
+const isSkipped = (path: string) => isReserved(path) || path.startsWith('/__nuxt') || path === '/robots.txt'
 
 export default defineEventHandler(async event => {
 	if (event.method !== 'GET') return
 	const url = getRequestURL(event)
-	if (SKIP.test(url.pathname)) return
+	if (isSkipped(url.pathname)) return
 
 	const locale = url.searchParams.get('locale')
 	if (locale === 'cs' || locale === 'en') {
 		url.searchParams.delete('locale')
 		// `/cs//host` loses its prefix here, and a Location of `//host` would leave the site.
 		const bare = url.pathname.replace(/^\/cs(?=\/|$)/, '').replace(/^\/+/, '/') || '/'
-		const pathname = locale === 'cs' ? (bare === '/' ? '/cs' : `/cs${bare}`) : bare
 		const search = url.searchParams.toString()
-		return sendRedirect(event, `${pathname}${search ? `?${search}` : ''}${url.hash}`, 301)
+		return sendRedirect(event, `${localizePath(bare, locale)}${search ? `?${search}` : ''}${url.hash}`, 301)
 	}
 
 	// A draft may sit on an address that visitors are still sent away from.

@@ -27,8 +27,9 @@ export async function startWeb(contentDir = newFolder()) {
 
 export type Web = Awaited<ReturnType<typeof startWeb>>
 
-/** Fake timers stop the clock but not the disk, so work behind a timer needs real turns of the event loop. */
+/** Fake timers stop the clock but not the disk, so work behind a timer needs real time, and more of it on a busy computer. */
 export async function until(done: () => boolean): Promise<void> {
-	for (let turn = 0; turn < 20_000 && !done(); turn++) await new Promise(resolve => setImmediate(resolve))
+	const end = performance.now() + 4000
+	while (performance.now() < end && !done()) await new Promise(resolve => setImmediate(resolve))
 	if (!done()) throw new Error('never happened')
 }

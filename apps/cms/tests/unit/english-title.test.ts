@@ -9,12 +9,14 @@ interface Case {
 	visible?: string | null
 	specific?: boolean
 	isNew?: boolean
+	restore?: 'draft' | 'visible'
 }
 
-async function save({ locale, data, newest = null, visible = null, specific = false, isNew = false }: Case): Promise<string> {
+async function save({ locale, data, newest = null, visible = null, specific = false, isNew = false, restore }: Case): Promise<string> {
 	const req = {
 		locale,
-		query: specific ? { publishSpecificLocale: locale } : {},
+		query: { ...(specific ? { publishSpecificLocale: locale } : {}), ...(restore === 'draft' ? { draft: true } : {}) },
+		context: restore ? { isRestoringVersion: true } : {},
 		payload: { findByID: async ({ draft }: { draft: boolean }) => ({ title: draft ? newest : visible }) }
 	}
 	const args = { collection: { slug: 'posts' }, data, originalDoc: isNew ? undefined : { id: 1 }, req }
@@ -33,6 +35,12 @@ describe('publishing needs an English title', () => {
 		expect(await save({ locale: 'cs', data: { _status: 'draft', title: 'Ahoj' }, isNew: true })).toBe('saved')
 		expect(await save({ locale: 'cs', data: { _status: 'draft', title: 'Ahoj' } })).toBe('saved')
 		expect(await save({ locale: 'en', data: { _status: 'draft', title: '' } })).toBe('saved')
+	})
+
+	it('never stops an old version that is restored as a draft, only one that visitors will see', async () => {
+		const old = { _status: 'published', title: '' }
+		expect(await save({ locale: 'en', data: old, restore: 'draft' })).toBe('saved')
+		expect(await save({ locale: 'en', data: old, restore: 'visible' })).toMatch(/English title/)
 	})
 
 	it('never stops a move to the bin', async () => {

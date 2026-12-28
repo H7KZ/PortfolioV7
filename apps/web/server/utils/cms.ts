@@ -1,13 +1,47 @@
 import type { Locale, MediaView } from '#shared/types/content'
 import type { H3Event } from 'h3'
+import { mediaPath } from '@portfolio/content/addresses'
 
-/** A list whose documents have a title that pages print. */
-const TITLED = /^\/(projects|posts|pages)\?/
+/**
+ * The texts that a document cannot be shown without, by collection. The CMS asks for them only in the language that is published,
+ * so the other one can lack them.
+ */
+const DOCUMENT_TEXTS: Record<string, string[]> = {
+	pages: ['title'],
+	projects: ['title'],
+	posts: ['title'],
+	services: ['title', 'description'],
+	testimonials: ['quote', 'role'],
+	experience: ['role', 'organization', 'dates']
+}
 
-interface Listed {
+/** The same for the rows inside a document or a global, by their place in it. */
+const ROW_TEXTS: Record<string, string[]> = {
+	taglines: ['text'],
+	stats: ['value', 'label'],
+	'now.items': ['key', 'value'],
+	'more.items': ['meta', 'title'],
+	impact: ['label', 'value'],
+	skillGroups: ['title'],
+	'skillGroups.skills': ['name'],
+	items: ['label'],
+	'mobileMenu.extraItems': ['label'],
+	links: ['label'],
+	'cta.terminalRows': ['key', 'value'],
+	messages: ['title', 'message'],
+	suggestions: ['label'],
+	services: ['name'],
+	contributions: ['title'],
+	'architecture.nodes': ['name'],
+	highlights: ['text'],
+	faq: ['question', 'answer']
+}
+
+interface Listed extends Record<string, unknown> {
 	id: number
 	slug?: string
-	title?: string | null
+	/** Pages only. */
+	language?: string | null
 	_status?: string | null
 	deletedAt?: string | null
 }
@@ -23,18 +57,52 @@ export function hasShape(path: string, value: unknown): boolean {
 
 const reported = new Map<string, string>()
 
+/** One line whenever something else is left out than the last time. */
+function report(path: string, leftOut: string[]): void {
+	const names = leftOut.join(',')
+	if (names && reported.get(path) !== names) console.warn(`content.untitled path=${path.split('&')[0]} left_out=${names}`)
+	reported.set(path, names)
+}
+
+const hasTexts = (value: Record<string, unknown>, names: string[]) => names.every(name => typeof value[name] === 'string' && value[name].trim())
+
+function withoutEmptyRows<T>(value: T, leftOut: (place: string) => void, place = ''): T {
+	if (Array.isArray(value)) {
+		const texts = ROW_TEXTS[place]
+		const rows = texts ? value.filter(row => isObject(row) && hasTexts(row, texts)) : value
+		if (rows.length < value.length) leftOut(place)
+		return rows.map(row => withoutEmptyRows(row, leftOut, place)) as T
+	}
+	if (!isObject(value)) return value
+	return Object.fromEntries(Object.entries(value).map(([key, nested]) => [key, withoutEmptyRows(nested, leftOut, place ? `${place}.${key}` : key)])) as T
+}
+
 /** The query already asks for published documents only; this holds whatever the CMS makes of the query. */
 function visible(path: string, docs: Listed[]): Listed[] {
 	const draft = path.includes('&draft=true')
 	const shown = docs.filter(doc => !doc.deletedAt && (draft || doc._status !== 'draft'))
-	if (!TITLED.test(path) || path.includes('fallback-locale=none')) return shown
+	const texts = DOCUMENT_TEXTS[/^\/([\w-]+)\?/.exec(path)?.[1] ?? '']
+	if (!texts || path.includes('fallback-locale=none')) return shown
 
-	const titled = shown.filter(doc => doc.title?.trim())
-	const untitled = shown.filter(doc => !titled.includes(doc)).map(doc => doc.slug ?? doc.id)
-	const names = untitled.join(',')
-	if (names && reported.get(path) !== names) console.warn(`content.untitled path=${path.split('&')[0]} left_out=${names}`)
-	reported.set(path, names)
-	return titled
+	// A page of one language needs no title in the other. It stays in that list, so its address there leads home.
+	const other = path.includes('locale=cs') ? 'en' : 'cs'
+	const leftOut: string[] = []
+	const complete = shown.flatMap(doc => {
+		const name = String(doc.slug ?? doc.id)
+		if (hasTexts(doc, texts) || (path.startsWith('/pages?') && doc.language === other))
+			return [withoutEmptyRows(doc, place => leftOut.push(`${name}.${place}`))]
+		leftOut.push(name)
+		return []
+	})
+	report(path, leftOut)
+	return complete
+}
+
+function completeGlobal(path: string, global: Record<string, unknown>): Record<string, unknown> {
+	const leftOut: string[] = []
+	const answer = withoutEmptyRows(global, place => leftOut.push(place))
+	report(path, leftOut)
+	return answer
 }
 
 /** One answer of the CMS, checked and ready for the loaders. Throws for everything else, a 404 included. */
@@ -42,6 +110,7 @@ export async function readCms<T>(path: string): Promise<T> {
 	const { cmsInternalUrl, cmsReadApiKey } = useRuntimeConfig()
 	const response = await fetch(`${cmsInternalUrl}/api${path}`, {
 		headers: cmsReadApiKey ? { authorization: `users API-Key ${cmsReadApiKey}` } : {},
+		// No visitor waits for this, so a CMS under load gets the time.
 		signal: AbortSignal.timeout(10_000)
 	})
 	if (!response.ok) throw new Error(`status ${response.status}`)
@@ -49,32 +118,30 @@ export async function readCms<T>(path: string): Promise<T> {
 	if (!hasShape(path, value)) throw new Error('unexpected answer')
 
 	const answer = resolve(value) as Record<string, unknown>
-	return (path.startsWith('/globals/') ? answer : { docs: visible(path, answer.docs as Listed[]) }) as T
+	return (path.startsWith('/globals/') ? completeGlobal(path, answer) : { docs: visible(path, answer.docs as Listed[]) }) as T
 }
 
 function isMedia(value: Record<string, unknown>): boolean {
 	return typeof value.filename === 'string' && 'mimeType' in value && 'filesize' in value
 }
 
-function siteUrl(filename: unknown): string | null {
-	return typeof filename === 'string' && filename ? `/media/${encodeURIComponent(filename)}` : null
-}
+const variant = (filename: unknown) => (typeof filename === 'string' && filename ? mediaPath(filename) : null)
 
 function toMediaView(value: Record<string, unknown>): MediaView {
 	const formats = (value.formats ?? {}) as Record<string, unknown>
 	return {
-		url: `/media/${encodeURIComponent(value.filename as string)}`,
+		url: mediaPath(value.filename as string),
 		filename: value.filename as string,
 		alt: (value.alt as string | null) ?? '',
 		mimeType: (value.mimeType as string | null) ?? null,
 		width: (value.width as number | null) ?? null,
 		height: (value.height as number | null) ?? null,
 		formats: {
-			avif: siteUrl(formats.avif),
-			avif800: siteUrl(formats.avif800),
-			webp800: siteUrl(formats.webp800),
-			avif1600: siteUrl(formats.avif1600),
-			webp1600: siteUrl(formats.webp1600)
+			avif: variant(formats.avif),
+			avif800: variant(formats.avif800),
+			webp800: variant(formats.webp800),
+			avif1600: variant(formats.avif1600),
+			webp1600: variant(formats.webp1600)
 		}
 	}
 }

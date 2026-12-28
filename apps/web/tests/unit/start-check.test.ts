@@ -16,7 +16,8 @@ it.each([
 	['NUXT_REVALIDATE_SECRET', { revalidateSecret: '' }],
 	['NUXT_REVALIDATE_SECRET', { revalidateSecret: 'local-revalidate-secret' }],
 	['NUXT_CMS_READ_API_KEY', { cmsReadApiKey: '' }],
-	['NUXT_CMS_CONTACT_API_KEY', { cmsContactApiKey: '' }]
+	['NUXT_CMS_CONTACT_API_KEY', { cmsContactApiKey: '' }],
+	['NUXT_CONTENT_DIR', { contentDir: '' }]
 ])('refuses to start and names %s for %j', async (name, change) => {
 	await expect(start(change)).rejects.toThrow(name)
 	const value = Object.values(change)[0]

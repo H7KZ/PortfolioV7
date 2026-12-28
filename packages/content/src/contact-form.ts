@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { OPTION_KEY_MAX } from './limits'
 import type { ContactForm } from './payload-types'
 
 // Zod would first try whether it may build code from text. The script policy of the site forbids that, and every try is a violation in the console.
@@ -82,9 +83,9 @@ export function buildContactSchema(config: ContactFormConfig) {
 	const messages = config.validation
 	const tooLong = (max: number) => messages.tooLong.replace('{max}', String(max))
 	const text = (error: string) => z.string(error).overwrite(clean)
-	const option = () => text(messages.invalidOption).max(50, tooLong(50))
+	const option = () => text(messages.invalidOption).max(OPTION_KEY_MAX, tooLong(OPTION_KEY_MAX))
 	const single = () => option().default('')
-	const multi = () => z.array(option(), messages.invalidOption).max(20, tooLong(20)).default([])
+	const multi = () => z.array(option(), messages.invalidOption).max(20, messages.invalidOption).default([])
 
 	return z.object({
 		fullName: text(messages.required).trim().min(1, messages.required).max(100, tooLong(100)),

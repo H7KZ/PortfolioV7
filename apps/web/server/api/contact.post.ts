@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { H3Event } from 'h3'
+import { localizePath } from '@portfolio/content/addresses'
 import {
 	buildContactSchema,
 	contactFieldErrors,
@@ -22,7 +23,9 @@ const MIN_STORE_MS = 5000
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
+/** More messages than anybody needs to send in ten minutes. */
 const stored = createLimit(5)
+/** Also counts what was refused, so that mistakes in the form do not use up the five messages. */
 const tries = createLimit(30)
 
 type Code = 'invalid' | 'too_long' | 'rate_limited' | 'unavailable' | 'too_large' | 'forbidden'
@@ -81,10 +84,12 @@ export default defineEventHandler(async event => {
 	const isForm = type === FORM
 	let locale: 'cs' | 'en' = /^https?:\/\/[^/]+\/cs(?:[/?#]|$)/.test(getHeader(event, 'referer') ?? '') ? 'cs' : 'en'
 
-	const backToPage = (query: string) => sendRedirect(event, `${locale === 'cs' ? '/cs' : ''}/contact?${query}`, 303)
+	const backToPage = (query: string) => sendRedirect(event, localizePath(`/contact?${query}`, locale), 303)
 	const refuse = (status: number, code: Code, reason: string, errors?: ContactFormErrors) => {
 		console.warn(`contact.refused status=${status} reason=${reason}`)
-		if (isForm) return backToPage(`error=${code}`)
+		// The page can only say which field is wrong when the address names it. The names are those of the form, never something the visitor sent.
+		const field = Object.keys(errors ?? {})[0]
+		if (isForm) return backToPage(field ? `error=${code}&field=${field}#brief` : `error=${code}`)
 		setResponseStatus(event, status)
 		return errors ? { ok: false, errors } : { ok: false, code }
 	}

@@ -6,6 +6,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+	// The package is TypeScript source and has no build of its own.
+	transpilePackages: ['@portfolio/content'],
 	output: process.env.BUILD_STANDALONE === '1' ? 'standalone' : undefined,
 	outputFileTracingRoot: path.join(dirname, '../../'),
 	agentRules: false,
