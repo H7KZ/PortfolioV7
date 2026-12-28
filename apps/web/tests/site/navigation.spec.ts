@@ -62,6 +62,23 @@ test.describe('phone menu', () => {
 		expect(await menu(page).evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
 	})
 
+	test('gives the focus back to its button when the language changes', async ({ page }) => {
+		await open(page, '/resume')
+		await menuButton(page).click()
+		await menu(page).locator('a[hreflang="cs"]').click()
+		await expect(page).toHaveURL(/\/cs\/resume$/)
+		await expect(menu(page)).toHaveCount(0)
+		await expect(menuButton(page)).toBeFocused()
+	})
+
+	test('a link to a section takes the focus there', async ({ page }) => {
+		await open(page, '/')
+		await menuButton(page).click()
+		await menu(page).locator('a[href="/#services"]').press('Enter')
+		await expect(page.locator('#services')).toBeFocused()
+		await expect(page.locator('#services')).toBeInViewport()
+	})
+
 	test('is not offered without JavaScript', async ({ browser }) => {
 		const context = await browser.newContext({ javaScriptEnabled: false, viewport: PHONE })
 		const page = await context.newPage()
@@ -104,6 +121,32 @@ test.describe('header', () => {
 			return row.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(row).paddingRight)
 		})
 		expect(theme!.x + theme!.width).toBeLessThanOrEqual(margin + 0.5)
+	})
+
+	test('never hides the element that has the focus on the way back up', async ({ page, browserName }) => {
+		await page.setViewportSize(DESKTOP)
+		await open(page, '/resume')
+		await page.getByRole('contentinfo').getByRole('link').last().focus()
+		const hidden: string[] = []
+		let stops = 0
+		for (; stops < 80; stops++) {
+			// Safari leaves links out of the Tab order unless Alt is held.
+			await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab')
+			const stop = await page.evaluate(() => {
+				const active = document.activeElement!
+				const bar = document.querySelector('header')!
+				return {
+					inside: bar.contains(active),
+					text: active.textContent!.trim(),
+					below: active.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom
+				}
+			})
+			if (stop.inside) break
+			if (stop.below <= 0) hidden.push(stop.text)
+		}
+		expect(stops).toBeGreaterThan(10)
+		expect(stops).toBeLessThan(80)
+		expect(hidden).toEqual([])
 	})
 
 	test('leads to the form on the contact page itself', async ({ page }) => {
@@ -218,6 +261,15 @@ test.describe('page change', () => {
 		await open(page, '/#work')
 		await nearTop()
 	})
+
+	for (const from of ['/', '/resume'])
+		test(`the keyboard goes on from the section a link leads to, from ${from}`, async ({ page }) => {
+			await open(page, from)
+			await header(page).locator('a[href="/#work"]').first().press('Enter')
+			await expect(page.locator('#work')).toBeFocused()
+			await page.locator('#work').getByRole('link').first().focus()
+			await expect(page.locator('#work')).not.toBeFocused()
+		})
 
 	test('sections are visible before anybody scrolls to them', async ({ page }) => {
 		await open(page, '/')

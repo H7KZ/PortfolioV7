@@ -29,6 +29,14 @@ const codeLabel = computed(() => !offline && content.value?.codeLabel?.replace('
 const email = computed(() => layout.value?.site.email ?? contactEmail)
 const domain = contactEmail.split('@')[1]!
 
+const heading = useTemplateRef<HTMLHeadingElement>('heading')
+const nuxtApp = useNuxtApp()
+
+/** An error after the first load takes the page away with its focus and the announcer of page changes. */
+onMounted(() => {
+	if (!nuxtApp.isHydrating) heading.value?.focus()
+})
+
 /** The error replaces the page without a route change, so leaving it has to clear it. */
 function leave(target: string): void {
 	clearError({ redirect: target })
@@ -42,7 +50,7 @@ useHead(() => ({ title: pageTitle(title.value, layout.value?.site.name ?? domain
 		<div class="site-container flex flex-col items-start gap-6 pt-16 pb-(--section-gap) md:pt-24 lg:pt-30">
 			<!-- The header, which has the logo, needs the CMS. -->
 			<SiteLogo v-if="!layout" :name="domain" />
-			<h1 class="type-display-l-lg">{{ title }}</h1>
+			<h1 ref="heading" tabindex="-1" class="type-display-l-lg outline-none">{{ title }}</h1>
 			<p v-if="message" class="max-w-[640px] type-body-l-lg text-ink-soft">{{ message }}</p>
 
 			<ul v-if="suggestions.length" role="list" class="flex w-full max-w-[592px] list-none flex-col gap-2.5 p-0 lg:gap-3">

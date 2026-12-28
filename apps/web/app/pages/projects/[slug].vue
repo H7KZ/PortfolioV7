@@ -31,6 +31,7 @@ const plainTitle = (title: string | null | undefined) => (title ?? '').replace(/
 const title = computed(() => plainTitle(project.value.title))
 /** The dot is colored apart from the title, so it needs the last word to hold on to. */
 const lastWord = computed(() => title.value.split(' ').at(-1)!)
+const postLang = usePostLang()
 const SECTION = 'site-container grid grid-cols-1 roomy:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] roomy:gap-0'
 const HEADING = 'm-0 type-h3 text-ink'
 const accent = computed(() => projectAccent(project.value.accent))
@@ -171,7 +172,7 @@ useHead(() => ({
 				</div>
 				<WindowFrame :path="item.path" :image="item.media" v-bind="zoom" sizes="(min-width: 1280px) 840px, 100vw" />
 			</div>
-			<ul v-if="listed.length" class="m-0 grid list-none gap-x-10 p-0 wide:grid-cols-2" :class="listed.length % 3 ? '' : 'roomy:grid-cols-3'">
+			<ul v-if="listed.length" role="list" class="m-0 grid list-none gap-x-10 p-0 wide:grid-cols-2" :class="listed.length % 3 ? '' : 'roomy:grid-cols-3'">
 				<li v-for="item in listed" :key="item.id ?? item.title" class="flex flex-col gap-2 border-t border-line py-6 lg:gap-2.5 lg:py-7">
 					<h3 class="m-0 type-h4 text-ink">{{ item.title }}</h3>
 					<p class="m-0 type-body text-ink-soft">{{ item.body }}</p>
@@ -218,7 +219,7 @@ useHead(() => ({
 		</div>
 
 		<aside v-if="data.post?.title && labels.relatedPostLabel" class="site-container pb-4 lg:pb-6">
-			<NextRow :label="labels.relatedPostLabel" :title="data.post.title" :to="href(`/blog/${data.post.slug}`)" />
+			<NextRow :label="labels.relatedPostLabel" :title="data.post.title" :title-lang="postLang(data.post.slug)" :to="href(`/blog/${data.post.slug}`)" />
 		</aside>
 
 		<nav v-if="data.next?.title" class="site-container pb-[72px] md:pb-24" :aria-label="labels.nextLabel ?? undefined">

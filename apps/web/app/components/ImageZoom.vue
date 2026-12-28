@@ -74,7 +74,7 @@ onBeforeUnmount(() => {
 	<a
 		ref="link"
 		:href="image.url"
-		class="group/zoom absolute inset-0 cursor-zoom-in -outline-offset-4"
+		class="group/zoom absolute inset-0 cursor-zoom-in -outline-offset-4 focus-visible:shadow-[inset_0_0_0_6px_var(--color-bg)]"
 		:aria-label="[openLabel, image.alt].filter(Boolean).join(': ')"
 		@click.exact.prevent="show"
 	>

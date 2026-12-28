@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LayoutData } from '#shared/types/content'
+import type { LayoutData, Locale } from '#shared/types/content'
 
 const { layout, menuButton } = defineProps<{ layout: LayoutData; menuButton: HTMLButtonElement | null }>()
 const emit = defineEmits<{ close: [] }>()
@@ -13,6 +13,11 @@ const navigation = computed(() => layout.navigation)
 const links = computed(() => [...items.value, ...(navigation.value.mobileMenu?.extraItems ?? []).map(item => ({ ...item, match: 'exact' as const }))])
 
 const panel = useTemplateRef<HTMLElement>('panel')
+
+function chooseLocaleAndClose(code: Locale): void {
+	chooseLocale(code)
+	emit('close')
+}
 
 function focusables(): HTMLElement[] {
 	const inside = Array.from(panel.value?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])
@@ -92,8 +97,10 @@ onBeforeUnmount(() => {
 						:lang="code"
 						:aria-current="code === currentLocale ? 'true' : undefined"
 						class="flex min-h-target items-center rounded-sm px-4 type-body-s no-underline"
-						:class="code === currentLocale ? 'bg-surface-2 text-ink inset-ring inset-ring-control' : 'text-mute hover:text-ink'"
-						@click="chooseLocale(code)"
+						:class="
+							code === currentLocale ? 'bg-surface-2 text-ink inset-ring inset-ring-control forced-colors:border' : 'text-mute hover:text-ink'
+						"
+						@click="chooseLocaleAndClose(code)"
 						>{{ languageNames?.[code] }}</NuxtLink
 					>
 				</div>

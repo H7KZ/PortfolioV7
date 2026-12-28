@@ -415,6 +415,8 @@
 		-moz-osx-font-smoothing: grayscale;
 		text-rendering: optimizeLegibility;
 		color-scheme: light;
+		/* Links to a place and the keyboard stop below the sticky header instead of behind it. */
+		scroll-padding-top: 6rem;
 	}
 
 	@media screen {
@@ -436,9 +438,9 @@
 		overflow-wrap: anywhere;
 	}
 
-	/* A link to a place on the page stops below the sticky header. */
-	:where(main [id]) {
-		scroll-margin-top: 6rem;
+	/* A section that a link has led to holds the focus only as the place from which Tab goes on. */
+	section[tabindex='-1']:focus-visible {
+		outline: none;
 	}
 
 	::selection {
@@ -609,6 +611,8 @@ html:not(.js) .js-only {
 
 	:where(ul > li:not(.nestedListItem))::before {
 		content: '›';
+		/* The empty alternative keeps screen readers from reading the sign. */
+		content: '›' / '';
 		position: absolute;
 		left: 0;
 		font-family: var(--font-mono);

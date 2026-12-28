@@ -113,7 +113,7 @@ const imageShape = computed(() => (!ratio && image.width && image.height ? `${im
 				<button
 					v-if="zoomLabel"
 					type="button"
-					class="group/zoom absolute inset-0 cursor-zoom-in -outline-offset-4"
+					class="group/zoom absolute inset-0 cursor-zoom-in -outline-offset-4 focus-visible:shadow-[inset_0_0_0_6px_var(--color-bg)]"
 					:aria-label="[zoomLabel, videoLabel].filter(Boolean).join(': ')"
 					@click="enlargeVideo"
 				>

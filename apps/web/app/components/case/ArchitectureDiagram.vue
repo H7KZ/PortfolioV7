@@ -86,6 +86,7 @@ onBeforeUnmount(() => observer?.disconnect())
 				<!-- Clipped so a drawing measured at the previous width never widens the page while it is redrawn. -->
 				<div ref="root" class="relative overflow-hidden max-[20rem]:min-w-75" aria-hidden="true">
 					<ol
+						role="list"
 						class="relative z-[1] grid list-none grid-cols-2 gap-x-6 gap-y-14 p-0 md:gap-x-12 lg:gap-x-14"
 						:style="outerLane ? { paddingLeft: rem(OUTER_LANE) } : undefined"
 					>

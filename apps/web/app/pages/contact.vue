@@ -39,7 +39,7 @@ const headingFlat = computed(() => headingPlain.value.replace(/\s*\n\s*/g, ' '))
 
 		<ContactForm :page="page" :config="data.form as ContactFormConfig" class="roomy:col-start-2 roomy:row-span-2 roomy:row-start-1" />
 
-		<ul class="mt-6 flex list-none flex-col gap-2.5 p-0 lg:gap-3 roomy:mt-0">
+		<ul role="list" class="mt-6 flex list-none flex-col gap-2.5 p-0 lg:gap-3 roomy:mt-0">
 			<li v-if="site">
 				<ChannelRow icon="@" :label="page.emailLabel" :sub="page.emailSub ?? site.email" :href="`mailto:${site.email}`" @click="trackLink('mailto:')" />
 			</li>
