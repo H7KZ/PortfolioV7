@@ -41,7 +41,10 @@ export const Media: CollectionConfig = {
 			name: 'alt',
 			type: 'text',
 			localized: true,
-			admin: { description: 'What is in the picture, in one sentence, for people who cannot see it and for search engines. Write it in both languages. Leave it empty when the picture only decorates.' }
+			admin: {
+				description:
+					'What is in the picture, in one sentence, for people who cannot see it and for search engines. Write it in both languages. Leave it empty when the picture only decorates.'
+			}
 		},
 		{
 			name: 'formats',
