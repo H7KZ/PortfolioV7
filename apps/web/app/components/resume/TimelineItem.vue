@@ -2,14 +2,8 @@
 import type { Resolved } from '#shared/types/content'
 import type { Experience } from '@portfolio/content'
 
-const {
-	entry,
-	showTags = true,
-	moreLabel,
-	lessLabel
-} = defineProps<{
+const { entry, moreLabel, lessLabel } = defineProps<{
 	entry: Resolved<Experience>
-	showTags?: boolean
 	moreLabel?: string | null
 	lessLabel?: string | null
 }>()
@@ -20,8 +14,10 @@ const detailsId = useId()
 const open = ref(false)
 
 const highlights = computed(() => (entry.highlights ?? []).slice(0, 3))
-/** On a phone a finished role shows its dates, title and company; the rest opens on tap. */
-const collapsible = computed(() => !entry.current && entry.kind !== 'education' && Boolean(moreLabel && lessLabel))
+/** Several roles share one title, so a list of headings or buttons needs the company, the first part of the line. */
+const company = computed(() => entry.organization.split(' · ')[0])
+/** On a phone a finished role or a school shows its dates, title and company; the rest opens on tap. */
+const collapsible = computed(() => (!entry.current || entry.kind === 'education') && Boolean(moreLabel && lessLabel))
 </script>
 
 <template>
@@ -33,12 +29,14 @@ const collapsible = computed(() => !entry.current && entry.kind !== 'education' 
 			</span>
 			<span class="w-0.5 flex-1 bg-line-strong group-last:hidden"></span>
 		</div>
-		<div class="flex min-w-0 flex-1 flex-col items-start gap-2.5 pb-12">
+		<div class="flex min-w-0 flex-1 flex-col items-start gap-2.5 pb-12 wrap-anywhere group-last:pb-0">
 			<p class="type-mono-s text-mute">
 				{{ entry.dates
 				}}<template v-if="entry.duration"><span aria-hidden="true"> · </span><span class="sr-only">, </span>{{ entry.duration }}</template>
 			</p>
-			<h3 class="type-h3 text-ink">{{ entry.role }}</h3>
+			<h3 class="type-h3 text-ink">
+				{{ entry.role }}<span class="sr-only">, {{ company }}</span>
+			</h3>
 			<p class="type-mono-label text-ink-soft">
 				<NuxtLink
 					v-if="entry.href"
@@ -58,16 +56,17 @@ const collapsible = computed(() => !entry.current && entry.kind !== 'education' 
 				:aria-controls="detailsId"
 				@click="open = !open"
 			>
-				<span aria-hidden="true">{{ open ? '−' : '+' }}</span>{{ open ? lessLabel : moreLabel }}<span class="sr-only">: {{ entry.role }}</span>
+				<span aria-hidden="true">{{ open ? '−' : '+' }}</span>{{ open ? lessLabel : moreLabel
+				}}<span class="sr-only">: {{ entry.role }}, {{ company }}</span>
 			</button>
 			<div :id="detailsId" class="flex w-full flex-col items-start gap-2.5" :class="collapsible && !open ? 'phone-collapsed' : ''">
-				<p v-if="entry.description" class="max-w-[680px] type-body text-ink-soft md:text-[17px] lg:text-[16px]">{{ entry.description }}</p>
+				<p v-if="entry.description" class="max-w-[680px] type-body text-ink-soft">{{ entry.description }}</p>
 				<ul v-if="highlights.length" class="m-0 flex w-full list-none flex-col gap-1.5 p-0">
 					<li v-for="highlight in highlights" :key="highlight.id ?? highlight.text" class="max-w-[680px] type-body text-ink-soft">
 						<span aria-hidden="true">– </span>{{ highlight.text }}
 					</li>
 				</ul>
-				<UiTags v-if="showTags" :tags="(entry.chips ?? []).map(chip => chip.label)" />
+				<UiTags v-if="entry.kind !== 'education'" :tags="(entry.chips ?? []).map(chip => chip.label)" />
 			</div>
 		</div>
 	</li>

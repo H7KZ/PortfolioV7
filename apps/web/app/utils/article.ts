@@ -1,0 +1,42 @@
+import type { BlogData, Locale, PostSummary } from '#shared/types/content'
+import { demoteHeadings, formatDate } from './format'
+
+/** A taller picture would push the text around it off the screen. */
+const MAX_PICTURE_HEIGHT = 560
+
+export function formatDay(date: string, locale: Locale): string {
+	return formatDate(date, locale === 'en' ? 'en-GB' : locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+}
+
+/** What stands beside the date of a post: the month of its last update and the reading time. */
+export function postFacts(
+	post: Pick<PostSummary, 'updatedOn' | 'readingTime'>,
+	page: Pick<BlogData['page'], 'updatedLabel' | 'minutesLong'>,
+	locale: Locale
+): string[] {
+	const facts: string[] = []
+	if (post.updatedOn && page.updatedLabel) {
+		// Czech writes a month beside other text as a number: 12/2026.
+		const month = formatDate(post.updatedOn, locale, { month: locale === 'en' ? 'short' : 'numeric', year: 'numeric', timeZone: 'UTC' })
+		facts.push(`${page.updatedLabel} ${month}`)
+	}
+	if (post.readingTime) facts.push(`${post.readingTime}\u00a0${page.minutesLong}`)
+	return facts
+}
+
+/**
+ * Stored rich text, ready for the page. The size attributes of a picture are its size on the page, so its place is kept until it loads,
+ * and every copy button says which file it copies.
+ */
+export function articleHtml(html: string | null | undefined): string {
+	return demoteHeadings(html)
+		.replace(/<img [^>]*>/g, tag => {
+			const height = Number(/ height="(\d+)"/.exec(tag)?.[1] ?? 0)
+			const scale = Math.min(1, MAX_PICTURE_HEIGHT / height)
+			return tag
+				.replace(/ class="[^"]*"/, '')
+				.replace(/ (width|height)="(\d+)"/g, (_match, side: string, size: string) => ` ${side}="${Math.round(Number(size) * scale)}"`)
+				.replace('<img', '<img loading="lazy" decoding="async"')
+		})
+		.replace(/(<span class="code-file">([^<]*)<\/span><button type="button" class="code-copy")([^>]*>([^<]*)<)/g, '$1 aria-label="$4 $2"$3')
+}

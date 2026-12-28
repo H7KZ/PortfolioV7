@@ -40,15 +40,15 @@ useSeo(() => ({
 <template>
 	<article v-if="page">
 		<header class="site-container flex flex-col items-start gap-4 pt-9 pb-9 md:gap-5 md:pt-14 md:pb-12 lg:pt-[72px] lg:pb-16">
-			<p v-if="page.label" class="type-mono-label text-accent">{{ page.label }}</p>
+			<p v-if="page.label" class="type-mono-label text-mute">{{ page.label }}</p>
 			<h1 class="max-w-[1000px] type-display-l text-ink">{{ title.text }}<span v-if="title.dot" class="text-accent">.</span></h1>
 			<p v-if="page.lede" class="max-w-[760px] type-body-l text-ink-soft">{{ page.lede }}</p>
 			<UiButton v-if="page.ctaLabel && page.ctaHref" :to="href(page.ctaHref)" class="mt-2 max-md:w-full">{{ page.ctaLabel }}</UiButton>
 		</header>
 
-		<section v-if="data.now?.items?.length" :class="ONE_COLUMN" aria-labelledby="page-now">
+		<section v-if="data.now?.items?.length" :class="ONE_COLUMN" :aria-labelledby="data.now.label ? 'page-now' : undefined">
 			<div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
-				<h2 id="page-now" class="m-0 flex">
+				<h2 v-if="data.now.label" id="page-now" class="m-0 flex">
 					<UiStatus tone="live">{{ data.now.label }}</UiStatus>
 				</h2>
 				<p v-if="data.now.updated" class="type-mono-s text-mute">{{ data.now.updated }}</p>
@@ -56,19 +56,18 @@ useSeo(() => ({
 			<NowList :items="data.now.items" detailed />
 		</section>
 
-		<section v-if="data.services.length" :class="ONE_COLUMN">
-			<SectionHeader v-if="data.servicesHeader" :heading="data.servicesHeader.heading" :sub="data.servicesHeader.sub" class="mb-7 lg:mb-10" />
-			<ServiceList :services="data.services" />
+		<section v-if="data.services.length" :class="[ONE_COLUMN, 'flex flex-col gap-7 lg:gap-10']">
+			<ServiceList :services="data.services" :header="data.servicesHeader" />
 		</section>
 
 		<div v-if="page.contentHtml" :class="SPLIT">
 			<!-- eslint-disable-next-line vue/no-v-html -->
-			<div class="page-body prose-site prose max-w-[760px]! lg:col-start-2" v-html="demoteHeadings(page.contentHtml)"></div>
+			<div class="prose-site max-w-[760px] lg:col-start-2 [&>h2:first-child]:mt-0!" v-html="articleHtml(page.contentHtml)"></div>
 		</div>
 
-		<section v-if="data.projects.length" :class="SPLIT" aria-labelledby="page-projects">
-			<h2 id="page-projects" class="m-0 type-h3 text-ink">{{ page.projectsHeading }}</h2>
-			<ul class="m-0 list-none border-t border-line p-0">
+		<section v-if="data.projects.length" :class="SPLIT" :aria-labelledby="page.projectsHeading ? 'page-projects' : undefined">
+			<h2 v-if="page.projectsHeading" id="page-projects" class="m-0 type-h3 text-ink">{{ page.projectsHeading }}</h2>
+			<ul class="m-0 list-none border-t border-line p-0 lg:col-start-2">
 				<li
 					v-for="project in data.projects"
 					:key="project.slug"
@@ -87,9 +86,9 @@ useSeo(() => ({
 			</ul>
 		</section>
 
-		<section v-if="page.faq?.length" :class="SPLIT" aria-labelledby="page-faq">
-			<h2 id="page-faq" class="m-0 type-h3 text-ink">{{ page.faqHeading }}</h2>
-			<dl class="m-0 border-t border-line">
+		<section v-if="page.faq?.length" :class="SPLIT" :aria-labelledby="page.faqHeading ? 'page-faq' : undefined">
+			<h2 v-if="page.faqHeading" id="page-faq" class="m-0 type-h3 text-ink">{{ page.faqHeading }}</h2>
+			<dl class="m-0 border-t border-line lg:col-start-2">
 				<div v-for="item in page.faq" :key="item.id ?? item.question" class="flex flex-col gap-2 border-b border-line py-6">
 					<dt class="type-h4 text-ink">{{ item.question }}</dt>
 					<dd class="m-0 max-w-[720px] type-body text-ink-soft">{{ item.answer }}</dd>
@@ -98,9 +97,3 @@ useSeo(() => ({
 		</section>
 	</article>
 </template>
-
-<style scoped>
-.page-body :deep(h2:first-child) {
-	margin-top: 0;
-}
-</style>

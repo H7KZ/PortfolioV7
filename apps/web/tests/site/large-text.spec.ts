@@ -1,6 +1,6 @@
 import type { LaunchOptions, Locator, Page } from '@playwright/test'
 import { unreadable } from './_reading'
-import { NOT_FOUND } from './_routes'
+import { LOCALES, localized, PAGES } from './_routes'
 import { test as base, expect, open } from './_test'
 
 /**
@@ -23,21 +23,9 @@ const test = base.extend<object, object>({
 
 test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no setting for the text size; navigation.spec.ts enlarges it there')
 
-/** Pages whose own content holds with large text. The home page, the résumé, both posts, the case studies and the switch on the privacy page are not there yet. */
-const PAGES = [
-	'/now',
-	'/cs/now',
-	'/ai-workflow',
-	'/cs/ai-workflow',
-	'/blog',
-	'/cs/blog',
-	'/cs/terms',
-	'/cs/vyvoj-aplikaci',
-	'/contact',
-	'/cs/contact',
-	NOT_FOUND,
-	`/cs${NOT_FOUND}`
-]
+const POSTS = ['/blog/traefik_with_cloudflare_inside_docker_simplified', '/blog/ohlidame_61_days_with_ai_agents'].flatMap(post =>
+	LOCALES.map(locale => localized(post, locale))
+)
 const WIDTHS = [375, 768, 1024, 1280]
 
 const header = (page: Page) => page.getByRole('banner')
@@ -60,7 +48,7 @@ const linesPerWord = (text: Locator) =>
 		return words
 	})
 
-for (const path of PAGES)
+for (const { path } of PAGES)
 	test(`${path} stays readable at every width`, async ({ page }) => {
 		for (const width of WIDTHS) {
 			// Loaded anew for each width: right after a resize a browser can still answer with the old layout.
@@ -69,6 +57,39 @@ for (const path of PAGES)
 			expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px')
 			expect.soft(await sideways(page), `sideways scroll at ${width}`).toBeLessThanOrEqual(0)
 			expect.soft(await unreadable(page), `unreadable at ${width}`).toEqual([])
+		}
+	})
+
+test('the dot of a long title stays on its line on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 900 })
+	await open(page, '/projects/disenchantment')
+	const title = page.locator('main h1')
+	await expect(title).toHaveText('Disenchantment.')
+	expect(await title.evaluate(element => element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight))).toBeLessThan(1.5)
+	expect(await sideways(page)).toBeLessThanOrEqual(0)
+})
+
+for (const path of ['/projects/kreditozrouti', '/cs/projects/kreditozrouti'])
+	test(`${path} keeps the words of an opened diagram apart on a phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 900 })
+		await open(page, path)
+		const section = page.locator('section[aria-labelledby="architecture"]')
+		await section.getByRole('button').click()
+		await expect(section.locator('[data-edge-label]').first()).toBeVisible()
+		expect(await unreadable(page, 'section[aria-labelledby="architecture"]')).toEqual([])
+		expect(await sideways(page)).toBeLessThanOrEqual(0)
+	})
+
+for (const path of POSTS)
+	test(`${path} keeps the words of the share box whole`, async ({ page }) => {
+		await open(page, path)
+		for (const width of WIDTHS) {
+			await page.setViewportSize({ width, height: 900 })
+			const words = await linesPerWord(page.locator('main aside h2'))
+			expect(
+				Object.entries(words).filter(([, lines]) => lines > 1),
+				`at ${width}`
+			).toEqual([])
 		}
 	})
 

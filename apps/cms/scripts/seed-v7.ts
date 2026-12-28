@@ -514,8 +514,8 @@ async function writeDocument(
 const mediaByName = new Map<string, number>()
 
 /** Built by docs/redesign/cv/build.mjs. A new version needs a new name, because the seed keeps a file it already has. */
-const CV_FILE = 'jan-kominek-cv-2026-12.pdf'
-const CV_FILE_CS = 'jan-kominek-cv-2026-12-cs.pdf'
+const CV_FILE = 'jan-kominek-cv-2026-12-27.pdf'
+const CV_FILE_CS = 'jan-kominek-cv-2026-12-27-cs.pdf'
 
 async function findMedia(filename: string): Promise<number | null> {
 	const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1, depth: 0 })

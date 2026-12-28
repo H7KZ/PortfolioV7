@@ -105,6 +105,8 @@
 @custom-variant wide (@media (width >= 48rem));
 @custom-variant narrow (@media (width < 48rem));
 @custom-variant roomy (@media (width >= 64rem));
+/* Room for a label and its value side by side; with less, as on a phone with large text, they stand under each other. */
+@custom-variant phone (@media (20rem <= width < 48rem));
 
 @media (min-width: 768px) {
 	:root {
@@ -537,35 +539,51 @@ html:not(.js) .js-only {
 	}
 }
 
-/* Long-form text from the CMS: posts, legal pages, case study challenge. */
+/* Long-form text from the CMS: posts, legal pages, sub-pages, the challenge of a case study. A page can narrow the text with --measure; code, quotes and pictures keep the full width. */
 .prose-site {
-	--tw-prose-body: var(--color-ink-soft);
-	--tw-prose-headings: var(--color-ink);
-	--tw-prose-lead: var(--color-ink-soft);
-	--tw-prose-links: var(--color-ink);
-	--tw-prose-bold: var(--color-ink);
-	--tw-prose-counters: var(--color-mute);
-	--tw-prose-bullets: var(--color-control);
-	--tw-prose-hr: var(--color-line);
-	--tw-prose-quotes: var(--color-ink-soft);
-	--tw-prose-quote-borders: var(--color-line-strong);
-	--tw-prose-captions: var(--color-mute);
-	--tw-prose-code: var(--color-ink);
-	--tw-prose-pre-code: var(--color-ink-soft);
-	--tw-prose-pre-bg: var(--color-surface-2);
-	--tw-prose-th-borders: var(--color-line-strong);
-	--tw-prose-td-borders: var(--color-line);
-	font-family: var(--font-sans);
-	font-size: 1rem;
-	line-height: 1.625rem;
-	max-width: 68ch;
+	display: flex;
+	flex-direction: column;
+	gap: 1.125rem;
+	font-size: 1.0625rem;
+	line-height: 1.6875rem;
+	color: var(--color-ink-soft);
+	overflow-wrap: anywhere;
 
-	:where(h2, h3, h4) {
-		font-weight: 700;
-		letter-spacing: -0.02em;
+	> * {
+		margin: 0;
+	}
+
+	> :where(h2, h3, h4, p, ul, ol) {
+		max-width: var(--measure, none);
+	}
+
+	:where(h2) {
+		@apply type-h3;
+		margin-top: 1.875rem;
+	}
+
+	:where(h3, h4) {
+		@apply type-h4;
+	}
+
+	:where(h2, h3, h4, strong) {
+		font-weight: 500;
+		color: var(--color-ink);
+	}
+
+	/* A rule in the text is only a larger gap. Before a heading it takes the place of the heading's own. */
+	:where(hr) {
+		height: 0.75rem;
+		border: 0;
+	}
+
+	:where(hr + h2) {
+		margin-top: 0;
 	}
 
 	:where(a) {
+		color: var(--color-ink);
+		text-decoration: underline;
 		text-decoration-color: var(--color-control);
 		text-underline-offset: 4px;
 		transition: text-decoration-color 150ms var(--ease);
@@ -575,53 +593,76 @@ html:not(.js) .js-only {
 		text-decoration-color: var(--color-ink);
 	}
 
+	:where(ol) {
+		padding-left: 1.625rem;
+		list-style: decimal;
+	}
+
+	:where(li + li) {
+		margin-top: 0.625rem;
+	}
+
+	:where(ul > li) {
+		position: relative;
+		padding-left: 1.3125rem;
+	}
+
+	:where(ul > li:not(.nestedListItem))::before {
+		content: '›';
+		position: absolute;
+		left: 0;
+		font-family: var(--font-mono);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.4;
+		color: var(--color-accent);
+	}
+
+	:where(ol > li)::marker {
+		font-family: var(--font-mono);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		color: var(--color-accent);
+	}
+
 	:where(code):not(pre code) {
 		font-family: var(--font-mono);
-		font-size: 0.875em;
-		font-weight: 400;
-		background: var(--color-surface-2);
-		border: 1px solid var(--color-line);
-		border-radius: var(--radius-sm);
-		padding: 0.15em 0.4em;
-	}
-
-	:where(code):not(pre code)::before,
-	:where(code):not(pre code)::after {
-		content: '';
-	}
-
-	:where(pre) {
-		font-family: var(--font-mono);
-		background: var(--color-surface-2) !important;
-		border: 1px solid var(--color-line);
-		border-radius: var(--radius-md);
-		overflow-x: auto;
-	}
-
-	:where(blockquote p)::before,
-	:where(blockquote p)::after {
-		content: '';
+		font-size: 0.88em;
+		color: var(--color-accent);
 	}
 
 	:where(blockquote) {
-		font-style: normal;
+		padding: 1.125rem 1.25rem;
+		border: 1px solid var(--color-accent);
+		border-radius: var(--radius-md);
+		background: var(--color-accent-soft);
+		color: var(--color-ink);
+	}
+
+	:where(div:has(> img)) {
+		justify-content: flex-start;
 	}
 
 	:where(img) {
 		border-radius: var(--radius-md);
-		border: 1px solid var(--color-line);
-	}
-
-	:where(table) {
-		display: block;
-		overflow-x: auto;
 	}
 }
 
 @media (min-width: 1024px) {
 	.prose-site {
-		font-size: 1.0625rem;
-		line-height: 1.6875rem;
+		gap: 1.375rem;
+
+		:where(h2) {
+			margin-top: 2.625rem;
+		}
+
+		:where(hr) {
+			height: 1.25rem;
+		}
+
+		:where(hr + h2) {
+			margin-top: 0;
+		}
 	}
 }
 
