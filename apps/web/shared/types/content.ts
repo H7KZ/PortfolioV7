@@ -63,10 +63,7 @@ export interface LayoutData {
 	errors: Pick<ErrorsData, 'offlineTitle' | 'offlineMessage' | 'retryLabel'>
 }
 
-export type ProjectCard = Pick<
-	Resolved<Project>,
-	'id' | 'slug' | 'title' | 'date' | 'accent' | 'thumbnail' | 'heroPlaceholderLabel' | 'heroPlaceholderSpec' | 'card'
->
+export type ProjectCard = Pick<Resolved<Project>, 'id' | 'slug' | 'title' | 'date' | 'accent' | 'thumbnail' | 'card'>
 
 /** What a visitor may see of a testimonial; the document also holds the linked project. */
 export type PublicQuote = Pick<Resolved<Testimonial>, 'id' | 'name' | 'initials' | 'role' | 'quote' | 'quoteLanguage'>
@@ -74,7 +71,6 @@ export type PublicQuote = Pick<Resolved<Testimonial>, 'id' | 'name' | 'initials'
 export interface HomeData {
 	page: Omit<Resolved<Home>, 'geoSummary'>
 	projects: ProjectCard[]
-	projectCount: number
 	/** Every published testimonial, including those the home page hides. */
 	testimonialCount: number
 	services: Resolved<Service>[]

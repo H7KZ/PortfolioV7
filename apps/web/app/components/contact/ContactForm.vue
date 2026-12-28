@@ -1,3 +1,14 @@
+<script lang="ts">
+interface Answer {
+	ok: boolean
+	code?: string
+	errors?: ContactFormErrors
+}
+
+/** The message on its way. It outlives the form, because the visitor can switch the language or leave before the answer comes. */
+let pending: { form: ReturnType<typeof initialContactValues>; answer: Promise<Answer | null> } | null = null
+</script>
+
 <script setup lang="ts">
 import {
 	buildContactSchema,
@@ -43,6 +54,8 @@ const errors = ref<ContactFormErrors>({})
 const failure = ref<string | null>(null)
 const submitted = ref(false)
 const sending = ref(false)
+let isGone = false
+onBeforeUnmount(() => (isGone = true))
 const hydrated = ref(false)
 /** The first name of the sender once the message is in. Empty when the page only knows that it was sent. */
 const sentName = ref<string | null>(saysSent ? '' : null)
@@ -122,7 +135,17 @@ function refuse(code: unknown, found: ContactFormErrors = {}): void {
 	failure.value = broken.value.length ? null : failureText(code)
 }
 
-if (query.error && sentName.value === null) refuse(query.error)
+/** After a refused form without JavaScript the address names the field but not what was in it, so this is the fault the browser lets through. */
+function refusedField(): ContactFormErrors {
+	const { required, invalidEmail, invalidOption, invalidDate, tooShort, tooLong } = config.validation
+	const long = tooLong?.replace('{max}', '100')
+	const texts = { fullName: long, email: invalidEmail, message: tooShort || required, budget: invalidOption, company: long, deadline: invalidDate }
+	const field = FIELDS.find(name => name === query.field)
+	return field && query.error === 'invalid' ? { [field]: texts[field] } : {}
+}
+
+if (query.error && sentName.value === null) refuse(query.error, refusedField())
+const isOpenFromServer = Boolean(errors.value.company || errors.value.deadline)
 
 function openAdvanced(): void {
 	if (advanced.value) advanced.value.open = true
@@ -174,14 +197,23 @@ async function submit(): Promise<void> {
 	errors.value = findErrors()
 	if (broken.value.length) return showProblem()
 
-	sending.value = true
-	const response = await $fetch<{ ok: boolean; code?: string; errors?: ContactFormErrors }>('/api/contact', {
+	const answer = $fetch<Answer>('/api/contact', {
 		method: 'POST',
 		body: { locale: locale.value, submissionId: submissionId.value, website: website.value, values: values() },
 		ignoreResponseError: true,
 		// The server itself gives up after about twenty seconds. Sending again is safe, it knows the id.
 		timeout: 30_000
 	}).catch(() => null)
+	pending = { form: { ...form.value }, answer }
+	return finish(pending)
+}
+
+async function finish(message: NonNullable<typeof pending>): Promise<void> {
+	sending.value = true
+	const response = await message.answer
+	// The form of the other language, or the next one that opens, takes the answer over.
+	if (isGone) return
+	pending = null
 	sending.value = false
 
 	if (!response?.ok) {
@@ -190,6 +222,8 @@ async function submit(): Promise<void> {
 	}
 
 	track('contact-sent')
+	// The thanks show what was sent, not what was typed while it was on its way.
+	form.value = message.form
 	sentName.value = form.value.fullName.trim().split(/\s+/)[0] ?? ''
 	submissionId.value = newId()
 	saveDraft()
@@ -230,13 +264,13 @@ onMounted(() => {
 		const found = ['invalid', 'too_long', 'too_large'].includes(String(query.error)) ? findErrors() : {}
 		if (Object.keys(found).length) refuse(query.error, found)
 		void showProblem()
-	}
+	} else if (pending) void finish(pending)
 })
 
 if (query.sent || query.error) {
 	// A reload must not thank or complain again.
 	onNuxtReady(() => {
-		const { sent, error, ...rest } = router.currentRoute.value.query
+		const { sent, error, field: _field, ...rest } = router.currentRoute.value.query
 		if (sent || error) void router.replace({ query: rest })
 	})
 }
@@ -374,7 +408,7 @@ if (query.sent || query.error) {
 				<FieldError v-if="errors.budget" id="contact-budget-error" :text="errors.budget" />
 			</div>
 
-			<details ref="advanced" class="group border-y border-line">
+			<details ref="advanced" :open="isOpenFromServer" class="group border-y border-line">
 				<summary
 					class="flex min-h-target cursor-pointer list-none items-center gap-2.5 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
 				>
