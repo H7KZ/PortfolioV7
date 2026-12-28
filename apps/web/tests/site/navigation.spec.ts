@@ -195,7 +195,9 @@ test.describe('header', () => {
 					const stops = [...document.querySelectorAll<HTMLElement>('a[href], button, summary')].filter(stop => stop.checkVisibility())
 					stops[stops.indexOf(document.activeElement as HTMLElement) - 1]!.focus()
 				})
-			const stop = await page.evaluate(() => {
+			const stop = await page.evaluate(async () => {
+				// WebKit scrolls to the focus in the next frame.
+				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 				const active = document.activeElement!
 				const bar = document.querySelector('header')!
 				return {

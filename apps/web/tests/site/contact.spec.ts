@@ -210,6 +210,12 @@ test.describe('before the app is ready', () => {
 		await open(page, '/contact')
 		await fill(page)
 		await holdApp(page)
+		// WebKit runs scripts it has in memory although they are held back, so after the reload they get addresses it has not seen.
+		await page.route('**/contact', async route => {
+			const response = await route.fetch()
+			const html = await response.text()
+			await route.fulfill({ response, body: html.replace(/((?:src|href)="\/_nuxt\/[^"]+\.js)"/g, '$1?held"') })
+		})
 		await page.reload({ waitUntil: 'commit' })
 		await expectFilled(page)
 		await expectHeld(page)
