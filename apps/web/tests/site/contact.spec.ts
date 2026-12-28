@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page, Request } from '@playwright/test'
 import type { ContactData } from '../../shared/types/content'
-import { localized, type Locale } from './_routes'
+import { BASE_URL, localized, type Locale } from './_routes'
 import { axe, expect, open, test } from './_test'
 
 const PHONE = { width: 375, height: 780 }
@@ -45,22 +45,31 @@ async function answer(page: Page, ...answers: ({ status: number; json: unknown }
 	return sent
 }
 
-/** The only messages that really reach the CMS. The text says what they are to whoever finds them there. */
+/** The only messages of these specs that really reach the CMS. The text says what they are to whoever finds them there. */
 function realMessage(browser: string, way: string): string {
 	return `Automatic test of the contact form (${browser}, ${way}), ${new Date().toISOString()}.`
 }
 
 const OK = { status: 200, json: { ok: true } }
 
-/** Holds the scripts of the app back, as a slow phone does. The returned function lets them through. */
-async function holdApp(page: Page): Promise<() => void> {
+async function expectHeld(page: Page): Promise<void> {
+	const started = await page.evaluate(() => (window as unknown as { useNuxtApp?: () => { isHydrating?: boolean } }).useNuxtApp?.().isHydrating === false)
+	expect(started, 'the app started although its scripts are held back').toBe(false)
+}
+
+/** Holds the scripts of the app back, as a slow phone does. The returned function checks that it worked and lets them through. */
+async function holdApp(page: Page): Promise<() => Promise<void>> {
 	let release = () => {}
 	const held = new Promise<void>(resolve => (release = resolve))
 	await page.route('**/_nuxt/**', async route => {
-		if (route.request().resourceType() === 'script') await held
+		// By the name, so it does not matter what kind of request a browser calls a preloaded script.
+		if (new URL(route.request().url()).pathname.endsWith('.js')) await held
 		await route.continue().catch(() => {})
 	})
-	return release
+	return async () => {
+		await expectHeld(page)
+		release()
+	}
 }
 
 async function appReady(page: Page): Promise<void> {
@@ -122,6 +131,8 @@ test.describe('without JavaScript', () => {
 		await page.goto('/contact')
 		await fill(page, { ...VISITOR, email: 'jana' })
 		await submit(page).click()
+		// The browser goes to the field it refuses, so its answer is there before the requests are counted.
+		await expect(field(page, 'email')).toBeFocused()
 		await expect(field(page, 'message')).toHaveValue(VISITOR.message)
 		expect(posts).toHaveLength(0)
 	})
@@ -150,7 +161,7 @@ test.describe('before the app is ready', () => {
 		await page.goto('/contact', { waitUntil: 'commit' })
 		await fill(page)
 		await page.locator('#contact-budget label').nth(2).click()
-		release()
+		await release()
 		await appReady(page)
 		await expectFilled(page)
 		await expect(page.locator('#contact-budget input').nth(2)).toBeChecked()
@@ -173,7 +184,7 @@ test.describe('before the app is ready', () => {
 		await submit(page).click()
 		await expect(alert(page)).toContainText(form.errorMessage)
 		await expectFilled(page)
-		release()
+		await release()
 		await appReady(page)
 		await expectFilled(page)
 		await expect(alert(page)).toContainText(form.errorMessage)
@@ -188,7 +199,7 @@ test.describe('before the app is ready', () => {
 		await fill(page)
 		await submit(page).click()
 		await expect(page.locator('#brief h3')).toHaveText(form.success!.titleNoName!)
-		release()
+		await release()
 		await appReady(page)
 		await expect(page.locator('#brief h3')).toHaveText(form.success!.titleNoName!)
 		await open(page, '/contact')
@@ -201,11 +212,13 @@ test.describe('before the app is ready', () => {
 		await holdApp(page)
 		await page.reload({ waitUntil: 'commit' })
 		await expectFilled(page)
+		await expectHeld(page)
 	})
 })
 
 test.describe('an unsent message', () => {
-	test('survives a reload, another page and the other language', async ({ page }) => {
+	test('survives a reload, another page and the other language', async ({ page, request }) => {
+		const { page: czech } = await texts(request, 'cs')
 		await open(page, '/contact')
 		await fill(page)
 		await page.locator('#contact-budget label').first().click()
@@ -216,12 +229,15 @@ test.describe('an unsent message', () => {
 
 		await page.locator('header a[href="/"]').first().click()
 		await expect(page).toHaveURL(/\/$/)
+		// The address changes first and the old page stays until the new one has its content, so only something of the new page proves it.
+		await expect(page.locator('#work')).toBeVisible()
 		await page.goBack()
 		await expectFilled(page)
 
 		await page.setViewportSize(DESKTOP)
 		await page.locator('header a[href="/cs/contact"]').first().click()
 		await expect(page).toHaveURL(/\/cs\/contact$/)
+		await expect(page.locator('#brief-title')).toHaveText(czech.briefTitle)
 		await expectFilled(page)
 		await expect(page.locator('#contact-budget input').first()).toBeChecked()
 		await expect(field(page, 'company')).toBeHidden()
@@ -291,6 +307,7 @@ test.describe('the way to the button', () => {
 	test('is as short from a service card, which the message names', async ({ page, request }) => {
 		const { form } = await texts(request)
 		const { services } = await (await request.get('/api/content/home?locale=en')).json()
+		expect(services.length).toBeGreaterThan(0)
 		await open(page, '/contact')
 		const usual = (await submit(page).boundingBox())!.y
 
@@ -318,6 +335,27 @@ test.describe('the way to the button', () => {
 		expect(sent[0]!.values.projectType).toBe('')
 	})
 
+	test('sends everything that was chosen', async ({ page, request }) => {
+		const { form } = await texts(request)
+		const { services } = await (await request.get('/api/content/home?locale=en')).json()
+		const sent = await answer(page, OK)
+		await open(page, `/contact?topic=${services[0].topic}`)
+		await fill(page)
+		await page.locator('#contact-budget label').nth(1).click()
+		await page.locator('#brief form details summary').click()
+		await field(page, 'company').fill('Pekárna Novák')
+		await field(page, 'deadline').fill('2099-05-01')
+		await submit(page).click()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		expect(sent[0]!.values).toMatchObject({
+			...VISITOR,
+			projectType: services[0].topic,
+			budget: form.budget.options![1]!.key,
+			company: 'Pekárna Novák',
+			deadline: '2099-05-01'
+		})
+	})
+
 	test('starts with the form on a phone and keeps both columns on desktop', async ({ page }) => {
 		await open(page, '/contact')
 		const form = page.locator('#brief')
@@ -326,6 +364,8 @@ test.describe('the way to the button', () => {
 		expect((await field(page, 'fullName').boundingBox())!.y).toBeLessThan(500)
 
 		await page.setViewportSize(DESKTOP)
+		// Loaded anew: right after a resize a browser can still answer with the old layout.
+		await open(page, '/contact')
 		const [left, right, heading] = [(await channels.boundingBox())!, (await form.boundingBox())!, (await page.locator('h1').boundingBox())!]
 		expect(left.x + left.width).toBeLessThan(right.x)
 		expect(left.x).toBe(heading.x)
@@ -334,9 +374,9 @@ test.describe('the way to the button', () => {
 	})
 
 	test('never breaks the heading inside a word', async ({ page }) => {
-		await open(page, '/cs/contact')
 		for (const width of [320, 1024, 1100, 1280]) {
 			await page.setViewportSize({ width, height: 900 })
+			await open(page, '/cs/contact')
 			const broken = await page.locator('h1').evaluate(heading => {
 				const words: string[] = []
 				const texts = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
@@ -533,7 +573,7 @@ test.describe('when it goes wrong', () => {
 })
 
 test.describe('with the real server', () => {
-	test('a message arrives with everything that was chosen', async ({ page, request, browserName }) => {
+	test('a message with every field filled in is taken', async ({ page, request, browserName }) => {
 		const { services } = await (await request.get('/api/content/home?locale=en')).json()
 		await open(page, `/contact?topic=${services[0].topic}`)
 		await fill(page, { ...VISITOR, message: realMessage(browserName, 'app') })
@@ -663,4 +703,88 @@ test('the names of the fields in the error summary do not break over two lines',
 			expect(inside, `${path} at ${width}`).toBe(true)
 		}
 	}
+})
+
+test.describe('while a message is on its way', () => {
+	test.use({ viewport: DESKTOP })
+
+	/** Holds the answer of the server back until the test asks for it. */
+	async function holdAnswer(page: Page, result: { status: number; json: unknown }): Promise<{ sent: Sent[]; release: () => void }> {
+		const sent: Sent[] = []
+		let release = () => {}
+		const held = new Promise<void>(resolve => (release = resolve))
+		await page.route('**/api/contact', async route => {
+			sent.push(route.request().postDataJSON())
+			await held
+			await route.fulfill(result)
+		})
+		return { sent, release }
+	}
+
+	test('the thanks show what was sent, not what was added meanwhile', async ({ page }) => {
+		const { release } = await holdAnswer(page, OK)
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await expect(submit(page)).toHaveAttribute('aria-disabled', 'true')
+		await field(page, 'message').fill('Added later.')
+		release()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		await expect(page.locator('#brief')).toContainText(VISITOR.message.split('\n')[0]!)
+		await expect(page.locator('#brief')).not.toContainText('Added later.')
+	})
+
+	test('a change of the language takes the answer along, so nobody sends it twice', async ({ page, request }) => {
+		const { form } = await texts(request, 'cs')
+		const { sent, release } = await holdAnswer(page, OK)
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await page.locator('header a[href="/cs/contact"]').first().click()
+		await expect(submit(page)).toHaveText(form.sendingLabel)
+		await submit(page).click()
+		release()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		expect(sent).toHaveLength(1)
+		await page.reload()
+		await appReady(page)
+		await expect(field(page, 'message')).toHaveValue('')
+	})
+
+	test('a failure after leaving the page is told on the way back', async ({ page }) => {
+		const { release } = await holdAnswer(page, { status: 503, json: { ok: false, code: 'unavailable' } })
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await page.locator('header a[href="/"]').first().click()
+		await expect(page).toHaveURL(/\/$/)
+		release()
+		await page.goBack()
+		await expect(alert(page)).toBeVisible()
+		await expectFilled(page)
+	})
+})
+
+test.describe('refused without JavaScript', () => {
+	test.use({ javaScriptEnabled: false })
+
+	for (const [name, message] of [
+		['email', 'invalidEmail'],
+		['deadline', 'invalidDate']
+	] as const)
+		test(`the page says what is wrong with ${name}`, async ({ page, request }) => {
+			const { form } = await texts(request)
+			// WebKit follows the upgrade to https on localhost, which only concerns scripts and styles here.
+			await page.goto(`${BASE_URL}/contact?error=invalid&field=${name}#brief`)
+			await expect(field(page, name)).toBeVisible()
+			await expect(field(page, name)).toHaveAccessibleDescription(new RegExp(form.validation[message].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+			await expect(alert(page)).toBeVisible()
+			await expect(alert(page)).not.toContainText(form.errorForbidden ?? form.errorMessage)
+		})
+
+	test('a field nobody knows changes nothing', async ({ page, request }) => {
+		const { form } = await texts(request)
+		await page.goto(`${BASE_URL}/contact?error=invalid&field=password`)
+		await expect(alert(page)).toContainText(form.errorForbidden || form.errorMessage)
+	})
 })

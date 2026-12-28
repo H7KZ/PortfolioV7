@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { ResumeData } from '../../shared/types/content'
+import type { MediaView, ResumeData } from '../../shared/types/content'
 import { LOCALES, localized, type Locale } from './_routes'
 import { expect, fetchContent, open, openWith, test } from './_test'
 
@@ -30,6 +30,20 @@ for (const locale of LOCALES) {
 		await expect(page.getByRole('banner').locator(`a[href="${localized('/contact', locale)}"]:visible`)).toHaveCount(1)
 		await expect(page.locator('main header a')).toHaveCount(1)
 		await expect(page.locator('main header a')).toHaveAttribute('download')
+	})
+
+	test(`the download is the PDF of the language, ${locale}`, async ({ page }) => {
+		const { cv, cvLocal } = (await content(page, locale)).page
+		const own = locale === 'cs' ? cvLocal : null
+		await open(page, localized('/resume', locale))
+		const address = (await page.locator('main header a').getAttribute('href'))!
+		expect(address).toBe(own ? '/cs/cv.pdf' : '/cv.pdf')
+		const answer = await page.request.get(address)
+		expect(answer.status()).toBe(200)
+		expect(answer.headers()['content-type']).toBe('application/pdf')
+		const [file, expected] = [await answer.body(), await (await page.request.get(((own ?? cv) as MediaView).url)).body()]
+		expect(file.subarray(0, 5).toString()).toBe('%PDF-')
+		expect(file.equals(expected)).toBe(true)
 	})
 }
 
@@ -80,22 +94,24 @@ test.describe('education on a phone', () => {
 
 for (const count of [2, 3, 4]) {
 	test(`${count} number tiles fill their rows`, async ({ page }) => {
-		await openChanged(page, data => (data.page.impact = data.page.impact!.slice(0, count)))
-		await expect(page.locator('main dl > div')).toHaveCount(count)
 		for (const viewport of [PHONE, DESKTOP]) {
+			// Loaded anew for each width: right after a resize a browser can still answer with the old layout.
 			await page.setViewportSize(viewport)
+			await openChanged(page, data => (data.page.impact = data.page.impact!.slice(0, count)))
+			await expect(page.locator('main dl > div')).toHaveCount(count)
 			for (const space of await freeSpace(page, 'main dl')) expect(space, `at ${viewport.width}`).toBeLessThanOrEqual(1)
 		}
 	})
 }
 
 test('a fifth group of skills does not stand alone in a corner', async ({ page }) => {
-	await openChanged(page, data => {
-		const group = { title: 'Group', skills: [{ name: 'A skill' }, { name: 'Another skill' }] }
-		data.page.skillGroups = [1, 2, 3, 4, 5].map(number => ({ ...group, id: String(number), title: `Group ${number}` }))
-	})
 	for (const viewport of [PHONE, DESKTOP]) {
 		await page.setViewportSize(viewport)
+		await openChanged(page, data => {
+			const group = { title: 'Group', skills: [{ name: 'A skill' }, { name: 'Another skill' }] }
+			data.page.skillGroups = [1, 2, 3, 4, 5].map(number => ({ ...group, id: String(number), title: `Group ${number}` }))
+		})
+		await expect(page.locator('section[aria-labelledby="skills-heading"] h3')).toHaveCount(5)
 		for (const space of await freeSpace(page, 'section[aria-labelledby="skills-heading"] > div:last-child'))
 			expect(space, `at ${viewport.width}`).toBeLessThanOrEqual(1)
 	}
