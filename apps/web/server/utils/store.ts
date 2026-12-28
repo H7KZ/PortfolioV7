@@ -3,10 +3,13 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { hostname } from 'node:os'
 import path from 'node:path'
 import type { Locale } from '#shared/types/content'
-import { hasShape, readCms } from './cms'
+import { hasShape, isObject, readCms } from './cms'
 import { downloads, liveSources } from './live'
 
-/** Raise it when `readCms` returns something else for the same CMS answer. A file with another number is ignored. */
+/**
+ * Raise it when `readCms` returns something else for the same CMS answer, and when pages cannot do without a field that older
+ * answers lack. A file with another number is ignored.
+ */
 const FORMAT = 2
 
 const SECOND = 1000
@@ -65,6 +68,10 @@ const live = new Map<string, LiveCount>()
 const askedAt = new Map<string, number>()
 /** When every answer was last read without a failure. */
 let completeAt = 0
+/** The stored file can come from an older release or an older database, so its content counts only until the first full read. */
+let readSinceStart = false
+/** Whether the last try to write the file worked. */
+let written: boolean | null = null
 
 export function stored<T>(wanted: string): T {
 	const answer = answers.get(wanted)
@@ -77,10 +84,11 @@ export function liveCount(source: string): number | undefined {
 	return live.get(source)?.count
 }
 
-export function storeState(): { missing: string[]; ageSeconds: number | null } {
+export function storeState(): { missing: string[]; ageSeconds: number | null; written: boolean | null } {
 	return {
 		missing: WANTED.filter(wanted => !answers.has(wanted)),
-		ageSeconds: completeAt ? Math.round((Date.now() - completeAt) / SECOND) : null
+		ageSeconds: completeAt ? Math.round((Date.now() - completeAt) / SECOND) : null,
+		written
 	}
 }
 
@@ -110,7 +118,9 @@ async function saveStore(): Promise<void> {
 		const content = { format: FORMAT, completeAt, live: Object.fromEntries(live), answers: Object.fromEntries(answers) }
 		await writeFile(copy, JSON.stringify(content), { flush: true })
 		await rename(copy, file)
+		written = true
 	} catch (error) {
+		written = false
 		console.warn(`content.file_not_written error=${(error as Error).message}`)
 		await rm(copy, { force: true }).catch(() => {})
 	}
@@ -135,6 +145,9 @@ async function refreshLive(): Promise<void> {
 	)
 }
 
+/** The CMS puts the time of the last save on every global, and leaves it out for one that was never saved. */
+const wasSaved = (global: unknown) => isObject(global) && typeof global.updatedAt === 'string'
+
 async function run(): Promise<void> {
 	const fresh = new Map<string, unknown>()
 	const failed: string[] = []
@@ -144,8 +157,10 @@ async function run(): Promise<void> {
 		const name = wanted.split('&')[0]!
 		try {
 			const answer = await readCms<{ _status?: string }>(wanted)
+			const isGlobal = wanted.startsWith('/globals/')
+			if (isGlobal && !wasSaved(answer) && wasSaved(answers.get(wanted))) throw new Error('an empty global in place of a saved one')
 			// The page of an unpublished global has to exist, so it keeps the text that was published last.
-			if (wanted.startsWith('/globals/') && answer._status === 'draft') unpublished.push(name)
+			if (isGlobal && answer._status === 'draft') unpublished.push(name)
 			else fresh.set(wanted, answer)
 		} catch (error) {
 			failed.push(name)
@@ -167,7 +182,10 @@ async function run(): Promise<void> {
 	if (!fresh.has(GATE)) return
 
 	for (const [wanted, answer] of fresh) answers.set(wanted, answer)
-	if (failed.length === 0) completeAt = Date.now()
+	if (failed.length === 0) {
+		completeAt = Date.now()
+		readSinceStart = true
+	}
 	await refreshLive()
 	await saveStore()
 }
@@ -189,7 +207,7 @@ export function refresh(): Promise<void> {
 			await run().catch((error: Error) => console.error(`content.refresh_crashed error=${error.message}`))
 		} while (again)
 		running = undefined
-		next = setTimeout(refresh, storeState().missing.length > 0 ? 5 * SECOND : 5 * MINUTE)
+		next = setTimeout(refresh, readSinceStart && storeState().missing.length === 0 ? 5 * MINUTE : 5 * SECOND)
 	})()
 	return running
 }

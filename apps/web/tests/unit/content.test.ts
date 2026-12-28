@@ -197,6 +197,110 @@ describe('a page only in Czech without an English title', () => {
 	})
 })
 
+describe('what is only written in Czech', () => {
+	let warn: ReturnType<typeof vi.spyOn>
+	const lines = () => warn.mock.calls.map(([line]) => String(line)).filter(line => line.startsWith('content.untitled'))
+	/** A text that English does not have. */
+	const czechOnly = (query: URLSearchParams, text: string) => (query.get('locale') === 'cs' ? text : null)
+
+	beforeEach(() => {
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		cms.lists.projects = published([{ id: 1, slug: 'one', title: 'One.', kicker: 'x' }])
+		cms.lists.pages = published([{ id: 1, slug: 'page', language: 'both', title: 'Page', showServices: true }])
+	})
+
+	it.each([
+		['services', { title: 'Web', description: 'Popis' }],
+		['testimonials', { name: 'A', initials: 'A', role: 'Šéf', quote: 'Dobré.', project: 1 }],
+		['experience', { kind: 'work', role: 'Vývojář', organization: 'Firma', dates: '2025' }]
+	])('an entry of %s is on every Czech page and on no English one', async (name, texts) => {
+		cms.lists[name] = query =>
+			published([
+				{ id: 7, ...Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, typeof text === 'string' ? czechOnly(query, text) : text])) }
+			])()
+		await start()
+		const shown = async (locale: 'cs' | 'en') => {
+			const home = await loaders.home(locale, false)
+			const quote = (await loaders.project('one', locale, false))?.quote
+			return [
+				home.services.length + home.testimonials.length + home.testimonialCount + (await loaders.resume(locale, false)).experience.length,
+				((await loaders.page('page', locale, false))?.services.length ?? 0) + (quote ? 1 : 0)
+			]
+		}
+		expect((await shown('cs'))[0]).toBeGreaterThan(0)
+		expect((await shown('cs'))[1]).toBe(name === 'experience' ? 0 : 1)
+		expect(await shown('en')).toEqual([0, 0])
+		expect(lines()).toEqual([`content.untitled path=/${name}?locale=en left_out=7`])
+	})
+
+	it('an entry needs each of its required texts', async () => {
+		cms.lists.services = published([
+			{ id: 1, title: 'Web', description: ' ' },
+			{ id: 2, title: 'Web', description: 'Text' }
+		])
+		await start()
+		expect((await loaders.home('en', false)).services.map(({ id }) => id)).toEqual([2])
+	})
+
+	it('a row of a global is left out in English and named once', async () => {
+		const read = cms.read.bind(cms)
+		cms.answer = url => {
+			const own = (text: string) => czechOnly(url.searchParams, text)
+			const both = { label: 'Both', href: '/both', key: 'k', value: 'v' }
+			const change: Doc | undefined = {
+				navigation: { items: [both, { label: own('Nové'), href: '/new' }], mobileMenu: { extraItems: [{ label: own('Nové'), href: '/new' }] } },
+				footer: { links: [{ label: own('Nové'), href: '/new' }, both], cta: { terminalRows: [both, { key: 'k', value: own('Nové') }] } },
+				home: { now: { items: [both, { key: own('Nové'), value: 'v' }] } }
+			}[StubCms.nameOf(url)]
+			return change && Response.json({ ...read(url), ...change })
+		}
+		const web = await start()
+		const counts = async (locale: 'cs' | 'en') => {
+			const { navigation, footer } = await loaders.layout(locale, false)
+			return [
+				navigation.items,
+				navigation.mobileMenu?.extraItems,
+				footer.links,
+				footer.cta?.terminalRows,
+				(await loaders.home(locale, false)).page.now.items
+			].map(rows => rows?.length)
+		}
+		expect(await counts('cs')).toEqual([2, 1, 2, 2, 2])
+		expect(await counts('en')).toEqual([1, 0, 1, 1, 1])
+		await web.refresh()
+		expect(lines()).toEqual([
+			'content.untitled path=/globals/navigation?locale=en left_out=items,mobileMenu.extraItems',
+			'content.untitled path=/globals/footer?locale=en left_out=links,cta.terminalRows',
+			'content.untitled path=/globals/home?locale=en left_out=now.items'
+		])
+	})
+
+	it('a row of a document is left out in English, and the case study opens', async () => {
+		cms.lists.projects = query => {
+			const live = { live: 'pluginDownloads', liveSource: 'modrinth:x' }
+			return published([
+				{
+					id: 1,
+					slug: 'one',
+					title: 'One.',
+					impact: [
+						{ label: 'Both', value: '1' },
+						{ label: czechOnly(query, 'Stažení'), value: czechOnly(query, '1'), ...live }
+					],
+					architecture: { nodes: [{ key: 'a', name: czechOnly(query, 'Uzel') }] }
+				}
+			])()
+		}
+		cms.outside['api.modrinth.com'] = () => Response.json({ downloads: 5000 })
+		await start()
+		expect((await loaders.project('one', 'cs', false))?.project.impact).toHaveLength(2)
+		const { project } = (await loaders.project('one', 'en', false))!
+		expect(project.impact).toEqual([{ label: 'Both', value: '1' }])
+		expect(project.architecture?.nodes).toEqual([])
+		expect(lines()).toEqual(['content.untitled path=/projects?locale=en left_out=one.impact,one.architecture.nodes'])
+	})
+})
+
 it('asks the CMS for every document, and only for published ones', () => {
 	for (const url of cms.ofCms().filter(url => !url.pathname.startsWith('/api/globals/'))) {
 		expect(url.searchParams.get('limit')).toBe('0')

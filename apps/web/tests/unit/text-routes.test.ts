@@ -42,6 +42,12 @@ describe('feed', () => {
 		expect(xml).not.toContain('/blog/bad')
 		expect(xml).toContain('/blog/good')
 	})
+	it('is readable while the blog has no English name', async () => {
+		vi.stubGlobal('content', () => ({ feed: async () => ({ blog: { feedTitle: null }, site, posts: [post({})] }) }))
+		const response = await ask([feed], '/')
+		expect(response.status).toBe(200)
+		expect(parseXml(await response.text()).title).toContain('A')
+	})
 	it('takes the address of the site from the environment', async () => {
 		const xml = await read([post({})])
 		expect(xml).toContain('<link>https://site.test/blog/a</link>')

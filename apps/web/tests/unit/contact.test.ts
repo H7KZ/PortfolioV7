@@ -102,8 +102,8 @@ it('takes a form sent without JavaScript and sends the browser back to the page'
 })
 
 it('tells a form sent without JavaScript why it was refused', async () => {
-	expect(await sendForm({ ...values, email: 'jana@' })).toMatchObject({ status: 303, location: '/contact?error=invalid' })
-	expect(await sendForm({ ...values, message: 'x'.repeat(5001), locale: 'cs' })).toMatchObject({ status: 303, location: '/cs/contact?error=too_long' })
+	expect(await sendForm({ ...values, email: 'jana@' })).toMatchObject({ status: 303, location: '/contact?error=invalid&field=email#brief' })
+	expect(await sendForm({ ...values, message: 'x'.repeat(5001), locale: 'cs' })).toMatchObject({ status: 303, location: '/cs/contact?error=too_long&field=message#brief' })
 	const huge = { ...values, message: 'x'.repeat(100_000) }
 	expect(await sendForm(huge, { origin: ORIGIN, referer: `${ORIGIN}/cs/contact` })).toMatchObject({ status: 303, location: '/cs/contact?error=too_large' })
 	expect(rows).toHaveLength(0)

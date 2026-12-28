@@ -110,6 +110,8 @@ export default defineNuxtConfig({
 
 	// Pages replace this policy with one that names their own scripts (server/plugins/csp.ts). The dev server needs scripts that no policy knows.
 	$production: {
+		// No default, because content in a folder that goes away with the container would be missed only when the CMS is down (server/plugins/secrets.ts).
+		runtimeConfig: { contentDir: '' },
 		routeRules: { '/**': { headers: { 'content-security-policy': csp() } } }
 	},
 
