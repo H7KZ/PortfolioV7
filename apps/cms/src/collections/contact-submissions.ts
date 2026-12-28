@@ -7,6 +7,7 @@ export const CONTACT_RETENTION_MONTHS = 12
 
 export const ContactSubmissions: CollectionConfig = {
 	slug: 'contact-submissions',
+	labels: { singular: 'Message', plural: 'Messages' },
 	admin: {
 		group: 'Inbox',
 		useAsTitle: 'fullName',

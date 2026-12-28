@@ -53,7 +53,8 @@ export function day(name: string, options: Partial<DateField> = {}): DateField {
 
 /** Drafts that save themselves while someone types, so a language switch or an expired session loses nothing. */
 export function drafts() {
-	return { autosave: { interval: 2000 } }
+	// Whoever switches the language within this time after the last letter still loses it, so it is short.
+	return { autosave: { interval: 800 } }
 }
 
 /** Rarely changed fields behind one line that opens on a click. */
