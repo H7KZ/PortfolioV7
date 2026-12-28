@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteVariants, prepareUpload, saveVariants } from '../../src/media/hooks'
+import { deleteVariants, KEEP_NAME, prepareUpload, saveVariants } from '../../src/media/hooks'
 
 let directory: string
 beforeEach(async () => void (directory = await fs.mkdtemp(path.join(os.tmpdir(), 'media-'))))
@@ -17,11 +17,12 @@ const pdf = Buffer.from('%PDF-1.7\n')
 
 interface Setup {
 	role?: string
-	old?: { mimeType: string }
+	old?: { id?: number; filename?: string; mimeType: string }
+	pages?: object[]
 	others?: object[]
 }
 
-function request({ role = 'admin', old, others = [] }: Setup = {}, file?: { data: Buffer; name?: string }) {
+function request({ role = 'admin', old, others = [], pages = [] }: Setup = {}, file?: { data: Buffer; name?: string }) {
 	return {
 		user: { role },
 		context: {} as Record<string, unknown>,
@@ -29,7 +30,21 @@ function request({ role = 'admin', old, others = [] }: Setup = {}, file?: { data
 		payload: {
 			collections: { media: { config: { upload: { staticDir: directory } } } },
 			db: { findOne: async () => old },
-			find: async () => ({ docs: others })
+			find: async ({ collection }: { collection: string }) => ({ docs: collection === 'pages' ? pages : others }),
+			config: {
+				globals: [],
+				collections: [
+					{
+						slug: 'pages',
+						labels: { singular: 'Page' },
+						admin: { useAsTitle: 'title' },
+						flattenedFields: [
+							{ name: 'picture', label: 'Picture', type: 'upload', relationTo: 'media' },
+							{ name: 'link', label: 'Link', type: 'text' }
+						]
+					}
+				]
+			}
 		}
 	}
 }
@@ -62,7 +77,10 @@ describe('an uploaded picture', () => {
 	it('gets a name the site can serve', async () => {
 		const req = request({}, { data: await picture(10), name: 'a..b...png' })
 		await upload(req)
-		expect(req.file!.name).toBe('a.b.png')
+		expect(req.file!.name).toMatch(/^a\.b-[0-9a-f]{8}\.png$/)
+		const hidden = request({}, { data: await picture(10), name: '.photo.png' })
+		await upload(hidden)
+		expect(hidden.file!.name).toMatch(/^photo-[0-9a-f]{8}\.png$/)
 	})
 
 	it('is not touched for somebody who may not upload', async () => {
@@ -73,11 +91,74 @@ describe('an uploaded picture', () => {
 	})
 })
 
+describe('the name of an uploaded file', () => {
+	const nameOf = async (name: string, data: Buffer) => {
+		const req = request({}, { data, name })
+		await upload(req)
+		return req.file as { name: string; mimetype: string }
+	}
+	const jpeg = (background: string) =>
+		sharp({ create: { width: 20, height: 20, channels: 3, background } })
+			.jpeg()
+			.toBuffer()
+
+	it('ends with what the file is, because the site knows a file by its ending', async () => {
+		const photo = await jpeg('#357')
+		for (const name of ['photo.jfif', 'photo', 'photo.JPG', 'photo.png']) {
+			expect(await nameOf(name, photo), name).toMatchObject({ name: expect.stringMatching(/^photo-[0-9a-f]{8}\.jpg$/), mimetype: 'image/jpeg' })
+		}
+		const film = Buffer.from('\0\0\0\x14ftypisom\0\0\x02\0isom', 'latin1')
+		expect(await nameOf('film.png', film)).toMatchObject({ name: expect.stringMatching(/^film-[0-9a-f]{8}\.mp4$/), mimetype: 'video/mp4' })
+		expect(await nameOf('cv', pdf)).toMatchObject({ name: expect.stringMatching(/^cv-[0-9a-f]{8}\.pdf$/), mimetype: 'application/pdf' })
+	})
+
+	it('is another one for another content and the same one for the same', async () => {
+		const [first, second, again] = [
+			await nameOf('photo.jpg', await jpeg('#357')),
+			await nameOf('photo.jpg', await jpeg('#753')),
+			await nameOf('photo.jpg', await jpeg('#357'))
+		]
+		expect(first.name).not.toBe(second.name)
+		expect(first.name).toBe(again.name)
+	})
+
+	it('has room for the ending and the copies, however long it was', async () => {
+		const { name } = await nameOf(`${'č'.repeat(300)}.jpg`, await jpeg('#357'))
+		expect(name).toMatch(/^č+-[0-9a-f]{8}\.jpg$/)
+		expect(Buffer.byteLength(name)).toBeLessThan(200)
+	})
+
+	it('stays as it is for the starting content, which its texts name, and still gets the copies', async () => {
+		const req = request({}, { data: await picture(), name: 'post-traefik.png' })
+		Object.assign(req.context, KEEP_NAME)
+		await upload(req)
+		expect(req.file!.name).toBe('post-traefik.png')
+		expect(req.context.variants).toHaveLength(2)
+	})
+})
+
 describe('a file is refused before the old one is deleted', () => {
 	it('when it is of another kind', async () => {
 		await expect(replace('application/pdf', await picture(10))).rejects.toThrow(/is a PDF, so only another PDF/)
 		await expect(replace('image/png', pdf)).rejects.toThrow(/only another picture/)
 		await expect(replace('application/pdf', pdf)).resolves.toBeUndefined()
+	})
+
+	it('when a text links to its address, which a new file changes', async () => {
+		const old = { id: 1, filename: 'price list.pdf', mimeType: 'application/pdf' }
+		const withPages = (...pages: object[]) =>
+			prepareUpload({ args: { id: 1 }, operation: 'update', req: request({ old, pages }, { data: pdf }), overrideAccess: false } as never)
+		const linked = { title: 'Services', link: 'https://site.test/media/price%20list.pdf' }
+		await expect(Promise.resolve(withPages(linked))).rejects.toThrow(
+			'price list.pdf is linked by its address, and a new file gets a new one. Upload the new file as another one, link to that instead, then delete this one. Linked in Page "Services", Link.'
+		)
+		// A field that shows the file follows it by itself.
+		await expect(Promise.resolve(withPages({ title: 'Services', picture: 1 }))).resolves.toBeUndefined()
+	})
+
+	it('when it is a video that says where it was recorded', async () => {
+		const place = Buffer.from('\0\0\0\x0cftypisom\0\0\0\x1cmoov\0\0\0\x14udta\0\0\0\x0c\xa9xyz+50.', 'latin1')
+		await expect(replace('video/mp4', place)).rejects.toThrow(/says where it was recorded/)
 	})
 
 	it('when the disk is full', async () => {

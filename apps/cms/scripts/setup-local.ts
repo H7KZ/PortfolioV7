@@ -14,6 +14,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getPayload } from 'payload'
 import { config as env } from '../src/config'
+import { KEEP_NAME } from '../src/media/hooks'
 import config from '../src/payload.config'
 import { hasDrafts, withRowIds, type GlobalSlug, type Json } from './documents'
 import { LOCAL_MARK, poolOf, readDatabase } from './guard'
@@ -76,7 +77,12 @@ async function importBase(): Promise<void> {
 	const media = new Map<string, number>()
 	for (const filename of await fs.readdir(BASE_ASSETS)) {
 		const data = await fs.readFile(path.join(BASE_ASSETS, filename))
-		const doc = await payload.create({ collection: 'media', data: {}, file: { data, mimetype: 'image/webp', name: filename, size: data.length } })
+		const doc = await payload.create({
+			collection: 'media',
+			data: {},
+			context: KEEP_NAME,
+			file: { data, mimetype: 'image/webp', name: filename, size: data.length }
+		})
 		media.set(filename, Number(doc.id))
 	}
 
