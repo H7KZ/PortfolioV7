@@ -5,7 +5,7 @@ export const Errors = defineGlobal({
 	slug: 'errors',
 	label: 'Error pages',
 	group: 'Pages',
-	description: 'What a visitor sees when an address does not exist or something breaks. Every save is public at once.',
+	description: 'What a visitor sees when an address does not exist or something breaks.',
 	fields: [
 		list(
 			'messages',

@@ -87,9 +87,31 @@ describe('the forms', () => {
 		expect(paths(blocking)).toEqual([])
 	})
 
-	it.each(['home.headline', 'navigation.wordmark', 'project-page.architectureLabel', 'errors.backLabel'])('do not accept an empty %s', path => {
+	it.each([
+		...['home.headline', 'navigation.wordmark', 'project-page.architectureLabel', 'project-page.closeLabel', 'errors.backLabel'],
+		...['success.title', 'success.titleNoName', 'validation.summaryOne', 'validation.summaryMany'].map(name => `contact-form.${name}`)
+	])('do not accept an empty %s', path => {
 		const field = visible.find(entry => entry.path === path)!
 		expect(field.required || field.validate?.('', {}) !== true).toBe(true)
+	})
+
+	it.each(['resume.hireCta', 'resume.hireCta.label', 'resume.hireCta.href', 'blog.label', 'blog.rssLabel', 'services.label', 'services.chips'])(
+		'do not offer %s, which no page shows',
+		path => expect(all.find(entry => entry.path === path)?.hidden).toBe(true)
+	)
+
+	it('do not take two boxes of a diagram with one name', () => {
+		const { validate } = all.find(({ path }) => path === 'projects.architecture.nodes.key')!
+		const data = { architecture: { nodes: [{ key: 'api' }, { key: 'web' }, { key: 'web' }] } }
+		const options = { data, req: { t: (key: string) => key, payload: { config: {} } } }
+		expect(validate!('api', options)).toBe(true)
+		expect(validate!('web', options)).toMatch(/^Another box/)
+	})
+
+	it('warn before the language is switched wherever nothing is saved while typing', () => {
+		const warned = ENTITIES.filter(({ admin }) => /Save before you switch the language/.test(String(admin?.description))).map(({ slug }) => slug)
+		expect(warned.sort()).toEqual(ENTITIES.filter(({ versions }) => !(versions as { drafts?: unknown }).drafts).map(({ slug }) => slug).sort())
+		expect(warned).toEqual(expect.arrayContaining(['contact-form', 'errors', 'project-page', 'site']))
 	})
 
 	it('begin a post with what every post needs', () => {

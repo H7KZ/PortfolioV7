@@ -24,7 +24,7 @@ const head = (): Field[] => [
 		text('bindingNote', { label: 'Note beside the date', hint: 'Which language counts. One or two sentences, up to about 75 characters. Empty hides it.' }),
 		text('tocLabel', {
 			label: 'Heading of the contents',
-			hint: 'Only on a computer, beside the text. Up to about 15 characters. Empty hides the contents.'
+			hint: 'Beside the text on a computer, above it on a phone. Up to about 15 characters. Empty hides the contents.'
 		})
 	])
 ]

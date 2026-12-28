@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canSubmitContact, isAdmin } from '../access'
+import { day } from '../fields'
 
 export const CONTACT_RETENTION_MONTHS = 12
 
@@ -36,12 +37,13 @@ export const ContactSubmissions: CollectionConfig = {
 			]
 		},
 		{ name: 'message', type: 'textarea', required: true },
+		{ name: 'reply', type: 'ui', admin: { disableListColumn: true, components: { Field: '/components/ReplyLink#ReplyLink' } } },
 		{
 			name: 'details',
 			type: 'json',
 			admin: { description: 'Optional project details, as the labels the visitor saw.' }
 		},
-		{ name: 'deadline', type: 'date' },
+		day('deadline'),
 		{ name: 'locale', type: 'text', admin: { position: 'sidebar' } },
 		{
 			name: 'possibleSpam',
