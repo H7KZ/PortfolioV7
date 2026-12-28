@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
-import type { HomeData } from '../../shared/types/content'
-import { LOCALES, localized, type Locale } from './_routes'
+import type { HomeData, PageData } from '../../shared/types/content'
+import { BASE_URL, LOCALES, localized, type Locale } from './_routes'
 import { expect, fetchContent, open, openWith, test } from './_test'
 
 const PHONE = { width: 375, height: 812 }
@@ -19,6 +19,29 @@ const cards = (page: Page) => page.locator('#work ul > li:has(h3)')
 const fold = (page: Page, { page: { more: texts } }: HomeData) =>
 	page.getByRole('button', { name: `${texts.openLabel} (${texts.items!.filter(item => item.kind === 'open').length})` })
 const lastRow = (page: Page) => more(page).locator('ul').last().locator('li').last()
+
+test.describe('first screen', () => {
+	// Lower than the screens themselves, because the bars of the browser take a part of them.
+	for (const viewport of [
+		{ width: 375, height: 640 },
+		{ width: 1280, height: 720 }
+	])
+		for (const locale of LOCALES)
+			test(`says what Jan does and leads to the form at ${viewport.width}, ${locale}`, async ({ page }) => {
+				await page.setViewportSize(viewport)
+				await open(page, localized('/', locale))
+				const { page: texts } = await content(page, locale)
+				const headline = page.locator('main h1')
+				await expect(headline).toHaveText(texts.headline!, { useInnerText: true })
+				await expect(headline).toBeInViewport({ ratio: 1 })
+				await expect(page.getByText(texts.valueProp)).toBeInViewport({ ratio: 1 })
+				const button = page.locator('main').getByRole('link', { name: texts.primaryCta.label, exact: true }).first()
+				await expect(button).toBeInViewport({ ratio: 1 })
+				await button.click()
+				await expect(page).toHaveURL(BASE_URL + localized('/contact', locale))
+				await expect(page.locator('#contact-fullName')).toBeVisible()
+			})
+})
 
 test.describe('order', () => {
 	for (const locale of LOCALES) {
@@ -96,13 +119,10 @@ test.describe('services', () => {
 			})
 		await open(page, '/cs')
 		const expected = await list(services(page))
-		const data = await (await page.request.get('/api/content/pages/vyvoj-aplikaci?locale=cs')).json()
-		await page.route('**/api/content/pages/vyvoj-aplikaci?*', route =>
-			route.fulfill({ json: { ...data, services: home.services, servicesHeader: home.page.services } })
+		await openWith<PageData>(page, 'pages/vyvoj-aplikaci', '/cs/vyvoj-aplikaci', data =>
+			Object.assign(data, { services: home.services, servicesHeader: home.page.services })
 		)
-		await page.evaluate(() =>
-			(window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push('/cs/vyvoj-aplikaci')
-		)
+		await expect(services(page)).toHaveCount(0)
 		const section = page.locator('main section').filter({ has: page.getByRole('heading', { name: home.page.services.heading! }) })
 		await expect(section.getByRole('heading', { level: 3 })).toHaveCount(home.services.length)
 		expect(expected.text).toContain(home.services[0]!.price!)
@@ -111,7 +131,9 @@ test.describe('services', () => {
 
 	test('open the form with their topic', async ({ page }) => {
 		await open(page, '/')
-		for (const { title, topic } of (await content(page)).services)
+		const { services: list } = await content(page)
+		expect(list.length).toBeGreaterThan(0)
+		for (const { title, topic } of list)
 			await expect(services(page).getByRole('listitem').filter({ hasText: title }).getByRole('link')).toHaveAttribute('href', `/contact?topic=${topic}`)
 	})
 
@@ -203,6 +225,7 @@ test.describe('pictures and cards', () => {
 		const tops = await cards(page)
 			.locator('h3')
 			.evaluateAll(titles => titles.slice(0, 3).map(title => title.getBoundingClientRect().top))
+		expect(tops).toHaveLength(3)
 		expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1)
 	})
 
@@ -211,22 +234,26 @@ test.describe('pictures and cards', () => {
 			await page.setViewportSize({ width, height: 800 })
 			for (const locale of LOCALES) {
 				await open(page, localized('/', locale))
-				const broken = await page.locator('#work article').evaluateAll(articles =>
+				const years = await page.locator('#work article').evaluateAll(articles =>
 					articles.flatMap(article => {
 						const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT)
-						const found: string[] = []
+						const found: { text: string; lines: number }[] = []
 						while (walker.nextNode()) {
 							const range = document.createRange()
 							const at = walker.currentNode.textContent!.search(/\d{4}–\d{4}/)
 							if (at < 0) continue
 							range.setStart(walker.currentNode, at)
 							range.setEnd(walker.currentNode, at + 9)
-							if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) found.push(range.toString())
+							found.push({ text: range.toString(), lines: new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size })
 						}
 						return found
 					})
 				)
-				expect(broken, locale).toEqual([])
+				expect(years.length, locale).toBeGreaterThan(0)
+				expect(
+					years.filter(({ lines }) => lines > 1),
+					locale
+				).toEqual([])
 			}
 		})
 	}

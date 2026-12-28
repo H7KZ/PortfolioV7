@@ -6,9 +6,6 @@ const { icon, label, sub, href, external } = defineProps<{
 	href: string
 	external?: boolean
 }>()
-
-/** An address too long for one line breaks after the @. */
-const subParts = computed(() => (sub ?? '').split(/(@)/))
 </script>
 
 <template>
@@ -23,9 +20,7 @@ const subParts = computed(() => (sub ?? '').split(/(@)/))
 		}}</span>
 		<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 			<span v-if="label" class="type-body-medium text-ink"><GlyphLabel :text="label" :new-tab="external" /></span>
-			<span v-if="sub" class="type-mono-s break-words text-mute"
-				><template v-for="(part, index) in subParts" :key="index">{{ part }}<wbr v-if="part === '@'" /></template
-			></span>
+			<span v-if="sub" class="type-mono-s break-words text-mute"><MailAddress :address="sub" /></span>
 		</span>
 		<span
 			v-if="!href.startsWith('mailto:')"

@@ -185,15 +185,13 @@ export const loaders = {
 		const cards: ProjectCard[] = projects
 			.filter(project => project.card?.show)
 			.map(withLocalImages)
-			.map(({ id, slug, title, date, accent, thumbnail, heroPlaceholderLabel, heroPlaceholderSpec, card }) => ({
+			.map(({ id, slug, title, date, accent, thumbnail, card }) => ({
 				id,
 				slug,
 				title,
 				date,
 				accent,
 				thumbnail,
-				heroPlaceholderLabel,
-				heroPlaceholderSpec,
 				card
 			}))
 		// The V6 hidden summary is not shown since V7 (SPEC 8.4), so it stays out of the payload too.
@@ -201,7 +199,6 @@ export const loaders = {
 		return {
 			page: homePage,
 			projects: cards,
-			projectCount: projects.length,
 			testimonialCount: testimonials.length,
 			services,
 			testimonials: testimonials.filter(testimonial => testimonial.show !== false).map(publicQuote)

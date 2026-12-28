@@ -107,10 +107,10 @@ useHead(() => ({
 							v-for="(link, index) in links"
 							:key="link.id ?? link.href"
 							:kind="index === 0 ? 'primary' : 'secondary'"
-							:href="link.href"
-							external
+							:href="href(link.href)"
+							:external="isExternal(link.href)"
 							@click="trackLink(link.href)"
-							><GlyphLabel :text="link.label" new-tab
+							><GlyphLabel :text="link.label" :new-tab="isExternal(link.href)"
 						/></UiButton>
 					</div>
 					<p v-if="labels.aboutLine || labels.aboutCtaLabel" class="max-w-[700px] type-body-s text-mute">

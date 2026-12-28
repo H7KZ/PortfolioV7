@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
-import { BASE_URL } from './_routes'
-import { expect, open, test } from './_test'
+import type { LayoutData, ProjectData } from '../../shared/types/content'
+import { BASE_URL, LOCALES, localized, type Locale } from './_routes'
+import { expect, fetchContent, open, test } from './_test'
 
 const PHONE = { width: 375, height: 780 }
 const DESKTOP = { width: 1280, height: 900 }
@@ -16,6 +17,29 @@ async function scrollTo(page: Page, top: number): Promise<void> {
 	await page.evaluate(y => window.scrollTo(0, y), top)
 	await expect.poll(() => scrollY(page)).toBe(top)
 }
+
+const navigation = async (page: Page, locale?: Locale) => (await fetchContent<LayoutData>(page, 'layout', locale)).navigation
+
+/** A new page starts at its top and the open menu stops the scrolling, so the wheel has to move it. */
+async function expectScrolls(page: Page): Promise<void> {
+	await page.mouse.move(180, 400)
+	await expect
+		.poll(async () => {
+			await page.mouse.wheel(0, 300)
+			return scrollY(page)
+		})
+		.toBeGreaterThan(300)
+}
+
+const DARK = '#0b0d10'
+const LIGHT = '#f7f8f9'
+const colors = (page: Page) =>
+	page.evaluate(() => {
+		const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/\d+/g)!.map(Number)
+		const hex = `#${[r!, g!, b!].map(part => part.toString(16).padStart(2, '0')).join('')}`
+		return { page: hex, bars: [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map(meta => meta.content) }
+	})
+const expectTheme = (page: Page, color: string) => expect.poll(() => colors(page)).toEqual({ page: color, bars: [color] })
 
 /** Doubles every size that follows the text size a visitor set in the browser. */
 async function doubleText(page: Page): Promise<void> {
@@ -41,7 +65,42 @@ test.describe('phone menu', () => {
 		await page.setViewportSize({ width: 667, height: 375 })
 		await open(page, '/')
 		await menuButton(page).click()
-		for (const link of await menu(page).getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 })
+		await expect(menu(page)).toBeVisible()
+		const links = await menu(page).getByRole('link').all()
+		expect(links.length).toBeGreaterThan(3)
+		for (const link of links) await expect(link).toBeInViewport({ ratio: 1 })
+	})
+
+	test('a link leads to its page, closes the menu and lets the page scroll again', async ({ page }) => {
+		await open(page, '/')
+		await menuButton(page).click()
+		await menu(page).locator('a[href="/resume"]').click()
+		await expect(page).toHaveURL(/\/resume$/)
+		await expect(page.locator('#experience')).toBeVisible()
+		await expect(menu(page)).toHaveCount(0)
+		await expectScrolls(page)
+	})
+
+	for (const locale of LOCALES)
+		test(`its button leads to the form, ${locale}`, async ({ page }) => {
+			const { mobileMenu } = await navigation(page, locale)
+			await open(page, localized('/', locale))
+			await menuButton(page).click()
+			await menu(page).getByRole('link', { name: mobileMenu!.primaryCta!.label!, exact: true }).click()
+			await expect(page).toHaveURL(BASE_URL + localized('/contact', locale))
+			await expect(page.locator('#contact-fullName')).toBeVisible()
+			await expect(menu(page)).toHaveCount(0)
+			await expectScrolls(page)
+		})
+
+	test('switches the theme, stays open for it, and the choice is remembered', async ({ page }) => {
+		await open(page, '/')
+		await menuButton(page).click()
+		await menu(page).locator('button[title]').click()
+		await expectTheme(page, LIGHT)
+		await expect(menu(page)).toBeVisible()
+		await open(page, '/resume')
+		await expectTheme(page, LIGHT)
 	})
 
 	for (const path of ['/', '/cs/resume'])
@@ -69,6 +128,8 @@ test.describe('phone menu', () => {
 		await expect(page).toHaveURL(/\/cs\/resume$/)
 		await expect(menu(page)).toHaveCount(0)
 		await expect(menuButton(page)).toBeFocused()
+		await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
+		await expectScrolls(page)
 	})
 
 	test('a link to a section takes the focus there', async ({ page }) => {
@@ -92,14 +153,11 @@ test.describe('phone menu', () => {
 
 test.describe('header', () => {
 	for (const width of [320, 360])
-		for (const [path, label] of [
-			['/', 'Hire me'],
-			['/cs', 'Napsat mi']
-		] as const)
-			test(`keeps "${label}" at ${width}`, async ({ page }) => {
+		for (const locale of LOCALES)
+			test(`keeps the button to the form at ${width}, ${locale}`, async ({ page }) => {
 				await page.setViewportSize({ width, height: 700 })
-				await open(page, path)
-				await expect(hire(page)).toHaveText(label)
+				await open(page, localized('/', locale))
+				await expect(hire(page)).toHaveText((await navigation(page, locale)).hire.label)
 				await expect(hire(page)).toBeInViewport({ ratio: 1 })
 				await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
 				expect(await sideways(page)).toBeLessThanOrEqual(0)
@@ -110,7 +168,7 @@ test.describe('header', () => {
 		await page.setViewportSize({ width: 768, height: 900 })
 		await open(page, '/cs')
 		const first = header(page).getByRole('listitem').first()
-		await expect(first).toHaveText('Projekty')
+		await expect(first).toHaveText((await navigation(page, 'cs')).items!.find(({ visible }) => visible !== false)!.label)
 		const name = await header(page).getByText('jankominek').boundingBox()
 		const logoEnd = name!.x + name!.width
 		expect(name!.y).toBeLessThan(40)
@@ -182,13 +240,16 @@ test.describe('page change', () => {
 
 	test('tells screen readers the title of the new page', async ({ page }) => {
 		await open(page, '/')
+		const start = await page.title()
 		await header(page).locator('a[href="/resume"]').first().click()
-		await expect(page).toHaveURL(/\/resume$/)
+		// The region holds the title of the start page until then, so the new title has to be there before the two are compared.
+		await expect(page).not.toHaveTitle(start)
 		await expect(page.locator('[aria-live]').filter({ hasText: await page.title() })).toHaveCount(1)
 	})
 
 	test('shows a line while the page loads, and the old page still moves', async ({ page }) => {
 		await open(page, '/')
+		const start = await page.locator('main h1').innerText()
 		let answer = () => {}
 		const held = new Promise<void>(resolve => (answer = resolve))
 		await page.route('**/api/content/blog**', async route => {
@@ -201,7 +262,7 @@ test.describe('page change', () => {
 		await page.mouse.wheel(0, 500)
 		await expect.poll(() => scrollY(page)).toBeGreaterThan(200)
 		answer()
-		await expect(page.locator('main h1')).not.toHaveText(/production/)
+		await expect(page.locator('main h1')).not.toHaveText(start, { useInnerText: true })
 	})
 
 	test('starts a new page at the top at once', async ({ page }) => {
@@ -248,10 +309,16 @@ test.describe('page change', () => {
 			page
 				.locator('#work')
 				.evaluate(element => Math.round(element.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom))
-		const nearTop = async () => {
-			await expect.poll(gap).toBeGreaterThanOrEqual(0)
-			await expect.poll(gap).toBeLessThan(60)
-		}
+		/** Read once the page stands still, because a smooth scroll also passes the right place on its way to a wrong one. */
+		const nearTop = () =>
+			expect
+				.poll(async () => {
+					const before = await gap()
+					await page.waitForTimeout(100)
+					const now = await gap()
+					return now === before && now >= 0 && now < 60
+				})
+				.toBe(true)
 		await open(page, '/')
 		await header(page).locator('a[href="/#work"]').first().click()
 		await nearTop()
@@ -313,6 +380,8 @@ test.describe('language', () => {
 		await pair.getByRole('link').last().click()
 		await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
 		await expect(page).toHaveURL(/\/cs\/projects\/ohlidame$/)
+		const { project } = await fetchContent<ProjectData>(page, 'projects/ohlidame', 'cs')
+		await expect(page.getByText(project.lede!)).toBeVisible()
 		await page.waitForTimeout(300)
 		expect(await scrollY(page)).toBe(900)
 	})
@@ -328,13 +397,23 @@ test.describe('language', () => {
 test.describe('theme', () => {
 	test.use({ viewport: DESKTOP })
 
-	const colors = (page: Page) =>
-		page.evaluate(() => {
-			const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/\d+/g)!.map(Number)
-			const hex = `#${[r!, g!, b!].map(part => part.toString(16).padStart(2, '0')).join('')}`
-			return { page: hex, bars: [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map(meta => meta.content) }
-		})
-	const expectSame = (page: Page, color: string) => expect.poll(() => colors(page)).toEqual({ page: color, bars: [color] })
+	test('goes from dark to light and back, and a reload keeps both', async ({ page }) => {
+		const change = () => header(page).locator('button[title]').click()
+		await open(page, '/')
+		await expectTheme(page, DARK)
+		await change()
+		await expectTheme(page, LIGHT)
+		await page.reload({ waitUntil: 'commit' })
+		await page.waitForSelector('main')
+		// Not polled: the light page must not be dark first.
+		expect(await colors(page)).toEqual({ page: LIGHT, bars: [LIGHT] })
+		await open(page, '/')
+		await expectTheme(page, LIGHT)
+		await change()
+		await expectTheme(page, DARK)
+		await open(page, '/')
+		await expectTheme(page, DARK)
+	})
 
 	test.describe('light', () => {
 		test.use({ theme: 'light' })
@@ -342,14 +421,14 @@ test.describe('theme', () => {
 		test('colors the bar of the browser at load, after a page change and after the switch', async ({ page }) => {
 			await page.goto('/', { waitUntil: 'commit' })
 			await page.waitForSelector('main')
-			expect(await colors(page)).toEqual({ page: '#f7f8f9', bars: ['#f7f8f9'] })
+			expect(await colors(page)).toEqual({ page: LIGHT, bars: [LIGHT] })
 			await open(page, '/')
-			await expectSame(page, '#f7f8f9')
+			await expectTheme(page, LIGHT)
 			await header(page).locator('a[href="/resume"]').first().click()
 			await expect(page).toHaveURL(/\/resume$/)
-			await expectSame(page, '#f7f8f9')
+			await expectTheme(page, LIGHT)
 			await header(page).locator('button[title]').click()
-			await expectSame(page, '#0b0d10')
+			await expectTheme(page, DARK)
 		})
 	})
 })
@@ -367,8 +446,19 @@ test.describe('contact block and buttons', () => {
 		await open(page, '/')
 		const block = page.getByRole('region').filter({ has: page.locator('#contact-cta-title') })
 		await expect(block.locator('dl > div')).toHaveCount(await block.locator('dl a').count())
-		for (const link of await block.locator('dl a').all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+		const links = await block.locator('dl a').all()
+		expect(links.length).toBeGreaterThan(0)
+		for (const link of links) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
 	})
+
+	for (const locale of LOCALES)
+		test(`the first button leads to the form, ${locale}`, async ({ page }) => {
+			const { footer } = await fetchContent<LayoutData>(page, 'layout', locale)
+			await open(page, localized('/', locale))
+			await page.locator('section[aria-labelledby="contact-cta-title"]').getByRole('link', { name: footer.cta!.primaryCta!.label!, exact: true }).click()
+			await expect(page).toHaveURL(BASE_URL + localized('/contact', locale))
+			await expect(page.locator('#contact-fullName')).toBeVisible()
+		})
 
 	test('every link to another site carries one arrow', async ({ page }) => {
 		await open(page, '/projects/kreditozrouti')

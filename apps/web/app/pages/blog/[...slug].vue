@@ -46,13 +46,20 @@ const shares = computed(() => {
 const linkCopied = ref(false)
 const announcement = ref('')
 
+let endCopy = () => {}
+onBeforeUnmount(() => endCopy())
+
 /** Says it to screen readers, and empties the region again so that the next copy is said too. */
-function confirmCopy(text: string, reset: () => void): void {
+async function confirmCopy(text: string, reset: () => void): Promise<void> {
+	await nextTick()
 	announcement.value = text
-	window.setTimeout(() => {
+	const timer = window.setTimeout(() => endCopy(), RESET_AFTER_MS)
+	endCopy = () => {
+		window.clearTimeout(timer)
+		endCopy = () => {}
 		announcement.value = ''
 		reset()
-	}, RESET_AFTER_MS)
+	}
 }
 
 async function copyLink(): Promise<void> {
@@ -63,8 +70,9 @@ async function copyLink(): Promise<void> {
 		window.prompt(page.value.copyLinkLabel ?? '', address.value)
 		return
 	}
+	endCopy()
 	linkCopied.value = true
-	confirmCopy(page.value.copiedLinkLabel ?? '', () => (linkCopied.value = false))
+	void confirmCopy(page.value.copiedLinkLabel ?? '', () => (linkCopied.value = false))
 }
 
 /** The copy buttons are part of the stored HTML, so one listener on the text serves them all. */
@@ -85,8 +93,9 @@ async function copyCode({ target }: MouseEvent): Promise<void> {
 	}
 	const copyLabel = page.value.copyLabel ?? ''
 	const copiedLabel = page.value.copiedLabel || copyLabel
+	endCopy()
 	show(copiedLabel)
-	confirmCopy(copiedLabel, () => show(copyLabel))
+	void confirmCopy(copiedLabel, () => show(copyLabel))
 }
 
 useSeo(() => ({

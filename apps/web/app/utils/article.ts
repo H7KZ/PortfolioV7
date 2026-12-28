@@ -36,7 +36,7 @@ export function articleHtml(html: string | null | undefined): string {
 			return tag
 				.replace(/ class="[^"]*"/, '')
 				.replace(/ (width|height)="(\d+)"/g, (_match, side: string, size: string) => ` ${side}="${Math.round(Number(size) * scale)}"`)
-				.replace('<img', '<img loading="lazy" decoding="async"')
+				.replace(/<img(?![^>]* loading=)/, '<img loading="lazy" decoding="async"')
 		})
 		.replace(/(<span class="code-file">([^<]*)<\/span><button type="button" class="code-copy")([^>]*>([^<]*)<)/g, '$1 aria-label="$4 $2"$3')
 }

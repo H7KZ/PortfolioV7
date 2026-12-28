@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { LayoutData } from '../../shared/types/content'
-import { BASE_URL } from './_routes'
-import { expect, openWith, test } from './_test'
+import { BASE_URL, CZECH_ONLY, LOCALES, localized, ROUTES } from './_routes'
+import { expect, fetchContent, openWith, test } from './_test'
 
 const meta = (page: Page, property: string) => page.locator(`meta[property="${property}"]`)
 const structured = async (page: Page) => {
@@ -20,6 +20,32 @@ for (const [path, own, other] of [
 		await expect(meta(page, 'og:locale:alternate')).toHaveAttribute('content', other)
 		await expect(meta(page, 'og:image')).toHaveCount(1)
 		for (const side of ['width', 'height']) await expect(meta(page, `og:image:${side}`)).toHaveAttribute('content', /^\d{3,}$/)
+	})
+
+for (const locale of LOCALES)
+	test(`every page names its own address and both languages, ${locale}`, async ({ page }) => {
+		const { untranslatedPaths } = await fetchContent<LayoutData>(page, 'layout', locale)
+		const address = (path: string) => new URL(path, BASE_URL).href
+		for (const route of ROUTES.filter(path => !untranslatedPaths.includes(path))) {
+			await page.goto(localized(route, locale), { waitUntil: 'domcontentloaded' })
+			const links = await page
+				.locator('link[rel="canonical"], link[hreflang]')
+				.evaluateAll(all => all.map(link => `${link.getAttribute('hreflang') ?? 'canonical'} ${(link as HTMLLinkElement).href}`))
+			const [english, czech] = [address(localized(route, 'en')), address(localized(route, 'cs'))]
+			expect(links.sort(), route).toEqual(
+				[`canonical ${address(localized(route, locale))}`, `x-default ${english}`, `en ${english}`, `cs ${czech}`].sort()
+			)
+		}
+	})
+
+for (const path of CZECH_ONLY)
+	test(`${path} leads English visitors to the start page`, async ({ page }) => {
+		const answer = await page.request.get(path, { maxRedirects: 0 })
+		expect([answer.status(), answer.headers().location]).toEqual([302, '/'])
+		await page.goto(path)
+		await expect(page).toHaveURL(`${BASE_URL}/`)
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+		await expect(page.locator('#services')).toBeVisible()
 	})
 
 test('a page in one language names no other version', async ({ page }) => {
