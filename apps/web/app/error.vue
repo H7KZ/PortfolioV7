@@ -7,7 +7,8 @@ const { error } = defineProps<{ error: NuxtError }>()
 
 const locale = useLocaleCode()
 const href = useHref()
-const route = useRoute()
+/** `useRoute` still names the last page that opened, not the one that failed. */
+const router = useRouter()
 const { contactEmail } = useRuntimeConfig().public
 const nuxtApp = useNuxtApp()
 /** Follows the language: this page stays while a visitor switches it, also when nothing can be fetched any more. */
@@ -69,7 +70,7 @@ useHead(() => ({ title: pageTitle(title.value, layout.value?.site.name ?? domain
 					/>
 				</li>
 			</ul>
-			<UiButton v-else-if="offline?.retryLabel" @click="leave(route.fullPath)">{{ offline.retryLabel }}</UiButton>
+			<UiButton v-else-if="offline?.retryLabel" @click="leave(router.currentRoute.value.fullPath)">{{ offline.retryLabel }}</UiButton>
 			<template v-else>
 				<a
 					:href="`mailto:${email}`"
