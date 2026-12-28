@@ -21,7 +21,7 @@ export const Site = defineGlobal({
 							required: true,
 							admin: {
 								description:
-									'On the contact page, on error pages and in print. Also written in Footer (Contact lines), Header and menu (Mobile menu) and Contact page: form (After sending, Errors).'
+									'On the contact page, on error pages and in print. Also written in Footer (Contact lines), Header and menu (Mobile menu), Contact page (Small text in the e-mail row), Contact page: form (After sending, Errors), Privacy policy, Terms of use and both CV files.'
 							}
 						},
 						href('linkedinUrl', {

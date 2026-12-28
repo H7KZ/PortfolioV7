@@ -34,7 +34,10 @@ function cms({ entries = {}, home = { online: published(written) }, messages = 0
 	const payload = {
 		config: {
 			collections: [...collections, { slug: 'contact-submissions', labels: { plural: 'Messages' } }],
-			globals: [{ slug: 'home', label: 'Home page', versions: drafts }, { slug: 'site', label: 'Site settings', versions: { max: 25 } }]
+			globals: [
+				{ slug: 'home', label: 'Home page', versions: drafts },
+				{ slug: 'site', label: 'Site settings', versions: { max: 25 } }
+			]
 		},
 		collections: Object.fromEntries(collections.map(({ slug }) => [slug, { config: { fields: [title] } }])),
 		count: async (query: Query) => (queries.push(query), { totalDocs: messages }),
