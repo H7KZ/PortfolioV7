@@ -674,8 +674,9 @@ html:not(.js) .js-only {
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.01ms !important;
-		transition-duration: 0.01ms !important;
+		animation: none !important;
+		/* Even a very short transition makes a script that measures right after a change read the old size. */
+		transition: none !important;
 	}
 }
 

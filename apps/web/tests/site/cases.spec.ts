@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import type { ProjectData } from '../../shared/types/content'
-import { LOCALES, localized } from './_routes'
-import { expect, open, test } from './_test'
+import { LOCALES, localized, type Locale } from './_routes'
+import { expect, fetchContent, open, openWith, test } from './_test'
 
 const PHONE = { width: 375, height: 812 }
 const SMALL_PHONE = { width: 320, height: 640 }
@@ -10,22 +10,8 @@ const WITH_DIAGRAM = ['ohlidame', 'kreditozrouti', 'insis_mcp', 'proofstone']
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: PHONE })
 
-async function content(page: Page, slug: string, locale = 'en'): Promise<ProjectData> {
-	return (await page.request.get(`/api/content/projects/${slug}?locale=${locale}`)).json()
-}
-
-/** Opens a case study the way a link does, with content the CMS could hold but does not. */
-async function openChanged(page: Page, slug: string, change: (data: ProjectData) => void): Promise<void> {
-	const data = await content(page, slug)
-	change(data)
-	await page.route(`**/api/content/projects/${slug}?*`, route => route.fulfill({ json: data }))
-	await open(page, '/privacy')
-	await page.evaluate(
-		path => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push(path),
-		`/projects/${slug}`
-	)
-	await expect(page.locator('dl').first()).toBeVisible()
-}
+const content = (page: Page, slug: string, locale?: Locale) => fetchContent<ProjectData>(page, `projects/${slug}`, locale)
+const openChanged = (page: Page, slug: string, change: (data: ProjectData) => void) => openWith(page, `projects/${slug}`, `/projects/${slug}`, change)
 
 async function structuredData(page: Page): Promise<Record<string, unknown>> {
 	const scripts = await page.locator('script[type="application/ld+json"]').allTextContents()

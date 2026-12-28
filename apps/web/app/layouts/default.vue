@@ -24,8 +24,8 @@ useHead(() => {
 	const s = site.value
 	const robots = config.noindex || error.value ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
 	const url = absoluteUrl(route.path)
-	// A page in one language has no alternate to point search engines to, and an error has no address of its own.
-	const singleLanguage = layout.value?.singleLanguagePaths.includes(barePath.value)
+	// A text in one language has no alternate to point search engines to, and an error has no address of its own.
+	const singleLanguage = [...(layout.value?.singleLanguagePaths ?? []), ...(layout.value?.untranslatedPaths ?? [])].includes(barePath.value)
 	const localeLinks = error.value ? [] : localeHead.value.link.filter(link => !singleLanguage || link.rel !== 'alternate')
 	const localeMeta = localeHead.value.meta
 		.filter(({ property }) => (property === 'og:url' ? !error.value : property !== 'og:locale:alternate' || !(singleLanguage || error.value)))

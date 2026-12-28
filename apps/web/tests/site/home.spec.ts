@@ -1,27 +1,15 @@
 import type { Locator, Page } from '@playwright/test'
 import type { HomeData } from '../../shared/types/content'
-import { LOCALES, localized } from './_routes'
-import { expect, open, test } from './_test'
+import { LOCALES, localized, type Locale } from './_routes'
+import { expect, fetchContent, open, openWith, test } from './_test'
 
 const PHONE = { width: 375, height: 812 }
 const DESKTOP = { width: 1280, height: 800 }
 
 test.use({ viewport: PHONE })
 
-async function content(page: Page, locale = 'en'): Promise<HomeData> {
-	return (await page.request.get(`/api/content/home?locale=${locale}`)).json()
-}
-
-/** Opens the home page the way a link does, with content the CMS could hold but does not. */
-async function openChanged(page: Page, change: (data: HomeData) => void): Promise<HomeData> {
-	const data = await content(page)
-	change(data)
-	await page.route('**/api/content/home?*', route => route.fulfill({ json: data }))
-	await open(page, '/privacy')
-	await page.evaluate(() => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push('/'))
-	await expect(page.locator('#work')).toBeVisible()
-	return data
-}
+const content = (page: Page, locale?: Locale) => fetchContent<HomeData>(page, 'home', locale)
+const openChanged = (page: Page, change: (data: HomeData) => void) => openWith(page, 'home', '/', change)
 
 const box = async (locator: Locator) => (await locator.boundingBox())!
 const now = (page: Page) => page.locator('section[aria-labelledby="now-label"]')

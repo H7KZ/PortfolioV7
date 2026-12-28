@@ -130,11 +130,15 @@ function publicQuote({ id, name, initials, role, quote, quoteLanguage }: Resolve
 	return { id, name, initials, role, quote, quoteLanguage }
 }
 
-/** Ids of the posts without a Czech title or text. Every other read fills a gap with the English value, so this one goes without that fallback. */
-async function untranslatedPosts(locale: Locale, draft: boolean): Promise<Set<number>> {
-	if (locale !== 'cs') return new Set()
+/** The posts without a Czech title or text. Every other read fills a gap with the English value, so this one goes without that fallback. */
+async function untranslatedPosts(draft: boolean): Promise<Resolved<Post>[]> {
 	const own = await read<{ docs: Resolved<Post>[] }>(czechOnlyPath(draft), draft)
-	return new Set(own.docs.filter(post => !post.title || !post.contentHtml).map(post => post.id))
+	return own.docs.filter(post => !post.title || !post.contentHtml)
+}
+
+/** Ids of the posts that show their English text in this language. */
+async function shownInEnglish(locale: Locale, draft: boolean): Promise<Set<number>> {
+	return new Set(locale === 'cs' ? (await untranslatedPosts(draft)).map(post => post.id) : [])
 }
 
 function idOf(relation: { id: number } | number | null | undefined): number | undefined {
@@ -150,12 +154,13 @@ async function fetchRedirects(): Promise<Record<string, { to: string; permanent:
 
 export const loaders = {
 	async layout(locale: Locale, draft: boolean): Promise<LayoutData> {
-		const [site, navigation, footer, pages, errors] = await Promise.all([
+		const [site, navigation, footer, pages, errors, untranslated] = await Promise.all([
 			global<Site>('site', locale, draft),
 			global<Navigation>('navigation', locale, draft),
 			global<Footer>('footer', locale, draft),
 			list<Page>('pages', locale, draft),
-			global<ErrorPage>('errors', locale, draft)
+			global<ErrorPage>('errors', locale, draft),
+			untranslatedPosts(draft)
 		])
 		const hidden = pages.filter(page => page.language !== 'both' && page.language !== locale).map(page => `/${page.slug}`)
 		// The text files have their own routes; leaving them out keeps them out of every page payload.
@@ -165,6 +170,7 @@ export const loaders = {
 			navigation,
 			footer: { ...footer, links: footer.links?.filter(link => !hidden.includes(link.href)) },
 			singleLanguagePaths: pages.filter(page => page.language !== 'both').map(page => `/${page.slug}`),
+			untranslatedPaths: untranslated.map(post => `/blog/${post.slug}`),
 			errors: { offlineTitle: errors.offlineTitle, offlineMessage: errors.offlineMessage, retryLabel: errors.retryLabel }
 		}
 	},
@@ -211,7 +217,7 @@ export const loaders = {
 		const [page, posts, untranslated] = await Promise.all([
 			global<Blog>('blog', locale, draft),
 			list<Post>('posts', locale, draft),
-			untranslatedPosts(locale, draft)
+			shownInEnglish(locale, draft)
 		])
 		const summaries: PostSummary[] = posts.map(({ id, slug, title, date, updatedOn, description, tags, readingTime, thumbnail }) => ({
 			id,
@@ -232,7 +238,7 @@ export const loaders = {
 		const [page, posts, untranslated] = await Promise.all([
 			global<Blog>('blog', locale, draft),
 			list<Post>('posts', locale, draft),
-			untranslatedPosts(locale, draft)
+			shownInEnglish(locale, draft)
 		])
 		const index = posts.findIndex(doc => doc.slug === slug)
 		if (!posts[index]) return null

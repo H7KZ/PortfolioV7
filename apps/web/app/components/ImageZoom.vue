@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
 		</button>
 		<div ref="scroller" class="h-full overflow-auto overscroll-contain -outline-offset-2" tabindex="0">
 			<div class="grid min-h-full w-max min-w-full place-items-center px-5 pt-18 pb-5 md:p-10" @click.self="dialog?.close()">
-				<!-- On a phone the image stays wider than the screen and scrolls, because a desktop page squeezed to 350 px cannot be read. No transition: with reduced motion every element has a very short one, and the new width could not be measured at once. -->
+				<!-- On a phone the image stays wider than the screen and scrolls, because a desktop page squeezed to 350 px cannot be read. -->
 				<img
 					ref="picture"
 					:src="image.url"
@@ -108,7 +108,7 @@ onBeforeUnmount(() => {
 					:alt="image.alt"
 					:width="image.width ?? undefined"
 					:height="image.height ?? undefined"
-					class="block h-auto w-[1100px] max-w-none transition-none md:w-[min(100vw-5rem,(100dvh-5rem)*var(--ratio),var(--own-width))]"
+					class="block h-auto w-[1100px] max-w-none md:w-[min(100vw-5rem,(100dvh-5rem)*var(--ratio),var(--own-width))]"
 					:style="{
 						width: ownWidth && `${ownWidth}px`,
 						'--ratio': (image.width ?? 16) / (image.height ?? 10),
