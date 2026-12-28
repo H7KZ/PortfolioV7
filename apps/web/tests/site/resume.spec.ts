@@ -1,26 +1,15 @@
 import type { Page } from '@playwright/test'
 import type { ResumeData } from '../../shared/types/content'
-import { LOCALES, localized } from './_routes'
-import { expect, open, test } from './_test'
+import { LOCALES, localized, type Locale } from './_routes'
+import { expect, fetchContent, open, openWith, test } from './_test'
 
 const PHONE = { width: 375, height: 812 }
 const DESKTOP = { width: 1280, height: 800 }
 
 test.use({ viewport: PHONE })
 
-async function content(page: Page, locale = 'en'): Promise<ResumeData> {
-	return (await page.request.get(`/api/content/resume?locale=${locale}`)).json()
-}
-
-/** Opens the résumé the way a link does, with content the CMS could hold but does not. */
-async function openChanged(page: Page, change: (data: ResumeData) => void): Promise<void> {
-	const data = await content(page)
-	change(data)
-	await page.route('**/api/content/resume?*', route => route.fulfill({ json: data }))
-	await open(page, '/privacy')
-	await page.evaluate(() => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push('/resume'))
-	await expect(page.locator('#skills-heading')).toBeVisible()
-}
+const content = (page: Page, locale?: Locale) => fetchContent<ResumeData>(page, 'resume', locale)
+const openChanged = (page: Page, change: (data: ResumeData) => void) => openWith(page, 'resume', '/resume', change)
 
 /** Free space at the right end of every row of a grid. */
 const freeSpace = (page: Page, selector: string) =>

@@ -52,6 +52,10 @@ describe('posts without a Czech text', () => {
 	it('marks the open post itself, not the first one of the list', async () => {
 		expect((await loaders.post('post-2', 'cs', false))?.post.untranslated).toBe(true)
 	})
+
+	it('are known to every page in both languages, so none of them names a Czech version', async () => {
+		for (const locale of ['en', 'cs'] as const) expect((await loaders.layout(locale, false)).untranslatedPaths).toEqual(['/blog/post-2', '/blog/post-3'])
+	})
 })
 
 it.each([
@@ -61,6 +65,20 @@ it.each([
 	cms.lists.projects = published([{ id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show } }])
 	await start()
 	expect((await loaders.project('one', 'en', false))?.backTo).toBe(backTo)
+})
+
+it('a picture carries its important part, and none when the CMS has none', async () => {
+	const thumbnail = { filename: 'a.png', mimeType: 'image/png', filesize: 1 }
+	cms.lists.projects = published([
+		{ id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show: true }, thumbnail: { ...thumbnail, focalX: 70, focalY: 20 } },
+		{ id: 2, slug: 'two', title: 'Two.', kicker: 'x', card: { show: true }, thumbnail }
+	])
+	await start()
+	const { projects } = await loaders.home('en', false)
+	expect(projects.map(project => project.thumbnail)).toMatchObject([
+		{ focalX: 70, focalY: 20 },
+		{ focalX: null, focalY: null }
+	])
 })
 
 it('the layout carries the offline texts and leaves the other error texts out', async () => {

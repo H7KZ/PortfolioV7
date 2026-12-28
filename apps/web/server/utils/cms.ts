@@ -73,6 +73,8 @@ function toMediaView(value: Record<string, unknown>): MediaView {
 		mimeType: (value.mimeType as string | null) ?? null,
 		width: (value.width as number | null) ?? null,
 		height: (value.height as number | null) ?? null,
+		focalX: (value.focalX as number | null) ?? null,
+		focalY: (value.focalY as number | null) ?? null,
 		formats: {
 			avif: siteUrl(formats.avif),
 			avif800: siteUrl(formats.avif800),

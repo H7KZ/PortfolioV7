@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { BlogData, LegalPage, PageData, PostData } from '../../shared/types/content'
-import { BASE_URL, LOCALES, localized } from './_routes'
-import { expect, open, test } from './_test'
+import { BASE_URL, LOCALES, localized, type Locale } from './_routes'
+import { expect, fetchContent, open, openWith, test } from './_test'
 
 const PHONE = { width: 375, height: 812 }
 const DESKTOP = { width: 1280, height: 800 }
@@ -11,26 +11,7 @@ const STORY = '/blog/ohlidame_61_days_with_ai_agents'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: DESKTOP })
 
-async function content<T>(page: Page, endpoint: string, locale = 'en'): Promise<T> {
-	return (await page.request.get(`/api/content/${endpoint}?locale=${locale}`)).json()
-}
-
-const guide = (page: Page, locale = 'en') => content<PostData>(page, `posts/${TRAEFIK}`, locale)
-
-/** Opens a page the way a link does, with content the CMS could hold but does not. */
-async function openChanged<T>(page: Page, endpoint: string, path: string, change: (data: T) => void): Promise<void> {
-	const locale = path.startsWith('/cs') ? 'cs' : 'en'
-	const data = await content<T>(page, endpoint, locale)
-	change(data)
-	await page.route(
-		url => url.pathname === `/api/content/${endpoint}`,
-		route => route.fulfill({ json: data as object })
-	)
-	await open(page, localized('/privacy', locale))
-	const before = await page.locator('main h1').innerText()
-	await page.evaluate(to => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push(to), path)
-	await expect(page.locator('main h1')).not.toHaveText(before)
-}
+const guide = (page: Page, locale?: Locale) => fetchContent<PostData>(page, `posts/${TRAEFIK}`, locale)
 
 async function article(page: Page): Promise<Record<string, unknown>> {
 	const scripts = await page.locator('script[type="application/ld+json"]').allTextContents()
@@ -76,7 +57,7 @@ test.describe('long text', () => {
 		})
 
 	test('numbers the steps of a list', async ({ page }) => {
-		await openChanged<PostData>(page, `posts/${TRAEFIK}`, GUIDE, ({ post }) => {
+		await openWith<PostData>(page, `posts/${TRAEFIK}`, GUIDE, ({ post }) => {
 			post.contentHtml = '<p>Intro.</p><ol class="list-number"><li>First</li><li>Second</li></ol><ul class="list-bullet"><li>Point</li></ul>'
 		})
 		const step = page.locator('main ol > li').first()
@@ -104,7 +85,7 @@ test.describe('top of a post', () => {
 	for (const locale of LOCALES)
 		test(`says who wrote it and when it was updated, ${locale}`, async ({ page }) => {
 			await open(page, localized(GUIDE, locale))
-			const { site } = await content<{ site: { name: string; jobTitle: string } }>(page, 'layout', locale)
+			const { site } = await fetchContent<{ site: { name: string; jobTitle: string } }>(page, 'layout', locale)
 			const { page: labels } = await guide(page, locale)
 			const author = page.getByRole('link', { name: `${site.name} · ${site.jobTitle}` })
 			await expect(author).toHaveAttribute('href', localized('/', locale))
@@ -118,7 +99,7 @@ test.describe('top of a post', () => {
 		})
 
 	test('names no update when there was none', async ({ page }) => {
-		await openChanged<PostData>(page, `posts/${TRAEFIK}`, GUIDE, ({ post }) => (post.updatedOn = null))
+		await openWith<PostData>(page, `posts/${TRAEFIK}`, GUIDE, ({ post }) => (post.updatedOn = null))
 		const { page: labels } = await guide(page)
 		await expect(page.locator('main article p').filter({ has: page.locator('time') })).not.toContainText(labels.updatedLabel!)
 		await expect.poll(async () => (await article(page))?.datePublished).toBeTruthy()
@@ -130,7 +111,7 @@ test.describe('post without Czech text', () => {
 	const untranslated = ({ post }: PostData) => (post.untranslated = true)
 
 	test('says so and belongs to the English address', async ({ page }) => {
-		await openChanged<PostData>(page, `posts/${TRAEFIK}`, `/cs${GUIDE}`, untranslated)
+		await openWith<PostData>(page, `posts/${TRAEFIK}`, `/cs${GUIDE}`, untranslated)
 		const { page: labels } = await guide(page, 'cs')
 		const note = page.getByText(labels.untranslatedNote!)
 		await expect(note).toBeVisible()
@@ -143,7 +124,7 @@ test.describe('post without Czech text', () => {
 	})
 
 	test('leaves no gap when the CMS has no such sentence', async ({ page }) => {
-		await openChanged<PostData>(page, `posts/${TRAEFIK}`, `/cs${GUIDE}`, data => {
+		await openWith<PostData>(page, `posts/${TRAEFIK}`, `/cs${GUIDE}`, data => {
 			untranslated(data)
 			data.page.untranslatedNote = null
 		})
@@ -152,7 +133,7 @@ test.describe('post without Czech text', () => {
 	})
 
 	test('carries its language in the list', async ({ page }) => {
-		await openChanged<BlogData>(page, 'blog', '/cs/blog', ({ posts }) => (posts[0]!.untranslated = true))
+		await openWith<BlogData>(page, 'blog', '/cs/blog', ({ posts }) => (posts[0]!.untranslated = true))
 		const cards = page.locator('main article')
 		await expect(cards.first().getByText('EN', { exact: true })).toBeVisible()
 		await expect(cards.first().getByRole('heading')).toHaveAttribute('lang', 'en')
@@ -165,7 +146,7 @@ test.describe('sharing', () => {
 		test(`sends the address and the title in the language of the page, ${locale}`, async ({ page }) => {
 			await fakeClipboard(page, true)
 			await open(page, localized(STORY, locale))
-			const { post, page: labels } = await content<PostData>(page, STORY.replace('/blog', 'posts'), locale)
+			const { post, page: labels } = await fetchContent<PostData>(page, STORY.replace('/blog', 'posts'), locale)
 			const address = BASE_URL + localized(STORY, locale)
 			const [linkedIn, x] = await share(page)
 				.getByRole('link')
@@ -219,7 +200,7 @@ test.describe('sharing', () => {
 })
 
 test.describe('contents', () => {
-	const contents = async (page: Page) => page.getByRole('navigation', { name: (await content<LegalPage>(page, 'legal/privacy')).tocLabel! })
+	const contents = async (page: Page) => page.getByRole('navigation', { name: (await fetchContent<LegalPage>(page, 'legal/privacy')).tocLabel! })
 
 	test('come before the article for a keyboard and stand right of it', async ({ page }) => {
 		for (const path of [GUIDE, '/privacy']) {
@@ -339,7 +320,7 @@ test.describe('statistics box', () => {
 	test('is honest with a browser that asks not to be tracked', async ({ page }) => {
 		await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1', configurable: true }))
 		await open(page, '/privacy')
-		const { optOutInactive, optOutActive } = await content<LegalPage & { optOutInactive: string; optOutActive: string }>(page, 'legal/privacy')
+		const { optOutInactive, optOutActive } = await fetchContent<LegalPage & { optOutInactive: string; optOutActive: string }>(page, 'legal/privacy')
 		await expect(page.getByText(optOutInactive)).toBeVisible()
 		await expect(page.getByText(optOutActive)).toHaveCount(0)
 		await expect(page.getByRole('region').filter({ hasText: optOutInactive }).getByRole('button')).toHaveCount(0)
@@ -363,7 +344,7 @@ test.describe('page from the CMS', () => {
 	})
 
 	test('shows no empty heading and keeps the lists in place', async ({ page }) => {
-		await openChanged<PageData>(page, 'pages/vyvoj-aplikaci', '/cs/vyvoj-aplikaci', data => {
+		await openWith<PageData>(page, 'pages/vyvoj-aplikaci', '/cs/vyvoj-aplikaci', data => {
 			data.page!.projectsHeading = null
 			data.page!.faqHeading = ''
 		})
@@ -382,7 +363,7 @@ test.describe('list and end of a post', () => {
 
 	test('both ways on look alike and repeat nothing', async ({ page }) => {
 		await open(page, STORY)
-		const { project, next, page: labels } = await content<PostData>(page, STORY.replace('/blog', 'posts'))
+		const { project, next, page: labels } = await fetchContent<PostData>(page, STORY.replace('/blog', 'posts'))
 		const rows = [
 			page.locator('main').getByRole('link', { name: `${labels.relatedProjectLabel} ${project!.title}` }),
 			page.locator('main').getByRole('link', { name: `${labels.nextPostLabel} ${next!.title}` })

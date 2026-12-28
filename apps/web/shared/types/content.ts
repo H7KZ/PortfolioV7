@@ -30,8 +30,8 @@ export interface MediaView {
 	width: number | null
 	height: number | null
 	/** The important part of the picture, in percent from the left and the top. */
-	focalX?: number | null
-	focalY?: number | null
+	focalX: number | null
+	focalY: number | null
 	/** Other encodings uploaded next to the file, as site URLs. */
 	formats: { avif: string | null; avif800: string | null; webp800: string | null; avif1600: string | null; webp1600: string | null }
 }
@@ -57,6 +57,8 @@ export interface LayoutData {
 	footer: Resolved<Footer>
 	/** Pages without a version in the other language. */
 	singleLanguagePaths: string[]
+	/** Posts whose Czech address shows the English text. */
+	untranslatedPaths: string[]
 	/** Travels with every page, because nothing can be fetched any more once the connection drops. */
 	errors: Pick<ErrorsData, 'offlineTitle' | 'offlineMessage' | 'retryLabel'>
 }

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
+import type { LayoutData } from '../../shared/types/content'
 import { BASE_URL } from './_routes'
-import { expect, test } from './_test'
+import { expect, openWith, test } from './_test'
 
 const meta = (page: Page, property: string) => page.locator(`meta[property="${property}"]`)
 const structured = async (page: Page) => {
@@ -26,6 +27,15 @@ test('a page in one language names no other version', async ({ page }) => {
 	await expect(meta(page, 'og:locale')).toHaveAttribute('content', 'cs_CZ')
 	await expect(page.locator('meta[property="og:locale:alternate"], link[hreflang]')).toHaveCount(0)
 })
+
+for (const path of ['/blog/ohlidame_61_days_with_ai_agents', '/cs/blog/ohlidame_61_days_with_ai_agents'])
+	test(`${path} names no other version while the Czech text is missing`, async ({ page }) => {
+		const alternates = page.locator('meta[property="og:locale:alternate"], link[hreflang]')
+		await page.goto(path)
+		await expect(alternates).not.toHaveCount(0)
+		await openWith<LayoutData>(page, 'layout', path, layout => (layout.untranslatedPaths = ['/blog/ohlidame_61_days_with_ai_agents']))
+		await expect(alternates).toHaveCount(0)
+	})
 
 for (const path of ['/privacy', '/cs/terms', '/blog/traefik_with_cloudflare_inside_docker_simplified'])
 	test(`${path} has no full stop inside its tab title`, async ({ page }) => {

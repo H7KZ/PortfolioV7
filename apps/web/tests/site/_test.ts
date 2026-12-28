@@ -1,11 +1,11 @@
 import { randomInt } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
-import { test as base, type Page, type Response } from '@playwright/test'
-import { BASE_URL } from './_routes'
+import { test as base, expect, type Page, type Response } from '@playwright/test'
+import { BASE_URL, localized, type Locale } from './_routes'
 
 export type Theme = 'dark' | 'light'
 
-export { expect } from '@playwright/test'
+export { expect }
 
 export const test = base.extend<{ theme: Theme }>({
 	theme: ['dark', { option: true }],
@@ -28,6 +28,28 @@ export async function open(page: Page, path: string): Promise<Response | null> {
 	await page.waitForFunction(() => (window as unknown as { useNuxtApp?: () => { isHydrating?: boolean } }).useNuxtApp?.().isHydrating === false)
 	await page.evaluate(() => document.fonts.ready.then(() => undefined))
 	return response
+}
+
+/** What the web hands the browser for a page. */
+export async function fetchContent<T>(page: Page, endpoint: string, locale: Locale = 'en'): Promise<T> {
+	return (await page.request.get(`/api/content/${endpoint}?locale=${locale}`)).json()
+}
+
+/** Opens a page the way a link does, with content the CMS could hold but does not. */
+export async function openWith<T extends object>(page: Page, endpoint: string, path: string, change: (data: T) => void): Promise<T> {
+	const locale = path.startsWith('/cs') ? 'cs' : 'en'
+	const data = await fetchContent<T>(page, endpoint, locale)
+	change(data)
+	await page.route(
+		url => url.pathname === `/api/content/${endpoint}` && url.searchParams.get('locale') === locale,
+		route => route.fulfill({ json: data })
+	)
+	// The layout is only fetched again when the language changes.
+	await open(page, localized('/privacy', endpoint === 'layout' ? (locale === 'cs' ? 'en' : 'cs') : locale))
+	const before = await page.locator('main h1').innerText()
+	await page.evaluate(to => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push(to), path)
+	await expect(page.locator('main h1')).not.toHaveText(before)
+	return data
 }
 
 /** Serious and critical accessibility faults, one line per rule with the elements it points at. */
