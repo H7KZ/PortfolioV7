@@ -664,3 +664,63 @@ test('the names of the fields in the error summary do not break over two lines',
 		}
 	}
 })
+
+test.describe('while a message is on its way', () => {
+	test.use({ viewport: DESKTOP })
+
+	/** Holds the answer of the server back until the test asks for it. */
+	async function holdAnswer(page: Page, result: { status: number; json: unknown }): Promise<{ sent: Sent[]; release: () => void }> {
+		const sent: Sent[] = []
+		let release = () => {}
+		const held = new Promise<void>(resolve => (release = resolve))
+		await page.route('**/api/contact', async route => {
+			sent.push(route.request().postDataJSON())
+			await held
+			await route.fulfill(result)
+		})
+		return { sent, release }
+	}
+
+	test('the thanks show what was sent, not what was added meanwhile', async ({ page }) => {
+		const { release } = await holdAnswer(page, OK)
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await expect(submit(page)).toHaveAttribute('aria-disabled', 'true')
+		await field(page, 'message').fill('Added later.')
+		release()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		await expect(page.locator('#brief')).toContainText(VISITOR.message.split('\n')[0]!)
+		await expect(page.locator('#brief')).not.toContainText('Added later.')
+	})
+
+	test('a change of the language takes the answer along, so nobody sends it twice', async ({ page, request }) => {
+		const { form } = await texts(request, 'cs')
+		const { sent, release } = await holdAnswer(page, OK)
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await page.locator('header a[href="/cs/contact"]').first().click()
+		await expect(submit(page)).toHaveText(form.sendingLabel)
+		await submit(page).click()
+		release()
+		await expect(page.locator('#brief h3')).toBeFocused()
+		expect(sent).toHaveLength(1)
+		await page.reload()
+		await appReady(page)
+		await expect(field(page, 'message')).toHaveValue('')
+	})
+
+	test('a failure after leaving the page is told on the way back', async ({ page }) => {
+		const { release } = await holdAnswer(page, { status: 503, json: { ok: false, code: 'unavailable' } })
+		await open(page, '/contact')
+		await fill(page)
+		await submit(page).click()
+		await page.locator('header a[href="/"]').first().click()
+		await expect(page).toHaveURL(/\/$/)
+		release()
+		await page.goBack()
+		await expect(alert(page)).toBeVisible()
+		await expectFilled(page)
+	})
+})

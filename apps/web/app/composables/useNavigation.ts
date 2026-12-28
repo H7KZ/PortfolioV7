@@ -42,7 +42,7 @@ export function useNavigation(layout: Ref<LayoutData | undefined>) {
 		const [before, hash] = item.href.split('#')
 		const path = before || '/'
 		if (hash && hash !== 'work') return false
-		return item.match === 'prefix' ? barePath.value.startsWith(path) : barePath.value === path
+		return barePath.value === path || (item.match === 'prefix' && path !== '/' && barePath.value.startsWith(`${path}/`))
 	}
 
 	/** Case studies belong to the work section, so its link is current there without being the page itself. */
