@@ -1,7 +1,8 @@
 import type { LaunchOptions, Locator, Page } from '@playwright/test'
+import type { LayoutData, ProjectData } from '../../shared/types/content'
 import { unreadable } from './_reading'
 import { LOCALES, localized, PAGES } from './_routes'
-import { test as base, expect, open } from './_test'
+import { test as base, expect, fetchContent, open, openWith } from './_test'
 
 /**
  * The text size a visitor sets in the browser, twice the normal one. Media queries follow this setting and ignore a size that a page sets on
@@ -47,6 +48,7 @@ const linesPerWord = (text: Locator) =>
 		}
 		return words
 	})
+const broken = async (text: Locator) => Object.entries(await linesPerWord(text)).filter(([, lines]) => lines > 1)
 
 for (const { path } of PAGES)
 	test(`${path} stays readable at every width`, async ({ page }) => {
@@ -62,7 +64,7 @@ for (const { path } of PAGES)
 
 test('the dot of a long title stays on its line on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 900 })
-	await open(page, '/projects/disenchantment')
+	await openWith<ProjectData>(page, 'projects/disenchantment', '/projects/disenchantment', ({ project }) => (project.title = 'Disenchantment.'))
 	const title = page.locator('main h1')
 	await expect(title).toHaveText('Disenchantment.')
 	expect(await title.evaluate(element => element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight))).toBeLessThan(1.5)
@@ -82,14 +84,10 @@ for (const path of ['/projects/kreditozrouti', '/cs/projects/kreditozrouti'])
 
 for (const path of POSTS)
 	test(`${path} keeps the words of the share box whole`, async ({ page }) => {
-		await open(page, path)
 		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 900 })
-			const words = await linesPerWord(page.locator('main aside h2'))
-			expect(
-				Object.entries(words).filter(([, lines]) => lines > 1),
-				`at ${width}`
-			).toEqual([])
+			await open(page, path)
+			expect(await broken(page.locator('main aside h2')), `at ${width}`).toEqual([])
 		}
 	})
 
@@ -102,7 +100,10 @@ for (const path of ['/now', '/cs/now']) {
 			await expect(header(page).getByRole('listitem').first()).toBeHidden()
 			await menuButton(page).click()
 			const menu = page.locator('#mobile-menu')
-			for (const link of await menu.getByRole('link').all()) await expect(link).toBeVisible()
+			await expect(menu).toBeVisible()
+			const links = await menu.getByRole('link').all()
+			expect(links.length).toBeGreaterThan(3)
+			for (const link of links) await expect(link).toBeVisible()
 			expect(await menu.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
 			expect(await unreadable(page, '#mobile-menu')).toEqual([])
 			await menuButton(page).click()
@@ -114,7 +115,10 @@ for (const path of ['/now', '/cs/now']) {
 		await page.setViewportSize({ width: 1920, height: 900 })
 		await open(page, path)
 		await expect(menuButton(page)).toBeHidden()
-		for (const item of await header(page).getByRole('listitem').filter({ visible: true }).all()) await expect(item).toBeInViewport({ ratio: 1 })
+		const { navigation } = await fetchContent<LayoutData>(page, 'layout', path.startsWith('/cs') ? 'cs' : 'en')
+		const items = header(page).getByRole('listitem').filter({ visible: true })
+		await expect(items).toHaveText(navigation.items!.filter(({ visible }) => visible !== false).map(({ label }) => label))
+		for (const item of await items.all()) await expect(item).toBeInViewport({ ratio: 1 })
 		expect(await unreadable(page, 'header')).toEqual([])
 	})
 
@@ -122,8 +126,7 @@ for (const path of ['/now', '/cs/now']) {
 		for (const width of [375, 768, 1280]) {
 			await page.setViewportSize({ width, height: 900 })
 			await open(page, path)
-			const words = await linesPerWord(page.locator('#contact-cta-title'))
-			expect(Object.entries(words).filter(([, lines]) => lines > 1)).toEqual([])
+			expect(await broken(page.locator('#contact-cta-title')), `at ${width}`).toEqual([])
 		}
 		await page.setViewportSize({ width: 375, height: 900 })
 		await open(page, path)
@@ -137,21 +140,29 @@ for (const [path, title] of [
 	['/cs', 'main h1'],
 	['/', '#work h3'],
 	['/blog', 'main h2'],
-	['/cs/contact', 'main h1']
+	['/cs/contact', 'main h1'],
+	['/projects/ohlidame', 'main nav .type-h3'],
+	['/projects/corac_scorecard', 'main nav .type-h3']
 ] as const)
 	test(`${path} breaks no word of ${title} on a phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 900 })
 		await open(page, path)
 		const titles = await page.locator(title).all()
 		expect(titles.length).toBeGreaterThan(0)
-		for (const one of titles) expect(Object.entries(await linesPerWord(one)).filter(([, lines]) => lines > 1)).toEqual([])
+		for (const one of titles) expect(await broken(one)).toEqual([])
 	})
 
-test('a long title of the next case study leaves room for its arrow on a phone', async ({ page }) => {
+test('a long title of the next case study stays whole and leaves room for its arrow on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 900 })
-	await open(page, '/projects/corac_scorecard')
+	await openWith<ProjectData>(
+		page,
+		'projects/corac_scorecard',
+		'/projects/corac_scorecard',
+		data => (data.next = { slug: 'disenchantment', title: 'Disenchantment.' })
+	)
 	const card = page.locator('main nav a').last()
 	await expect(card).toContainText('Disenchantment')
+	expect(await broken(card.locator('.type-h3'))).toEqual([])
 	const [box, arrow] = [await card.boundingBox(), await card.locator('svg').boundingBox()]
 	expect(arrow!.x + arrow!.width).toBeLessThan(box!.x + box!.width)
 })

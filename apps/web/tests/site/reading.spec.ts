@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import type { Privacy } from '@portfolio/content'
 import type { BlogData, LegalPage, PageData, PostData } from '../../shared/types/content'
 import { BASE_URL, LOCALES, localized, type Locale } from './_routes'
 import { expect, fetchContent, open, openWith, test } from './_test'
@@ -86,13 +87,16 @@ test.describe('top of a post', () => {
 		test(`says who wrote it and when it was updated, ${locale}`, async ({ page }) => {
 			await open(page, localized(GUIDE, locale))
 			const { site } = await fetchContent<{ site: { name: string; jobTitle: string } }>(page, 'layout', locale)
-			const { page: labels } = await guide(page, locale)
+			const { page: labels, post } = await guide(page, locale)
+			expect(post.updatedOn).toBeTruthy()
+			const day = new Date(post.updatedOn!)
+			const month = day.toLocaleDateString(locale, { month: locale === 'en' ? 'short' : 'numeric', year: 'numeric', timeZone: 'UTC' })
 			const author = page.getByRole('link', { name: `${site.name} · ${site.jobTitle}` })
 			await expect(author).toHaveAttribute('href', localized('/', locale))
-			const updated = `${labels.updatedLabel} ${locale === 'en' ? 'Dec 2026' : '12/2026'}`
+			const updated = `${labels.updatedLabel} ${month}`
 			await expect(page.locator('main article p').filter({ has: author })).toContainText(updated)
-			expect((await article(page)).dateModified).toBe('2026-12-24T00:00:00.000Z')
-			await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute('content', '2026-12-24T00:00:00.000Z')
+			expect((await article(page)).dateModified).toBe(day.toISOString())
+			await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute('content', day.toISOString())
 
 			await open(page, localized('/blog', locale))
 			await expect(page.locator('main li').filter({ has: page.locator(`a[href$="${GUIDE}"]`) })).toContainText(updated)
@@ -165,14 +169,17 @@ test.describe('sharing', () => {
 
 	for (const locale of LOCALES)
 		test(`keeps its title on one line and its buttons inside at every width, ${locale}`, async ({ page }) => {
-			await open(page, localized(STORY, locale))
 			// At 1024 the contents stand beside the text, so the box is narrower there than at 768.
 			for (const width of [320, 768, 1024, 1280]) {
+				// Loaded anew for each width: right after a resize a browser can still answer with the old layout.
 				await page.setViewportSize({ width, height: 800 })
+				await open(page, localized(STORY, locale))
 				const title = await share(page).getByRole('heading').boundingBox()
 				expect(title!.height, `title at ${width}`).toBeLessThan(30)
 				const box = (await share(page).boundingBox())!
-				for (const button of await share(page).locator('a, button').all()) {
+				const buttons = await share(page).locator('a, button').all()
+				expect(buttons.length).toBeGreaterThan(1)
+				for (const button of buttons) {
 					const { x, width: wide } = (await button.boundingBox())!
 					expect(x, `button at ${width}`).toBeGreaterThan(box.x)
 					expect(x + wide, `button at ${width}`).toBeLessThan(box.x + box.width)
@@ -257,7 +264,15 @@ test.describe('contents', () => {
 			await expect.poll(sign).toBe('"\u2212"')
 			for (const link of await box.getByRole('link').all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(36)
 			await box.getByRole('link').nth(2).click()
-			await expect.poll(() => page.evaluate(() => document.getElementById(location.hash.slice(1))!.getBoundingClientRect().top)).toBeLessThan(200)
+			// Near the top, but not behind the header.
+			await expect
+				.poll(() =>
+					page.evaluate(() => {
+						const { top } = document.getElementById(location.hash.slice(1))!.getBoundingClientRect()
+						return top >= document.querySelector('header')!.getBoundingClientRect().bottom && top < 200
+					})
+				)
+				.toBe(true)
 		}
 	})
 })
@@ -317,10 +332,33 @@ test.describe('without JavaScript', () => {
 })
 
 test.describe('statistics box', () => {
+	test('stops the statistics and starts them again, and a reload keeps the choice', async ({ page }) => {
+		const { optOutTitle, optOutActive, optOutInactive, optOutButton, optInButton } = await fetchContent<Privacy>(page, 'legal/privacy')
+		const box = page.getByRole('region', { name: optOutTitle })
+		/** The statistics script sends nothing while this value is set. */
+		const stored = () => page.evaluate(() => localStorage.getItem('umami.disabled'))
+		const expectState = async (text: string, button: string, value: string | null) => {
+			await expect(box.locator('p')).toHaveText(text)
+			await expect(box.getByRole('button')).toHaveText(button)
+			expect(await stored()).toBe(value)
+		}
+
+		await open(page, '/privacy')
+		await expectState(optOutActive, optOutButton, null)
+		await box.getByRole('button').click()
+		await expectState(optOutInactive, optInButton, '1')
+		await open(page, '/privacy')
+		await expectState(optOutInactive, optInButton, '1')
+		await box.getByRole('button').click()
+		await expectState(optOutActive, optOutButton, null)
+		await open(page, '/privacy')
+		await expectState(optOutActive, optOutButton, null)
+	})
+
 	test('is honest with a browser that asks not to be tracked', async ({ page }) => {
 		await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1', configurable: true }))
 		await open(page, '/privacy')
-		const { optOutInactive, optOutActive } = await fetchContent<LegalPage & { optOutInactive: string; optOutActive: string }>(page, 'legal/privacy')
+		const { optOutInactive, optOutActive } = await fetchContent<Privacy>(page, 'legal/privacy')
 		await expect(page.getByText(optOutInactive)).toBeVisible()
 		await expect(page.getByText(optOutActive)).toHaveCount(0)
 		await expect(page.getByRole('region').filter({ hasText: optOutInactive }).getByRole('button')).toHaveCount(0)
@@ -384,7 +422,9 @@ test.describe('pictures', () => {
 
 	test('covers show in full on a wide screen', async ({ page }) => {
 		await open(page, '/blog')
-		for (const cover of await page.locator('main article img').all()) {
+		const covers = await page.locator('main article img').all()
+		expect(covers.length).toBeGreaterThan(0)
+		for (const cover of covers) {
 			await cover.scrollIntoViewIfNeeded()
 			await expect.poll(() => cover.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
 			expect(await cover.evaluate(ratio)).toBeLessThan(0.03)

@@ -32,23 +32,33 @@ export async function open(page: Page, path: string): Promise<Response | null> {
 
 /** What the web hands the browser for a page. */
 export async function fetchContent<T>(page: Page, endpoint: string, locale: Locale = 'en'): Promise<T> {
-	return (await page.request.get(`/api/content/${endpoint}?locale=${locale}`)).json()
+	const response = await page.request.get(`/api/content/${endpoint}?locale=${locale}`)
+	expect(response.ok(), `${endpoint} (${locale}) answers`).toBe(true)
+	return response.json()
 }
 
-/** Opens a page the way a link does, with content the CMS could hold but does not. */
+/**
+ * Opens a page the way a link does, with content the CMS could hold but does not. It starts at the privacy page, so that is the entry
+ * before it in the history, and it fails when the page never asked for the changed content.
+ */
 export async function openWith<T extends object>(page: Page, endpoint: string, path: string, change: (data: T) => void): Promise<T> {
 	const locale = path.startsWith('/cs') ? 'cs' : 'en'
 	const data = await fetchContent<T>(page, endpoint, locale)
 	change(data)
+	let used = 0
 	await page.route(
 		url => url.pathname === `/api/content/${endpoint}` && url.searchParams.get('locale') === locale,
-		route => route.fulfill({ json: data })
+		route => {
+			used++
+			return route.fulfill({ json: data })
+		}
 	)
 	// The layout is only fetched again when the language changes.
 	await open(page, localized('/privacy', endpoint === 'layout' ? (locale === 'cs' ? 'en' : 'cs') : locale))
 	const before = await page.locator('main h1').innerText()
 	await page.evaluate(to => (window as unknown as { useNuxtApp: () => { $router: { push: (to: string) => unknown } } }).useNuxtApp().$router.push(to), path)
 	await expect(page.locator('main h1')).not.toHaveText(before)
+	await expect.poll(() => used, `${path} asks for the changed ${endpoint}`).toBeGreaterThan(0)
 	return data
 }
 

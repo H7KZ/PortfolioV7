@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test'
 
 /**
  * Text a visitor cannot read inside `root`: past the edge of the page, cut by a frame that does not scroll, or printed over other text.
+ * Not seen: placeholders, typed values and text from CSS, a word broken in two, and text past the side of a frame that scrolls in either
+ * direction, because CSS lets such a frame scroll sideways too. Compare its scrollWidth as well.
  * Not counted: text only for screen readers, text that scrolling brings into view, text shortened with an ellipsis, closed details, and the
  * name beside the logo, which leaves as a whole when the header has no room for it.
  */
