@@ -9,14 +9,14 @@ export class StubCms {
 	lists: Record<string, (query: URLSearchParams) => Doc[]> = {}
 	/** Numbers of the outside sources, by host name. */
 	outside: Record<string, () => Response | Promise<Response>> = {}
-	answer: (url: URL) => Response | Promise<Response> | undefined = () => undefined
+	answer: (url: URL, signal?: AbortSignal | null) => Response | Promise<Response> | undefined = () => undefined
 
 	constructor() {
-		vi.stubGlobal('fetch', async (input: string) => {
+		vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
 			const url = new URL(input)
 			this.requests.push(url)
 			if (url.hostname !== 'cms.test') return (this.outside[url.hostname] ?? (() => new Response('', { status: 500 })))()
-			return (await this.answer(url)) ?? Response.json(this.read(url))
+			return (await this.answer(url, init?.signal)) ?? Response.json(this.read(url))
 		})
 	}
 
