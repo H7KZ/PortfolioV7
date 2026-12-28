@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page, Request } from '@playwright/test'
 import type { ContactData } from '../../shared/types/content'
-import { localized, type Locale } from './_routes'
+import { BASE_URL, localized, type Locale } from './_routes'
 import { axe, expect, open, test } from './_test'
 
 const PHONE = { width: 375, height: 780 }
@@ -722,5 +722,29 @@ test.describe('while a message is on its way', () => {
 		await page.goBack()
 		await expect(alert(page)).toBeVisible()
 		await expectFilled(page)
+	})
+})
+
+test.describe('refused without JavaScript', () => {
+	test.use({ javaScriptEnabled: false })
+
+	for (const [name, message] of [
+		['email', 'invalidEmail'],
+		['deadline', 'invalidDate']
+	] as const)
+		test(`the page says what is wrong with ${name}`, async ({ page, request }) => {
+			const { form } = await texts(request)
+			// WebKit follows the upgrade to https on localhost, which only concerns scripts and styles here.
+			await page.goto(`${BASE_URL}/contact?error=invalid&field=${name}#brief`)
+			await expect(field(page, name)).toBeVisible()
+			await expect(field(page, name)).toHaveAccessibleDescription(new RegExp(form.validation[message].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+			await expect(alert(page)).toBeVisible()
+			await expect(alert(page)).not.toContainText(form.errorForbidden ?? form.errorMessage)
+		})
+
+	test('a field nobody knows changes nothing', async ({ page, request }) => {
+		const { form } = await texts(request)
+		await page.goto(`${BASE_URL}/contact?error=invalid&field=password`)
+		await expect(alert(page)).toContainText(form.errorForbidden || form.errorMessage)
 	})
 })

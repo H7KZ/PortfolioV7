@@ -135,7 +135,17 @@ function refuse(code: unknown, found: ContactFormErrors = {}): void {
 	failure.value = broken.value.length ? null : failureText(code)
 }
 
-if (query.error && sentName.value === null) refuse(query.error)
+/** After a refused form without JavaScript the address names the field but not what was in it, so this is the fault the browser lets through. */
+function refusedField(): ContactFormErrors {
+	const { required, invalidEmail, invalidOption, invalidDate, tooShort, tooLong } = config.validation
+	const long = tooLong?.replace('{max}', '100')
+	const texts = { fullName: long, email: invalidEmail, message: tooShort || required, budget: invalidOption, company: long, deadline: invalidDate }
+	const field = FIELDS.find(name => name === query.field)
+	return field && query.error === 'invalid' ? { [field]: texts[field] } : {}
+}
+
+if (query.error && sentName.value === null) refuse(query.error, refusedField())
+const isOpenFromServer = Boolean(errors.value.company || errors.value.deadline)
 
 function openAdvanced(): void {
 	if (advanced.value) advanced.value.open = true
@@ -260,7 +270,7 @@ onMounted(() => {
 if (query.sent || query.error) {
 	// A reload must not thank or complain again.
 	onNuxtReady(() => {
-		const { sent, error, ...rest } = router.currentRoute.value.query
+		const { sent, error, field: _field, ...rest } = router.currentRoute.value.query
 		if (sent || error) void router.replace({ query: rest })
 	})
 }
@@ -398,7 +408,7 @@ if (query.sent || query.error) {
 				<FieldError v-if="errors.budget" id="contact-budget-error" :text="errors.budget" />
 			</div>
 
-			<details ref="advanced" class="group border-y border-line">
+			<details ref="advanced" :open="isOpenFromServer" class="group border-y border-line">
 				<summary
 					class="flex min-h-target cursor-pointer list-none items-center gap-2.5 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
 				>
