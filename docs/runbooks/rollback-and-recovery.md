@@ -19,19 +19,31 @@ The whole target's snapshot is restored, including the web and CMS together in p
 
 ### Roll back across a migration
 
-An older CMS works on the newer schema: pages are served and contact messages are stored. But it does not know the newer fields, so **every save in the CMS silently drops them from the saved document**. Look before you roll back (**local**):
+The database keeps the newer schema, and an older release may not be able to read it. Look before you roll back (**local**):
 
 ```bash
+older=v<older release> newer=v<newer release>
 git fetch --tags
-git diff --stat v<older release> v<newer release> -- apps/cms/src/migrations
+git diff --name-only "$older" "$newer" -- 'apps/cms/src/migrations/*.ts' ':!apps/cms/src/migrations/index.ts' | while read -r file; do
+  echo "$file"
+  git show "$newer:$file" | sed '/function down/,$d' | grep -E 'DROP (COLUMN|TABLE)|RENAME|SET DATA TYPE|SET NOT NULL' || true
+done
 ```
 
-No output: roll back as above, nothing else to do. Any output: a migration lies between the two, so
+**It prints nothing:** roll back as above, nothing else to do.
+
+**It prints only file names:** the older CMS works on the newer schema, but it does not know the newer fields, so **every save in the CMS silently drops them from the saved document**.
 
 1. Stop editing in the CMS, and tell everyone who edits, until the newer release runs again. Contact messages may keep coming.
-2. Roll back as above. The database stays as it is; do not run `payload migrate:down`. It is not a way back: it deletes the newer columns with their content, and it does not run for every migration. The way back for data is [the dump](#restore-a-cms-migration-dump).
+2. Roll back as above. Do not run `payload migrate:down`: it deletes the newer columns with their content, and it does not run for every migration.
 3. Go forward again: **Deploy** the fix, or Rollback with `operation` `activate` and `release_id` the newer release. The newest three releases stay on the host, so do it before three more deploys.
 4. Somebody saved in between? Once the newer release runs, open that document in the CMS, **Versions**, and restore the last version from before the rollback. Media, redirects and users have no versions; enter their newer fields again.
+
+**It prints a statement below a file name:** the older release cannot read this database. A Rollback alone ends red: the site answers with errors for about three minutes, then the toolkit brings the newer release back by itself. The database has to go back too. The site stays up from its stored content, only the contact form is down:
+
+1. Load the dump that the deploy of the newer release took before it migrated, stop the CMS, carry over the messages and swap: the first three commands of [the restore](#restore-a-dump-into-the-cms-database). **Leave the CMS stopped**, or the newer one migrates the database again.
+2. Roll back as above, at once. It starts the older CMS.
+3. CMS edits made after that deploy are in `cms_before_restore`. Going forward again needs nothing special: the newer CMS migrates when it starts.
 
 ### Activate a staged release
 
@@ -58,7 +70,7 @@ Use these commands for a specific `--release-id`. The toolkit takes its locks it
 
 ## Restore a CMS migration dump
 
-Every production deploy dumps the CMS database first. An image rollback does not undo schema migrations. If a migration damaged data, roll the release back first, because the CMS applies its pending migrations when it starts, then restore the dump that the bad deploy itself took just before it migrated, as described next. The file name holds its UTC time; list them with `ls -1t ~/portfolio/dumps/*.dump | head`. Dumps older than 30 days are gone, except the newest three ([how long copies live](backups.md#how-long-copies-are-kept)).
+Every production deploy dumps the CMS database first. An image rollback does not undo schema migrations. If a migration damaged data, the way back is the dump that the bad deploy itself took just before it migrated, together with [a rollback](#roll-back-across-a-migration): the CMS applies its pending migrations when it starts, so the newer one must not start on the restored database. The file name holds its UTC time; list them with `ls -1t ~/portfolio/dumps/*.dump | head`. Dumps older than 30 days are gone, except the newest three ([how long copies live](backups.md#how-long-copies-are-kept)).
 
 ### Restore a dump into the CMS database
 
@@ -72,14 +84,25 @@ docker exec portfolio-postgres-1 sh -c 'createdb -U "$POSTGRES_USER" cms_restore
 docker exec -i portfolio-postgres-1 sh -c 'pg_restore -U "$POSTGRES_USER" -d cms_restore --no-owner --exit-on-error' < "$dump"
 ```
 
-Only when that printed no error, stop the CMS (the contact form is down from here until it runs again) and carry over the contact messages that are newer than the dump. Skip the second command on a rebuilt server, which has none:
+Only when that printed no error, stop the CMS (the contact form is down from here until it runs again) and carry over the contact messages that are newer than the dump. Skip the second command on a rebuilt server, which has none. Columns that the dump does not know are left out:
 
 ```bash
 docker stop portfolio-cms-1
-docker exec portfolio-postgres-1 sh -c 'set -o pipefail; pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --data-only --column-inserts --on-conflict-do-nothing -t contact_submissions | psql -q -1 -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d cms_restore'
+docker exec -i portfolio-postgres-1 bash -s <<'SH'
+set -euo pipefail
+query() { psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1" -XAtqc "$2"; }
+columns=$(query cms_restore "select string_agg(quote_ident(column_name), ', ') from information_schema.columns where table_name = 'contact_submissions'")
+{
+  echo 'create temp table newer (like contact_submissions);'
+  echo "copy newer ($columns) from stdin;"
+  query "$POSTGRES_DB" "copy (select $columns from contact_submissions) to stdout"
+  printf '%s\n' '\.'
+  echo "insert into contact_submissions ($columns) select $columns from newer on conflict do nothing;"
+  echo "select setval(pg_get_serial_sequence('contact_submissions', 'id'), max(id)) from contact_submissions;"
+} | psql -q -1 -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d cms_restore >/dev/null
+echo 'messages carried over'
+SH
 ```
-
-`column ... does not exist` means the dump is older than a change of that table. Nothing was copied; go on, and read the newer messages in `cms_before_restore` afterwards.
 
 Swap the two databases. CMS edits made after the dump stay behind in `cms_before_restore`:
 
@@ -90,10 +113,15 @@ ALTER DATABASE :"db" RENAME TO cms_before_restore;
 ALTER DATABASE cms_restore RENAME TO :"db";
 COMMIT;
 SQL
+```
+
+Start the CMS. As a part of a rollback leave it stopped and run the Rollback now:
+
+```bash
 docker start portfolio-cms-1
 ```
 
-`is being accessed by other users` means Adminer or a backup is connected; close it and repeat the swap. `already exists` means an earlier restore left `cms_before_restore` behind: check whether you still need it, remove it and repeat. After any error nothing was swapped, and the CMS still runs on the old data. The site shows the restored content within five minutes after the CMS is healthy; the web needs no restart.
+`is being accessed by other users` means Adminer or a backup is connected; close it and repeat the swap. `already exists` means an earlier restore left `cms_before_restore` behind: check whether you still need it, remove it and repeat. After any error nothing was swapped; start the CMS and it runs on the old data. The site shows the restored content within five minutes after the CMS is healthy; the web needs no restart.
 
 Check the site and the CMS, and copy the edits you still need out of `cms_before_restore` (Adminer opens it with the same sign-in). A message somebody asked you to delete after the dump was taken is back: delete it again. Then remove the old database and, if the dump came from a backup, its plaintext copy. This cannot be undone:
 
