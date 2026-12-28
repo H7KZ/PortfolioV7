@@ -8,6 +8,8 @@ interface Listed {
 	id: number
 	slug?: string
 	title?: string | null
+	/** Pages only. */
+	language?: string | null
 	_status?: string | null
 	deletedAt?: string | null
 }
@@ -29,7 +31,9 @@ function visible(path: string, docs: Listed[]): Listed[] {
 	const shown = docs.filter(doc => !doc.deletedAt && (draft || doc._status !== 'draft'))
 	if (!TITLED.test(path) || path.includes('fallback-locale=none')) return shown
 
-	const titled = shown.filter(doc => doc.title?.trim())
+	// A page of one language needs no title in the other. It stays in that list, so its address there leads home.
+	const other = path.includes('locale=cs') ? 'en' : 'cs'
+	const titled = shown.filter(doc => doc.title?.trim() || (path.startsWith('/pages?') && doc.language === other))
 	const untitled = shown.filter(doc => !titled.includes(doc)).map(doc => doc.slug ?? doc.id)
 	const names = untitled.join(',')
 	if (names && reported.get(path) !== names) console.warn(`content.untitled path=${path.split('&')[0]} left_out=${names}`)
