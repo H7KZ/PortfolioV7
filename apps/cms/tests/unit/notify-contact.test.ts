@@ -1,3 +1,5 @@
+import http from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { config } from '../../src/config'
 import { notifyContact } from '../../src/jobs/notify-contact'
@@ -16,6 +18,8 @@ const NOW = new Date('2027-01-10T12:00:00Z')
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString()
 
 let rows: Row[] = []
+/** Messages that the purge should have deleted. */
+let overdue = 0
 let discord: () => Promise<Response>
 let web: () => Promise<Response>
 const calls: { url: string; body?: string }[] = []
@@ -33,7 +37,9 @@ const payload = {
 				.slice(0, limit)
 		}
 	}),
-	count: vi.fn(async ({ where }) => ({ totalDocs: waiting().filter(row => row.createdAt < where.and[1].createdAt.less_than).length })),
+	count: vi.fn(async ({ where }) => ({
+		totalDocs: where.and ? waiting().filter(row => row.createdAt < where.and[1].createdAt.less_than).length : overdue
+	})),
 	db: {
 		updateOne: vi.fn(async ({ id, data }) => {
 			Object.assign(
@@ -50,6 +56,7 @@ const pings = () => calls.filter(call => call.url === PING)
 beforeEach(() => {
 	vi.useFakeTimers({ now: NOW })
 	calls.length = 0
+	overdue = 0
 	Object.assign(config, {
 		discordWebhookUrl: WEBHOOK,
 		contactPingUrl: PING,
@@ -120,6 +127,45 @@ it('stops reporting that all is well once a message waits for more than fifteen 
 	discord = async () => new Response('no', { status: 500 })
 	expect((await run()).output).toEqual({ sent: 0, late: 1 })
 	expect(pings()).toHaveLength(0)
+})
+
+it('does not report that all is well when it cannot note that a notice was sent', async () => {
+	rows = [{ id: 1, createdAt: ago(1) }]
+	payload.db.updateOne.mockRejectedValueOnce(new Error('database lost'))
+	await expect(run()).rejects.toThrow('database lost')
+	expect(posts()).toHaveLength(1)
+	expect(pings()).toEqual([])
+	expect(waiting()).toHaveLength(1)
+})
+
+it('does not take a redirect of Discord for a delivery', async () => {
+	vi.useRealTimers()
+	vi.unstubAllGlobals()
+	const asked: string[] = []
+	const server = http.createServer((req, res) => {
+		asked.push(req.url!)
+		res.writeHead(req.url === '/hook' ? 302 : 200, req.url === '/hook' ? { location: '/elsewhere' } : {}).end()
+	})
+	await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+	config.discordWebhookUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/hook`
+	config.contactPingUrl = ''
+	rows = [{ id: 1, createdAt: new Date().toISOString() }]
+	try {
+		expect((await run()).output).toEqual({ sent: 0, late: 0 })
+	} finally {
+		server.close()
+	}
+	expect(asked).toEqual(['/hook'])
+	expect(waiting()).toHaveLength(1)
+})
+
+it('stops reporting that all is well while messages stay past their time', async () => {
+	rows = []
+	overdue = 2
+	expect((await run()).output).toEqual({ sent: 0, late: 0 })
+	expect(payload.count.mock.lastCall![0].where).toEqual({ createdAt: { less_than: '2026-01-07T12:00:00.000Z' } })
+	expect(logger.error.mock.calls).toEqual([['contact.retention_late waiting=2']])
+	expect(calls).toEqual([])
 })
 
 it('sends every notice before it looks at the site, and reports that all is well only when the site is complete and fresh', async () => {
