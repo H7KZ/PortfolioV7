@@ -1,7 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
 import { day, drafts, slug, text, textarea } from '../fields'
+import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
+import { redirectOldSlug } from '../hooks/slug'
 import { previewUrl } from '../preview'
 import { richTextWithHtml } from '../rich-text/fields'
 
@@ -41,7 +43,9 @@ export const Posts: CollectionConfig = {
 			({ data }) => {
 				if (data.content?.root) data.readingTime = Math.max(1, Math.round(countWords(data.content.root) / WORDS_PER_MINUTE))
 				return data
-			}
+			},
+			requireEnglishTitle,
+			redirectOldSlug
 		],
 		afterChange: [revalidateCollectionAfterChange],
 		afterDelete: [revalidateCollectionAfterDelete]
