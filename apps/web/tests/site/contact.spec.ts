@@ -783,6 +783,12 @@ test.describe('refused without JavaScript', () => {
 			await expect(alert(page)).not.toContainText(form.errorForbidden ?? form.errorMessage)
 		})
 
+	test('the page says how long a field may be', async ({ page, request }) => {
+		const { form } = await texts(request)
+		await page.goto(`${BASE_URL}/contact?error=too_long&field=email#brief`)
+		await expect(field(page, 'email')).toHaveAccessibleDescription(form.validation.tooLong.replace('{max}', '254'))
+	})
+
 	test('a field nobody knows changes nothing', async ({ page, request }) => {
 		const { form } = await texts(request)
 		await page.goto(`${BASE_URL}/contact?error=invalid&field=password`)
