@@ -25,6 +25,9 @@ const TRACKS: Record<string, string[]> = {
 	soun: ['mp4a', 'Opus', 'fLaC', 'alac', 'ac-3', 'ec-3', '.mp3']
 }
 
+/** Lists of data that lies in the film, where blanking the list would leave it: the places of a dash camera and a compressed list of tracks. */
+const POINTS_INTO_FILM = ['gps ', 'cmov']
+
 /** Real videos have a few thousand boxes; a file made to keep the server busy has millions. */
 const MAX_BOXES = 100_000
 
@@ -54,6 +57,7 @@ export function cleanVideo(input: Buffer): Buffer {
 			const body = start + header
 			const next = start + size
 
+			if (POINTS_INTO_FILM.includes(type)) throw new FileProblem(OTHER_TRACK)
 			if (parent === 'stsd') entries.push(type)
 			else if (!NEEDED[parent]!.includes(type)) {
 				data.write('free', start + 4, 'latin1')

@@ -57,7 +57,6 @@ describe('the notes of a video', () => {
 			'of iTunes with a free name',
 			box('udta', box('meta', zeros(4), hdlr, box('ilst', box('----', box('name', zeros(4), 'PLACE'), box('data', '50.0755')))))
 		],
-		['of a dash camera', box('gps ', '50.0755')],
 		['in XMP', box('uuid', '\xbe\x7a\xcf\xcb\x97\xa9\x42\xe8\x9c\x71\x99\x94\x91\xe3\xaf\xac<exif:GPSLatitude>50.0755</exif:GPSLatitude>')],
 		['in XMP of QuickTime', box('XMP_', '<photoshop:City>50.0755</photoshop:City>')],
 		['in unused space', box('free', 'freeGPS 50.0755')],
@@ -126,6 +125,10 @@ describe('a track that is neither picture nor sound', () => {
 		['data that lists no format', box('trak', box('mdia', box('hdlr', zeros(8), 'meta', zeros(13))))],
 		['a track that does not say what it is', box('trak', box('tkhd', zeros(80)))]
 	])('is refused: %s', (_, extra) => expect(() => cleanVideo(mp4(box('moov', film, extra)))).toThrow(REFUSED))
+
+	it.each(['gps ', 'cmov'])('is refused like a list "%s" of data that lies in the film', type => {
+		expect(() => cleanVideo(mp4(box('moov', film, box(type, zeros(20))), box('mdat', 'freeGPS')))).toThrow(REFUSED)
+	})
 
 	it('is refused with a message that the admin does not cut up', () => {
 		expect.assertions(1)
