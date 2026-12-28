@@ -248,9 +248,9 @@ export interface Project {
         /**
          * Reads the number once a day. The value above is shown while the source does not answer.
          */
-        live?: ('none' | 'pluginDownloads' | 'umamiVisitors') | null;
+        live?: ('none' | 'pluginDownloads') | null;
         /**
-         * Downloads: modrinth:<slug>, spigot:<id>. Umami: the ID at the end of the share link.
+         * Downloads: modrinth:<slug>, spigot:<id>.
          */
         liveSource?: string | null;
         /**
