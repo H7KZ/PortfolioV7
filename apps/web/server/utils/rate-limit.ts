@@ -2,6 +2,7 @@ import { isIP } from 'node:net'
 import type { H3Event } from 'h3'
 
 const WINDOW_MS = 10 * 60 * 1000
+/** Keeps the memory of the process small, whoever comes. */
 const MAX_KEYS = 10_000
 
 /** One IPv6 customer owns a whole /64 network, so that is what counts as one address. */

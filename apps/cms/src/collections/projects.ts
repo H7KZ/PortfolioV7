@@ -130,15 +130,14 @@ export const Projects: CollectionConfig = {
 											defaultValue: 'none',
 											options: [
 												{ label: 'No, show the value above', value: 'none' },
-												{ label: 'Plugin downloads (Modrinth and SpigotMC)', value: 'pluginDownloads' },
-												{ label: 'Umami visitors (share link)', value: 'umamiVisitors' }
+												{ label: 'Plugin downloads (Modrinth and SpigotMC)', value: 'pluginDownloads' }
 											],
 											admin: { description: 'Reads the number once a day. The value above is shown while the source does not answer.' }
 										},
 										{
 											name: 'liveSource',
 											type: 'text',
-											admin: { description: 'Downloads: modrinth:<slug>, spigot:<id>. Umami: the ID at the end of the share link.' }
+											admin: { description: 'Downloads: modrinth:<slug>, spigot:<id>.' }
 										},
 										text('liveSub', { admin: { description: 'Replaces the small text while the number is live, e.g. "Updated daily".' } })
 									]

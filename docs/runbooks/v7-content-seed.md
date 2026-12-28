@@ -7,7 +7,7 @@ What it does to edits made in the CMS:
 - **It overwrites what a person changed in a published document.** Every field it manages goes back to the value in the copy files, also when someone edited it in the CMS since the last run. The default run, without `SEED_V7_WRITE=1`, writes nothing and lists every such field first as `stored → new`. A long text is named without its content, and a list with another number of rows shows only the two numbers. Move the edits you want to keep into the copy files before you write.
 - It leaves a document alone that is not published, is in the bin or has changes in a draft, in either language. It prints `left alone` with the reason, and the last line counts these documents.
 - It never shows or hides a card or a quote that already exists, and never deletes.
-- It finds services by their title and jobs by role and organization. If you renamed one in the CMS, the dry run lists the old name as `(new document)`: change the copy file before you write, or the site shows both.
+- It finds services by their title and jobs by role and organization. If you renamed one in the CMS, the dry run says that the old name `is missing`: change the copy file, and never create it again, or the site shows both.
 
 Some fields are stored once for both languages, such as chips and stack lists. When `copy.en.json` and `copy.cs.json` differ in one of them, the seed stops before it writes anything and names the field with both values. Give both files the same value and run it again.
 
@@ -42,6 +42,8 @@ SEED_V7_ALLOW_REMOTE=1 DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433
 ```
 
 The media folder must be new and empty, also after a failed run: Payload renames a file whose name already exists there, and the page then asks for a file the server does not have. Read the printed differences; the dry run must end with `done`, and every field listed under `would change` is one the seed overwrites. When they look right, check that the dump from [Prepare](#prepare) is newer than the last edit in the CMS, because there is no other undo for a seed.
+
+For the first run on production also set `SEED_V7_CREATE=1`, in the dry run too: without it the seed only reports missing documents and redirects as `left alone`, because the owner may have deleted them.
 
 Then run the same command with `SEED_V7_WRITE=1` in front of it, and once more: the second run must end with `0 changed`. To go back, [restore the dump](rollback-and-recovery.md#restore-a-dump-into-the-cms-database).
 

@@ -1,8 +1,9 @@
+import { localizePath } from '@portfolio/content/addresses'
+
 const LOCALES = ['en', 'cs'] as const
 
 function localized(site: string, path: string, locale: (typeof LOCALES)[number]): string {
-	if (locale === 'en') return escapeXml(`${site}${path}`)
-	return escapeXml(path === '/' ? `${site}/cs` : `${site}/cs${path}`)
+	return escapeXml(`${site}${localizePath(path, locale)}`)
 }
 
 export default defineEventHandler(async event => {

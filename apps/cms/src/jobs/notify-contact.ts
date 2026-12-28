@@ -1,10 +1,15 @@
 import type { Payload, TaskConfig } from 'payload'
 import { config } from '../config'
 import { releaseStuckJobs } from '../startup'
+import { webProblems } from '../webs'
+import { retentionCutoff } from './purge-contact-submissions'
 
 const QUEUE = 'contact'
 const BATCH = 10
+/** A short failure of Discord and a deploy are over by then. */
 const LATE_MS = 15 * 60 * 1000
+/** The purge runs every night, so an expired message that is still there after three days means that it keeps failing. */
+const PURGE_GRACE_MS = 3 * 24 * 60 * 60 * 1000
 
 /** Tells Discord about one message. The notice holds nothing the visitor wrote. Returns what went wrong. */
 async function sendNotice(id: number | string, possibleSpam: boolean): Promise<string | undefined> {
@@ -29,9 +34,16 @@ async function sendNotice(id: number | string, possibleSpam: boolean): Promise<s
 	}
 }
 
-/** Healthchecks raises the alarm when this stops, whatever the reason: Discord, the job, the CMS or the server. */
+/** Healthchecks raises the alarm when this stops, whatever the reason: Discord, a job, the CMS, a web or the server. A deploy is over long before that. */
 async function reportAllWell(payload: Payload): Promise<void> {
 	if (!config.contactPingUrl || !config.discordWebhookUrl) return
+	const { totalDocs: expired } = await payload.count({
+		collection: 'contact-submissions',
+		where: { createdAt: { less_than: new Date(retentionCutoff().getTime() - PURGE_GRACE_MS).toISOString() } }
+	})
+	if (expired > 0) return payload.logger.error(`contact.retention_late waiting=${expired}`)
+	const problems = await webProblems()
+	if (problems.length > 0) return payload.logger.error(`site.not_well ${problems.join('; ')}`)
 	try {
 		const response = await fetch(config.contactPingUrl, { signal: AbortSignal.timeout(10_000) })
 		await response.body?.cancel()

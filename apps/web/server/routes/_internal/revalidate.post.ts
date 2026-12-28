@@ -1,9 +1,5 @@
-import { timingSafeEqual } from 'node:crypto'
-
 export default defineEventHandler(event => {
-	const expected = Buffer.from(useRuntimeConfig().revalidateSecret)
-	const provided = Buffer.from(getHeader(event, 'x-revalidate-secret') ?? '')
-	if (expected.length === 0 || provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+	if (!safeEqual(getHeader(event, 'x-revalidate-secret'), useRuntimeConfig().revalidateSecret)) {
 		throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
 	}
 

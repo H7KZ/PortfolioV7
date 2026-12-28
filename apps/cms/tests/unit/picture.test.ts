@@ -1,6 +1,6 @@
 import sharp, { type Sharp } from 'sharp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fileKind, preparePicture, sharpInTurn } from '../../src/media/picture'
+import { fileFormat, preparePicture, sharpInTurn } from '../../src/media/picture'
 import config from '../../src/payload.config'
 
 const plain = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: '#357' } })
@@ -93,17 +93,17 @@ describe('a picture on upload', () => {
 		const noise = sharp({ create: { width: 300, height: 200, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 40 }, background: '#000' } })
 		const whole = await noise.toFormat(format).toBuffer()
 		const half = whole.subarray(0, Math.floor(whole.length / 2))
-		await expect(fileKind(half).then(() => preparePicture(half))).rejects.toThrow(/damaged|Upload a JPEG/)
+		await expect(fileFormat(half).then(() => preparePicture(half))).rejects.toThrow(/damaged|Upload a JPEG/)
 	})
 })
 
 describe('the kind of a file', () => {
 	it('comes from its content', async () => {
 		for (const format of ['jpeg', 'png', 'webp', 'avif', 'gif'] as const) {
-			expect(await fileKind(await plain(10, 10).toFormat(format).toBuffer()), format).toBe('picture')
+			expect(await fileFormat(await plain(10, 10).toFormat(format).toBuffer())).toBe(format)
 		}
-		expect(await fileKind(Buffer.from('%PDF-1.7\n'))).toBe('pdf')
-		expect(await fileKind(Buffer.from('\0\0\0\x20ftypisom\0\0\x02\0', 'latin1'))).toBe('video')
+		expect(await fileFormat(Buffer.from('%PDF-1.7\n'))).toBe('pdf')
+		expect(await fileFormat(Buffer.from('\0\0\0\x20ftypisom\0\0\x02\0', 'latin1'))).toBe('mp4')
 	})
 
 	it('is refused for what browsers do not show', async () => {
@@ -114,7 +114,7 @@ describe('the kind of a file', () => {
 			text: Buffer.from('hello'),
 			empty: Buffer.alloc(0)
 		}
-		for (const [name, data] of Object.entries(refused)) await expect(fileKind(data), name).rejects.toThrow(/Upload a JPEG, PNG/)
+		for (const [name, data] of Object.entries(refused)) await expect(fileFormat(data), name).rejects.toThrow(/Upload a JPEG, PNG/)
 	})
 })
 

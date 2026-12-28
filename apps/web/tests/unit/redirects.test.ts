@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import redirects from '../../server/middleware/02.redirects'
 import { isPreview, previewCookieValue } from '../../server/utils/preview'
-import { findRedirect, normalizePath, redirectTable } from '../../server/utils/redirects'
+import { findRedirect, redirectTable } from '../../server/utils/redirects'
 import { ask } from './ask'
 
 type Rows = Record<string, { to: string; permanent: boolean }>
@@ -14,7 +14,7 @@ async function visit(path: string, rows: Record<string, string>, headers: Record
 }
 
 beforeEach(() => {
-	Object.assign(globalThis, { isPreview, normalizePath, redirectTable, findRedirect })
+	Object.assign(globalThis, { isPreview, redirectTable, findRedirect })
 	vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 
@@ -62,6 +62,39 @@ it.each([
 	expect(console.warn).toHaveBeenCalledTimes(Object.keys(rows).length)
 	await visit('/other', rows)
 	expect(console.warn).toHaveBeenCalledTimes(Object.keys(rows).length)
+})
+
+/** Every address a visitor passes, up to the page that answers. Stops after ten, which no real chain has. */
+async function journey(from: string, rows: Record<string, string>): Promise<string[]> {
+	const passed = [from]
+	for (let next = await visit(from, rows); next !== 'no redirect' && passed.length < 10; next = await visit(next, rows)) passed.push(next)
+	return passed
+}
+
+it.each([
+	[
+		{ '/a': '/cs/b', '/b': '/a' },
+		{ '/a': ['/a'], '/b': ['/b'], '/cs/a': ['/cs/a'], '/cs/b': ['/cs/b'] }
+	],
+	[
+		{ '/a': '/b', '/cs/b': '/cs/a' },
+		{ '/a': ['/a', '/b'], '/cs/a': ['/cs/a', '/cs/b'] }
+	],
+	[
+		{ '/a': '/cs/b', '/cs/b': '/c', '/c': '/cs/a' },
+		{ '/a': ['/a'], '/cs/b': ['/cs/b'], '/c': ['/c'], '/cs/a': ['/cs/a'] }
+	],
+	[
+		{ '/old': '/a', '/a': '/cs/b', '/b': '/a' },
+		{ '/old': ['/old', '/a'], '/cs/old': ['/cs/old', '/cs/a'] }
+	],
+	// Without the two Czech rows, which lead to each other, the English ones close a circle of their own.
+	[
+		{ '/cs/b': '/cs/c', '/cs/c': '/cs/b', '/b': '/cs/c', '/c': '/b' },
+		{ '/b': ['/b'], '/c': ['/c'], '/cs/b': ['/cs/b'], '/cs/c': ['/cs/c'] }
+	]
+])('with %j every address comes to an end, the Czech ones too', async (rows, journeys) => {
+	for (const [from, passed] of Object.entries(journeys)) expect(await journey(from, rows as unknown as Record<string, string>)).toEqual(passed)
 })
 
 it('answers the health path without asking the CMS', async () => {

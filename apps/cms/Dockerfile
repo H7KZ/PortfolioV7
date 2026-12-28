@@ -38,6 +38,8 @@ ENV PORT=3000
 # Docker sets HOSTNAME to the container id, which Next's standalone server would bind to exclusively.
 ENV HOSTNAME=0.0.0.0
 ENV MEDIA_DIR=/data/media
+# Longer than the 90 seconds Traefik keeps an idle connection, otherwise it can send a request into one that closes at that moment.
+ENV KEEP_ALIVE_TIMEOUT=95000
 COPY --from=builder --chown=cms:cms /app/apps/cms/.next/standalone ./
 COPY --from=builder --chown=cms:cms /app/apps/cms/.next/static ./apps/cms/.next/static
 ARG APP_VERSION=unknown
