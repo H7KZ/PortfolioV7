@@ -7,7 +7,7 @@ import { logLine } from '../unit/log-line'
  *
  *   TEST_DATABASE_SERVER=postgres://user:password@127.0.0.1:5432 pnpm test:unit
  *
- * Uses only the database `portfolio_unit_test` there and empties it first.
+ * This file uses only the database `portfolio_unit_test` there and empties it first.
  */
 const WEBHOOK = 'https://discord.test/hook'
 const PING = 'https://ping.test/check'
@@ -75,6 +75,15 @@ async function minute() {
 	await payload.jobs.run({ queue: 'contact', limit: 1, silent: true })
 }
 
+async function storeAged(fullName: string, age: { months: number; days: number }) {
+	const createdAt = new Date()
+	createdAt.setMonth(createdAt.getMonth() - age.months)
+	createdAt.setDate(createdAt.getDate() - age.days)
+	const { id } = await payload.create({ collection: 'contact-submissions', data: { ...message, fullName } })
+	const data = { createdAt: createdAt.toISOString(), notifiedAt: createdAt.toISOString() }
+	await payload.db.updateOne({ collection: 'contact-submissions', id, data, returning: false })
+}
+
 it('stores one of two equal messages sent at once and names submissionId for the other', async () => {
 	const answers = await Promise.all([1, 2].map(() => request('/contact-submissions', { ...message, submissionId: 'one' })))
 	expect(answers.map(answer => answer.status).sort()).toEqual([201, 400])
@@ -136,6 +145,40 @@ it('after a start with a new key takes only that one, from whichever account the
 	await modules.setApiKeys(payload)
 	await payload.delete({ collection: 'users', id: second.id })
 	expect((await request('/contact-submissions', message)).status).toBe(201)
+})
+
+it('deletes messages after twelve months, also when the run before was cut off', async () => {
+	const nightly = { queue: { equals: 'nightly' } }
+	const jobs = async () => (await payload.db.find<{ waitUntil: string }>({ collection: 'payload-jobs', where: nightly })).docs
+	await storeAged('Old', { months: 12, days: 1 })
+	await storeAged('New', { months: 11, days: 25 })
+
+	await payload.jobs.handleSchedules({ queue: 'nightly' })
+	const [job] = await jobs()
+	expect(new Date(job!.waitUntil).getHours()).toBe(3)
+	expect(new Date(job!.waitUntil).getTime()).toBeGreaterThan(Date.now())
+
+	await payload.db.updateMany({
+		collection: 'payload-jobs',
+		where: nightly,
+		data: { processing: true, waitUntil: new Date(Date.now() - 60_000).toISOString() },
+		returning: false
+	})
+	await payload.jobs.handleSchedules({ queue: 'nightly' })
+	expect(await jobs()).toHaveLength(1)
+	await payload.jobs.run({ queue: 'nightly', silent: true })
+	expect((await rows()).map(row => row.fullName)).toEqual(['New'])
+	expect(await jobs()).toEqual([])
+})
+
+it('stops reporting that all is well when a message is still there three days after it had to go', async () => {
+	await storeAged('Two days', { months: 12, days: 2 })
+	await minute()
+	expect(calls).toEqual([HEALTH, PING])
+	calls = []
+	await storeAged('Four days', { months: 12, days: 4 })
+	await minute()
+	expect(calls).toEqual([])
 })
 
 it('logs a failed insert without what the visitor wrote', async () => {
