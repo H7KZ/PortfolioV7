@@ -6,6 +6,7 @@ import type {
 	LayoutData,
 	LegalPage,
 	Locale,
+	OfflineTexts,
 	PageData,
 	PostData,
 	PostSummary,
@@ -147,6 +148,10 @@ function idOf(relation: { id: number } | number | null | undefined): number | un
 
 const plainTitle = (title: string) => title.replace(/\.$/, '')
 
+function offlineTexts({ offlineTitle, offlineMessage, retryLabel }: Resolved<ErrorPage>): OfflineTexts {
+	return { offlineTitle, offlineMessage, retryLabel }
+}
+
 async function fetchRedirects(): Promise<Record<string, { to: string; permanent: boolean }>> {
 	const redirects = await list<Redirect>('redirects', 'en')
 	return Object.fromEntries(redirects.map(row => [row.from, { to: row.to, permanent: row.permanent !== false }]))
@@ -154,12 +159,13 @@ async function fetchRedirects(): Promise<Record<string, { to: string; permanent:
 
 export const loaders = {
 	async layout(locale: Locale, draft: boolean): Promise<LayoutData> {
-		const [site, navigation, footer, pages, errors, untranslated] = await Promise.all([
+		const [site, navigation, footer, pages, errorsEn, errorsCs, untranslated] = await Promise.all([
 			global<Site>('site', locale, draft),
 			global<Navigation>('navigation', locale, draft),
 			global<Footer>('footer', locale, draft),
 			list<Page>('pages', locale, draft),
-			global<ErrorPage>('errors', locale, draft),
+			global<ErrorPage>('errors', 'en', draft),
+			global<ErrorPage>('errors', 'cs', draft),
 			untranslatedPosts(draft)
 		])
 		const hidden = pages.filter(page => page.language !== 'both' && page.language !== locale).map(page => `/${page.slug}`)
@@ -171,7 +177,7 @@ export const loaders = {
 			footer: { ...footer, links: footer.links?.filter(link => !hidden.includes(link.href)) },
 			singleLanguagePaths: pages.filter(page => page.language !== 'both').map(page => `/${page.slug}`),
 			untranslatedPaths: untranslated.map(post => `/blog/${post.slug}`),
-			errors: { offlineTitle: errors.offlineTitle, offlineMessage: errors.offlineMessage, retryLabel: errors.retryLabel }
+			offline: { en: offlineTexts(errorsEn), cs: offlineTexts(errorsCs) }
 		}
 	},
 
@@ -232,8 +238,9 @@ export const loaders = {
 	},
 
 	async post(slug: string, locale: Locale, draft: boolean): Promise<PostData | null> {
-		const [page, posts, untranslated] = await Promise.all([
+		const [page, labels, posts, untranslated] = await Promise.all([
 			global<Blog>('blog', locale, draft),
+			global<ProjectPage>('project-page', locale, draft),
 			list<Post>('posts', locale, draft),
 			shownInEnglish(locale, draft)
 		])
@@ -246,6 +253,7 @@ export const loaders = {
 		return {
 			page,
 			post: { ...post, contentHtml: withCodeLabels(html, page.copyLabel, page.copiedLabel), untranslated: untranslated.has(post.id) },
+			zoomLabel: labels.zoomLabel ?? null,
 			toc,
 			next: next ? { slug: next.slug, title: next.title } : null,
 			project: project ? { slug: project.slug, title: plainTitle(project.title), lede: project.lede ?? null } : null

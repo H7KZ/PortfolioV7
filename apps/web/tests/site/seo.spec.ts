@@ -39,13 +39,13 @@ for (const locale of LOCALES)
 	})
 
 for (const path of CZECH_ONLY)
-	test(`${path} leads English visitors to the start page`, async ({ page }) => {
+	test(`${path} leads English visitors to the services`, async ({ page }) => {
 		const answer = await page.request.get(path, { maxRedirects: 0 })
-		expect([answer.status(), answer.headers().location]).toEqual([302, '/'])
+		expect([answer.status(), answer.headers().location]).toEqual([302, '/#services'])
 		await page.goto(path)
-		await expect(page).toHaveURL(`${BASE_URL}/`)
+		await expect(page).toHaveURL(`${BASE_URL}/#services`)
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-		await expect(page.locator('#services')).toBeVisible()
+		await expect(page.locator('#services')).toBeInViewport()
 	})
 
 test('a page in one language names no other version', async ({ page }) => {
@@ -93,3 +93,12 @@ test('structured data of an article names its language', async ({ page }) => {
 	await page.goto('/cs/projects/ohlidame')
 	expect((await structured(page)).map(data => data.inLanguage)).toEqual(['cs'])
 })
+
+for (const locale of LOCALES)
+	test(`${locale}: pages without a picture of their own share the card of the site in their language`, async ({ page }) => {
+		for (const path of ['/', '/resume', '/contact', '/blog', '/privacy', '/ai-workflow']) {
+			await page.goto(localized(path, locale))
+			await expect(meta(page, 'og:image')).toHaveAttribute('content', new RegExp(`/media/share-site-${locale}-v2\\.jpg$`))
+			await expect(meta(page, 'og:image:alt')).toHaveAttribute('content', /^Jan Komínek · /)
+		}
+	})

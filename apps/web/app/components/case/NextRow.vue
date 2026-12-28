@@ -15,17 +15,6 @@ const { label, title, to } = defineProps<{
 	>
 		<span v-if="label" class="type-mono-label text-accent">{{ label }}</span>
 		<span :lang="titleLang" class="col-start-1 row-start-2 type-h3 text-ink max-[20rem]:col-span-2">{{ title }}</span>
-		<svg
-			class="col-start-2 row-start-2 my-[5.5px] h-4 w-5 shrink-0 text-accent transition-transform duration-200 ease-(--ease) group-hover:translate-x-1 max-[20rem]:row-start-1 md:my-2 md:h-[19px] md:w-[26px] lg:row-span-2 lg:row-start-1 lg:my-0"
-			viewBox="0 0 26 19"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="3"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-		>
-			<path d="M2 9.5H23M15.5 2L23 9.5L15.5 17" />
-		</svg>
+		<RowArrow class="col-start-2 row-start-2 my-[5.5px] max-[20rem]:row-start-1 md:my-2 lg:row-span-2 lg:row-start-1 lg:my-0" />
 	</NuxtLink>
 </template>

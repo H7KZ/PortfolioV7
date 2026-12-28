@@ -57,3 +57,19 @@ describe('dates of a post', () => {
 		expect(formatDay('2026-11-01T00:00:00.000Z', 'cs')).toBe('1.\u00a011.\u00a02026')
 	})
 })
+
+describe('pictures that open in full size', () => {
+	it('link to their file and say what they open', () => {
+		const html = articleHtml(picture(1120, 1120), 'Open full size')
+		expect(html).toMatch(/<a href="\/media\/a\.webp" aria-label="Open full size: A form"><img [^>]*alt="A form"[^>]*><\/a><\/div>$/)
+	})
+
+	it('are named by the label alone without an alt text, and the label cannot break out of the attribute', () => {
+		expect(articleHtml('<img src="/media/a.webp" alt="" />', 'Open "full" & wide')).toContain('aria-label="Open &quot;full&quot; &amp; wide"><img')
+	})
+
+	it('stay plain pictures without a label', () => {
+		expect(articleHtml(picture(900, 400), null)).not.toContain('<a ')
+		expect(articleHtml(picture(900, 400), '')).not.toContain('<a ')
+	})
+})

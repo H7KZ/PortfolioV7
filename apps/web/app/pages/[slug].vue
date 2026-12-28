@@ -5,8 +5,8 @@ const route = useRoute()
 const data = await useContent<PageData>(`pages/${String(route.params.slug)}`)
 const href = useHref()
 
-// The page exists only in the other language, so its counterpart is the home page.
-if (!data.value.page) await navigateTo(href('/'), { redirectCode: 302, replace: true })
+// The page exists only in the other language. The services are the closest content, and the language switch leads there too.
+if (!data.value.page) await navigateTo(href('/#services'), { redirectCode: 302, replace: true })
 
 const page = computed(() => data.value.page)
 const title = computed(() => splitDot(page.value?.title))
@@ -72,17 +72,20 @@ useSeo(() => ({
 				<li
 					v-for="project in projects"
 					:key="project.slug"
-					class="group relative flex flex-col gap-1.5 border-b border-line py-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus"
+					class="group relative flex items-center gap-4 border-b border-line py-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus"
 				>
-					<p v-if="project.kicker" class="type-mono-label text-mute">{{ project.kicker }}</p>
-					<h3 class="type-h4 text-ink">
-						<NuxtLink
-							:to="href(`/projects/${project.slug}`)"
-							class="text-ink no-underline group-hover:underline group-hover:underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-							>{{ project.title }}</NuxtLink
-						>
-					</h3>
-					<p v-if="project.lede" class="type-body text-ink-soft">{{ project.lede }}</p>
+					<div class="flex min-w-0 flex-1 flex-col gap-1.5">
+						<p v-if="project.kicker" class="type-mono-label text-mute">{{ project.kicker }}</p>
+						<h3 class="type-h4 text-ink">
+							<NuxtLink
+								:to="href(`/projects/${project.slug}`)"
+								class="text-ink no-underline group-hover:underline group-hover:underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+								>{{ project.title }}</NuxtLink
+							>
+						</h3>
+						<p v-if="project.lede" class="type-body text-ink-soft">{{ project.lede }}</p>
+					</div>
+					<RowArrow class="max-[20rem]:hidden" />
 				</li>
 			</ul>
 		</section>

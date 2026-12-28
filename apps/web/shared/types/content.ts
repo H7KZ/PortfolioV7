@@ -51,6 +51,8 @@ type ResolvedMember<T> =
 
 export type Relation = number | MediaView | null | undefined
 
+export type OfflineTexts = Pick<ErrorsData, 'offlineTitle' | 'offlineMessage' | 'retryLabel'>
+
 export interface LayoutData {
 	site: Omit<Resolved<Site>, 'humansTxt' | 'llmsTxt' | 'llmsFullTxt'>
 	navigation: Resolved<Navigation>
@@ -59,8 +61,8 @@ export interface LayoutData {
 	singleLanguagePaths: string[]
 	/** Posts whose Czech address shows the English text. */
 	untranslatedPaths: string[]
-	/** Travels with every page, because nothing can be fetched any more once the connection drops. */
-	errors: Pick<ErrorsData, 'offlineTitle' | 'offlineMessage' | 'retryLabel'>
+	/** Travels with every page and in both languages, because nothing can be fetched any more once the connection drops. */
+	offline: Record<Locale, OfflineTexts>
 }
 
 export type ProjectCard = Pick<Resolved<Project>, 'id' | 'slug' | 'title' | 'date' | 'accent' | 'thumbnail' | 'card'>
@@ -103,6 +105,8 @@ export interface TocItem {
 export interface PostData {
 	page: Resolved<Blog>
 	post: Omit<Resolved<Post>, 'relatedProject'> & Translated
+	/** Name of the link that opens a picture of the text in full size, shared with the case studies. */
+	zoomLabel: string | null
 	toc: TocItem[]
 	next: { slug: string; title: string } | null
 	project: { slug: string; title: string; lede: string | null } | null

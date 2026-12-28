@@ -97,3 +97,20 @@ test.describe('without the CMS', () => {
 			await expect(page).toHaveTitle(/ · jankominek\.com$/)
 		})
 })
+
+test('a change of the language without a connection says so in the new language and opens on the next try', async ({ page, context }) => {
+	const [english, czech] = [await texts(page), await texts(page, 'cs')]
+	await open(page, '/')
+	await page.waitForLoadState('networkidle')
+	await context.setOffline(true)
+	await link(page, '/resume').click()
+	await expect(title(page)).toHaveText(english.offlineTitle!)
+	await page.getByRole('banner').locator('a[hreflang="cs"]').first().click()
+	await expect(title(page)).toHaveText(czech.offlineTitle!)
+	await expect(description(page)).not.toBeEmpty()
+	await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
+	await context.setOffline(false)
+	await page.locator('main button').click()
+	await expect(page.locator('#experience')).toBeVisible()
+	await expect(page).toHaveURL(/\/cs\/resume$/)
+})

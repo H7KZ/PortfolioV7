@@ -162,6 +162,13 @@
 	line-height: 0.975em;
 	letter-spacing: -0.04em;
 
+	/* The first line of the Czech headline is longer, and at 40px its last word would stand alone on most phones. It is smaller only at the default text size; the rem part lets it grow with a larger one. */
+	@media (width < 768px) {
+		&:lang(cs) {
+			font-size: min(2.5rem, 14vw, 10.1vw + 1rem - 16px);
+		}
+	}
+
 	@media (min-width: 768px) {
 		font-size: 3.25rem;
 		line-height: 3.25rem;
@@ -641,12 +648,16 @@ html:not(.js) .js-only {
 		color: var(--color-ink);
 	}
 
-	:where(div:has(> img)) {
+	:where(div:has(> img, > a > img)) {
 		justify-content: flex-start;
 	}
 
-	:where(img) {
+	:where(img, a:has(> img)) {
 		border-radius: var(--radius-md);
+	}
+
+	:where(a:has(> img)) {
+		cursor: zoom-in;
 	}
 }
 
