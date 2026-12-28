@@ -12,19 +12,17 @@ import { randomBytes } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getPayload, type Payload } from 'payload'
+import { getPayload } from 'payload'
 import { config as env } from '../src/config'
+import { KEEP_NAME } from '../src/media/hooks'
 import config from '../src/payload.config'
+import { hasDrafts, withRowIds, type GlobalSlug, type Json } from './documents'
 import { LOCAL_MARK, poolOf, readDatabase } from './guard'
 
 type Locale = 'en' | 'cs'
-type Json = Record<string, unknown>
-type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 const LOCALES: Locale[] = ['en', 'cs']
-/** Globals with drafts; without a status they stay unpublished. */
-const DRAFTED = new Set<GlobalSlug>(['home', 'resume', 'blog', 'contact', 'privacy', 'terms', 'navigation', 'footer'])
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const REDESIGN = path.resolve(dirname, '../../../docs/redesign')
 const BASE_CONTENT = path.join(REDESIGN, 'content/base')
@@ -79,7 +77,12 @@ async function importBase(): Promise<void> {
 	const media = new Map<string, number>()
 	for (const filename of await fs.readdir(BASE_ASSETS)) {
 		const data = await fs.readFile(path.join(BASE_ASSETS, filename))
-		const doc = await payload.create({ collection: 'media', data: {}, file: { data, mimetype: 'image/webp', name: filename, size: data.length } })
+		const doc = await payload.create({
+			collection: 'media',
+			data: {},
+			context: KEEP_NAME,
+			file: { data, mimetype: 'image/webp', name: filename, size: data.length }
+		})
 		media.set(filename, Number(doc.id))
 	}
 
@@ -97,7 +100,7 @@ async function importBase(): Promise<void> {
 	for (const [slug, copy] of Object.entries(globals) as [GlobalSlug, Record<Locale, Json>][]) {
 		let english: unknown = null
 		for (const locale of LOCALES) {
-			const data = { ...(withRowIds(english, copy[locale]) as Json), ...(DRAFTED.has(slug) ? { _status: 'published' } : {}) }
+			const data = { ...(withRowIds(english, copy[locale]) as Json), ...(hasDrafts(payload, slug) ? { _status: 'published' } : {}) }
 			const saved = await payload.updateGlobal({ slug, locale, data: data as never, depth: 0 })
 			if (locale === 'en') english = saved
 		}
@@ -107,18 +110,6 @@ async function importBase(): Promise<void> {
 	const post = await read('post-traefik.en.json')
 	await payload.create({ collection: 'posts', locale: 'en', data: { ...post, _status: 'published' } as never, depth: 0 })
 	log(`post ${String(post.slug)}`)
-}
-
-/** Array rows of the two languages belong together through their id, which only exists once the English rows are saved. */
-function withRowIds(stored: unknown, next: unknown): unknown {
-	if (Array.isArray(next) && Array.isArray(stored)) {
-		return next.map((row, index) => {
-			const match = stored[index] as Json | undefined
-			return typeof row === 'object' && row !== null && match?.id ? { ...(withRowIds(match, row) as Json), id: match.id } : row
-		})
-	}
-	if (typeof next !== 'object' || next === null || typeof stored !== 'object' || stored === null || 'root' in next) return next
-	return Object.fromEntries(Object.entries(next).map(([key, value]) => [key, withRowIds((stored as Json)[key], value)]))
 }
 
 log('writing the V7 copy and images')

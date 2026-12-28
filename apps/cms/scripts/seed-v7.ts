@@ -14,7 +14,8 @@
  * It overwrites the texts of published documents. It leaves a document alone that is unpublished, in the bin or
  * has a draft, never shows or hides one that exists, and never deletes. Services and jobs are found by their title.
  *
- * Refuses any database that `setup:local` did not make unless SEED_V7_ALLOW_REMOTE=1 is set.
+ * Refuses any database that `setup:local` did not make unless SEED_V7_ALLOW_REMOTE=1 is set. There it creates a missing document or redirect only
+ * with SEED_V7_CREATE=1, because the owner may have deleted it. Missing files are uploaded either way, or the documents that show them would lose them.
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -24,11 +25,11 @@ import { createLocalReq, getPayload, type FlattenedField, type Payload } from 'p
 import { KEEP_FILE } from '../src/media/hooks'
 import config from '../src/payload.config'
 import { renderStoredHtml } from '../src/rich-text/stored-html'
-import { ownerKeeps, readDatabase, SCRIPT_USER, seedWrites } from './guard'
+import { hasDrafts, isObject, withRowIds, type GlobalSlug, type Json } from './documents'
+import { ownerKeeps, readDatabase, SCRIPT_USER, seedCreates, seedWrites } from './guard'
 import { same, sharedConflicts } from './shared-fields'
 
 type Locale = 'en' | 'cs'
-type Json = Record<string, unknown>
 
 const LOCALES: Locale[] = ['en', 'cs']
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -321,12 +322,12 @@ function log(message: string): void {
 	console.log(`seed-v7: ${message}`)
 }
 
-function isObject(value: unknown): value is Json {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
+// A start sets keys, frees jobs and renders texts, and that belongs to the running CMS alone.
+process.env.PAYLOAD_DISABLE_JOBS = '1'
 const payload: Payload = await getPayload({ config })
-const DRY_RUN = !seedWrites(process.env, await readDatabase(payload))
+const database = await readDatabase(payload)
+const DRY_RUN = !seedWrites(process.env, database)
+const CREATES = seedCreates(process.env, database)
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
 /** Czech typography: a one-letter word stays with the next word, a number with its unit and the thousands of a number with the rest of it. */
 function czechSpaces(text: string): string {
@@ -407,21 +408,6 @@ function lexicalText(state: unknown): string {
 	return isObject(state) ? walk(state.root).trim() : ''
 }
 
-/** Copies array row ids from the stored English document onto the Czech payload, so rows pair up by index. */
-function withRowIds(stored: unknown, next: unknown): unknown {
-	if (Array.isArray(next) && Array.isArray(stored)) {
-		return next.map((row, index) => {
-			const storedRow = stored[index]
-			if (!isObject(row) || !isObject(storedRow)) return row
-			return { ...(withRowIds(storedRow, row) as Json), id: storedRow.id }
-		})
-	}
-	if (isObject(next) && isObject(stored) && !next.root) {
-		return Object.fromEntries(Object.entries(next).map(([key, value]) => [key, withRowIds(stored[key], value)]))
-	}
-	return next
-}
-
 function report(label: string, diff: string[]): boolean {
 	if (diff.length === 0) {
 		unchanged += 1
@@ -438,14 +424,7 @@ function report(label: string, diff: string[]): boolean {
 
 // --------------------------------------------------------------------------------------------- writes
 
-type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
 type CollectionSlug = 'pages' | 'projects' | 'posts' | 'experience' | 'testimonials' | 'services' | 'media'
-
-/** A global with drafts stays unpublished unless the write says otherwise. */
-function hasDrafts(slug: GlobalSlug): boolean {
-	const versions = payload.config.globals.find(global => global.slug === slug)?.versions
-	return typeof versions === 'object' && Boolean(versions.drafts)
-}
 
 /** Says why a document stays as it is. Nothing the owner took off the site or is still writing may go public here. */
 function isKept(label: string, reason: string | null): boolean {
@@ -454,6 +433,10 @@ function isKept(label: string, reason: string | null): boolean {
 		log(`left alone: ${label} ${reason}`)
 	}
 	return reason !== null
+}
+
+function missing(): string | null {
+	return CREATES ? null : 'is missing, and only SEED_V7_CREATE=1 creates it'
 }
 
 async function isDocumentKept(collection: CollectionSlug, id: number, label: string): Promise<boolean> {
@@ -468,7 +451,7 @@ async function isGlobalKept(slug: GlobalSlug): Promise<boolean> {
 	return Boolean(visible.createdAt || newest.createdAt) && isKept(`global ${slug}`, ownerKeeps(visible, newest))
 }
 
-async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(slug)): Promise<void> {
+async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(payload, slug)): Promise<void> {
 	if (checking) return compareLanguages(`global ${slug}`, payload.config.globals.find(global => global.slug === slug)!.flattenedFields, build)
 	const status = drafts ? { _status: 'published' } : {}
 	if (drafts && (await isGlobalKept(slug))) return
@@ -494,6 +477,7 @@ async function writeDocument(
 		compareLanguages(`${collection}/${label}`, payload.collections[collection].config.flattenedFields, build)
 		return id
 	}
+	if (!id && isKept(`${collection}/${label}`, missing())) return null
 	if (id && collection !== 'media' && (await isDocumentKept(collection, id, `${collection}/${label}`))) return id
 	let english: unknown = null
 	let docId = id
@@ -1282,7 +1266,7 @@ async function importTraefikCzech(): Promise<void> {
 	const slug = 'traefik_with_cloudflare_inside_docker_simplified'
 	const found = await payload.find({ collection: 'posts', where: { slug: { equals: slug } }, limit: 1, depth: 0, draft: false, locale: 'en' })
 	const post = found.docs[0]
-	if (!post) return
+	if (!post || (await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`))) return
 	const translation = JSON.parse(await fs.readFile(path.join(COPY_DIR, 'posts', `${slug}.cs.json`), 'utf8')) as Translation
 	const missing: string[] = []
 	const walk = (node: unknown): unknown => {
@@ -1306,12 +1290,7 @@ async function importTraefikCzech(): Promise<void> {
 	if (missing.length > 0) throw new Error(`Traefik post: no Czech text for ${missing.map(value => JSON.stringify(value.slice(0, 60))).join(', ')}`)
 	const stored = await payload.findByID({ collection: 'posts', id: post.id, locale: 'cs', depth: 0, draft: false, fallbackLocale: false as never })
 	const data = { title: translation.title, description: translation.description, content }
-	if (
-		(await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`)) ||
-		!report(`posts/${slug} text [cs]`, differences(stored, data)) ||
-		DRY_RUN
-	)
-		return
+	if (!report(`posts/${slug} text [cs]`, differences(stored, data)) || DRY_RUN) return
 	await payload.update({ collection: 'posts', id: post.id, locale: 'cs', data: { ...data, _status: 'published' } as never, depth: 0 })
 }
 
@@ -1507,7 +1486,7 @@ function cleanTree(node: unknown): unknown {
 async function importPostText(): Promise<void> {
 	const found = await payload.find({ collection: 'posts', where: { slug: { like: 'traefik' } }, limit: 1, depth: 0, draft: false, locale: 'en' })
 	const post = found.docs[0]
-	if (!post) return
+	if (!post || (await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`))) return
 	const cleaned = cleanTree(post.content)
 	setFilenames(cleaned)
 	const content = TRAEFIK_ROUNDS.reduce(correctTraefik, cleaned)
@@ -1523,11 +1502,11 @@ async function importPostText(): Promise<void> {
 		...(JSON.stringify(content) === JSON.stringify(post.content) ? [] : ['content (em dashes, code file names, corrections)']),
 		...(description === (post.description ?? '') ? [] : ['description (em dash)'])
 	]
-	if ((await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`)) || !report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
+	if (!report(`posts/${post.slug} text [en]`, diff) || DRY_RUN) return
 	await payload.update({ collection: 'posts', id: post.id, locale: 'en', data: { content: content as never, description, _status: 'published' }, depth: 0 })
 }
 
-/** The HTML of a text is rendered when it is saved, so a change to the renderer only reaches the stored texts from here. */
+/** The CMS does this after every start. Here it only spares a restart, and the dry run shows what a new renderer changes. */
 async function renderTexts(): Promise<void> {
 	const rows = await renderStoredHtml(await createLocalReq({}, payload), { dryRun: DRY_RUN })
 	for (const row of rows) report(`html ${row}`, ['contentHtml'])
@@ -1692,6 +1671,7 @@ async function importRedirects(): Promise<void> {
 		const existing = await payload.find({ collection: 'redirects', where: { from: { equals: row.from } }, limit: 1, depth: 0 })
 		const stored = existing.docs[0]
 		if (stored && stored.to !== row.to && isKept(`redirect ${row.from}`, `leads to ${stored.to}`)) continue
+		if (!stored && isKept(`redirect ${row.from}`, missing())) continue
 		if (!report(`redirect ${row.from}`, stored ? differences(stored, { ...row, permanent: true }) : ['(new redirect)'])) continue
 		if (DRY_RUN) continue
 		if (stored) await payload.update({ collection: 'redirects', id: stored.id, data: { ...row, permanent: true } })

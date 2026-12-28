@@ -1,4 +1,5 @@
 import type { ArrayField, Field } from 'payload'
+import { OPTION_KEY_MAX } from '@portfolio/content/limits'
 import { group, list, text, textarea, unused } from '../fields'
 import { needed } from '../hooks/content/checks'
 import { defineGlobal } from './define'
@@ -24,7 +25,13 @@ function options(hint: string, required = true): ArrayField {
 				type: 'row',
 				fields: [
 					text('label', { label: 'Text', required, hint: 'What the visitor sees. Up to about 25 characters.' }),
-					text('key', { label: 'Internal name', localized: false, required, hint: 'Stored with each message. Never change it once it is used.' })
+					text('key', {
+						label: 'Internal name',
+						localized: false,
+						required,
+						maxLength: required ? OPTION_KEY_MAX : undefined,
+						hint: 'Stored with each message. Never change it once it is used.'
+					})
 				]
 			}
 		],

@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { canSubmitContact, isAdmin } from '../access'
 import { day } from '../fields'
 
+/** The privacy policy names this time, so change both together. */
 export const CONTACT_RETENTION_MONTHS = 12
 
 export const ContactSubmissions: CollectionConfig = {

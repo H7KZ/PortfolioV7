@@ -123,15 +123,14 @@ export const Projects: CollectionConfig = {
 										defaultValue: 'none',
 										options: [
 											{ label: 'No, show the number above', value: 'none' },
-											{ label: 'Plugin downloads (Modrinth and SpigotMC)', value: 'pluginDownloads' },
-											{ label: 'Visitors from Umami (share link)', value: 'umamiVisitors' }
+											{ label: 'Plugin downloads (Modrinth and SpigotMC)', value: 'pluginDownloads' }
 										],
 										admin: { description: 'Read about once a day. The number above shows while the source does not answer.' }
 									},
 									text('liveSource', {
 										label: 'Address of the source',
 										localized: false,
-										hint: 'Downloads: modrinth:disenchantment,spigot:110741. Umami: the letters at the end of the share link.'
+										hint: 'Downloads: modrinth:disenchantment,spigot:110741.'
 									}),
 									text('liveSub', {
 										label: 'Small text while it updates itself',
