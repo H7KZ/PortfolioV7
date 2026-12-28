@@ -33,7 +33,7 @@ const localePath = useLocalePath()
 const { calUrl } = useSiteText()
 const { track } = useAnalytics()
 const router = useRouter()
-const { query } = useRoute()
+const { query, path: ownPath } = useRoute()
 
 const topics = computed(() => withTexts(config.projectType.options, 'label'))
 const budgets = computed(() => withTexts(config.budget.options, 'label'))
@@ -222,8 +222,8 @@ async function submit(): Promise<void> {
 async function finish(message: NonNullable<typeof pending>): Promise<void> {
 	sending.value = true
 	const response = await message.answer
-	// The form of the other language, or the next one that opens, takes the answer over.
-	if (isGone) return
+	// The form of the other language, or the next one that opens, takes the answer over. The address changes a moment before this form goes.
+	if (isGone || router.currentRoute.value.path !== ownPath) return
 	pending = null
 	sending.value = false
 
