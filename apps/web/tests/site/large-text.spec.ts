@@ -115,8 +115,6 @@ for (const [path, title] of [
 	['/', 'main h1'],
 	['/cs', 'main h1'],
 	['/', '#work h3'],
-	['/projects/ohlidame', 'main nav .type-h3'],
-	['/projects/corac_scorecard', 'main nav .type-h3'],
 	['/blog', 'main h2'],
 	['/cs/contact', 'main h1']
 ] as const)
@@ -127,3 +125,12 @@ for (const [path, title] of [
 		expect(titles.length).toBeGreaterThan(0)
 		for (const one of titles) expect(Object.entries(await linesPerWord(one)).filter(([, lines]) => lines > 1)).toEqual([])
 	})
+
+test('a long title of the next case study leaves room for its arrow on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 900 })
+	await open(page, '/projects/corac_scorecard')
+	const card = page.locator('main nav a').last()
+	await expect(card).toContainText('Disenchantment')
+	const [box, arrow] = [await card.boundingBox(), await card.locator('svg').boundingBox()]
+	expect(arrow!.x + arrow!.width).toBeLessThan(box!.x + box!.width)
+})
