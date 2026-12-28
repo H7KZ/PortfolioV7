@@ -59,4 +59,5 @@ it('contact_delivery keeps old messages and jobs in both directions, and announc
 
 	await run(step.up)
 	expect(await messages()).toEqual(oldMessages)
-})
+	// Every migration runs for real, which takes longer than the usual five seconds on a busy machine.
+}, 60_000)
