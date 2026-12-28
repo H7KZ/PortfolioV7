@@ -12,33 +12,66 @@ import {
 } from 'payload'
 import { isAdmin } from '../access'
 import { renderStoredHtml } from '../rich-text/stored-html'
-import { fileKind, FileProblem, preparePicture, type FileKind, type Variant } from './picture'
+import { fileFormat, FileProblem, preparePicture, type FileFormat, type Variant } from './picture'
 import { findUses, otherFiles } from './usage'
+import { refuseLocation } from './video'
 
 /** Request context of the scripts that bring files with ready-made copies. */
 export const KEEP_FILE = { keepFile: true }
+/** Request context of a script whose texts name the file. It is checked and cleaned like any other. */
+export const KEEP_NAME = { keepName: true }
 
 const SPARE_BYTES = 100_000_000
 const NAMED_USES = 5
-const KIND_NAMES: Record<FileKind, string> = { picture: 'picture', pdf: 'PDF', video: 'video' }
+
+type FileKind = 'picture' | 'PDF' | 'video'
+
+const TYPES: Record<FileFormat, { extension: string; mimetype: string }> = {
+	jpeg: { extension: 'jpg', mimetype: 'image/jpeg' },
+	png: { extension: 'png', mimetype: 'image/png' },
+	webp: { extension: 'webp', mimetype: 'image/webp' },
+	avif: { extension: 'avif', mimetype: 'image/avif' },
+	gif: { extension: 'gif', mimetype: 'image/gif' },
+	pdf: { extension: 'pdf', mimetype: 'application/pdf' },
+	mp4: { extension: 'mp4', mimetype: 'video/mp4' }
+}
 
 const refuse = (message: string) => new APIError(message, 400, null, true)
 
 export function kindOfType(mimeType: string | null | undefined): FileKind | null {
 	if (mimeType?.startsWith('image/')) return 'picture'
-	if (mimeType === 'application/pdf') return 'pdf'
+	if (mimeType === 'application/pdf') return 'PDF'
 	return mimeType?.startsWith('video/') ? 'video' : null
+}
+
+const hashOf = (data: Buffer) => createHash('sha256').update(data).digest('hex').slice(0, 8)
+
+/**
+ * `photo.jfif` becomes `photo-1f3a09bc.jpg`. Browsers keep a file for a month, so another content needs another name, and the site knows
+ * what a file is only by its ending. The length leaves room for the names of the copies.
+ */
+export function storedName(filename: string, format: FileFormat, data: Buffer): string {
+	// The site serves no name with two dots in a row or one at the start.
+	const { name } = path.parse(filename.replace(/\.{2,}/g, '.').replace(/^\./, ''))
+	return `${[...name].slice(0, 50).join('')}-${hashOf(data)}.${TYPES[format].extension}`
 }
 
 /** `photo.jpg` becomes `photo-800-1f3a09bc.webp`; the hash keeps it apart from the copy of `photo.png`. */
 export function variantName(filename: string, { width, data }: Variant): string {
-	return `${path.parse(filename).name}-${width}-${createHash('sha256').update(data).digest('hex').slice(0, 8)}.webp`
+	return `${path.parse(filename).name}-${width}-${hashOf(data)}.webp`
+}
+
+function listed(uses: string[]): string {
+	const rest = uses.length - NAMED_USES
+	return `${uses.slice(0, NAMED_USES).join('; ')}${rest > 0 ? `; and ${rest} more` : ''}`
 }
 
 export function inUseMessage(filename: string, uses: string[]): string {
-	const rest = uses.length - NAMED_USES
-	const places = `${uses.slice(0, NAMED_USES).join('; ')}${rest > 0 ? `; and ${rest} more` : ''}`
-	return `${filename} is still used, so it was not deleted. Take it out here first: ${places}.`
+	return `${filename} is still used, so it was not deleted. Take it out here first: ${listed(uses)}.`
+}
+
+function linkedMessage(filename: string, uses: string[]): string {
+	return `${filename} is linked by its address, and a new file gets a new one. Upload the new file as another one, link to that instead, then delete this one. Linked in ${listed(uses)}.`
 }
 
 function mediaDir(req: PayloadRequest): string {
@@ -66,15 +99,24 @@ export const prepareUpload: CollectionBeforeOperationHook = async ({ args, opera
 	const id = (args as { id?: number | string }).id
 	if (operation === 'update' && id === undefined) throw refuse('Replace one file at a time.')
 
-	const kind = await orRefuse(fileKind(file.data))
+	const format = await orRefuse(fileFormat(file.data))
+	const { mimetype } = TYPES[format]
+	const kind = kindOfType(mimetype)
 	if (id !== undefined) {
-		const old = await req.payload.db.findOne<{ id: number; mimeType?: string }>({ collection: 'media', where: { id: { equals: id } }, req })
+		const old = await req.payload.db.findOne<{ id: number; filename?: string; mimeType?: string }>({
+			collection: 'media',
+			where: { id: { equals: id } },
+			req
+		})
 		const oldKind = kindOfType(old?.mimeType)
 		if (oldKind && oldKind !== kind) {
-			throw refuse(`This file is a ${KIND_NAMES[oldKind]}, so only another ${KIND_NAMES[oldKind]} can replace it. Upload anything else as a new file.`)
+			throw refuse(`This file is a ${oldKind}, so only another ${oldKind} can replace it. Upload anything else as a new file.`)
 		}
+		const links = old?.filename ? await findUses(req, { id: old.id, filename: old.filename, byAddress: true }) : []
+		if (links.length > 0) throw refuse(linkedMessage(old!.filename!, links))
 	}
 
+	if (format === 'mp4') await orRefuse(Promise.resolve().then(() => refuseLocation(file.data)))
 	const picture = kind === 'picture' ? await orRefuse(preparePicture(file.data)) : null
 	const data = picture?.data ?? file.data
 	const variants = picture?.variants ?? []
@@ -85,8 +127,7 @@ export const prepareUpload: CollectionBeforeOperationHook = async ({ args, opera
 	const needed = [data, ...variants.map(variant => variant.data)].reduce((sum, { length }) => sum + length, 0)
 	if (bavail * bsize < needed + SPARE_BYTES) throw refuse('The disk of the server is almost full, so the file was not saved and nothing was changed.')
 
-	// The site does not serve a name with two dots in a row.
-	req.file = { ...file, name: file.name.replace(/\.{2,}/g, '.'), data, size: data.length }
+	req.file = { ...file, name: req.context.keepName ? file.name : storedName(file.name, format, data), mimetype, data, size: data.length }
 	req.context.variants = variants
 }
 
