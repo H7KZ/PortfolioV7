@@ -10,12 +10,12 @@ function placeOf(hash: string, behavior: ScrollBehavior) {
 
 /** A link of the router only scrolls. The focus has to follow, or Tab goes on from the link and a screen reader says nothing. */
 function goTo(hash: string, behavior: ScrollBehavior) {
-	const place = placeOf(hash, behavior)
-	if ('el' in place && !place.el.contains(document.activeElement)) {
-		place.el.tabIndex = -1
-		place.el.focus({ preventScroll: true })
+	const el = document.getElementById(hash.slice(1))
+	if (el && !el.contains(document.activeElement)) {
+		el.tabIndex = -1
+		el.focus({ preventScroll: true })
 	}
-	return place
+	return placeOf(hash, behavior)
 }
 
 export default {
