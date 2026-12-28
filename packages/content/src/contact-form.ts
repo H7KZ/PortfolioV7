@@ -80,20 +80,22 @@ function clean(value: string): string {
  */
 export function buildContactSchema(config: ContactFormConfig) {
 	const messages = config.validation
-	const tooLong = (max: number) => messages.tooLong.replace('{max}', String(max))
-	const text = (error: string) => z.string(error).overwrite(clean)
+	/** A text the CMS does not have stays empty, or Zod would say it in English words of its own. */
+	const say = (text: string | null | undefined) => ({ error: text ?? '' })
+	const tooLong = (max: number) => say(messages.tooLong?.replace('{max}', String(max)))
+	const text = (error: string) => z.string(say(error)).overwrite(clean)
 	const option = () => text(messages.invalidOption).max(50, tooLong(50))
 	const single = () => option().default('')
-	const multi = () => z.array(option(), messages.invalidOption).max(20, tooLong(20)).default([])
+	const multi = () => z.array(option(), say(messages.invalidOption)).max(20, tooLong(20)).default([])
 
 	return z.object({
-		fullName: text(messages.required).trim().min(1, messages.required).max(100, tooLong(100)),
-		email: text(messages.required).trim().min(1, messages.required).max(254, tooLong(254)).regex(EMAIL, messages.invalidEmail),
+		fullName: text(messages.required).trim().min(1, say(messages.required)).max(100, tooLong(100)),
+		email: text(messages.required).trim().min(1, say(messages.required)).max(254, tooLong(254)).regex(EMAIL, say(messages.invalidEmail)),
 		company: text(messages.required).trim().max(100, tooLong(100)).default(''),
 		message: text(messages.required)
 			.trim()
-			.min(1, messages.required)
-			.min(MESSAGE_MIN_LENGTH, messages.tooShort ?? messages.required)
+			.min(1, say(messages.required))
+			.min(MESSAGE_MIN_LENGTH, say(messages.tooShort ?? messages.required))
 			.max(MESSAGE_MAX_LENGTH, tooLong(MESSAGE_MAX_LENGTH)),
 		budget: single(),
 		projectType: single(),
@@ -105,7 +107,7 @@ export function buildContactSchema(config: ContactFormConfig) {
 		support: single(),
 		legals: multi(),
 		deadline: text(messages.invalidDate)
-			.refine(value => value === '' || isCalendarDate(value), messages.invalidDate)
+			.refine(value => value === '' || isCalendarDate(value), say(messages.invalidDate))
 			.default(''),
 		priority: single()
 	})
@@ -115,7 +117,7 @@ export function contactFieldErrors(error: z.ZodError): ContactFormErrors {
 	const errors: ContactFormErrors = {}
 	for (const issue of error.issues) {
 		const field = issue.path[0] as keyof ContactFormValues | undefined
-		if (field && !errors[field]) errors[field] = issue.message
+		if (field && errors[field] === undefined) errors[field] = issue.message
 	}
 	return errors
 }

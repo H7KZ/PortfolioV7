@@ -10,7 +10,10 @@ const href = useHref()
 const { trackLink } = useAnalytics()
 
 const navigation = computed(() => layout.navigation)
-const links = computed(() => [...items.value, ...(navigation.value.mobileMenu?.extraItems ?? []).map(item => ({ ...item, match: 'exact' as const }))])
+const links = computed(() => [
+	...items.value,
+	...withTexts(navigation.value.mobileMenu?.extraItems, 'label').map(item => ({ ...item, match: 'exact' as const }))
+])
 
 const panel = useTemplateRef<HTMLElement>('panel')
 
@@ -80,7 +83,7 @@ onBeforeUnmount(() => {
 						@click="emit('close')"
 					>
 						{{ item.label }}
-						<span v-if="currentOf(item)" class="type-mono-s text-accent">{{ navigation.currentLabel }}</span>
+						<span v-if="currentOf(item) && navigation.currentLabel" class="type-mono-s text-accent">{{ navigation.currentLabel }}</span>
 					</NuxtLink>
 				</li>
 			</ul>
@@ -101,13 +104,13 @@ onBeforeUnmount(() => {
 							code === currentLocale ? 'bg-surface-2 text-ink inset-ring inset-ring-control forced-colors:border' : 'text-mute hover:text-ink'
 						"
 						@click="chooseLocaleAndClose(code)"
-						>{{ languageNames?.[code] }}</NuxtLink
+						>{{ languageNames?.[code] || code }}</NuxtLink
 					>
 				</div>
 				<ThemeToggle :light-label="navigation.lightThemeLabel" :dark-label="navigation.darkThemeLabel" class="size-13 rounded-[8px]!" />
 			</div>
 			<UiButton
-				v-if="navigation.mobileMenu?.primaryCta?.href"
+				v-if="navigation.mobileMenu?.primaryCta?.href && navigation.mobileMenu.primaryCta.label"
 				block
 				class="low:w-auto"
 				:to="href(navigation.mobileMenu.primaryCta.href)"

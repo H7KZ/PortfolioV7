@@ -5,7 +5,7 @@ const { page } = defineProps<{ page: LegalPage }>()
 
 const locale = useLocaleCode()
 
-const title = computed(() => (page.title.endsWith('.') ? { plain: page.title.slice(0, -1), accent: '.' } : { plain: page.title, accent: '' }))
+const title = computed(() => splitDot(page.title))
 
 /** A section made of nothing but a bullet list is the short summary; the design lifts it into a callout above the text. */
 const SUMMARY = /<h2(?:\s[^>]*)?>([^<]*)<\/h2>\s*(<ul class="list-bullet">(?:(?!<h2)[\s\S])*?<\/ul>)\s*(?=<h2|$)/
@@ -24,9 +24,7 @@ const toc = computed(() => page.toc.filter(item => split.value.body.includes(`id
 			<TocBox rail :label="page.tocLabel" :items="toc" />
 			<div class="flex max-w-[800px] min-w-0 flex-1 flex-col gap-[18px] lg:gap-[22px]">
 				<p v-if="page.label" class="type-mono-label text-mute">{{ page.label }}</p>
-				<h1 class="type-display-l">
-					{{ title.plain }}<span class="text-accent">{{ title.accent }}</span>
-				</h1>
+				<h1 v-if="title.text" class="type-display-l">{{ title.text }}<span v-if="title.dot" class="text-accent">.</span></h1>
 				<div
 					v-if="page.effectiveDate || page.bindingNote"
 					class="flex flex-col items-start gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-2 lg:gap-y-2"
@@ -47,7 +45,7 @@ const toc = computed(() => page.toc.filter(item => split.value.body.includes(`id
 
 				<TocBox :label="page.tocLabel" :items="toc" />
 				<!-- eslint-disable-next-line vue/no-v-html -->
-				<div class="prose-site [--measure:42.5rem]" v-html="split.body"></div>
+				<div v-if="split.body" class="prose-site [--measure:42.5rem]" v-html="split.body"></div>
 				<slot />
 			</div>
 		</div>

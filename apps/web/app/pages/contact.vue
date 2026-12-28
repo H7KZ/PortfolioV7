@@ -12,16 +12,15 @@ const { track, trackLink } = useAnalytics()
 
 const page = computed(() => data.value.page)
 const site = computed(() => layout.value?.site)
-const headingPeriod = computed(() => page.value.heading.endsWith('.'))
-const headingPlain = computed(() => (headingPeriod.value ? page.value.heading.slice(0, -1) : page.value.heading))
+const heading = computed(() => splitDot(page.value.heading))
+const headingFlat = computed(() => heading.value.text.replace(/\s*\n\s*/g, ' '))
 
 useSeo(() => ({
-	title: page.value.meta?.title ?? page.value.heading.replace(/\n/g, ' '),
+	title: page.value.meta?.title ?? headingFlat.value,
 	description: page.value.meta?.description ?? page.value.intro,
 	image: page.value.meta?.image,
 	type: 'website'
 }))
-const headingFlat = computed(() => headingPlain.value.replace(/\s*\n\s*/g, ' '))
 </script>
 
 <template>
@@ -30,11 +29,11 @@ const headingFlat = computed(() => headingPlain.value.replace(/\s*\n\s*/g, ' '))
 		class="site-container pb-(--section-gap) roomy:grid roomy:grid-cols-[minmax(min-content,1fr)_minmax(0,560px)] roomy:grid-rows-[auto_1fr] roomy:items-start roomy:gap-x-12 roomy:gap-y-6 roomy:pt-18 roomy:pb-36"
 	>
 		<div class="flex flex-col gap-4 pt-9 pb-6 md:gap-5 md:pt-14 md:pb-8 lg:gap-6 roomy:pt-0 roomy:pb-0">
-			<h1 class="type-display-l wrap-break-word">
-				<span class="hidden whitespace-pre-line roomy:inline">{{ headingPlain }}</span><span class="roomy:hidden">{{ headingFlat }}</span
-				><span v-if="headingPeriod" class="text-accent">.</span>
+			<h1 v-if="heading.text" class="type-display-l wrap-break-word">
+				<span class="hidden whitespace-pre-line roomy:inline">{{ heading.text }}</span><span class="roomy:hidden">{{ headingFlat }}</span
+				><span v-if="heading.dot" class="text-accent">.</span>
 			</h1>
-			<p class="type-body-l text-ink-soft">{{ page.intro }}</p>
+			<p v-if="page.intro" class="type-body-l text-ink-soft">{{ page.intro }}</p>
 		</div>
 
 		<ContactForm :page="page" :config="data.form as ContactFormConfig" class="roomy:col-start-2 roomy:row-span-2 roomy:row-start-1" />
@@ -43,7 +42,7 @@ const headingFlat = computed(() => headingPlain.value.replace(/\s*\n\s*/g, ' '))
 			<li v-if="site">
 				<ChannelRow icon="@" :label="page.emailLabel" :sub="page.emailSub ?? site.email" :href="`mailto:${site.email}`" @click="trackLink('mailto:')" />
 			</li>
-			<li v-if="site">
+			<li v-if="site && page.linkedinLabel">
 				<ChannelRow
 					icon="in"
 					:label="page.linkedinLabel"
@@ -53,7 +52,7 @@ const headingFlat = computed(() => headingPlain.value.replace(/\s*\n\s*/g, ' '))
 					@click="trackLink(site.linkedinUrl)"
 				/>
 			</li>
-			<li v-if="calUrl">
+			<li v-if="calUrl && page.bookCallLabel">
 				<ChannelRow
 					icon="cal"
 					:label="page.bookCallLabel"

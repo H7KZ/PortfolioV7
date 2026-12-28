@@ -34,7 +34,7 @@ export function useNavigation(layout: Ref<LayoutData | undefined>) {
 	const { track } = useAnalytics()
 
 	const otherLocale = computed<Locale>(() => (locale.value === 'en' ? 'cs' : 'en'))
-	const items = computed(() => (layout.value?.navigation.items ?? []).filter(item => item.visible !== false))
+	const items = computed(() => withTexts(layout.value?.navigation.items, 'label').filter(item => item.visible !== false))
 	const languageNames = computed(() => layout.value?.navigation.languageNames)
 
 	/** The work section stands for the start page; a link to any other section is not a page. */

@@ -7,12 +7,10 @@ const { track, trackLink } = useAnalytics()
 const cta = computed(() => layout.value?.footer.cta)
 /** Rows without a link only repeat the text beside them. */
 const rows = computed(() =>
-	(cta.value?.terminalRows ?? [])
-		.filter(row => row.href)
-		.map(row => {
-			const external = isExternal(row.href)
-			return { ...row, external, value: external ? splitGlyphs(row.value).text : row.value }
-		})
+	withTexts(cta.value?.terminalRows, 'key', 'href', 'value').map(row => {
+		const external = isExternal(row.href)
+		return { ...row, external, value: external ? splitGlyphs(row.value).text : row.value }
+	})
 )
 
 /** The accent words are the end of the title, so the title splits into a plain part and a tinted part. */
@@ -33,8 +31,10 @@ const title = computed(() => {
 					{{ title.plain }}<span class="text-accent">{{ title.accent }}</span>
 				</h2>
 				<p v-if="cta.body" class="type-body-l-lg text-ink-soft lg:max-w-[560px]">{{ cta.body }}</p>
-				<div class="flex flex-col gap-3 lg:flex-row">
-					<UiButton v-if="cta.primaryCta?.href" :to="href(cta.primaryCta.href)" class="max-lg:w-full">{{ cta.primaryCta.label }}</UiButton>
+				<div v-if="(cta.primaryCta?.href && cta.primaryCta.label) || (calUrl && cta.secondaryCtaLabel)" class="flex flex-col gap-3 lg:flex-row">
+					<UiButton v-if="cta.primaryCta?.href && cta.primaryCta.label" :to="href(cta.primaryCta.href)" class="max-lg:w-full">{{
+						cta.primaryCta.label
+					}}</UiButton>
 					<UiButton
 						v-if="calUrl && cta.secondaryCtaLabel"
 						kind="secondary"

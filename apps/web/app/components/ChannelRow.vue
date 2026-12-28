@@ -22,7 +22,7 @@ const subParts = computed(() => (sub ?? '').split(/(@)/))
 			icon
 		}}</span>
 		<span class="flex min-w-0 flex-1 flex-col gap-0.5">
-			<span class="type-body-medium text-ink"><GlyphLabel :text="label" :new-tab="external" /></span>
+			<span v-if="label" class="type-body-medium text-ink"><GlyphLabel :text="label" :new-tab="external" /></span>
 			<span v-if="sub" class="type-mono-s break-words text-mute"
 				><template v-for="(part, index) in subParts" :key="index">{{ part }}<wbr v-if="part === '@'" /></template
 			></span>

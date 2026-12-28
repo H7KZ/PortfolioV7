@@ -28,15 +28,15 @@ const address = computed(() => {
 	return absoluteUrl(post.value.untranslated ? path : href(path))
 })
 const author = computed(() => [site.value?.name, site.value?.jobTitle].filter(Boolean).join(' · '))
-const tags = computed(() => post.value.tags ?? [])
+const tags = computed(() => (post.value.tags ?? []).filter(Boolean))
 const description = computed(() => post.value.meta?.description ?? post.value.description ?? tags.value.join(', '))
 const publishedIso = computed(() => new Date(post.value.date).toISOString())
 const updatedIso = computed(() => (post.value.updatedOn ? new Date(post.value.updatedOn).toISOString() : undefined))
 
-const shareTitle = computed(() => page.value.shareLabel.replace(/^◆\s*/, ''))
+const shareTitle = computed(() => (page.value.shareLabel ?? '').replace(/^◆\s*/, ''))
 const shares = computed(() => {
 	const url = encodeURIComponent(address.value)
-	const text = encodeURIComponent([post.value.title.replace(/\.$/, ''), site.value?.twitterHandle].filter(Boolean).join(' · '))
+	const text = encodeURIComponent([splitDot(post.value.title).text, site.value?.twitterHandle].filter(Boolean).join(' · '))
 	return [
 		{ label: splitGlyphs(page.value.shareOnLinkedInLabel).text, href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` },
 		{ label: splitGlyphs(page.value.shareOnXLabel).text, href: `https://x.com/intent/post?text=${text}&url=${url}` }
@@ -115,7 +115,7 @@ useSeo(() => ({
 // After useSeo, because the last canonical address wins.
 useHead(() => ({
 	meta: [
-		{ key: 'author', name: 'author', content: post.value.author ?? site.value?.name },
+		{ key: 'author', name: 'author', content: post.value.author ?? site.value?.name ?? undefined },
 		{ key: 'og:url', property: 'og:url', content: address.value },
 		{ key: 'article:published_time', property: 'article:published_time', content: publishedIso.value },
 		{ key: 'article:modified_time', property: 'article:modified_time', content: updatedIso.value },
@@ -124,7 +124,7 @@ useHead(() => ({
 	],
 	link: [
 		{ key: 'canonical', rel: 'canonical', href: address.value },
-		{ key: 'rss', rel: 'alternate', type: 'application/rss+xml', title: page.value.feedTitle, href: '/feed.xml' }
+		{ key: 'rss', rel: 'alternate', type: 'application/rss+xml', title: page.value.feedTitle ?? undefined, href: '/feed.xml' }
 	]
 }))
 </script>
@@ -159,17 +159,22 @@ useHead(() => ({
 					<UiTags :tags="tags" />
 				</div>
 				<p v-if="post.untranslated && page.untranslatedNote" class="type-body text-mute">{{ page.untranslatedNote }}</p>
-				<h1 class="type-display-l" :lang="contentLang">{{ post.title }}</h1>
+				<h1 v-if="post.title" class="type-display-l" :lang="contentLang">{{ post.title }}</h1>
 
-				<!-- eslint-disable-next-line vue/no-v-html -->
-				<div class="post-body prose-site [--measure:42.5rem] [&>p]:type-body-l" :lang="contentLang" @click="copyCode" v-html="body.lead"></div>
+				<template v-if="body.lead">
+					<!-- eslint-disable-next-line vue/no-v-html -->
+					<div class="post-body prose-site [--measure:42.5rem] [&>p]:type-body-l" :lang="contentLang" @click="copyCode" v-html="body.lead"></div>
+				</template>
 				<TocBox :label="page.tocLabel" :items="data.toc" :lang="contentLang" />
 				<!-- eslint-disable-next-line vue/no-v-html -->
 				<div v-if="body.rest" class="post-body prose-site [--measure:42.5rem]" :lang="contentLang" @click="copyCode" v-html="body.rest"></div>
 
-				<aside class="flex flex-wrap items-center gap-4 rounded-md border border-line bg-surface p-[21px] sm:p-6 print:hidden">
+				<aside
+					v-if="shareTitle || shares.length || page.copyLinkLabel"
+					class="flex flex-wrap items-center gap-4 rounded-md border border-line bg-surface p-[21px] sm:p-6 print:hidden"
+				>
 					<div class="flex min-w-0 flex-[1_1_13.75rem] flex-col gap-1">
-						<h2 class="type-h4 text-ink">{{ shareTitle }}</h2>
+						<h2 v-if="shareTitle" class="type-h4 text-ink">{{ shareTitle }}</h2>
 						<p v-if="page.shareText" class="type-body-s text-mute">{{ page.shareText }}</p>
 					</div>
 					<div class="flex flex-wrap gap-2.5">
