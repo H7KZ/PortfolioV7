@@ -39,6 +39,14 @@ export function seedWrites(env: Record<string, string | undefined>, { name, mark
 	return env.SEED_V7_WRITE === '1'
 }
 
+/**
+ * Whether the seed creates a document that is missing. Outside a local database it may be missing because the owner deleted it for good, so
+ * somebody has to ask for it, as for the first run.
+ */
+export function seedCreates(env: Record<string, string | undefined>, { mark }: Pick<Database, 'mark'>): boolean {
+	return mark === LOCAL_MARK || env.SEED_V7_CREATE === '1'
+}
+
 type Json = Record<string, unknown>
 
 /** The content without its state, and without the empty values that only one of two equal documents may spell out. */
