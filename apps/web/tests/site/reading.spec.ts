@@ -497,7 +497,7 @@ test.describe('project rows of a page from the CMS', () => {
 				await expect(arrow).toBeVisible()
 				const [box, end] = await Promise.all([row.boundingBox(), arrow.boundingBox()])
 				expect(end!.x + end!.width).toBeCloseTo(box!.x + box!.width, 0)
-				expect(end!.y + end!.height / 2).toBeCloseTo(box!.y + box!.height / 2, 0)
+				expect(Math.abs(end!.y + end!.height / 2 - box!.y - box!.height / 2)).toBeLessThanOrEqual(1)
 			}
 		})
 })

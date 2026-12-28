@@ -742,7 +742,8 @@ test.describe('while a message is on its way', () => {
 		await submit(page).click()
 		await page.locator('header a[href="/cs/contact"]').first().click()
 		await expect(submit(page)).toHaveText(form.sendingLabel)
-		await submit(page).click()
+		// Forced, because Playwright would wait for a button marked as disabled, and a person taps it all the same.
+		await submit(page).click({ force: true })
 		release()
 		await expect(page.locator('#brief h3')).toBeFocused()
 		expect(sent).toHaveLength(1)

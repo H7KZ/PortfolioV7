@@ -5,7 +5,7 @@ const withoutLocale = (path: string) => path.replace(/^\/cs(?=\/|$)/, '') || '/'
 
 function placeOf(hash: string, behavior: ScrollBehavior) {
 	const el = document.getElementById(hash.slice(1))
-	return el ? { el, top: Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), behavior } : { left: 0, top: 0 }
+	return el ? { el, top: Number.parseFloat(getComputedStyle(el).scrollMarginTop), behavior } : { left: 0, top: 0 }
 }
 
 /** A link of the router only scrolls. The focus has to follow, or Tab goes on from the link and a screen reader says nothing. */
