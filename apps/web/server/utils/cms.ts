@@ -1,5 +1,6 @@
 import type { Locale, MediaView } from '#shared/types/content'
 import type { H3Event } from 'h3'
+import { mediaPath } from '@portfolio/content/addresses'
 
 /** A list whose documents have a title that pages print. */
 const TITLED = /^\/(projects|posts|pages)\?/
@@ -46,6 +47,7 @@ export async function readCms<T>(path: string): Promise<T> {
 	const { cmsInternalUrl, cmsReadApiKey } = useRuntimeConfig()
 	const response = await fetch(`${cmsInternalUrl}/api${path}`, {
 		headers: cmsReadApiKey ? { authorization: `users API-Key ${cmsReadApiKey}` } : {},
+		// No visitor waits for this, so a CMS under load gets the time.
 		signal: AbortSignal.timeout(10_000)
 	})
 	if (!response.ok) throw new Error(`status ${response.status}`)
@@ -60,25 +62,23 @@ function isMedia(value: Record<string, unknown>): boolean {
 	return typeof value.filename === 'string' && 'mimeType' in value && 'filesize' in value
 }
 
-function siteUrl(filename: unknown): string | null {
-	return typeof filename === 'string' && filename ? `/media/${encodeURIComponent(filename)}` : null
-}
+const variant = (filename: unknown) => (typeof filename === 'string' && filename ? mediaPath(filename) : null)
 
 function toMediaView(value: Record<string, unknown>): MediaView {
 	const formats = (value.formats ?? {}) as Record<string, unknown>
 	return {
-		url: `/media/${encodeURIComponent(value.filename as string)}`,
+		url: mediaPath(value.filename as string),
 		filename: value.filename as string,
 		alt: (value.alt as string | null) ?? '',
 		mimeType: (value.mimeType as string | null) ?? null,
 		width: (value.width as number | null) ?? null,
 		height: (value.height as number | null) ?? null,
 		formats: {
-			avif: siteUrl(formats.avif),
-			avif800: siteUrl(formats.avif800),
-			webp800: siteUrl(formats.webp800),
-			avif1600: siteUrl(formats.avif1600),
-			webp1600: siteUrl(formats.webp1600)
+			avif: variant(formats.avif),
+			avif800: variant(formats.avif800),
+			webp800: variant(formats.webp800),
+			avif1600: variant(formats.avif1600),
+			webp1600: variant(formats.webp1600)
 		}
 	}
 }

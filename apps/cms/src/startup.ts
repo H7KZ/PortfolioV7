@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import type { Payload } from 'payload'
 import { config, isProduction } from './config'
+import { refreshStoredHtml } from './rich-text/refresh'
 
 /** A process that died left its jobs marked as running, and Payload would never start them again. */
 export async function releaseStuckJobs(payload: Payload, queue?: string): Promise<void> {
@@ -56,6 +57,8 @@ export async function onInit(payload: Payload): Promise<void> {
 
 	await releaseStuckJobs(payload)
 	await setApiKeys(payload)
+	// Not awaited: the CMS answers while it runs.
+	void refreshStoredHtml(payload)
 	if (!isProduction) return
 	if (!config.discordWebhookUrl) payload.logger.error('contact.no_webhook DISCORD_WEBHOOK_URL is not set, nobody is told about new messages')
 	if (!config.contactPingUrl) payload.logger.error('contact.no_ping CONTACT_PING_URL is not set, nobody is told when notices stop')

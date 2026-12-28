@@ -1,6 +1,7 @@
 import type { Locale } from '#shared/types/content'
 import { isObject } from './cms'
 
+/** A source that is slow today is asked again five minutes later. */
 const TIMEOUT_MS = 3000
 /** Real answers have about 30 kB. */
 const MAX_BYTES = 1_000_000

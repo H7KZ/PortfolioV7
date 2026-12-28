@@ -19,6 +19,7 @@ Each web kept CMS answers in memory and filled a gap by asking the CMS while a v
 - `/media` and the CV come from the uploads volume, mounted read-only.
 - Download numbers from outside are asked for once a day after a refresh. The last good one is stored with the content.
 - The health check (`/_internal/health`) is green when no answer is missing and the uploads are there. It shows the age of the content but does not judge it: old content is better than no site.
+- The CMS judges it. Once a minute, after the messages, it asks every web for this answer and pings Healthchecks only when each one misses nothing and read all of its content in the last 15 minutes ([ADR 0004](0004-contact-delivery.md)). A web that is replaced in a deploy misses a few pings, and the alarm waits for 20 minutes without one.
 
 ## Consequences
 
@@ -28,4 +29,4 @@ Each web kept CMS answers in memory and filled a gap by asking the CMS while a v
 - Lists that somebody empties while the site settings survive are believed, and are right again five minutes after the repair.
 - Replicas can differ for a few seconds. The sitemap and the feed stay in browsers for an hour.
 - An empty server has no healthy web until the CMS has content and the API-key users.
-- Nothing raises an alarm yet when the content gets old.
+- A replica that is not running has no address, so nobody asks it. The alarm covers the webs that visitors can reach, not their number.
