@@ -24,7 +24,8 @@ const { track } = useAnalytics()
 const router = useRouter()
 const { query } = useRoute()
 
-const topics = computed(() => config.projectType.options ?? [])
+const topics = computed(() => withTexts(config.projectType.options, 'label'))
+const budgets = computed(() => withTexts(config.budget.options, 'label'))
 /** `?topic=` from a service card, as long as the form still offers it. */
 const topic = topics.value.find(option => option.key === query.topic)?.key ?? ''
 
@@ -58,7 +59,7 @@ const saveDraft = keep(() => {
 })
 
 const schema = computed(() => buildContactSchema(config))
-const broken = computed(() => FIELDS.filter(field => errors.value[field]))
+const broken = computed(() => FIELDS.filter(field => errors.value[field] !== undefined))
 const topicLine = computed(() => {
 	const chosen = topics.value.find(option => option.key === form.value.projectType)
 	return chosen && config.topicLine ? config.topicLine.replace('{topic}', () => chosen.label) : ''
@@ -69,7 +70,7 @@ function fieldId(field: Field): string {
 }
 
 function plainLabel(field: Field): string {
-	return config[field].label.replace(/\s*\*$/, '')
+	return (config[field].label ?? '').replace(/\s*\*$/, '')
 }
 
 function inlineLabel(field: Field): string {
@@ -80,9 +81,10 @@ function inlineLabel(field: Field): string {
 /** The summary sentence with {fields} replaced by in-page links, joined the way the locale joins a list. */
 const summaryParts = computed(() => {
 	const template = broken.value.length === 1 ? config.validation.summaryOne : config.validation.summaryMany
-	if (!template) return []
+	const named = broken.value.filter(plainLabel)
+	if (!template || !named.length) return []
 	const [before = '', after = ''] = template.replace('{count}', String(broken.value.length)).split('{fields}')
-	const list = new Intl.ListFormat(locale.value, { type: 'conjunction' }).formatToParts(broken.value.map(field => `\u0000${field}`))
+	const list = new Intl.ListFormat(locale.value, { type: 'conjunction' }).formatToParts(named.map(field => `\u0000${field}`))
 	return [{ text: before }, ...list.map(part => (part.type === 'element' ? { field: part.value.slice(1) as Field } : { text: part.value })), { text: after }]
 })
 
@@ -105,7 +107,7 @@ function findErrors(): ContactFormErrors {
 	const parsed = schema.value.safeParse(values())
 	const found = parsed.success ? {} : contactFieldErrors(parsed.error)
 	// Figma shows the too-short text for an empty message; the shared schema reports it as required.
-	if (found.message && config.validation.tooShort && form.value.message.trim() === '') found.message = config.validation.tooShort
+	if (found.message !== undefined && config.validation.tooShort && form.value.message.trim() === '') found.message = config.validation.tooShort
 	return found
 }
 
@@ -118,7 +120,8 @@ function failureText(code: unknown): string {
 /** Takes over the answer of the server: errors of single fields where it named them, else one text for the whole form. */
 function refuse(code: unknown, found: ContactFormErrors = {}): void {
 	const tooLong = code === 'too_long' || code === 'too_large'
-	errors.value = tooLong && Object.keys(found).length === 0 ? { message: config.validation.tooLong.replace('{max}', String(MESSAGE_MAX_LENGTH)) } : found
+	errors.value =
+		tooLong && Object.keys(found).length === 0 ? { message: config.validation.tooLong?.replace('{max}', String(MESSAGE_MAX_LENGTH)) ?? '' } : found
 	failure.value = broken.value.length ? null : failureText(code)
 }
 
@@ -136,9 +139,10 @@ function show(target: HTMLElement | null | undefined): void {
 
 async function showProblem(): Promise<void> {
 	submitted.value = true
-	if (errors.value.company || errors.value.deadline) openAdvanced()
+	if (errors.value.company !== undefined || errors.value.deadline !== undefined) openAdvanced()
 	await nextTick()
-	show(summary.value)
+	if (summary.value) show(summary.value)
+	else if (broken.value[0]) focusField(broken.value[0])
 }
 
 function focusField(field: Field): void {
@@ -155,7 +159,7 @@ for (const field of FIELDS) {
 	watch(
 		() => form.value[field],
 		() => {
-			if (errors.value[field] && errors.value[field] !== findErrors()[field]) errors.value[field] = undefined
+			if (errors.value[field] !== undefined && errors.value[field] !== findErrors()[field]) errors.value[field] = undefined
 		}
 	)
 }
@@ -206,6 +210,7 @@ async function reset(): Promise<void> {
 	focusField('fullName')
 }
 
+const briefState = computed(() => (sentName.value !== null ? page.briefSentLabel : page.briefStep))
 const successHeading = computed(() => {
 	const title = sentName.value ? config.success?.title?.replace('{name}', () => sentName.value ?? '') : config.success?.titleNoName
 	return title ?? ''
@@ -244,18 +249,18 @@ if (query.sent || query.error) {
 
 <template>
 	<section id="brief" class="flex flex-col gap-4.5 rounded-lg border border-line bg-surface p-5 md:p-7 lg:gap-5" aria-labelledby="brief-title">
-		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-			<h2 id="brief-title" class="type-h3">{{ page.briefTitle }}</h2>
-			<p class="type-mono-s" :class="sentName !== null ? 'text-accent' : 'text-mute'">{{ sentName !== null ? page.briefSentLabel : page.briefStep }}</p>
+		<div v-if="page.briefTitle || briefState" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+			<h2 v-if="page.briefTitle" id="brief-title" class="type-h3">{{ page.briefTitle }}</h2>
+			<p v-if="briefState" class="type-mono-s" :class="sentName !== null ? 'text-accent' : 'text-mute'">{{ briefState }}</p>
 		</div>
 
 		<div v-if="sentName !== null" class="flex min-w-0 flex-col items-start gap-4.5 lg:gap-5">
 			<div class="flex flex-col items-start gap-4 pt-2">
 				<span class="grid h-12 w-12 place-items-center rounded-full bg-accent-soft type-mono-m text-accent" aria-hidden="true">✓</span>
-				<h3 ref="successTitle" tabindex="-1" class="type-h3 outline-none">{{ successHeading }}</h3>
+				<h3 v-if="successHeading" ref="successTitle" tabindex="-1" class="type-h3 outline-none">{{ successHeading }}</h3>
 				<MailText v-if="config.success?.body" :text="config.success.body" class="type-body text-ink-soft" />
 			</div>
-			<details v-if="form.message" class="group w-full border-y border-line">
+			<details v-if="form.message && plainLabel('message')" class="group w-full border-y border-line">
 				<summary class="flex min-h-target cursor-pointer list-none items-center gap-2.5 type-body-s text-ink-soft [&::-webkit-details-marker]:hidden">
 					<span class="type-mono-m text-accent" aria-hidden="true"
 						><span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span></span
@@ -265,7 +270,14 @@ if (query.sent || query.error) {
 				<p class="pb-3.5 type-body-s break-words whitespace-pre-line text-ink-soft">{{ form.message.trim() }}</p>
 			</details>
 			<div class="flex w-full flex-col items-center gap-3 md:flex-row md:gap-6">
-				<UiButton v-if="calUrl" kind="secondary" :href="calUrl" external class="max-md:w-full" @click="track('book-call', { from: 'contact-sent' })">
+				<UiButton
+					v-if="calUrl && page.bookCallLabel"
+					kind="secondary"
+					:href="calUrl"
+					external
+					class="max-md:w-full"
+					@click="track('book-call', { from: 'contact-sent' })"
+				>
 					<GlyphLabel :text="page.bookCallLabel" new-tab />
 				</UiButton>
 				<a
@@ -294,7 +306,7 @@ if (query.sent || query.error) {
 			<input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
 
 			<div
-				v-if="failure || broken.length"
+				v-if="failure || summaryParts.length"
 				ref="summary"
 				tabindex="-1"
 				role="alert"
@@ -358,8 +370,12 @@ if (query.sent || query.error) {
 				@blur="check('message')"
 			/>
 
-			<div v-if="config.budget.options?.length" class="flex flex-col gap-3">
-				<p id="contact-budget-label" class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 type-body-s text-ink-soft">
+			<div v-if="budgets.length" class="flex flex-col gap-3">
+				<p
+					v-if="config.budget.label"
+					id="contact-budget-label"
+					class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 type-body-s text-ink-soft"
+				>
 					{{ config.budget.label }}
 					<span v-if="config.budget.hint" class="type-mono-s text-faint">{{ config.budget.hint }}</span>
 				</p>
@@ -367,14 +383,14 @@ if (query.sent || query.error) {
 					:id="fieldId('budget')"
 					v-model="form.budget"
 					name="budget"
-					:options="config.budget.options"
+					:options="budgets"
 					aria-labelledby="contact-budget-label"
 					:aria-describedby="errors.budget ? 'contact-budget-error' : undefined"
 				/>
 				<FieldError v-if="errors.budget" id="contact-budget-error" :text="errors.budget" />
 			</div>
 
-			<details ref="advanced" class="group border-y border-line">
+			<details v-if="config.advancedLabel" ref="advanced" class="group border-y border-line">
 				<summary
 					class="flex min-h-target cursor-pointer list-none items-center gap-2.5 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
 				>
@@ -413,9 +429,14 @@ if (query.sent || query.error) {
 			<div class="flex flex-col-reverse gap-4.5 roomy:flex-row roomy:items-center roomy:justify-between roomy:gap-6">
 				<p v-if="config.privacyNote" class="type-mono-s text-balance text-faint roomy:min-w-0 roomy:flex-1">{{ config.privacyNote }}</p>
 				<!-- Pressing the button must not leave the field first: its error would move the button away from under the finger. -->
-				<UiButton type="submit" :aria-disabled="sending || undefined" class="w-full roomy:w-auto roomy:shrink-0" @mousedown.prevent>{{
-					sending ? config.sendingLabel : config.sendLabel
-				}}</UiButton>
+				<UiButton
+					v-if="config.sendLabel"
+					type="submit"
+					:aria-disabled="sending || undefined"
+					class="w-full roomy:w-auto roomy:shrink-0"
+					@mousedown.prevent
+					>{{ (sending && config.sendingLabel) || config.sendLabel }}</UiButton
+				>
 			</div>
 			<p role="status" class="sr-only">{{ sending ? config.sendingLabel : '' }}</p>
 		</form>

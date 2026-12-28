@@ -25,7 +25,8 @@ const trailDots = (text: string) => text.replaceAll(' · ', '\u00a0· ')
 const observability = computed(() => architecture.observability?.split('→') ?? [])
 const legend = computed(() => KINDS.filter(kind => architecture.legend?.[kind]))
 
-const cells = computed(() => placeNodes(architecture.nodes ?? []))
+const nodes = computed(() => withTexts(architecture.nodes, 'name'))
+const cells = computed(() => placeNodes(nodes.value))
 const outerLane = computed(() => needsOuterLane(architecture.edges ?? [], cells.value))
 
 const open = ref(false)
@@ -91,7 +92,7 @@ onBeforeUnmount(() => observer?.disconnect())
 						:style="outerLane ? { paddingLeft: rem(OUTER_LANE) } : undefined"
 					>
 						<li
-							v-for="node in architecture.nodes"
+							v-for="node in nodes"
 							:key="node.key"
 							:data-node="node.key"
 							:style="{

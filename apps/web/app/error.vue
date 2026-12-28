@@ -24,7 +24,7 @@ const offline = import.meta.client && status.value >= 500 && (!navigator.onLine 
 const entry = computed(() => content.value?.messages?.find(message => message.status === status.value))
 const title = computed(() => offline?.offlineTitle ?? entry.value?.title ?? content.value?.fallbackTitle ?? String(status.value))
 const message = computed(() => (offline ? offline.offlineMessage : (entry.value?.message ?? content.value?.fallbackMessage)))
-const suggestions = computed(() => (status.value === 404 ? (content.value?.suggestions ?? []) : []))
+const suggestions = computed(() => (status.value === 404 ? withTexts(content.value?.suggestions, 'label') : []))
 const codeLabel = computed(() => !offline && content.value?.codeLabel?.replace('{status}', String(status.value)))
 const email = computed(() => layout.value?.site.email ?? contactEmail)
 const domain = contactEmail.split('@')[1]!

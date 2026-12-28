@@ -37,9 +37,9 @@ useHead(() => {
 			...localeMeta,
 			{ key: 'robots', name: 'robots', content: robots },
 			{ key: 'googlebot', name: 'googlebot', content: robots },
-			{ key: 'author', name: 'author', content: s?.name },
+			{ key: 'author', name: 'author', content: s?.name ?? undefined },
 			{ key: 'keywords', name: 'keywords', content: s?.keywords ?? undefined },
-			{ key: 'og:site_name', property: 'og:site_name', content: s?.name },
+			{ key: 'og:site_name', property: 'og:site_name', content: s?.name ?? undefined },
 			...shareImage(s?.image, s?.imageAlt ?? s?.name, absoluteUrl)
 		],
 		script:
@@ -54,7 +54,7 @@ useHead(() => {
 								'@id': `${url}#profilepage`,
 								url,
 								inLanguage: locale.value,
-								name: `${s.name} · ${s.jobTitle}`,
+								name: [s.name, s.jobTitle].filter(Boolean).join(' · '),
 								description: s.profileDescription ?? undefined,
 								mainEntity: {
 									'@type': 'Person',
@@ -86,7 +86,7 @@ useHead(() => {
 										? {
 												'@type': 'OfferCatalog',
 												name: s.offerCatalogName ?? undefined,
-												itemListElement: s.services.map(service => ({
+												itemListElement: withTexts(s.services, 'name').map(service => ({
 													'@type': 'Offer',
 													itemOffered: { '@type': 'Service', name: service.name }
 												}))

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 const { title, activeText, inactiveText, optOutLabel, optInLabel } = defineProps<{
-	title: string
-	activeText: string
-	inactiveText: string
-	optOutLabel: string
-	optInLabel: string
+	title?: string | null
+	activeText?: string | null
+	inactiveText?: string | null
+	optOutLabel?: string | null
+	optInLabel?: string | null
 }>()
 
 const STORAGE_KEY = 'umami.disabled'
@@ -36,13 +36,16 @@ function toggle(): void {
 
 <template>
 	<section
+		v-if="activeText && inactiveText"
 		class="js-only flex flex-wrap items-center gap-4 rounded-md border border-line bg-surface px-5 py-[22px] lg:px-6"
 		aria-labelledby="analytics-opt-out"
 	>
 		<div class="flex min-w-0 flex-[1_1_13.75rem] flex-col gap-1">
-			<h2 id="analytics-opt-out" class="type-mono-label text-mute">{{ title }}</h2>
+			<h2 v-if="title" id="analytics-opt-out" class="type-mono-label text-mute">{{ title }}</h2>
 			<p class="type-body text-ink" aria-live="polite">{{ optedOut || doNotTrack ? inactiveText : activeText }}</p>
 		</div>
-		<UiButton v-if="!doNotTrack" kind="secondary" :disabled="!ready" @click="toggle">{{ optedOut ? optInLabel : optOutLabel }}</UiButton>
+		<UiButton v-if="!doNotTrack && optInLabel && optOutLabel" kind="secondary" :disabled="!ready" @click="toggle">{{
+			optedOut ? optInLabel : optOutLabel
+		}}</UiButton>
 	</section>
 </template>

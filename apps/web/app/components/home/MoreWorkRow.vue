@@ -8,7 +8,7 @@ const {
 	external = false,
 	level = 'h3'
 } = defineProps<{
-	meta: string
+	meta?: string | null
 	title: string
 	description?: string | null
 	linkLabel?: string | null
@@ -32,7 +32,7 @@ const target = computed(() => (href ? (external ? href : localize(href)) : null)
 				: ''
 		"
 	>
-		<p class="col-start-1 row-start-1 type-mono-label text-mute">{{ meta }}</p>
+		<p v-if="meta" class="col-start-1 row-start-1 type-mono-label text-mute">{{ meta }}</p>
 		<div class="col-start-1 row-start-2 flex flex-col gap-1.5 lg:gap-1 roomy:col-start-2 roomy:row-start-1">
 			<component :is="level" class="type-h3 text-ink md:type-h4">{{ title }}</component>
 			<p v-if="description" class="type-body text-ink-soft">{{ description }}</p>

@@ -65,7 +65,7 @@ function onFullscreenChange(): void {
 	if (player.value) player.value.controls = document.fullscreenElement === player.value
 }
 
-const zoomable = computed(() => Boolean(zoomLabel) && !started.value)
+const zoomable = computed(() => Boolean(zoomLabel && closeLabel) && !started.value)
 const imageShape = computed(() => (!ratio && image.width && image.height ? `${image.width} / ${image.height}` : undefined))
 </script>
 

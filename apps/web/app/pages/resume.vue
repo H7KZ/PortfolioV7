@@ -8,8 +8,8 @@ const locale = useLocaleCode()
 const page = computed(() => data.value.page)
 const cvHref = computed(() => (locale.value === 'cs' && page.value.cvLocal ? '/cs/cv.pdf' : '/cv.pdf'))
 const portrait = computed(() => asMedia(page.value.portrait))
-const name = computed(() => page.value.name.replace(/\.$/, ''))
-const namePeriod = computed(() => page.value.name.endsWith('.'))
+const name = computed(() => splitDot(page.value.name))
+const impact = computed(() => withTexts(page.value.impact, 'label', 'value'))
 
 const SECTIONS = [
 	{ kind: 'work', header: 'experience', id: 'experience' },
@@ -19,7 +19,7 @@ const SECTIONS = [
 ] as const
 
 function entries(kind: string) {
-	return data.value.experience.filter(entry => entry.kind === kind)
+	return withTexts(data.value.experience, 'role').filter(entry => entry.kind === kind)
 }
 
 /** Two columns, or one where large text leaves no room for two. */
@@ -27,7 +27,13 @@ const COLUMNS = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8rem,40%)),
 
 const sections = computed(() => SECTIONS.filter(({ kind }) => entries(kind).length))
 /** The last group gets a row of its own when it would stand alone in it. */
-const skillGroups = computed(() => (page.value.skillGroups ?? []).map((group, index, all) => ({ ...group, wide: index % 4 === 0 && index === all.length - 1 })))
+const skillGroups = computed(() =>
+	withTexts(page.value.skillGroups, 'title').map((group, index, all) => ({
+		...group,
+		skills: withTexts(group.skills, 'name'),
+		wide: index % 4 === 0 && index === all.length - 1
+	}))
+)
 
 function sub(header: (typeof SECTIONS)[number]['header']): string | null | undefined {
 	const section = page.value[header]
@@ -35,7 +41,7 @@ function sub(header: (typeof SECTIONS)[number]['header']): string | null | undef
 }
 
 useSeo(() => ({
-	title: page.value.meta?.title ?? name.value,
+	title: page.value.meta?.title ?? name.value.text,
 	description: page.value.meta?.description ?? page.value.bio,
 	image: page.value.meta?.image,
 	type: 'profile'
@@ -49,24 +55,24 @@ useSeo(() => ({
 				<ResponsiveImage :image="portrait" priority sizes="(min-width: 1024px) 300px, 160px" img-class="object-top" />
 			</div>
 			<div class="flex min-w-0 flex-1 flex-col items-start gap-4 md:gap-5">
-				<p class="type-mono-label text-mute">{{ page.label }}</p>
-				<h1 class="type-display-l text-ink">{{ name }}<span v-if="namePeriod" class="text-accent">.</span></h1>
-				<p class="type-mono-s text-mute lg:type-mono-m">{{ page.subtitle }}</p>
-				<p class="max-w-[680px] type-body-l text-ink-soft">{{ page.bio }}</p>
-				<UiButton v-if="page.cv" class="max-md:w-full" :href="cvHref" download @click="track('cv-download')"
+				<p v-if="page.label" class="type-mono-label text-mute">{{ page.label }}</p>
+				<h1 v-if="name.text" class="type-display-l text-ink">{{ name.text }}<span v-if="name.dot" class="text-accent">.</span></h1>
+				<p v-if="page.subtitle" class="type-mono-s text-mute lg:type-mono-m">{{ page.subtitle }}</p>
+				<p v-if="page.bio" class="max-w-[680px] type-body-l text-ink-soft">{{ page.bio }}</p>
+				<UiButton v-if="page.cv && page.downloadLabel" class="max-md:w-full" :href="cvHref" download @click="track('cv-download')"
 					><GlyphLabel :text="page.downloadLabel"
 				/></UiButton>
 			</div>
 		</header>
 
-		<div v-if="page.impact?.length" class="site-container pb-(--section-gap)">
+		<div v-if="impact.length" class="site-container pb-(--section-gap)">
 			<dl
 				:class="COLUMNS"
 				class="gap-x-3 gap-y-3.5 md:gap-y-3 lg:gap-6 roomy:grid-cols-(--cols)"
-				:style="{ '--cols': `repeat(${Math.min(page.impact.length, 4)}, minmax(0, 1fr))` }"
+				:style="{ '--cols': `repeat(${Math.min(impact.length, 4)}, minmax(0, 1fr))` }"
 			>
 				<StatTile
-					v-for="item in page.impact"
+					v-for="item in impact"
 					:key="item.id ?? item.label"
 					class="last:odd:col-span-full roomy:last:odd:col-auto"
 					:label="item.label"
@@ -96,7 +102,7 @@ useSeo(() => ({
 			</ol>
 		</section>
 
-		<section class="site-container pb-(--section-gap)" aria-labelledby="skills-heading">
+		<section v-if="skillGroups.length" class="site-container pb-(--section-gap)" aria-labelledby="skills-heading">
 			<SectionHeader id="skills-heading" :heading="page.skills.heading" :sub="page.skills.sub" />
 			<div :class="COLUMNS" class="gap-x-4 gap-y-6 pt-7 md:pt-9 lg:gap-x-6 lg:pt-12 roomy:grid-cols-4">
 				<div
@@ -109,7 +115,7 @@ useSeo(() => ({
 					<div class="h-px w-full bg-line" aria-hidden="true"></div>
 					<ul role="list" class="m-0 flex list-none gap-y-2 p-0 lg:gap-y-2.5" :class="group.wide ? 'flex-wrap gap-x-6' : 'flex-col'">
 						<li
-							v-for="skill in group.skills ?? []"
+							v-for="skill in group.skills"
 							:key="skill.id ?? skill.name"
 							class="flex items-center gap-2 type-body"
 							:class="skill.primary ? 'text-ink' : 'text-ink-soft'"

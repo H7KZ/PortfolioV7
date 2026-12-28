@@ -24,18 +24,19 @@ const facts = computed(() =>
 		{ label: labels.value.roleLabel, value: project.value.role },
 		{ label: labels.value.timelineLabel, value: project.value.timeline },
 		{ label: labels.value.sectorLabel, value: project.value.sector }
-	].filter(item => item.value)
+	].filter(item => item.label && item.value)
 )
-/** The CMS answers without a title when no language has one. */
-const plainTitle = (title: string | null | undefined) => (title ?? '').replace(/\.$/, '')
-const title = computed(() => plainTitle(project.value.title))
+const links = computed(() => withTexts(project.value.links, 'label'))
+const results = computed(() => withTexts(project.value.impact, 'label', 'value'))
+const stack = computed(() => (project.value.stack ?? []).filter(Boolean))
+const title = computed(() => splitDot(project.value.title).text)
 /** The dot is colored apart from the title, so it needs the last word to hold on to. */
 const lastWord = computed(() => title.value.split(' ').at(-1)!)
 const postLang = usePostLang()
 const SECTION = 'site-container grid grid-cols-1 roomy:grid-cols-[minmax(0,360fr)_minmax(0,840fr)] roomy:gap-0'
 const HEADING = 'm-0 type-h3 text-ink'
 const accent = computed(() => projectAccent(project.value.accent))
-const contributions = computed(() => project.value.contributions ?? [])
+const contributions = computed(() => withTexts(project.value.contributions, 'title'))
 const shown = computed(() =>
 	contributions.value.flatMap(item => {
 		const media = asMedia(item.image)
@@ -46,7 +47,7 @@ const listed = computed(() => contributions.value.filter(item => !asMedia(item.i
 const zoom = computed(() => ({ zoomLabel: labels.value.zoomLabel, closeLabel: labels.value.closeLabel }))
 /** Screenshots show in full; only a shot marked as a strip is cropped, and only on desktop. */
 const STRIP_RATIO = 'aspect-[348/203] md:aspect-[686/399] lg:aspect-[1198/400]'
-const hasArchitecture = computed(() => (project.value.architecture?.nodes?.length ?? 0) > 0)
+const hasArchitecture = computed(() => withTexts(project.value.architecture?.nodes, 'name').length > 0)
 /** A project saved without a date gets the day its record was made, which says nothing about the work. */
 const dateCreated = computed(() => {
 	const { date, createdAt } = project.value
@@ -69,7 +70,7 @@ useSeo(() => ({
 			inLanguage: locale.value,
 			dateCreated: dateCreated.value,
 			creator: { '@type': 'Person', name: site.value?.name, url: site.value?.siteUrl },
-			keywords: (project.value.stack ?? []).join(', '),
+			keywords: stack.value.join(', '),
 			image: hero.value ? absoluteUrl(hero.value.url) : undefined
 		}
 	]
@@ -90,19 +91,20 @@ useHead(() => ({
 			<div class="flex flex-col gap-4 pt-6 pb-7 md:gap-[18px] md:pt-11 md:pb-10 lg:pt-[72px] lg:pb-14 roomy:flex-row roomy:items-end roomy:gap-16">
 				<div class="flex min-w-0 flex-col items-start gap-4 md:gap-[18px] lg:gap-5 roomy:flex-1">
 					<NuxtLink
+						v-if="labels.backLabel"
 						:to="href(data.backTo === 'more' ? '/#more-work' : '/#work')"
 						class="inline-flex min-h-target items-center type-mono-s text-ink-soft no-underline transition-colors duration-150 ease-(--ease) hover:text-ink [&>span[aria-hidden]]:mr-[0.6em] [&>span[aria-hidden]]:text-accent"
 						><GlyphLabel :text="labels.backLabel"
 					/></NuxtLink>
 					<p v-if="project.kicker" class="type-mono-label text-accent">{{ project.kicker }}</p>
-					<h1 class="type-display-l text-ink">
+					<h1 v-if="title" class="type-display-l text-ink">
 						{{ title.slice(0, title.length - lastWord.length)
 						}}<span class="whitespace-nowrap">{{ lastWord }}<span v-if="project.title?.endsWith('.')" class="text-accent">.</span></span>
 					</h1>
 					<p v-if="project.lede" class="max-w-[700px] type-body-l text-ink-soft">{{ project.lede }}</p>
-					<div v-if="project.links?.length" class="flex w-full flex-col gap-3 pt-1 md:w-auto md:flex-row md:flex-wrap">
+					<div v-if="links.length" class="flex w-full flex-col gap-3 pt-1 md:w-auto md:flex-row md:flex-wrap">
 						<UiButton
-							v-for="(link, index) in project.links"
+							v-for="(link, index) in links"
 							:key="link.id ?? link.href"
 							:kind="index === 0 ? 'primary' : 'secondary'"
 							:href="link.href"
@@ -134,7 +136,7 @@ useHead(() => ({
 			</div>
 		</header>
 
-		<div v-if="hero" class="site-container" :class="project.impact?.length ? 'pb-4 lg:pb-6' : 'pb-(--section-gap)'">
+		<div v-if="hero" class="site-container" :class="results.length ? 'pb-4 lg:pb-6' : 'pb-(--section-gap)'">
 			<WindowFrame
 				:path="project.heroPath"
 				:image="hero"
@@ -149,18 +151,18 @@ useHead(() => ({
 			/>
 		</div>
 
-		<div v-if="project.impact?.length" class="site-container pb-(--section-gap)">
-			<ResultRow :items="project.impact" />
+		<div v-if="results.length" class="site-container pb-(--section-gap)">
+			<ResultRow :items="results" />
 		</div>
 
 		<section v-if="project.contentHtml" :class="[SECTION, 'gap-4 pb-(--block-gap)']" aria-labelledby="challenge">
-			<h2 id="challenge" :class="HEADING">{{ labels.challengeLabel }}</h2>
+			<h2 v-if="labels.challengeLabel" id="challenge" :class="HEADING">{{ labels.challengeLabel }}</h2>
 			<!-- eslint-disable-next-line vue/no-v-html -->
 			<div class="prose-site max-w-[760px] [&>p]:type-body-l" v-html="demoteHeadings(project.contentHtml)"></div>
 		</section>
 
 		<section v-if="contributions.length" class="site-container flex flex-col gap-6 pb-(--block-gap) lg:gap-10" aria-labelledby="owned">
-			<h2 id="owned" :class="HEADING">{{ labels.contributionsLabel }}</h2>
+			<h2 v-if="labels.contributionsLabel" id="owned" :class="HEADING">{{ labels.contributionsLabel }}</h2>
 			<div
 				v-for="item in shown"
 				:key="item.id ?? item.title"
@@ -168,25 +170,27 @@ useHead(() => ({
 			>
 				<div class="flex flex-col gap-2.5 roomy:sticky roomy:top-28 roomy:pr-12">
 					<h3 class="m-0 type-h4 text-ink">{{ item.title }}</h3>
-					<p class="m-0 type-body text-ink-soft">{{ item.body }}</p>
+					<p v-if="item.body" class="m-0 type-body text-ink-soft">{{ item.body }}</p>
 				</div>
 				<WindowFrame :path="item.path" :image="item.media" v-bind="zoom" sizes="(min-width: 1280px) 840px, 100vw" />
 			</div>
 			<ul v-if="listed.length" role="list" class="m-0 grid list-none gap-x-10 p-0 wide:grid-cols-2" :class="listed.length % 3 ? '' : 'roomy:grid-cols-3'">
 				<li v-for="item in listed" :key="item.id ?? item.title" class="flex flex-col gap-2 border-t border-line py-6 lg:gap-2.5 lg:py-7">
 					<h3 class="m-0 type-h4 text-ink">{{ item.title }}</h3>
-					<p class="m-0 type-body text-ink-soft">{{ item.body }}</p>
+					<p v-if="item.body" class="m-0 type-body text-ink-soft">{{ item.body }}</p>
 				</li>
 			</ul>
 		</section>
 
-		<section v-if="data.quote" class="site-container flex flex-col gap-6 pb-(--block-gap)" aria-labelledby="quote">
-			<h2 id="quote" :class="labels.quoteLabel ? HEADING : 'sr-only'">{{ labels.quoteLabel || data.quote.name }}</h2>
+		<section v-if="data.quote?.quote" class="site-container flex flex-col gap-6 pb-(--block-gap)" aria-labelledby="quote">
+			<h2 v-if="labels.quoteLabel || data.quote.name" id="quote" :class="labels.quoteLabel ? HEADING : 'sr-only'">
+				{{ labels.quoteLabel || data.quote.name }}
+			</h2>
 			<ClientQuote v-bind="data.quote" large />
 		</section>
 
 		<section v-if="hasArchitecture && project.architecture" :class="[SECTION, 'gap-3.5 pb-(--block-gap)']" aria-labelledby="architecture">
-			<h2 id="architecture" :class="HEADING">{{ labels.architectureLabel }}</h2>
+			<h2 v-if="labels.architectureLabel" id="architecture" :class="HEADING">{{ labels.architectureLabel }}</h2>
 			<ArchitectureDiagram :architecture="project.architecture" :open-label="labels.diagramLabel" />
 		</section>
 
@@ -195,9 +199,9 @@ useHead(() => ({
 			<p class="m-0 max-w-[760px] type-body-l whitespace-pre-line text-ink-soft">{{ project.learned }}</p>
 		</section>
 
-		<section v-if="project.stack?.length" :class="[SECTION, 'gap-3.5 pb-(--block-gap)']" aria-labelledby="stack">
-			<h2 id="stack" :class="HEADING">{{ labels.stackLabel }}</h2>
-			<UiTags :tags="project.stack" class="lg:gap-2" />
+		<section v-if="stack.length" :class="[SECTION, 'gap-3.5 pb-(--block-gap)']" aria-labelledby="stack">
+			<h2 v-if="labels.stackLabel" id="stack" :class="HEADING">{{ labels.stackLabel }}</h2>
+			<UiTags :tags="stack" class="lg:gap-2" />
 		</section>
 
 		<div v-if="screens.length" class="site-container grid gap-x-6 gap-y-8 pb-(--section-gap) lg:grid-cols-2 lg:gap-y-12">
@@ -223,7 +227,7 @@ useHead(() => ({
 		</aside>
 
 		<nav v-if="data.next?.title" class="site-container pb-[72px] md:pb-24" :aria-label="labels.nextLabel ?? undefined">
-			<NextRow :label="labels.nextLabel" :title="plainTitle(data.next.title)" :to="href(`/projects/${data.next.slug}`)" />
+			<NextRow :label="labels.nextLabel" :title="splitDot(data.next.title).text" :to="href(`/projects/${data.next.slug}`)" />
 		</nav>
 	</article>
 </template>

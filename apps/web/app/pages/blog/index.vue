@@ -10,7 +10,7 @@ const page = computed(() => data.value.page)
 /** The language switch names the languages in order, "EN / CS". */
 const english = computed(() => layout.value?.navigation.toggleLanguageLabel?.split('/')[0]?.trim())
 const cards = computed(() =>
-	data.value.posts.map(post => ({
+	withTexts(data.value.posts, 'title').map(post => ({
 		post,
 		image: asMedia(post.thumbnail ?? null),
 		day: formatDay(post.date, locale.value),
@@ -19,13 +19,10 @@ const cards = computed(() =>
 		lang: post.untranslated ? 'en' : undefined
 	}))
 )
-const heading = computed(() => {
-	const text = page.value.heading
-	return text.endsWith('.') ? { plain: text.slice(0, -1), accent: '.' } : { plain: text, accent: '' }
-})
+const heading = computed(() => splitDot(page.value.heading))
 
 useSeo(() => ({
-	title: page.value.meta?.title ?? page.value.heading.replace(/\.$/, ''),
+	title: page.value.meta?.title ?? heading.value.text,
 	description: page.value.meta?.description ?? page.value.lead,
 	image: page.value.meta?.image,
 	type: 'website'
@@ -35,7 +32,7 @@ const firstImage = computed(() => cards.value.find(card => card.image)?.image ??
 
 useHead(() => ({
 	link: [
-		{ key: 'rss', rel: 'alternate', type: 'application/rss+xml', title: page.value.feedTitle, href: '/feed.xml' },
+		{ key: 'rss', rel: 'alternate', type: 'application/rss+xml', title: page.value.feedTitle ?? undefined, href: '/feed.xml' },
 		...(firstImage.value ? [imagePreload('preload-first-post', firstImage.value, CARD_SIZES)] : [])
 	]
 }))
@@ -44,13 +41,11 @@ useHead(() => ({
 <template>
 	<div class="site-container pb-[72px] md:pb-24 lg:pb-36">
 		<header class="flex flex-col gap-4 pt-9 pb-7 md:pt-14 md:pb-9 lg:gap-5 lg:pt-[72px] lg:pb-12">
-			<h1 class="type-display-l whitespace-pre-line">
-				{{ heading.plain }}<span class="text-accent">{{ heading.accent }}</span>
-			</h1>
+			<h1 v-if="heading.text" class="type-display-l whitespace-pre-line">{{ heading.text }}<span v-if="heading.dot" class="text-accent">.</span></h1>
 			<p v-if="page.lead" class="type-body-l text-ink-soft">{{ page.lead }}</p>
 		</header>
 
-		<ul role="list" class="flex list-none flex-col gap-5 p-0 roomy:gap-0 roomy:border-t roomy:border-line">
+		<ul v-if="cards.length" role="list" class="flex list-none flex-col gap-5 p-0 roomy:gap-0 roomy:border-t roomy:border-line">
 			<li v-for="{ post, image, day, facts, tags, lang } in cards" :key="post.slug">
 				<article
 					class="group relative flex flex-col gap-3.5 overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 ease-(--ease) hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus roomy:flex-row roomy:gap-10 roomy:overflow-visible roomy:rounded-none roomy:border-0 roomy:border-b roomy:bg-transparent roomy:py-10 roomy:hover:border-line"

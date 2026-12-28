@@ -3,12 +3,14 @@ const { data: layout } = useLayoutContent()
 const { items, currentOf, currentLocale, locales, otherLocale, languageNames, localePath, chooseLocale } = useNavigation(layout)
 const href = useHref()
 const route = useRoute()
+const { contactEmail } = useRuntimeConfig().public
 
 const navigation = computed(() => layout.value?.navigation)
 /** The toggle label names the locales in order, "EN / CS", so the switcher's segments stay CMS copy. */
 const languageLabels = computed(() => (navigation.value?.toggleLanguageLabel ?? '').split('/').map(label => label.trim()))
 const menuOpen = useState('menu-open', () => false)
 const menuButton = useTemplateRef<HTMLButtonElement>('menuButton')
+const menuLabel = computed(() => (menuOpen.value && navigation.value?.closeMenuLabel) || navigation.value?.toggleMenuLabel || navigation.value?.navLabel)
 
 /** On the contact page itself the button leads down to the form. */
 const hireHref = computed(() => {
@@ -36,7 +38,7 @@ watch(
 	<!-- On a very low screen the header would take a third of the view, so there it scrolls away with the page. -->
 	<header v-if="navigation" class="sticky top-0 z-40 border-b border-line bg-bg print:hidden" :class="menuOpen ? '' : '[@media(max-height:400px)]:static'">
 		<div class="site-container flex items-center justify-between gap-2 py-3.5 md:py-5">
-			<SiteLogo :name="navigation.wordmark ?? ''" @click="closeMenu(false)" />
+			<SiteLogo :name="navigation.wordmark || contactEmail.split('@')[1]!" @click="closeMenu(false)" />
 
 			<div class="flex shrink-0 items-center gap-3.5 md:gap-5 lg:gap-8">
 				<nav :aria-label="navigation.navLabel ?? undefined" class="narrow:hidden">
@@ -47,7 +49,7 @@ watch(
 					</ul>
 				</nav>
 
-				<UiButton kind="secondary" size="small" dot :to="hireHref" @click="onHire">{{ navigation.hire.label }}</UiButton>
+				<UiButton v-if="navigation.hire.label" kind="secondary" size="small" dot :to="hireHref" @click="onHire">{{ navigation.hire.label }}</UiButton>
 				<div
 					role="group"
 					:aria-label="navigation.languageLabel ?? undefined"
@@ -65,7 +67,7 @@ watch(
 							code === currentLocale ? 'bg-surface-2 text-ink inset-ring inset-ring-control forced-colors:border' : 'text-mute hover:text-ink'
 						"
 						@click="chooseLocale(code)"
-						>{{ languageLabels[index] ?? code }}<span v-if="languageNames?.[code]" class="sr-only"> ({{ languageNames[code] }})</span></NuxtLink
+						>{{ languageLabels[index] || code }}<span v-if="languageNames?.[code]" class="sr-only"> ({{ languageNames[code] }})</span></NuxtLink
 					>
 				</div>
 				<ThemeToggle
@@ -74,12 +76,13 @@ watch(
 					class="tap-target size-control-sm shrink-0 narrow:hidden"
 				/>
 				<button
+					v-if="menuLabel"
 					ref="menuButton"
 					type="button"
 					class="js-only grid size-target place-items-center rounded-md text-ink transition-colors duration-150 ease-(--ease) hover:bg-surface-2 wide:hidden"
 					:aria-expanded="menuOpen"
 					aria-controls="mobile-menu"
-					:aria-label="(menuOpen ? navigation.closeMenuLabel : navigation.toggleMenuLabel) ?? undefined"
+					:aria-label="menuLabel"
 					@click="menuOpen = !menuOpen"
 				>
 					<svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -98,7 +101,7 @@ watch(
 				</li>
 				<li>
 					<UiLink :to="localePath(otherLocale)" :lang="otherLocale" :hreflang="otherLocale">{{
-						languageNames?.[otherLocale] ?? navigation.toggleLanguageLabel
+						languageNames?.[otherLocale] || navigation.toggleLanguageLabel || otherLocale
 					}}</UiLink>
 				</li>
 			</ul>

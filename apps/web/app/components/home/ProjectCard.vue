@@ -7,7 +7,7 @@ const {
 	featured = false
 } = defineProps<{
 	project: ProjectCard
-	linkLabel: string
+	linkLabel?: string | null
 	/** One card across the whole row, with the image beside the text on desktop. */
 	featured?: boolean
 }>()
@@ -57,7 +57,7 @@ const FEATURED_SIZES = '(min-width: 1440px) 740px, (min-width: 1024px) 62vw, 100
 						:to="href(`/projects/${project.slug}`)"
 						class="text-ink no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
 						@click="emit('open')"
-						>{{ project.title.replace(/\.$/, '') }}</NuxtLink
+						>{{ splitDot(project.title).text }}</NuxtLink
 					>
 				</h3>
 				<UiStatus v-if="project.card?.badge" tone="live">{{ project.card.badge }}</UiStatus>
@@ -65,7 +65,7 @@ const FEATURED_SIZES = '(min-width: 1440px) 740px, (min-width: 1024px) 62vw, 100
 			<p v-if="project.card?.description" class="type-body text-ink-soft" :class="featured ? 'lg:type-body-l' : ''">{{ project.card.description }}</p>
 			<UiTags :tags="project.card?.chips" />
 			<div class="min-h-0 flex-1" aria-hidden="true"></div>
-			<p class="flex items-start justify-between border-t border-line pt-4 type-mono-s" aria-hidden="true">
+			<p v-if="linkLabel" class="flex items-start justify-between border-t border-line pt-4 type-mono-s" aria-hidden="true">
 				<span class="text-ink">{{ linkLabel }}</span>
 				<span class="text-accent transition-transform duration-200 ease-(--ease) group-hover:translate-x-1"><ArrowGlyph /></span>
 			</p>

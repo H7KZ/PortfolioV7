@@ -14,14 +14,15 @@ const recommendations = computed(() => {
 	if (!label || !url) return null
 	return { href: url, text: label.replace('{count}', String(data.value.testimonialCount)) }
 })
-const nowItems = computed(() => (page.value.now.items ?? []).filter(item => item.onHome))
-/** A card without a title would be a link without a name. */
-const projects = computed(() => data.value.projects.filter(project => project.title))
+const nowItems = computed(() => withTexts(page.value.now.items, 'key', 'value').filter(item => item.onHome))
+const projects = computed(() => withTexts(data.value.projects, 'title'))
+const services = computed(() => withTexts(data.value.services, 'title'))
+const quotes = computed(() => withTexts(data.value.testimonials, 'quote'))
 const featured = computed(() => projects.value.find(project => project.card?.size === 'featured') ?? projects.value[0])
 const others = computed(() => projects.value.filter(project => project !== featured.value))
 const moreGroups = computed(() => {
 	const { items, clientLabel, openLabel } = page.value.more
-	const rows = (items ?? []).filter(item => item.title)
+	const rows = withTexts(items, 'title')
 	return [
 		{ id: 'more-client', label: clientLabel, items: rows.filter(item => item.kind !== 'open'), folds: false },
 		{ id: 'more-open', label: openLabel, items: rows.filter(item => item.kind === 'open'), folds: Boolean(openLabel) }
@@ -29,8 +30,8 @@ const moreGroups = computed(() => {
 })
 /** On a phone the open source and study rows open on tap. */
 const unfolded = ref(false)
-const leadQuote = computed(() => data.value.testimonials[0])
-const otherQuotes = computed(() => data.value.testimonials.slice(1))
+const leadQuote = computed(() => quotes.value[0])
+const otherQuotes = computed(() => quotes.value.slice(1))
 
 function quoteProps({ quote, name, initials, role, quoteLanguage }: HomeData['testimonials'][number]) {
 	return { quote, name, initials, role, quoteLanguage }
@@ -73,14 +74,21 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 						><span class="hidden md:inline">{{ page.eyebrowCommand }}</span></template
 					><template v-else>{{ page.eyebrowCommand }}</template>
 				</p>
-				<h1 class="type-display-xl md:col-span-2 md:mb-[26px] roomy:col-auto roomy:mb-0">
+				<h1 v-if="page.headline" class="type-display-xl md:col-span-2 md:mb-[26px] roomy:col-auto roomy:mb-0">
 					<template v-for="line in headlineLines.lines" :key="line">{{ line }}<br /></template>{{ headlineLines.lead
 					}}<span :class="headlineLines.lines.length ? 'text-accent' : undefined">{{ headlineLines.accent }}</span>
 				</h1>
-				<p class="max-w-[600px] type-body-l text-ink-soft md:col-start-1 md:mb-7 roomy:col-auto roomy:mb-0">{{ page.valueProp }}</p>
-				<div class="flex flex-col gap-3 md:col-start-1 md:mb-7 roomy:col-auto roomy:mb-0 roomy:flex-row">
-					<UiButton block class="roomy:w-auto" :to="href(page.primaryCta.href)">{{ page.primaryCta.label }}</UiButton>
-					<UiButton block kind="secondary" class="roomy:w-auto" :to="href(page.secondaryCta.href)">{{ page.secondaryCta.label }}</UiButton>
+				<p v-if="page.valueProp" class="max-w-[600px] type-body-l text-ink-soft md:col-start-1 md:mb-7 roomy:col-auto roomy:mb-0">
+					{{ page.valueProp }}
+				</p>
+				<div
+					v-if="page.primaryCta.label || page.secondaryCta.label"
+					class="flex flex-col gap-3 md:col-start-1 md:mb-7 roomy:col-auto roomy:mb-0 roomy:flex-row"
+				>
+					<UiButton v-if="page.primaryCta.label" block class="roomy:w-auto" :to="href(page.primaryCta.href)">{{ page.primaryCta.label }}</UiButton>
+					<UiButton v-if="page.secondaryCta.label" block kind="secondary" class="roomy:w-auto" :to="href(page.secondaryCta.href)">{{
+						page.secondaryCta.label
+					}}</UiButton>
 				</div>
 			</div>
 
@@ -106,7 +114,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 		<section v-if="nowItems.length || page.availability.detail" class="site-container pb-(--section-gap)" aria-labelledby="now-label">
 			<div class="flex flex-col gap-4 border-y border-line py-6 lg:py-8 roomy:flex-row roomy:gap-12">
 				<div class="flex flex-col items-start gap-3 roomy:w-[300px] roomy:shrink-0">
-					<h2 id="now-label" class="m-0 flex">
+					<h2 v-if="page.now.label" id="now-label" class="m-0 flex">
 						<UiStatus tone="live">{{ page.now.label }}</UiStatus>
 					</h2>
 					<p v-if="page.availability.detail" class="type-body text-ink-soft">{{ page.availability.detail }}</p>
@@ -121,7 +129,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			</div>
 		</section>
 
-		<section id="work" :class="SECTION">
+		<section v-if="projects.length" id="work" :class="SECTION">
 			<SectionHeader :heading="page.work.heading" :sub="page.work.sub" />
 			<ProjectCard
 				v-if="featured"
@@ -142,8 +150,8 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			</ul>
 		</section>
 
-		<section v-if="data.services.length" id="services" :class="SECTION">
-			<ServiceList :services="data.services" :header="page.services" />
+		<section v-if="services.length" id="services" :class="SECTION">
+			<ServiceList :services="services" :header="page.services" />
 			<NuxtLink
 				v-if="page.services.moreLabel && page.services.moreHref"
 				:to="href(page.services.moreHref)"
@@ -152,7 +160,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 			/></NuxtLink>
 		</section>
 
-		<section v-if="data.testimonials.length" :class="SECTION">
+		<section v-if="quotes.length" :class="SECTION">
 			<SectionHeader :heading="page.testimonials.heading" :sub="page.testimonials.sub" />
 			<ClientQuote v-if="leadQuote" v-bind="quoteProps(leadQuote)" large class="lg:py-2" />
 			<div v-if="otherQuotes.length" class="grid gap-9 pb-4 lg:gap-12 lg:pt-4 roomy:grid-cols-2">

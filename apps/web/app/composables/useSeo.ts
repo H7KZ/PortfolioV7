@@ -1,7 +1,7 @@
 import type { MediaView, Relation } from '#shared/types/content'
 
 interface SeoInput {
-	title: string
+	title: string | null | undefined
 	description?: string | null
 	image?: Relation | string
 	imageAlt?: string | null
@@ -20,9 +20,10 @@ export function mediaUrl(value: Relation | string | undefined): string | null {
 	return typeof value === 'object' ? (value as MediaView).url : null
 }
 
-/** Titles read "<Page> · Jan Komínek", without the full stop of the heading. One that already carries the name stays as written. */
-export function pageTitle(title: string, name: string | null | undefined): string {
-	return !name || !title || title.includes(name) ? title : `${title.replace(/\.$/, '')} · ${name}`
+/** Titles read "<Page> · Jan Komínek", without the full stop of the heading. One that already carries the name stays as written, and a page without a title has the name alone. */
+export function pageTitle(title: string | null | undefined, name: string | null | undefined): string {
+	if (!title || !name) return title || name || ''
+	return title.includes(name) ? title : `${title.replace(/\.$/, '')} · ${name}`
 }
 
 /** Tags of the share picture. The size lets a network show the picture on the first share, before it has fetched the file. */
