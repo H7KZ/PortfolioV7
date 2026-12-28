@@ -12,7 +12,7 @@ jankominek.com. Nuxt 4 (SSR) site, Payload 3 CMS. Everything a visitor reads liv
 Start with the [documentation index](docs/README.md).
 
 ```
-Cloudflare (proxied; Access on cms., umami., /ops/*) -> Traefik (public-network) -> web / cms / adminer containers; /stats -> shared Umami
+Cloudflare (proxied; Access on cms., umami., /ops/*) -> Traefik -> web (public-network), cms and adminer (portfolio-ops-network); /stats -> shared Umami
 web -> cms over portfolio-cms-network (REST, API keys); cms saves call web /_internal/revalidate
 ```
 

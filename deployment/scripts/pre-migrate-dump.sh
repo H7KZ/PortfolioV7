@@ -31,8 +31,19 @@ umask 077
 mkdir -p "$dumps"
 chmod 700 "$dumps"
 target="$dumps/portfolio-$(date -u +%Y%m%dT%H%M%S)-$$.dump"
+# Including what a killed run left behind; the release lock keeps two runs apart.
+rm -f -- "$dumps"/portfolio-*.dump.partial
 trap 'rm -f -- "$target.partial"' EXIT
 docker exec "$container" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' >"$target.partial"
 [[ -s "$target.partial" ]] || die 'empty CMS migration dump'
 mv -- "$target.partial" "$target"
-log_ok 'CMS migration dump complete; recovery dumps are retained without automatic pruning'
+log_ok 'CMS migration dump complete'
+
+# A dump holds every contact message, so it must not outlive its use: 30 days, but always the newest
+# three. The name carries the UTC time, so names sort by age.
+cutoff="$(date -u -d '30 days ago' +%Y%m%dT%H%M%S)"
+mapfile -t stored < <(printf '%s\n' "$dumps"/portfolio-????????T??????*.dump | LC_ALL=C sort -r)
+for old in "${stored[@]:3}"; do
+  [[ "${old##*/portfolio-}" < "$cutoff" ]] || continue
+  if rm -f -- "$old"; then log_info "removed ${old##*/}"; else log_warn "cannot remove $old"; fi
+done

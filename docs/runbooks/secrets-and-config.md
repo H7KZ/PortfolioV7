@@ -1,8 +1,8 @@
 # Secrets and config
 
-Use this to create, rotate or audit anything the workflows and the server need. Names only; values never go in Git, in chat or in a workflow log. Generate random values with `openssl rand -base64 32` (**local**). The release renderer rejects dollars, backticks, single quotes, backslashes and line breaks in every value.
+Use this to create, rotate or audit anything the workflows and the server need. Names only; values never go in Git, in chat or in a workflow log. Generate random values with `openssl rand -base64 32` (**local**), but `POSTGRES_PASSWORD` with `openssl rand -hex 32`: it becomes part of a URL, where `/`, `+`, `@`, `:`, `?`, `#` and `%` have a meaning. The release renderer rejects dollars, backticks, single quotes, backslashes and line breaks in every value.
 
-Repository-level secrets and variables are visible to every environment. Environment-level ones exist only for the selected target; create the GitHub Environment `production` and allow all deployment branches, so the target can be deployed from any workflow ref.
+Repository-level secrets and variables are visible to every environment. Environment-level ones exist only for the selected target; create the GitHub Environment `production` and allow only the branch `main` to deploy to it (**Deployment branches and tags**, **Selected branches and tags**, `main`). Every deploy runs from `main`, so nothing else needs its secrets.
 
 ## Repository (GitHub, Settings, Secrets and variables)
 
@@ -33,7 +33,24 @@ The `BACKUP_*`, `HC_PING_KEY` and `ALERT_DISCORD_WEBHOOK_URL` values are set for
 
 The web and the CMS both refuse to start in production when one of their secrets is empty; the web also refuses the `local-` values from this repository.
 
-When restoring or moving a server keep every value identical: Payload indexes API keys with `PAYLOAD_SECRET`, and the restored databases use the original passwords.
+When restoring or moving a server keep every value identical. With another `PAYLOAD_SECRET` everyone has to sign in to the CMS again. The site stays up: pages come from the web's stored content, and the CMS gives the two website accounts their keys again when it starts. The database name, user and password are set when Postgres first starts on an empty volume, and a restore does not bring the old ones back.
+
+### Second home of the secrets
+
+GitHub never shows a stored secret again, so it is not a copy. Keep every name of the `production` row above, and the `SSH_*` ones, in the owner's password manager as well, and change both in the same minute. The backup keys and the age private key are there already ([Backups](backups.md)); without them no backup can be read.
+
+Check once, and after every new secret (**local**): each name these print has an entry in the password manager.
+
+```bash
+gh secret list --env production && gh variable list --env production
+gh secret list && gh variable list
+```
+
+If a value is missing there and the server still runs, read it from the running release (**VPS as root**):
+
+```bash
+cat /home/deploy/portfolio/versions/production/current/production/.env
+```
 
 The mapping from names to the private release dotenv is in [`deployment/prepare-release.py`](../../deployment/prepare-release.py); the pass-through list is in [`.github/workflows/_deploy.yml`](../../.github/workflows/_deploy.yml). A new setting needs both ([Add a service](add-a-service.md)).
 
@@ -56,7 +73,16 @@ Application runtime secrets live only in the GitHub Environments and in the priv
 
 `CMS_READ_API_KEY` and `CMS_CONTACT_API_KEY` need nothing else: the CMS gives them to its two website accounts at every start and logs `api_key.set role=...` when one changed. While the containers change over, the old key fails for a few seconds; the web repeats a message for 15 seconds. Each of the two roles has one key: the same start ends the key of any other account with the role `reader` or `contact` and logs `api_key.disabled role=... id=...`, so an old key stops working everywhere. A release from before the CMS did this does not set its old keys again after a rollback.
 
-Database passwords (`POSTGRES_*`) are used at first database creation; changing them later also needs `ALTER USER` inside the database, otherwise the app cannot connect.
+`POSTGRES_PASSWORD` is only read when the database is created, so a new one must also be set in the database:
+
+1. Put the new value into GitHub and the password manager.
+2. **VPS as deploy user:** set it in the database. It asks for the value twice. From here until step 3 is done the CMS cannot open new connections, so go on at once.
+
+   ```bash
+   docker exec -it portfolio-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\\password"'
+   ```
+
+3. Run **Deploy**. A release from before still has the old password: to roll back to it, repeat step 2 with the old value first. If you forget, the run ends red after about four minutes and the newer release comes back by itself; pages stay up meanwhile, but the contact form refuses messages.
 
 ## New messages: Discord and the alarm
 
