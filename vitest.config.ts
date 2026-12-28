@@ -16,8 +16,10 @@ export default defineConfig({
 			},
 			{ test: { name: 'cms', include: ['apps/cms/tests/unit/**/*.test.ts'] } },
 			{ test: { name: 'content', include: ['packages/content/tests/**/*.test.ts'] } },
-			// Needs a Postgres server, see the top of the test file.
-			...(process.env.TEST_DATABASE_SERVER ? [{ test: { name: 'cms-database', include: ['apps/cms/tests/database/**/*.test.ts'] } }] : [])
+			// Needs a Postgres server, see the top of the test file. Whole databases are made, migrated and dropped, which takes its time.
+			...(process.env.TEST_DATABASE_SERVER
+				? [{ test: { name: 'cms-database', include: ['apps/cms/tests/database/**/*.test.ts'], testTimeout: 60_000, hookTimeout: 60_000 } }]
+				: [])
 		]
 	}
 })
