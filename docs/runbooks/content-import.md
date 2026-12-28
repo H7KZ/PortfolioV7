@@ -24,9 +24,10 @@ DATABASE_URI=postgres://<user>:<password>@127.0.0.1:45433/<db> PAYLOAD_SECRET=<p
 Transfer the generated media to the CMS volume. The web reads the new content by itself within five minutes:
 
 ```bash
-scp -r .scratch/media <vps>:~/portfolio/seed-media
-ssh <vps> 'docker cp ~/portfolio/seed-media/. portfolio-cms-1:/data/media && docker exec -u root portfolio-cms-1 chown -R cms:cms /data/media && rm -r ~/portfolio/seed-media'
+tar -C .scratch/media -cf - . | ssh <vps> 'docker exec -i portfolio-cms-1 tar -C /data/media -xf -'
 ```
+
+The files arrive as the `cms` user and nothing is left on the server. `docker cp` or `chown` as root cannot do this: root has no rights inside these containers. A folder from an older version of this step can go: `ssh <vps> 'rm -rf ~/portfolio/seed-media'`.
 
 Confirm that the records and media appear in Payload. After deploying production, check representative English and Czech pages, projects, posts, media, old URL redirects, and the CV there. Save an edit in the CMS and confirm that the site shows it a few seconds later. Repeat the public checks after the apex cutover, following the [fresh-server sequence](fresh-server.md#5-deploy-in-this-order-github).
 
