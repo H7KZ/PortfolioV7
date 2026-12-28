@@ -11,6 +11,6 @@ export function sendText(event: H3Event, body: string | null | undefined, type =
 /** One control character in a title would make the whole file unreadable, because XML has no way to write it. */
 const NOT_XML = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu
 
-export function escapeXml(value: string): string {
-	return escapeHtml(value.replace(NOT_XML, '')).replace(/'/g, '&apos;')
+export function escapeXml(value: string | null | undefined): string {
+	return escapeHtml((value ?? '').replace(NOT_XML, '')).replace(/'/g, '&apos;')
 }
