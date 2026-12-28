@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { LayoutData, Locale } from '#shared/types/content'
+import type { LayoutData } from '#shared/types/content'
 
 const { layout, menuButton } = defineProps<{ layout: LayoutData; menuButton: HTMLButtonElement | null }>()
 const emit = defineEmits<{ close: [] }>()
 
 const layoutRef = computed(() => layout)
-const { items, currentOf, locales, currentLocale, languageNames, localePath, trackSwitch } = useNavigation(layoutRef)
+const { items, currentOf, locales, currentLocale, languageNames, localePath, chooseLocale } = useNavigation(layoutRef)
 const href = useHref()
 const { trackLink } = useAnalytics()
 
@@ -19,7 +19,7 @@ function focusables(): HTMLElement[] {
 	return menuButton ? [menuButton, ...inside] : inside
 }
 
-/** Keeps Tab inside the menu button and the panel. The panel renders in body, away from the button, so focus moves by list, not by DOM order. */
+/** Keeps Tab inside the menu button and the panel. */
 function onKeydown(event: KeyboardEvent): void {
 	if (event.key === 'Escape') {
 		event.preventDefault()
@@ -40,31 +40,37 @@ function setBackground(open: boolean): void {
 	document.documentElement.style.overflow = open ? 'hidden' : ''
 }
 
-function switchTo(code: Locale): void {
-	if (code !== currentLocale.value) trackSwitch(code)
-}
+/** From this width on the header shows the links itself and the panel is hidden, as after turning a phone. */
+const wide = import.meta.client ? window.matchMedia('(width >= 48rem)') : null
+const onWide = (event: MediaQueryListEvent) => event.matches && emit('close')
 
 onMounted(() => {
+	wide?.addEventListener('change', onWide)
 	setBackground(true)
 	document.addEventListener('keydown', onKeydown)
 	panel.value?.querySelector<HTMLElement>('a[href]')?.focus()
 })
 
 onBeforeUnmount(() => {
+	wide?.removeEventListener('change', onWide)
 	setBackground(false)
 	document.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <template>
-	<div id="mobile-menu" ref="panel" class="fixed inset-x-0 top-[73px] bottom-0 z-40 flex flex-col overflow-y-auto bg-bg px-5 pt-2 pb-8 md:hidden">
+	<div
+		id="mobile-menu"
+		ref="panel"
+		class="absolute inset-x-0 top-[calc(100%+1px)] flex h-[calc(100dvh-100%-1px)] flex-col overflow-y-auto bg-bg px-(--gutter) pt-2 pb-8 low:px-5 wide:hidden"
+	>
 		<nav :aria-label="navigation.navLabel ?? undefined">
-			<ul class="flex list-none flex-col gap-2 p-0">
-				<li v-for="item in links" :key="item.id ?? item.href" class="h-16 border-b border-line">
+			<ul role="list" class="flex list-none flex-col gap-2 p-0 low:grid low:grid-cols-2 low:gap-x-6">
+				<li v-for="item in links" :key="item.id ?? item.href" class="flex min-h-16 border-b border-line">
 					<NuxtLink
 						:to="href(item.href)"
 						:aria-current="currentOf(item)"
-						class="flex h-full items-center gap-3 type-h2 no-underline"
+						class="flex flex-1 flex-wrap content-center items-center gap-x-3 type-h2 no-underline"
 						:class="currentOf(item) ? 'text-ink' : 'text-ink-soft'"
 						@click="emit('close')"
 					>
@@ -75,9 +81,9 @@ onBeforeUnmount(() => {
 			</ul>
 		</nav>
 
-		<div class="mt-auto flex flex-col items-start gap-4 pt-8">
-			<div class="flex items-center gap-3">
-				<div class="flex gap-2 rounded-[8px] border border-line-strong p-1">
+		<div class="mt-auto flex flex-col items-start gap-4 pt-8 low:flex-row low:flex-wrap low:items-center low:pt-4">
+			<div class="flex flex-wrap items-center gap-3">
+				<div role="group" :aria-label="navigation.languageLabel ?? undefined" class="flex flex-wrap gap-2 rounded-[8px] border border-line-strong p-1">
 					<NuxtLink
 						v-for="code in locales"
 						:key="code"
@@ -86,8 +92,8 @@ onBeforeUnmount(() => {
 						:lang="code"
 						:aria-current="code === currentLocale ? 'true' : undefined"
 						class="flex min-h-target items-center rounded-sm px-4 type-body-s no-underline"
-						:class="code === currentLocale ? 'bg-surface-2 text-ink' : 'text-mute hover:text-ink'"
-						@click="switchTo(code)"
+						:class="code === currentLocale ? 'bg-surface-2 text-ink inset-ring inset-ring-control' : 'text-mute hover:text-ink'"
+						@click="chooseLocale(code)"
 						>{{ languageNames?.[code] }}</NuxtLink
 					>
 				</div>
@@ -96,7 +102,7 @@ onBeforeUnmount(() => {
 			<UiButton
 				v-if="navigation.mobileMenu?.primaryCta?.href"
 				block
-				class="justify-start!"
+				class="low:w-auto"
 				:to="href(navigation.mobileMenu.primaryCta.href)"
 				@click="emit('close')"
 				>{{ navigation.mobileMenu.primaryCta.label }}</UiButton
@@ -104,10 +110,10 @@ onBeforeUnmount(() => {
 			<a
 				v-if="navigation.mobileMenu?.email"
 				:href="`mailto:${navigation.mobileMenu.email}`"
-				class="relative type-mono-s text-mute no-underline after:absolute after:inset-x-0 after:-inset-y-3 hover:text-ink"
+				class="relative max-w-full type-mono-s wrap-anywhere text-mute no-underline after:absolute after:inset-x-0 after:-inset-y-3 hover:text-ink"
 				@click="trackLink('mailto:')"
-				>{{ navigation.mobileMenu.email }}</a
-			>
+				><MailAddress :address="navigation.mobileMenu.email"
+			/></a>
 		</div>
 	</div>
 </template>
