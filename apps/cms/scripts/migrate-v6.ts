@@ -47,6 +47,8 @@ const MIME: Record<string, string> = {
 	'.pdf': 'application/pdf'
 }
 
+// A start sets keys, frees jobs and renders texts, and that belongs to the running CMS alone.
+process.env.PAYLOAD_DISABLE_JOBS = '1'
 const payload: Payload = await getPayload({ config })
 const CONTENT = ['projects', 'posts', 'pages', 'experience', 'testimonials', 'services', 'media', 'redirects'] as const
 const counts = await Promise.all(CONTENT.map(async collection => [collection, (await payload.count({ collection, trash: true })).totalDocs] as const))
