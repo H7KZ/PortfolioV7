@@ -6,7 +6,7 @@ export const LINK_HINT = 'Page of this site: /contact (without /cs). Place on a 
 
 /** Ends the description of a list, right above its status column. */
 export const PUBLISH_NOTE =
-	'"Draft (has published version)" is normal after you publish one language: that language is on the site. What still waits is on the dashboard.'
+	'After you publish one language, the status says "Draft (has published version)". That language is on the site. The dashboard shows what still waits.'
 
 interface Hint {
 	/** Where the text shows on the site and how long it may be. */
@@ -92,11 +92,7 @@ export const sectionText = textarea('sub', {
 })
 
 export function sectionHeader(name: string, label: string, { sub = true, extra = [] }: { sub?: boolean; extra?: Field[] } = {}): GroupField {
-	return group(
-		name,
-		[unused(text('label', { required: true })), sectionHeading, ...(sub ? [sectionText] : []), ...extra],
-		{ label }
-	)
+	return group(name, [unused(text('label', { required: true })), sectionHeading, ...(sub ? [sectionText] : []), ...extra], { label })
 }
 
 export function link(name: string, label: string, hint: string, required = true): GroupField {

@@ -1,4 +1,4 @@
-import { link, list, sectionHeader, text, textarea } from '../fields'
+import { group, href, list, sectionHeader, text, textarea, unused } from '../fields'
 import { defineGlobal } from './define'
 
 const ONLY_PDF = { mimeType: { equals: 'application/pdf' } }
@@ -16,28 +16,44 @@ export const Resume = defineGlobal({
 				{
 					label: 'Top of the page',
 					fields: [
-						text('label', { label: 'Small line above the name', required: true, hint: 'When you last changed the page. Up to about 30 characters.' }),
+						text('label', {
+							label: 'Small line above the name',
+							required: true,
+							hint: 'When you last changed the page. Up to about 30 characters.'
+						}),
 						text('name', { label: 'Your name', required: true, hint: 'Largest text of the page. A full stop at the end gets the accent color.' }),
 						text('subtitle', { label: 'Line under the name', required: true, hint: 'What you do and where. Up to about 45 characters.' }),
 						textarea('bio', { label: 'About you', required: true, hint: 'Under that line. Three or four sentences, up to about 295 characters.' }),
-						{ name: 'portrait', type: 'upload', relationTo: 'media', label: 'Photo', admin: { description: 'Beside the name, cut to a square. Empty hides it.' } },
+						{
+							name: 'portrait',
+							type: 'upload',
+							relationTo: 'media',
+							label: 'Photo',
+							admin: { description: 'Beside the name, cut to a square. Empty hides it.' }
+						},
 						{
 							name: 'cv',
 							type: 'upload',
 							relationTo: 'media',
+							label: 'CV (PDF)',
 							filterOptions: ONLY_PDF,
-							admin: { description: 'The PDF served at /cv.pdf. Upload a new file here to replace it everywhere.' }
+							admin: { description: 'Opens at /cv.pdf. The Czech page has its own file in the field below, so replace both.' }
 						},
 						{
 							name: 'cvLocal',
 							type: 'upload',
 							relationTo: 'media',
+							label: 'CV in this language',
 							localized: true,
 							filterOptions: ONLY_PDF,
-							admin: { description: 'CV in this language, served at /cs/cv.pdf for Czech. Empty offers the main one.' }
+							admin: { description: 'Set it in Czech, opens at /cs/cv.pdf. When empty, the file above is used.' }
 						},
-						text('downloadLabel', { label: 'Button that downloads the PDF', required: true, hint: 'Green button under the text. Up to about 20 characters.' }),
-						link('hireCta', 'Contact button', 'Outlined button beside the download. Two or three words, up to about 10 characters.')
+						text('downloadLabel', {
+							label: 'Button that downloads the PDF',
+							required: true,
+							hint: 'Green button under the text. Up to about 20 characters.'
+						}),
+						unused(group('hireCta', [unused(text('label', { required: true })), unused(href('href', { required: true }))]))
 					]
 				},
 				{
@@ -50,7 +66,10 @@ export const Resume = defineGlobal({
 							[
 								text('value', { label: 'Number or words', required: true, hint: 'Large text of the tile. Up to about 15 characters.' }),
 								text('label', { label: 'Small line above it', required: true, hint: 'What the number says. Up to about 20 characters.' }),
-								text('sub', { label: 'Small text under it', hint: 'Up to about 25 characters. Empty hides it. One of the tiles says your hours.' }),
+								text('sub', {
+									label: 'Small text under it',
+									hint: 'Up to about 25 characters. Empty hides it. One of the tiles says your hours.'
+								}),
 								{
 									name: 'style',
 									type: 'select',
@@ -102,7 +121,10 @@ export const Resume = defineGlobal({
 						{
 							type: 'row',
 							fields: [
-								text('showMoreLabel', { label: 'Button that opens an older job', hint: 'Only on a phone. Up to about 20 characters. When empty, everything is open.' }),
+								text('showMoreLabel', {
+									label: 'Button that opens an older job',
+									hint: 'Only on a phone. Up to about 20 characters. When empty, everything is open.'
+								}),
 								text('showLessLabel', { label: 'Button that closes it', hint: 'In the same place. Up to about 20 characters.' })
 							]
 						}

@@ -39,9 +39,9 @@ export const Services: CollectionConfig = {
 				})
 			]
 		},
-		text('label', { label: 'Small line at the top', hint: 'With a dot, e.g. From scratch. Up to about 15 characters. Empty hides it.' }),
-		chips,
 		order,
+		unused(text('label')),
+		unused(chips),
 		unused(text('number'))
 	]
 }

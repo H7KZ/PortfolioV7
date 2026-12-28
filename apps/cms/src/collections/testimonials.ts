@@ -26,7 +26,11 @@ export const Testimonials: CollectionConfig = {
 		afterDelete: [revalidateCollectionAfterDelete]
 	},
 	fields: [
-		textarea('quote', { label: 'Their words', required: true, hint: 'Shown in full, word for word. The first one on the home page is the largest. Up to about 435 characters.' }),
+		textarea('quote', {
+			label: 'Their words',
+			required: true,
+			hint: 'Shown in full, word for word. The first one on the home page is the largest. Up to about 435 characters.'
+		}),
 		{
 			type: 'row',
 			fields: [

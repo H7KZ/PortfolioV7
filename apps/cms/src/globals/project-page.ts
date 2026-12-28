@@ -9,7 +9,7 @@ export const ProjectPage = defineGlobal({
 	slug: 'project-page',
 	label: 'Case study pages: shared texts',
 	group: 'Pages',
-	description: 'Headings and buttons that all case studies share. The case studies themselves are in Projects. Every save is public at once.',
+	description: 'Headings and buttons that all case studies share. The case studies themselves are in Projects.',
 	fields: [
 		textarea('aboutLine', { label: 'Who you are', hint: 'Under the intro of every case study. One sentence, up to about 60 characters.' }),
 		text('aboutCtaLabel', {
@@ -75,7 +75,11 @@ export const ProjectPage = defineGlobal({
 						label: 'Button that enlarges a picture',
 						hint: 'Only read by screen readers, e.g. Open full size. When empty, pictures cannot be enlarged.'
 					}),
-					text('closeLabel', { label: 'Button that closes the picture', hint: 'Only read by screen readers. One word.' })
+					text('closeLabel', {
+						label: 'Button that closes the picture',
+						validate: needed('Write the word for closing the picture. Without it the button has no name for screen readers.'),
+						hint: 'Only read by screen readers. One word. Cannot be empty.'
+					})
 				]
 			},
 			text('diagramLabel', {

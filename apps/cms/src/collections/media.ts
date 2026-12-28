@@ -14,7 +14,7 @@ export const Media: CollectionConfig = {
 		group: 'Content',
 		useAsTitle: 'filename',
 		description:
-			'Images and files. Every file is public at /media/<filename> as soon as it is uploaded, even when no page uses it yet. Location and camera data are removed from pictures. The most for one file is 20 MB, and for a picture also 50 megapixels as JPEG or PNG, 25 as WebP or GIF (all frames together) and 10 as AVIF.'
+			'Images and files. Every file is public at /media/<filename> as soon as it is uploaded, even when no page uses it yet. Location and camera data are removed from pictures. A file can have up to 20 MB. A picture can also have up to 50 megapixels as JPEG or PNG, 25 as WebP or GIF (all frames together) and 10 as AVIF.'
 	},
 	access: {
 		read: canReadContent,
@@ -41,7 +41,10 @@ export const Media: CollectionConfig = {
 			name: 'alt',
 			type: 'text',
 			localized: true,
-			admin: { description: 'Describes the image for screen readers and search engines.' }
+			admin: {
+				description:
+					'What is in the picture, in one sentence, for people who cannot see it and for search engines. Write it in both languages. Leave it empty when the picture only decorates.'
+			}
 		},
 		{
 			name: 'formats',

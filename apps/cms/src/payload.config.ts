@@ -33,6 +33,7 @@ import { loggerOptions } from './log-errors'
 import { sharpInTurn } from './media/picture'
 import { migrations } from './migrations'
 import { editor } from './rich-text/fields'
+import { seoTitle } from './seo-title'
 import { onInit } from './startup'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -44,7 +45,9 @@ export default buildConfig({
 		user: Users.slug,
 		meta: { titleSuffix: ' · Portfolio CMS' },
 		importMap: { baseDir: path.resolve(dirname) },
-		dateFormat: 'd. M. yyyy'
+		// With the time, because several versions of one day would look the same.
+		dateFormat: 'd. M. yyyy H:mm',
+		components: { beforeDashboard: ['/components/Dashboard#Dashboard'], afterLogin: ['/components/LoginHelp#LoginHelp'] }
 	},
 	localization: {
 		locales: [
@@ -105,7 +108,7 @@ export default buildConfig({
 			globals: ['home', 'resume', 'blog', 'contact', 'privacy', 'terms'],
 			uploadsCollection: 'media',
 			tabbedUI: false,
-			generateTitle: ({ doc }) => (doc?.title ? `${doc.title as string} · Jan Komínek` : 'Jan Komínek'),
+			generateTitle: ({ doc }) => seoTitle(doc?.title),
 			generateDescription: ({ doc }) => (doc?.lede as string | undefined) ?? (doc?.description as string | undefined) ?? ''
 		})
 	]

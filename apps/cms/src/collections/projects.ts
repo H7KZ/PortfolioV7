@@ -11,12 +11,20 @@ import { richTextWithHtml } from '../rich-text/fields'
 
 const WINDOW_PATH = 'Small gray text in the bar above the picture, e.g. ~/projects/ohlidame. Up to about 40 characters. Empty hides it.'
 
+const boxesOf = (data: unknown) => (data as { architecture?: { nodes?: { key?: string | null }[] | null } }).architecture?.nodes ?? []
+
+/** Two boxes with one key get the same place and are drawn over each other. */
+const ownKey: TextFieldSingleValidation = (value, options) => {
+	const valid = validateText(value, options)
+	if (valid !== true) return valid
+	return boxesOf(options.data).filter(node => node.key === value).length < 2 || `Another box also has the internal name "${value}". Give each box its own.`
+}
+
 /** An edge to a key that no node has would leave the line out of the drawing without a word. */
 const nodeKey: TextFieldSingleValidation = (value, options) => {
 	const valid = validateText(value, options)
 	if (valid !== true) return valid
-	const nodes = (options.data as { architecture?: { nodes?: { key?: string | null }[] | null } }).architecture?.nodes ?? []
-	return nodes.some(node => node.key === value) || `No box in this diagram has the internal name "${value}".`
+	return boxesOf(options.data).some(node => node.key === value) || `No box in this diagram has the internal name "${value}".`
 }
 
 export const Projects: CollectionConfig = {
@@ -74,8 +82,14 @@ export const Projects: CollectionConfig = {
 							type: 'row',
 							fields: [
 								text('role', { label: 'Your role', hint: 'Beside the title. Up to about 35 characters. Empty hides it.' }),
-								text('timeline', { label: 'When', hint: 'Beside the title, e.g. Aug 2023 – Sep 2024. Up to about 30 characters. Empty hides it.' }),
-								text('sector', { label: 'Field', hint: 'Beside the title, e.g. Compliance · Czech e-commerce. Up to about 35 characters. Empty hides it.' })
+								text('timeline', {
+									label: 'When',
+									hint: 'Beside the title, e.g. Aug 2023 – Sep 2024. Up to about 30 characters. Empty hides it.'
+								}),
+								text('sector', {
+									label: 'Field',
+									hint: 'Beside the title, e.g. Compliance · Czech e-commerce. Up to about 35 characters. Empty hides it.'
+								})
 							]
 						},
 						list(
@@ -85,7 +99,10 @@ export const Projects: CollectionConfig = {
 							[
 								{
 									type: 'row',
-									fields: [text('label', { label: 'Text on the button', required: true, hint: 'Up to about 25 characters.' }), href('href', { required: true })]
+									fields: [
+										text('label', { label: 'Text on the button', required: true, hint: 'Up to about 25 characters.' }),
+										href('href', { required: true })
+									]
 								}
 							],
 							{ hint: 'The first one is the main button. Each opens in a new tab.' }
@@ -172,7 +189,13 @@ export const Projects: CollectionConfig = {
 							'Gallery',
 							'picture',
 							[
-								{ name: 'image', type: 'upload', relationTo: 'media', label: 'Picture', admin: { description: 'A row without a picture does not show.' } },
+								{
+									name: 'image',
+									type: 'upload',
+									relationTo: 'media',
+									label: 'Picture',
+									admin: { description: 'A row without a picture does not show.' }
+								},
 								text('caption', { label: 'Text under the picture', hint: 'What to look at. One sentence, up to about 70 characters.' }),
 								rarely('More about the picture', [
 									{
@@ -246,13 +269,19 @@ export const Projects: CollectionConfig = {
 							'card',
 							[
 								{ name: 'show', type: 'checkbox', defaultValue: false, label: 'Show on the home page' },
-								textarea('description', { label: 'Text on the card', hint: 'Under the name. One or two sentences, up to about 180 characters.' }),
+								textarea('description', {
+									label: 'Text on the card',
+									hint: 'Under the name. One or two sentences, up to about 180 characters.'
+								}),
 								{
 									type: 'row',
 									fields: [
-										text('meta', { label: 'Small line above the name', hint: 'For whom and as what, e.g. IONT tech / Fullstack. Up to about 35 characters.' }),
+										text('meta', {
+											label: 'Small line above the name',
+											hint: 'For whom and as what, e.g. IONT tech / Fullstack. Up to about 35 characters.'
+										}),
 										text('year', { label: 'Years', localized: false, hint: 'After that line, e.g. 2023–2024.' }),
-										text('badge', { label: 'Green mark', hint: 'Before that line, with a green dot, e.g. Live. One word. Empty hides it.' })
+										text('badge', { label: 'Green mark', hint: 'Beside the name, with a green dot, e.g. Live. One word. Empty hides it.' })
 									]
 								},
 								chips,
@@ -292,56 +321,52 @@ export const Projects: CollectionConfig = {
 						group(
 							'architecture',
 							[
-								list(
-									'nodes',
-									'Boxes',
-									'box',
-									[
-										{
-											type: 'row',
-											fields: [
-												text('name', { label: 'Name', required: true, hint: 'First line in the box. Up to about 20 characters.' }),
-												text('tech', { label: 'Technology', hint: 'Small second line. Up to about 45 characters.' }),
-												text('key', {
-													label: 'Internal name',
-													localized: false,
-													required: true,
-													hint: 'One short word, different for each box, e.g. api. Lines below point to it.'
-												})
-											]
-										},
-										{
-											type: 'row',
-											fields: [
-												{
-													name: 'row',
-													type: 'number',
-													min: 1,
-													max: 8,
-													label: 'Row',
-													admin: { step: 1, description: '1 to 8 from the top. Leave empty and the site picks a free place.' }
-												},
-												{
-													name: 'column',
-													type: 'select',
-													label: 'Side',
-													options: [
-														{ label: 'Left', value: 'left' },
-														{ label: 'Right', value: 'right' },
-														{ label: 'Full width', value: 'full' }
-													],
-													admin: { description: 'Side of that row. Leave empty and the site picks a free place.' }
-												},
-												{
-													name: 'external',
-													type: 'checkbox',
-													label: 'Not part of the system',
-													admin: { description: 'Drawn with a dashed border.' }
-												}
-											]
-										}
-									]
-								),
+								list('nodes', 'Boxes', 'box', [
+									{
+										type: 'row',
+										fields: [
+											text('name', { label: 'Name', required: true, hint: 'First line in the box. Up to about 20 characters.' }),
+											text('tech', { label: 'Technology', hint: 'Small second line. Up to about 45 characters.' }),
+											text('key', {
+												label: 'Internal name',
+												localized: false,
+												required: true,
+												validate: ownKey,
+												hint: 'One short word, different for each box, e.g. api. Lines below point to it.'
+											})
+										]
+									},
+									{
+										type: 'row',
+										fields: [
+											{
+												name: 'row',
+												type: 'number',
+												min: 1,
+												max: 8,
+												label: 'Row',
+												admin: { step: 1, description: '1 to 8 from the top. Leave empty and the site picks a free place.' }
+											},
+											{
+												name: 'column',
+												type: 'select',
+												label: 'Side',
+												options: [
+													{ label: 'Left', value: 'left' },
+													{ label: 'Right', value: 'right' },
+													{ label: 'Full width', value: 'full' }
+												],
+												admin: { description: 'Side of that row. Leave empty and the site picks a free place.' }
+											},
+											{
+												name: 'external',
+												type: 'checkbox',
+												label: 'Not part of the system',
+												admin: { description: 'Drawn with a dashed border.' }
+											}
+										]
+									}
+								]),
 								list(
 									'edges',
 									'Lines',
@@ -350,8 +375,20 @@ export const Projects: CollectionConfig = {
 										{
 											type: 'row',
 											fields: [
-												text('from', { label: 'From', localized: false, required: true, validate: nodeKey, hint: 'Internal name of a box above.' }),
-												text('to', { label: 'To', localized: false, required: true, validate: nodeKey, hint: 'Internal name of a box above.' }),
+												text('from', {
+													label: 'From',
+													localized: false,
+													required: true,
+													validate: nodeKey,
+													hint: 'Internal name of a box above.'
+												}),
+												text('to', {
+													label: 'To',
+													localized: false,
+													required: true,
+													validate: nodeKey,
+													hint: 'Internal name of a box above.'
+												}),
 												{
 													name: 'kind',
 													type: 'select',
@@ -371,7 +408,10 @@ export const Projects: CollectionConfig = {
 											type: 'row',
 											fields: [
 												text('label', { label: 'Text beside the line', hint: 'Up to about 20 characters, or empty.' }),
-												text('labelShort', { label: 'The same on a phone', hint: 'Up to about 10 characters. When empty, the longer text shows.' })
+												text('labelShort', {
+													label: 'The same on a phone',
+													hint: 'Up to about 10 characters. When empty, the longer text shows.'
+												})
 											]
 										}
 									],
@@ -391,8 +431,14 @@ export const Projects: CollectionConfig = {
 									],
 									{ label: 'What the lines mean' }
 								),
-								textarea('observability', { label: 'Small line under the drawing', hint: 'How you watch the system. Up to about 145 characters. Empty hides it.' }),
-								textarea('caption', { label: 'Text under the diagram', hint: 'Why it is built like this. Two or three sentences, up to about 300 characters.' }),
+								textarea('observability', {
+									label: 'Small line under the drawing',
+									hint: 'How you watch the system. Up to about 145 characters. Empty hides it.'
+								}),
+								textarea('caption', {
+									label: 'Text under the diagram',
+									hint: 'Why it is built like this. Two or three sentences, up to about 300 characters.'
+								}),
 								textarea('textAlternative', {
 									label: 'The diagram in sentences',
 									hint: 'Read by screen readers instead of the drawing. Two to four sentences, up to about 330 characters.'

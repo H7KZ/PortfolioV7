@@ -180,3 +180,31 @@ it('a post brings the label that opens its pictures, which it shares with the ca
 	await start()
 	expect((await loaders.post('post-1', 'en', false))?.zoomLabel).toBe('Open full size')
 })
+
+describe('links in a text', () => {
+	const LINKS = '/contact /#work / /cs/blog /media/a.png /cv.pdf /projects/ohlidame?x=1#top //example.com/a https://example.com/b mailto:a@b.cz #here'.split(
+		' '
+	)
+	const textWith = (links: string[]) => links.map(link => `<a class="link" href="${link}">x</a>`).join('')
+
+	it('lead to the page in the language of the text', async () => {
+		cms.lists.pages = () => [{ id: 1, slug: 'now', title: 'Now', language: 'both', contentHtml: textWith(LINKS), _status: 'published' }]
+		await start()
+		expect((await loaders.page('now', 'en', false))?.page?.contentHtml).toBe(textWith(LINKS))
+		expect((await loaders.page('now', 'cs', false))?.page?.contentHtml).toBe(
+			textWith([
+				'/cs/contact',
+				'/cs#work',
+				'/cs',
+				'/cs/blog',
+				'/media/a.png',
+				'/cv.pdf',
+				'/cs/projects/ohlidame?x=1#top',
+				'//example.com/a',
+				'https://example.com/b',
+				'mailto:a@b.cz',
+				'#here'
+			])
+		)
+	})
+})
