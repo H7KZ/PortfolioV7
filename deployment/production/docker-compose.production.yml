@@ -25,13 +25,16 @@
 #   POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
 #   OPS_BASIC_AUTH (htpasswd entries for /ops/*)
 #   PAYLOAD_SECRET, PREVIEW_SECRET, REVALIDATE_SECRET
-#   CMS_READ_API_KEY, CMS_CONTACT_API_KEY, DISCORD_WEBHOOK_URL (optional)
+#   CMS_READ_API_KEY, CMS_CONTACT_API_KEY, DISCORD_WEBHOOK_URL, CONTACT_PING_URL
 # ==============================================================================
 
 services:
   web:
     image: ${WEB_IMAGE_REFERENCE:?A web digest reference is required}
     restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     environment:
       - NUXT_CMS_INTERNAL_URL=http://portfolio-cms:3000
       - NUXT_CMS_READ_API_KEY=${CMS_READ_API_KEY}
@@ -41,6 +44,12 @@ services:
       - NUXT_PUBLIC_SITE_URL=https://${DOMAIN}
       - NUXT_PUBLIC_I18N_BASE_URL=https://${DOMAIN}
       - NUXT_PUBLIC_UMAMI_WEBSITE_ID=${UMAMI_WEBSITE_ID:-}
+      - NUXT_MEDIA_DIR=/data/media
+      - NUXT_CONTENT_DIR=/data/content
+    volumes:
+      # The web image must not have a /data/media of its own: Docker would give its owner to an empty volume.
+      - portfolio-uploads-volume:/data/media:ro
+      - portfolio-content-volume:/data/content
     networks:
       public-network:
       portfolio-cms-network:
@@ -48,7 +57,8 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=public-network
-      - traefik.http.routers.portfolio-web-${PROJECT}.rule=Host(`${DOMAIN}`)
+      # /_internal is for the CMS, which calls the containers directly over portfolio-cms-network.
+      - traefik.http.routers.portfolio-web-${PROJECT}.rule=Host(`${DOMAIN}`) && !PathPrefix(`/_internal`)
       # Below the /stats (210) and /ops/db (300) routers.
       - traefik.http.routers.portfolio-web-${PROJECT}.priority=10
       - traefik.http.routers.portfolio-web-${PROJECT}.entrypoints=websecure
@@ -68,15 +78,16 @@ services:
       - traefik.http.routers.portfolio-stats-${PROJECT}.middlewares=portfolio-stats-strip-${PROJECT}
       - traefik.http.middlewares.portfolio-stats-strip-${PROJECT}.stripprefix.prefixes=/stats
     # Two replicas behind Traefik: a crash or a deploy (start-first) never drops the site. The CMS
-    # revalidates every replica: it resolves the portfolio-web alias to all its addresses.
+    # tells every replica about a save: it resolves the portfolio-web alias to all its addresses.
     stop_grace_period: 20s
     healthcheck:
+      # Green once every page can be served without the CMS, so a deploy never swaps in a web that has no content.
       # 127.0.0.1, not localhost: localhost resolves to ::1 first in Alpine.
-      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/robots.txt']
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/_internal/health']
       interval: 60s
       timeout: 10s
       retries: 3
-      start_period: 20s
+      start_period: 60s
       start_interval: 3s
     logging:
       driver: 'json-file'
@@ -88,11 +99,17 @@ services:
         limits:
           cpus: '1'
           memory: 256M
+          pids: 200
       replicas: 2
 
   cms:
     image: ${CMS_IMAGE_REFERENCE:?A CMS digest reference is required}
     restart: unless-stopped
+    # Only the media volume is writable. root inside the container has no capability either, so files
+    # go into the volume as the cms user (tar through docker exec), never with chown.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     depends_on:
       postgres:
         condition: service_healthy
@@ -104,19 +121,26 @@ services:
       - PREVIEW_SECRET=${PREVIEW_SECRET}
       - REVALIDATE_SECRET=${REVALIDATE_SECRET}
       - REVALIDATE_URLS=http://portfolio-web:3000/_internal/revalidate
-      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
+      # The CMS gives its two website accounts these keys at every start, so they always match the web's.
+      - CMS_READ_API_KEY=${CMS_READ_API_KEY}
+      - CMS_CONTACT_API_KEY=${CMS_CONTACT_API_KEY}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
+      - CONTACT_PING_URL=${CONTACT_PING_URL}
       - MEDIA_DIR=/data/media
     volumes:
       - portfolio-uploads-volume:/data/media
+    # Not on public-network, where every project on the host could open the admin around Cloudflare
+    # Access: Traefik reaches the CMS over portfolio-ops-network, which only Traefik and this project
+    # join. That network has no route out; Discord is reached over portfolio-cms-network.
     networks:
-      public-network:
+      portfolio-ops-network:
       portfolio-cms-network:
         aliases: [portfolio-cms]
       portfolio-internal-network:
         aliases: [portfolio-cms]
     labels:
       - traefik.enable=true
-      - traefik.docker.network=public-network
+      - traefik.docker.network=portfolio-ops-network
       - traefik.http.routers.portfolio-cms-${PROJECT}.rule=Host(`${CMS_DOMAIN}`)
       - traefik.http.routers.portfolio-cms-${PROJECT}.entrypoints=websecure
       - traefik.http.routers.portfolio-cms-${PROJECT}.tls=true
@@ -124,7 +148,8 @@ services:
       - traefik.http.routers.portfolio-cms-${PROJECT}.service=portfolio-cms-${PROJECT}
       - traefik.http.services.portfolio-cms-${PROJECT}.loadbalancer.server.port=3000
     healthcheck:
-      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/api/users/me']
+      # Reads from the database; its first request also starts the job that sends the notices.
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/api/health']
       interval: 60s
       timeout: 10s
       retries: 3
@@ -141,10 +166,20 @@ services:
         limits:
           cpus: '1'
           memory: 768M
+          pids: 200
 
+  # Toolkit refuses a changed image while a container of the old one exists, and never recreates that
+  # container for changed settings either: both take effect with the steps in
+  # docs/runbooks/dependency-updates.md#postgres-patch-upgrade.
   postgres:
-    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5 # the running data image: toolkit refuses a changed one; 18.7 is a separate explicit upgrade (docs/runbooks/dependency-updates.md#postgres-patch-upgrade)
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    # The entrypoint starts as root, takes ownership of the data folder and steps down to postgres.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    tmpfs: [/tmp, /var/run/postgresql]
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
@@ -172,6 +207,7 @@ services:
         limits:
           cpus: '0.5'
           memory: 256M
+          pids: 200
 
   # Database UI at jankominek.com/ops/db, inside this environment's own project and network, so it
   # can only ever reach this environment's Postgres. Adminer reads only the last path segment of
@@ -179,13 +215,16 @@ services:
   adminer:
     image: adminer:6.3.2-standalone@sha256:0880577b7461faa752da5b2387c208ff9fa4ce07e797c489d3ad87810ba0f2bd
     restart: unless-stopped
+    # No read_only: Compose cannot write the inline config below into a read-only container.
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     depends_on:
       postgres:
         condition: service_healthy
     # The login-servers plugin allows exactly one server, this project's Postgres, so Adminer cannot be
     # pointed at any other host. It is NOT on public-network (a compromised public container could bypass
-    # Traefik's auth): only on portfolio-ops-network (Traefik and ops UIs only, created by Infrastructure)
-    # and this project's internal network.
+    # Traefik's auth): only on portfolio-ops-network (see the cms service) and this project's internal
+    # network.
     configs:
       - source: adminer-login-servers
         target: /var/www/html/plugins-enabled/login-servers.php
@@ -226,6 +265,7 @@ services:
         limits:
           cpus: '0.25'
           memory: 128M
+          pids: 50
 
 configs:
   adminer-login-servers:

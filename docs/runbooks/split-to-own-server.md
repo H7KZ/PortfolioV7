@@ -7,10 +7,11 @@ Use this to decide where ingress and observability live and to move this reposit
 | Need                                        | Provided by                                                                              |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | external network `public-network`, Traefik  | Infrastructure `ingress` target (also owns the origin firewall, `MAINTENANCE_AT`)        |
+| Traefik joined to `portfolio-ops-network`   | the same; without it the CMS and `/ops/db` answer 504                                    |
 | Umami for `/stats`                          | Infrastructure `observability` target (service `umami`, network `observability-network`) |
 | Docker, the deploy user, the toolkit loader | [Fresh server](fresh-server.md) steps 2 and 3                                            |
 
-Apps attach to `public-network` with the same Traefik labels everywhere. This repository ships no Traefik, so a dedicated server that has none must first run Infrastructure's `ingress` (and `observability` for analytics) from the Infrastructure repository, then follow [Fresh server](fresh-server.md).
+The web attaches to `public-network`, the CMS and Adminer to `portfolio-ops-network`, with the same Traefik labels everywhere. This repository ships no Traefik, so a dedicated server that has none must first run Infrastructure's `ingress` (and `observability` for analytics) from the Infrastructure repository, then follow [Fresh server](fresh-server.md).
 
 ## Move to another server
 

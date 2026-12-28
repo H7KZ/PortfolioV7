@@ -9,24 +9,24 @@
     "preview": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
     "type-check": "nuxt typecheck",
-    "lint": "eslint server app/utils app/composables",
-    "test:redesign": "playwright test"
+    "lint": "eslint server app/utils app/composables tests/unit tests/site",
+    "test:redesign": "playwright test --project=redesign",
+    "test:site": "playwright test --project=chromium --project=firefox --project=webkit"
   },
   "dependencies": {
     "@portfolio/content": "workspace:*",
     "nuxt": "^4.7.1",
     "vue": "^3.5.47",
-    "vue-router": "^5.7.2",
-    "zod": "catalog:"
+    "vue-router": "^5.7.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@iconify-json/tabler": "^1.2.52",
     "@nuxtjs/i18n": "^10.8.0",
     "@playwright/test": "^1.66.0",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "catalog:",
+    "h3": "^1.15.11",
     "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "unplugin-icons": "^24.0.1",

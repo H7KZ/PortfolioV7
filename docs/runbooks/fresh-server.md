@@ -29,7 +29,7 @@ Skip step 2 and 3 where the server already has Docker, the deploy user and Infra
 
 ```bash
 apt-get update && apt-get -y upgrade
-apt-get install -y git python3 curl nftables ca-certificates
+apt-get install -y git python3 curl nftables ca-certificates rsync
 adduser --disabled-password --gecos '' deploy               # the name you will store in the SSH_USER variable
 install -d -m 0700 -o deploy -g deploy /home/deploy/.ssh
 echo '<deploy public key>' > /home/deploy/.ssh/authorized_keys
@@ -79,37 +79,42 @@ This installs `/usr/local/libexec/toolkit-run-bundle` and the deploy user's sing
 
 ## 4. GitHub secrets, variables, environments (GitHub)
 
-Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environment `production`, with the values listed in [Secrets and config](secrets-and-config.md). Allow all deployment branches so any target can be deployed from any workflow ref.
+Create the repository secrets and variables (the backup and alert ones come from the Toolkit's `scripts/setup-secrets.py --apply`), then the environment `production`, with the values listed in [Secrets and config](secrets-and-config.md). Allow only the branch `main` to deploy to that environment.
 
-When moving servers, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRINT` (last, at the cutover in step 8). Every application secret stays the same: the restored databases and the API keys indexed by `PAYLOAD_SECRET` expect the original values.
+When moving or rebuilding a server, change only `SSH_HOST`, `SSH_PORT` and `SSH_HOST_FINGERPRINT`, now: the next step deploys to the server they name. The old server keeps serving until the DNS cutover, but no workflow reaches it any more. Every application secret stays the same. GitHub never shows a stored secret; if one has to be entered again, take it from [its second home](secrets-and-config.md#second-home-of-the-secrets).
 
 ## 5. Deploy in this order (GitHub)
 
 Run each workflow from the Actions tab and wait for it to finish before the next.
 
 1. **Host Sync** (`host-sync.yml`). Deploy runs it too; alone first, it surfaces missing secrets early.
-2. **Deploy** with `environment` `production`. Builds web and CMS images, dumps any existing CMS database, starts Postgres, CMS and web. First deployment may skip the dump only when neither a database container nor volume exists.
+2. **Deploy** with `environment` `production`. Builds web and CMS images and starts Postgres, CMS, web and Adminer. **On an empty server this run ends red, and that is expected**: the web stays `unhealthy` until the CMS has content, because it has nothing to show. After about four minutes the run stops with `docker failed (exit 1); private diagnostic: ...`. On the server `docker ps` must then show the two web containers `unhealthy` and all others `healthy`; anything else is a real problem ([Troubleshooting](troubleshooting.md)). The containers keep running. Note the release ID from the run summary.
+3. Fill the CMS: [step 6](#6-fill-the-cms). The web then turns healthy by itself within two minutes.
+4. **Rollback** with `operation` `activate` and `release_id` that ID. It must end green. Only now does the server have a `current` release, so only now do the boot reconcile and the backup before each deploy work.
 
-Public health URLs (`https://jankominek.com/` and `/robots.txt`) must answer when production activates. If DNS cannot route yet, run `operation` `stage` instead and activate through [Rollback](rollback-and-recovery.md#activate-a-staged-release) after step 8.
+The check asks this server's own Traefik under the real hostname, so DNS does not have to point here yet. The certificate must be valid: Infrastructure's Traefik gets it through Cloudflare's DNS, also before the cutover.
 
 All `portfolio-*` networks and volumes are created by these deploys from the resolved Compose model, never by hand. Only `public-network` is shared: Infrastructure's Traefik creates it and must be deployed first.
 
-## 6. Restore data (a moved server or a rebuilt one)
+## 6. Fill the CMS
 
-On a first-ever install there is nothing to restore; skip to step 7. Otherwise, after step 5 has produced running, empty containers, restore the CMS database and media from the encrypted backups: follow [Backups: restore](backups.md#restore). Use the same secrets as before.
+- **A moved or rebuilt server:** restore the media and the database from the encrypted backups: [Backups: restore](backups.md#restore). Until that is done the backup schedule of the new server reports failures (`output too small`), because it refuses to store the empty database and volume. In the database part skip the command that carries over newer messages.
+- **A first-ever install:** [V6 content import](content-import.md), which also creates the API-key users the web signs in with, then the [V7 content seed](v7-content-seed.md).
+
+Then go back to step 5, point 4.
 
 ## 7. Initialize and enable
 
-1. Create the first Payload admin user at `https://cms.jankominek.com/admin`, or skip it when the database was restored. Import V6 content only on a brand-new empty CMS: [V6 content import](content-import.md).
+1. Sign in at `https://cms.jankominek.com/admin` (on a moved server after step 8).
 2. Umami: the website id is kept in the shared Umami; set it as the `production` environment variable `UMAMI_WEBSITE_ID` (a restored or merged Umami already has it) and redeploy production so the web emits the tracker.
 3. Host Sync already enabled boot reconcile and, after one successful backup, the backup timer ([Backups](backups.md#owner-setup-once-for-all-repositories)). Confirm with `deployment/toolkit doctor` (**VPS as deploy user**), then dispatch Backup Verify with `check` `both`.
 
 ## 8. Cut over DNS (moves only)
 
 1. Lower the TTL of the records from step 1 a day ahead (proxied records are already short-lived).
-2. Stop writers on the old server, capture a final copy there (`sudo deployment/toolkit backup run --pinned`) and restore it to the new one (step 6, `--tier pinned`) so the data is current. Moving every repository of a shared host follows Infrastructure's [migrate-host runbook](https://github.com/H7KZ/Infrastructure/tree/main/docs/runbooks/migrate-host.md).
+2. Stop the CMS on the old server so nothing is written any more (`docker stop portfolio-cms-1`; its site stays up, its contact form does not), capture a final copy there (`deployment/toolkit backup run --pinned`, both **old VPS as deploy user**, from the checkout) and restore it to the new one (step 6, `--tier pinned`) so the data is current. Moving every repository of a shared host follows Infrastructure's [migrate-host runbook](https://github.com/H7KZ/Infrastructure/tree/main/docs/runbooks/migrate-host.md).
 3. Point the proxied records at the new server's IP. Check the apex, `/cs`, `/media`, `/stats/stats.js`, a contact-form submission, CMS save then page refresh, and the protected hostnames and `/ops/db` through Cloudflare. Direct requests to the VPS may be rejected by the origin firewall; test through the proxy.
-4. Update `SSH_HOST`, `SSH_PORT`, `SSH_HOST_FINGERPRINT` to the new server if not done yet, and prove the pipeline reaches the new host by running **Rollback** with `environment` `production`, `operation` `reconcile` (see [Rollback and recovery](rollback-and-recovery.md#reconcile)).
+4. Prove once more that the pipeline reaches the new host: **Rollback** with `environment` `production`, `operation` `reconcile` ([Rollback and recovery](rollback-and-recovery.md#reconcile)).
 
 ## 9. Decommission the old VPS
 
@@ -128,7 +133,7 @@ docker ps --format '{{.Names}}' | grep '^portfolio-' | xargs -r docker stop
 
 ## Verify
 
-- Actions: Host Sync and Deploy production green.
+- Actions: Host Sync green, then Rollback with `activate` green (the first Deploy is red, step 5).
 - **VPS as deploy user:** `deployment/toolkit doctor` reports no `fail`; `docker ps` shows `portfolio-web-1`, `portfolio-cms-1`, `portfolio-postgres-1` and `portfolio-adminer-1` healthy.
 - `https://jankominek.com/` loads, `/stats/stats.js` is served, a CMS edit appears on the site after a refresh.
 - Backup Verify (freshness, then drill) is green in Actions.

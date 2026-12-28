@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import Icons from 'unplugin-icons/vite'
+import { csp } from './server/utils/csp'
 
 export default defineNuxtConfig({
 	compatibilityDate: '2026-09-01',
@@ -24,11 +25,13 @@ export default defineNuxtConfig({
 				{ name: 'google', content: 'notranslate' },
 				{ name: 'format-detection', content: 'telephone=no' }
 			],
-			// The theme is set before the first paint, so a visitor who chose the light one never sees a dark flash.
+			// The theme is set before the first paint, so a visitor who chose the light one never sees a dark flash. The colors are those of ThemeToggle.vue.
 			script: [
 				{
 					innerHTML:
-						"document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}"
+						"document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#f7f8f9'}}catch{}",
+					// Behind the meta tags (100), because it changes one of them.
+					tagPriority: 101
 				}
 			],
 			link: [
@@ -50,10 +53,6 @@ export default defineNuxtConfig({
 		inlineStyles: true
 	},
 
-	experimental: {
-		viewTransition: true
-	},
-
 	i18n: {
 		strategy: 'prefix_except_default',
 		defaultLocale: 'en',
@@ -61,12 +60,8 @@ export default defineNuxtConfig({
 			{ code: 'en', language: 'en', name: 'English' },
 			{ code: 'cs', language: 'cs', name: 'Čeština' }
 		],
-		detectBrowserLanguage: {
-			useCookie: true,
-			cookieKey: 'locale',
-			redirectOn: 'root',
-			alwaysRedirect: false
-		},
+		// app/middleware/language.global.ts does it: the module stores a language the visitor never chose and gives English to Slovak browsers.
+		detectBrowserLanguage: false,
 		baseUrl: process.env.NUXT_PUBLIC_SITE_URL ?? 'http://localhost:45173'
 	},
 
@@ -74,30 +69,50 @@ export default defineNuxtConfig({
 		cmsInternalUrl: 'http://localhost:43000',
 		cmsReadApiKey: '',
 		cmsContactApiKey: '',
-		/** Origin of Umami, only needed for impact numbers read from a share link. */
-		umamiUrl: '',
+		/** The uploads of the CMS. The site only reads them. */
+		mediaDir: '../cms/media',
+		/** Keeps the last content over a restart. Replicas can share it. */
+		contentDir: '.data/content',
 		previewSecret: 'local-preview-secret',
 		revalidateSecret: 'local-revalidate-secret',
+		/** security.txt counts its expiry from here. */
+		builtAt: new Date().toISOString(),
 		public: {
 			siteUrl: 'http://localhost:45173',
+			/** Shown on the error page when the CMS cannot give the address. */
+			contactEmail: 'contact@jankominek.com',
 			umamiWebsiteId: '',
 			noindex: false
 		}
 	},
 
 	nitro: {
-		storage: {
-			content: { driver: 'memory' }
-		},
 		compressPublicAssets: true
 	},
 
 	routeRules: {
-		'/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } },
-		'/favicon.ico': { headers: { 'x-content-type-options': 'nosniff' } },
-		'/favicon.png': { headers: { 'x-content-type-options': 'nosniff' } },
-		'/favicon/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } },
-		'/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } }
+		// A rule and not a middleware, because it also covers files, redirects and errors.
+		'/**': {
+			headers: {
+				'x-content-type-options': 'nosniff',
+				'x-frame-options': 'DENY',
+				'x-xss-protection': '0',
+				'referrer-policy': 'strict-origin-when-cross-origin',
+				'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+				'cross-origin-opener-policy': 'same-origin'
+			}
+		},
+		'/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+		// These names never change, so a new icon has to reach a returning visitor by itself.
+		'/favicon/**': { headers: { 'cache-control': 'public, max-age=86400' } },
+		'/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }
+	},
+
+	// Pages replace this policy with one that names their own scripts (server/plugins/csp.ts). The dev server needs scripts that no policy knows.
+	$production: {
+		// No default, because content in a folder that goes away with the container would be missed only when the CMS is down (server/plugins/secrets.ts).
+		runtimeConfig: { contentDir: '' },
+		routeRules: { '/**': { headers: { 'content-security-policy': csp() } } }
 	},
 
 	vite: {

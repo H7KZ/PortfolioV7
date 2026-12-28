@@ -28,7 +28,7 @@ const webp = computed(() => webpSrcset(image))
 			:src="image.url"
 			:srcset="webp"
 			:sizes="sizes"
-			:alt="alt ?? image.alt"
+			:alt="alt ?? image.alt ?? ''"
 			:width="image.width ?? undefined"
 			:height="image.height ?? undefined"
 			:loading="priority ? 'eager' : 'lazy'"

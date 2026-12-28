@@ -4,12 +4,10 @@ import type { ProjectCard } from '#shared/types/content'
 const {
 	project,
 	linkLabel,
-	priority = false,
 	featured = false
 } = defineProps<{
 	project: ProjectCard
-	linkLabel: string
-	priority?: boolean
+	linkLabel?: string | null
 	/** One card across the whole row, with the image beside the text on desktop. */
 	featured?: boolean
 }>()
@@ -25,17 +23,18 @@ const FEATURED_SIZES = '(min-width: 1440px) 740px, (min-width: 1024px) 62vw, 100
 <template>
 	<article
 		class="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 ease-(--ease) hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus"
-		:class="[accent.class, featured ? 'lg:grid lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]' : '']"
+		:class="[accent.class, featured ? 'roomy:grid roomy:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]' : '']"
 		:style="accent.style"
 	>
-		<div class="relative flex shrink-0 overflow-hidden bg-surface-2" :class="featured ? 'h-62 md:h-[420px] lg:h-full lg:min-h-[480px]' : 'h-62 md:h-56'">
+		<div
+			class="relative flex shrink-0 overflow-hidden bg-surface-2"
+			:class="featured ? 'h-62 md:h-[420px] roomy:h-full roomy:min-h-[480px]' : 'h-62 md:h-56'"
+		>
 			<ResponsiveImage
 				v-if="image"
 				:image="image"
 				alt=""
-				:priority="priority"
 				class="absolute inset-0"
-				:style="{ viewTransitionName: `project-${project.slug}` }"
 				:img-class="featured ? 'object-left-top' : 'object-top'"
 				:sizes="featured ? FEATURED_SIZES : SIZES"
 			/>
@@ -45,26 +44,28 @@ const FEATURED_SIZES = '(min-width: 1440px) 740px, (min-width: 1024px) 62vw, 100
 				aria-hidden="true"
 			></div>
 		</div>
-		<div class="flex flex-1 flex-col gap-3 px-6 pt-6 pb-[22px]" :class="featured ? 'lg:gap-4 lg:p-9' : ''">
+		<div class="flex flex-1 flex-col gap-3 px-6 pt-6 pb-[22px] wrap-anywhere" :class="featured ? 'lg:gap-4 lg:p-9' : ''">
+			<!-- Beside other cards the line always takes the height of two, so the titles of a row start together. -->
+			<p v-if="project.card?.meta || project.card?.year" class="type-mono-label text-mute" :class="featured ? '' : 'content-end wide:min-h-8'">
+				{{ project.card.meta }}
+				<span v-if="project.card.year" class="whitespace-nowrap"><template v-if="project.card.meta">· </template>{{ project.card.year }}</span>
+			</p>
 			<!-- The status sits beside the text, because on the screenshot it covered the product's own logo. -->
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+				<h3 class="text-ink" :class="featured ? 'type-h2-section' : 'type-h3-desktop'">
+					<NuxtLink
+						:to="href(`/projects/${project.slug}`)"
+						class="text-ink no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+						@click="emit('open')"
+						>{{ splitDot(project.title).text }}</NuxtLink
+					>
+				</h3>
 				<UiStatus v-if="project.card?.badge" tone="live">{{ project.card.badge }}</UiStatus>
-				<p class="type-mono-label text-mute">
-					{{ project.card?.meta }}<template v-if="project.card?.year"> · {{ project.card.year }}</template>
-				</p>
 			</div>
-			<h3 class="text-ink" :class="featured ? 'type-h2-section' : 'type-h3-desktop'">
-				<NuxtLink
-					:to="href(`/projects/${project.slug}`)"
-					class="text-ink no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-					@click="emit('open')"
-					>{{ project.title.replace(/\.$/, '') }}</NuxtLink
-				>
-			</h3>
-			<p class="type-body text-ink-soft" :class="featured ? 'lg:type-body-l' : 'md:type-body-s'">{{ project.card?.description }}</p>
+			<p v-if="project.card?.description" class="type-body text-ink-soft" :class="featured ? 'lg:type-body-l' : ''">{{ project.card.description }}</p>
 			<UiTags :tags="project.card?.chips" />
 			<div class="min-h-0 flex-1" aria-hidden="true"></div>
-			<p class="flex items-start justify-between border-t border-line pt-4 type-mono-s" aria-hidden="true">
+			<p v-if="linkLabel" class="flex items-start justify-between border-t border-line pt-4 type-mono-s" aria-hidden="true">
 				<span class="text-ink">{{ linkLabel }}</span>
 				<span class="text-accent transition-transform duration-200 ease-(--ease) group-hover:translate-x-1"><ArrowGlyph /></span>
 			</p>

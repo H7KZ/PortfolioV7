@@ -13,8 +13,10 @@ declare -gA BACKUP_EXT BACKUP_PAUSE BACKUP_MIN_BYTES BACKUP_DRILL
 BACKUP_COMPONENTS=(cms-postgres cms-uploads)
 
 # CMS content. Custom-format dump, so the drill and a restore use pg_restore.
+# The tables without any content come out near 94 kB, the site's content far above: an emptied or
+# freshly created database fails the run instead of becoming the newest backup.
 BACKUP_EXT["cms-postgres"]=pgdump
-BACKUP_MIN_BYTES["cms-postgres"]=10000
+BACKUP_MIN_BYTES["cms-postgres"]=150000
 BACKUP_DRILL["cms-postgres"]="postgres deployment/production/docker-compose.production.yml"
 
 # CMS media (/media/<file> on the site). Files are write-once, so nothing is paused.
@@ -44,10 +46,15 @@ produce_cms_postgres() {
   docker exec "$id" sh -ceu 'exec pg_dump -Fc --compress=0 --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 }
 
+# Reads the volume, not the CMS container: a CMS that is down must not stop the backup every deploy
+# starts with. The Postgres image is on the host already and has tar.
 produce_cms_uploads() {
-  local id
-  id="$(_container portfolio cms)" || return 1
-  docker exec "$id" tar -C /data/media -cf - .
+  local id image
+  docker volume inspect portfolio-uploads-volume >/dev/null || return 1
+  id="$(docker ps -aq --filter label=com.docker.compose.project=portfolio --filter label=com.docker.compose.service=postgres | head -n 1)" || return 1
+  image="$(docker inspect -f '{{.Image}}' "$id")" || return 1
+  docker run --rm --pull never --network none --read-only --log-driver none \
+    -v portfolio-uploads-volume:/data/media:ro --entrypoint tar "$image" -C /data/media -cf - .
 }
 
 # Extra drill checks: the restored database holds the application's own bookkeeping table.
