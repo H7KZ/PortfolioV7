@@ -1,13 +1,15 @@
+import { localizePath } from '@portfolio/content/addresses'
+
 const LOCALES = ['en', 'cs'] as const
 
 function localized(site: string, path: string, locale: (typeof LOCALES)[number]): string {
-	if (locale === 'en') return `${site}${path}`
-	return path === '/' ? `${site}/cs` : `${site}/cs${path}`
+	return escapeXml(`${site}${localizePath(path, locale)}`)
 }
 
 export default defineEventHandler(async event => {
 	const site = useRuntimeConfig().public.siteUrl
-	const { projects, posts, pages: singlePages } = await content().sitemap()
+	const [{ projects, posts, pages: singlePages }, czechBlog] = await Promise.all([content().sitemap(), content().blog('cs', false)])
+	const untranslated = new Set(czechBlog.posts.filter(post => post.untranslated).map(post => post.slug))
 
 	const pages: { path: string; priority: string; lastmod?: string; locales?: readonly (typeof LOCALES)[number][] }[] = [
 		{ path: '/', priority: '1.0' },
@@ -15,7 +17,12 @@ export default defineEventHandler(async event => {
 		{ path: '/contact', priority: '0.6' },
 		{ path: '/blog', priority: '0.5' },
 		...projects.map(project => ({ path: `/projects/${project.slug}`, priority: '0.8', lastmod: project.updatedAt })),
-		...posts.map(post => ({ path: `/blog/${post.slug}`, priority: '0.7', lastmod: post.updatedAt })),
+		...posts.map(post => ({
+			path: `/blog/${post.slug}`,
+			priority: '0.7',
+			lastmod: post.updatedAt,
+			locales: untranslated.has(post.slug) ? (['en'] as const) : LOCALES
+		})),
 		...singlePages.map(page => ({
 			path: `/${page.slug}`,
 			priority: '0.6',

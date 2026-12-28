@@ -28,6 +28,8 @@ The V7 redesign contract is [redesign/SPEC.md](redesign/SPEC.md), with tasks in 
 | ---------------------------------------------------- | ----------------------------------------------------------------------- |
 | [0001](adr/0001-repository-standard.md)              | repository standard, naming rules (ingress modes superseded)            |
 | [0002](adr/0002-shared-ingress-and-observability.md) | ingress and observability are Infrastructure's; Adminer per environment |
+| [0003](adr/0003-content-store.md)                    | pages read a stored copy of the content, never the CMS                  |
+| [0004](adr/0004-contact-delivery.md)                 | a contact message is stored once and waits until the owner was told     |
 
 ## Elsewhere
 

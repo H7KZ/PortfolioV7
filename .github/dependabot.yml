@@ -14,9 +14,7 @@ version: 2
 
 multi-ecosystem-groups:
   all-dependencies:
-    # develop: this repository integrates on develop and releases by PR develop -> main.
-    # Security-update PRs always target the default branch (main), whatever target-branch says.
-    target-branch: develop
+    # No target-branch: pull requests go to main, the branch production deploys from.
     schedule:
       interval: monthly
       time: '06:00'
@@ -34,7 +32,7 @@ updates:
     cooldown:
       default-days: 7
 
-  # pnpm workspace: ecosystem npm with the root pnpm-lock.yaml covers every package under apps/, packages/ and modules/.
+  # pnpm workspace: ecosystem npm with the root pnpm-lock.yaml covers every package under apps/ and packages/.
   - package-ecosystem: npm
     directory: /
     multi-ecosystem-group: all-dependencies

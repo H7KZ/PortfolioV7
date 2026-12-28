@@ -1,55 +1,120 @@
-import { text, textarea } from '../fields'
+import { rarely, text, textarea, unused } from '../fields'
 import { defineGlobal } from './define'
 
 export const Blog = defineGlobal({
 	slug: 'blog',
-	label: 'Blog page',
+	label: 'Blog: shared texts',
 	group: 'Pages',
+	previewPath: '/blog',
+	description: 'The page with the list of posts and the words around every post. The posts themselves are in Posts.',
 	fields: [
 		{
 			type: 'tabs',
 			tabs: [
 				{
-					label: 'Index',
+					label: 'List of posts',
 					fields: [
-						text('label', { required: true }),
-						text('heading', { required: true }),
-						textarea('lead'),
-						text('readLabel', { admin: { description: 'Link label on each post card.' } }),
-						{ type: 'row', fields: [text('draftingLabel'), textarea('nextUpText')] },
-						text('minutesShort', { required: true, admin: { description: 'After the reading time in the list, e.g. MIN' } })
+						textarea('heading', {
+							label: 'Heading',
+							required: true,
+							hint: 'Largest text of the page. One or two words. A full stop at the end gets the accent color.'
+						}),
+						textarea('lead', { label: 'Text under the heading', hint: 'What you write about. One sentence, up to about 100 characters.' }),
+						text('readLabel', {
+							label: 'Text at the bottom of each post',
+							hint: 'Up to about 15 characters. The site adds the arrow. Empty hides it.'
+						}),
+						text('untranslatedNote', {
+							label: 'Note on a post without this language',
+							hint: 'Above the post. One short sentence, up to about 40 characters. Empty hides it. The list marks such a post with its language instead.'
+						}),
+						rarely('Line about the next post', [
+							{
+								type: 'row',
+								fields: [
+									text('draftingLabel', { label: 'Mark', hint: 'Under the list, with a dot. One word, e.g. Drafting.' }),
+									textarea('nextUpText', {
+										label: 'Text',
+										hint: 'Beside the mark: what comes next. One sentence. Leave both empty to hide the line.'
+									})
+								]
+							}
+						]),
+						unused(text('label', { required: true })),
+						unused(text('minutesShort')),
+						unused(text('rssLabel'))
 					]
 				},
 				{
-					label: 'Post',
+					label: 'Every post',
 					fields: [
-						text('backLabel', { admin: { description: 'Link above the post title that returns to the blog list, e.g. All posts.' } }),
-						text('tocLabel', { admin: { description: 'Heading of the contents box beside a post, e.g. On this page.' } }),
-						text('minutesLong', { required: true, admin: { description: 'After the reading time on a post, e.g. min read' } }),
-						text('shareLabel', { required: true }),
-						textarea('shareText', { required: true }),
-						text('shareOnXLabel', { required: true }),
-						text('shareOnLinkedInLabel'),
-						text('rssLabel', { required: true }),
 						{
 							type: 'row',
 							fields: [
-								text('nextPostLabel', { admin: { description: 'Above the link to another post.' } }),
-								text('relatedProjectLabel', { admin: { description: 'Above the link to the case study.' } })
+								text('backLabel', { label: 'Link back', hint: 'Above the title, leads to the list. Up to about 20 characters.' }),
+								text('minutesLong', {
+									label: 'Words after the reading time',
+									required: true,
+									hint: 'After the number, e.g. min read. Up to about 10 characters.'
+								}),
+								text('updatedLabel', {
+									label: 'Word before the date of a change',
+									hint: 'Beside the date of the post. One word, e.g. updated.'
+								})
+							]
+						},
+						text('tocLabel', {
+							label: 'Heading of the contents',
+							hint: 'Beside the text on a computer, after the first paragraph on a phone. Up to about 15 characters. Empty hides the contents.'
+						}),
+						text('shareLabel', { label: 'Heading of the share box', required: true, hint: 'Under the text. Up to about 20 characters.' }),
+						textarea('shareText', { label: 'Text in the share box', required: true, hint: 'One sentence, up to about 40 characters.' }),
+						{
+							type: 'row',
+							fields: [
+								text('shareOnLinkedInLabel', { label: 'LinkedIn button', hint: 'Up to about 20 characters. Empty hides it.' }),
+								text('shareOnXLabel', { label: 'X button', required: true, hint: 'Up to about 20 characters.' })
 							]
 						},
 						{
 							type: 'row',
 							fields: [
-								text('copyLabel', { admin: { description: 'Button in the header of each code block, e.g. copy.' } }),
-								text('copiedLabel', { admin: { description: 'Button text for a moment after copying, e.g. copied.' } })
+								text('copyLinkLabel', {
+									label: 'Button that copies the address',
+									hint: 'In the share box. Up to about 20 characters. Empty hides it.'
+								}),
+								text('copiedLinkLabel', { label: 'The same button after a click', hint: 'For a moment. Up to about 20 characters.' })
+							]
+						},
+						{
+							type: 'row',
+							fields: [
+								text('relatedProjectLabel', {
+									label: 'Line above the case study',
+									hint: 'At the end of a post with a case study. Up to about 20 characters. Empty hides the case study.'
+								}),
+								text('nextPostLabel', {
+									label: 'Line above another post',
+									hint: 'At the end of a post. Up to about 15 characters. Empty hides the post.'
+								})
+							]
+						},
+						{
+							type: 'row',
+							fields: [
+								text('copyLabel', { label: 'Button that copies code', hint: 'Above each piece of code. One word. Empty hides it.' }),
+								text('copiedLabel', { label: 'The same button after a click', hint: 'For a moment. One word.' })
 							]
 						}
 					]
 				},
 				{
 					label: 'RSS feed',
-					fields: [text('feedTitle', { required: true }), textarea('feedDescription', { required: true })]
+					description: 'What people see who read the blog in an RSS reader.',
+					fields: [
+						text('feedTitle', { label: 'Name of the feed', required: true, hint: 'In the list of a reader. A few words.' }),
+						textarea('feedDescription', { label: 'Description', required: true, hint: 'One sentence, up to about 105 characters.' })
+					]
 				}
 			]
 		}

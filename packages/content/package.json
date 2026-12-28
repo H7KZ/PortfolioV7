@@ -5,12 +5,16 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./addresses": "./src/addresses.ts",
     "./contact-form": "./src/contact-form.ts",
+    "./html": "./src/html.ts",
+    "./limits": "./src/limits.ts",
+    "./preview-link": "./src/preview-link.ts",
     "./types": "./src/payload-types.ts"
   },
   "scripts": {
     "type-check": "tsc --noEmit",
-    "lint": "eslint src"
+    "lint": "eslint src tests"
   },
   "dependencies": {
     "zod": "catalog:"

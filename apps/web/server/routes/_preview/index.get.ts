@@ -11,5 +11,7 @@ export default defineEventHandler(event => {
 		path: '/',
 		expires: new Date(Number(expires))
 	})
+	// Without it the root sends a browser that prefers Czech on to /cs, and the English page could not be checked.
+	if (path === '/') setCookie(event, 'locale', 'en', { sameSite: 'lax', secure: !import.meta.dev, path: '/' })
 	return sendRedirect(event, path, 302)
 })

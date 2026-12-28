@@ -1,7 +1,10 @@
 import type { Locale } from '#shared/types/content'
+import { isObject } from './cms'
 
-/** Short, because the caller renders a page: a source that is slow or blocked leaves the value typed in the CMS. */
+/** A source that is slow today is asked again five minutes later. */
 const TIMEOUT_MS = 3000
+/** Real answers have about 30 kB. */
+const MAX_BYTES = 1_000_000
 
 interface LiveRow {
 	live?: string | null
@@ -11,60 +14,63 @@ interface LiveRow {
 	sub?: string | null
 }
 
-async function getJson<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
-	const response = await fetch(url, { headers: { 'user-agent': 'portfolio-web', ...headers }, signal: AbortSignal.timeout(TIMEOUT_MS) })
-	if (!response.ok) throw new Error(`${new URL(url).hostname} responded ${response.status}`)
-	return (await response.json()) as T
+async function readCount(url: string): Promise<number> {
+	const response = await fetch(url, {
+		headers: { 'user-agent': `portfolio-web (+${useRuntimeConfig().public.siteUrl})` },
+		signal: AbortSignal.timeout(TIMEOUT_MS)
+	})
+	const { hostname } = new URL(url)
+	if (!response.ok || !response.body) throw new Error(`${hostname} responded ${response.status}`)
+
+	const chunks: Uint8Array[] = []
+	let size = 0
+	for await (const chunk of response.body) {
+		size += chunk.length
+		if (size > MAX_BYTES) throw new Error(`${hostname} sent more than ${MAX_BYTES} bytes`)
+		chunks.push(chunk)
+	}
+	const count = (JSON.parse(Buffer.concat(chunks).toString('utf8')) as { downloads?: unknown } | null)?.downloads
+	if (!Number.isSafeInteger(count) || (count as number) < 0) throw new Error(`${hostname} sent no usable number`)
+	return count as number
 }
 
-/** `modrinth:<slug>, spigot:<id>`, added up. */
-async function pluginDownloads(source: string): Promise<number> {
+/** `modrinth:<slug>, spigot:<id>`, added up. One part that fails makes the whole number unknown. */
+export async function downloads(source: string): Promise<number> {
 	const counts = source.split(',').map(async part => {
 		const [host, id = ''] = part.trim().split(':')
-		if (host === 'modrinth' && /^[\w-]+$/.test(id)) return (await getJson<{ downloads: number }>(`https://api.modrinth.com/v2/project/${id}`)).downloads
-		if (host === 'spigot' && /^\d+$/.test(id)) return (await getJson<{ downloads: number }>(`https://api.spiget.org/v2/resources/${id}`)).downloads
-		throw new Error(`unknown source ${part}`)
+		if (host === 'modrinth' && /^[\w-]+$/.test(id)) return readCount(`https://api.modrinth.com/v2/project/${id}`)
+		if (host === 'spigot' && /^\d+$/.test(id)) return readCount(`https://api.spiget.org/v2/resources/${id}`)
+		throw new Error(`unknown source ${part.trim()}`)
 	})
-	return (await Promise.all(counts)).reduce((sum, count) => sum + count, 0)
+	const sum = (await Promise.all(counts)).reduce((total, count) => total + count, 0)
+	if (!Number.isSafeInteger(sum)) throw new Error('the parts add up to no usable number')
+	return sum
 }
 
-/** `<share id>` or `<share id>@<from date>`. A share link only reads one site's statistics, so no Umami login is stored here. */
-async function umamiVisitors(source: string): Promise<number> {
-	const { umamiUrl } = useRuntimeConfig()
-	const [id = '', from] = source.trim().split('@')
-	if (!umamiUrl || !/^\w+$/.test(id)) throw new Error('Umami is not configured')
-	const share = await getJson<{ websiteId: string; token: string }>(`${umamiUrl}/api/share/${id}`)
-	const startAt = from ? Date.parse(from) : 0
-	const stats = await getJson<{ visitors: number | { value: number } }>(
-		`${umamiUrl}/api/websites/${share.websiteId}/stats?startAt=${startAt}&endAt=${Date.now()}`,
-		{
-			'x-umami-share-token': share.token
-		}
-	)
-	return typeof stats.visitors === 'number' ? stats.visitors : stats.visitors.value
+const isLive = (row: LiveRow) => row.live === 'pluginDownloads' && Boolean(row.liveSource)
+
+/** Every source that the given lists of projects read a number from. */
+export function liveSources(lists: unknown[]): Set<string> {
+	const projects = lists.flatMap(list => (isObject(list) ? (list.docs as { impact?: LiveRow[] | null }[]) : []))
+	return new Set(projects.flatMap(project => (project.impact ?? []).filter(isLive).map(row => row.liveSource!)))
 }
 
-/** The source holds an Umami share id, which opens the site's whole statistics, so it stays on the server. */
+/** Where a number comes from is only for the server. */
 function publicRow<T extends LiveRow>({ live: _live, liveSource: _source, liveSub: _sub, ...row }: T): Omit<T, 'live' | 'liveSource' | 'liveSub'> {
 	return row
 }
 
-/** Replaces the value of rows that read a live number. The content cache holds the result for a day, so each source is asked about once a day. */
-export async function withLiveValues<T extends LiveRow>(rows: T[] | null | undefined, locale: Locale): Promise<ReturnType<typeof publicRow<T>>[]> {
+/** Puts the last known number in place of the typed one. Downloads never fall, so a lower number than the typed one is wrong. */
+export function withLiveValues<T extends LiveRow>(
+	rows: T[] | null | undefined,
+	locale: Locale,
+	countOf: (source: string) => number | undefined
+): ReturnType<typeof publicRow<T>>[] {
 	const number = new Intl.NumberFormat(locale)
-	return Promise.all(
-		(rows ?? []).map(async row => {
-			if (!row.live || row.live === 'none' || !row.liveSource) return publicRow(row)
-			try {
-				const plugin = row.live === 'pluginDownloads'
-				const count = plugin ? await pluginDownloads(row.liveSource) : await umamiVisitors(row.liveSource)
-				if (!Number.isFinite(count) || count <= 0) return publicRow(row)
-				const value = plugin && count >= 1000 ? `${number.format(Math.floor(count / 1000) * 1000)}+` : number.format(count)
-				return { ...publicRow(row), value, sub: row.liveSub || row.sub }
-			} catch (error) {
-				console.warn(`live.unavailable kind=${row.live} error=${(error as Error).message}`)
-				return publicRow(row)
-			}
-		})
-	)
+	return (rows ?? []).map(row => {
+		const count = isLive(row) ? countOf(row.liveSource!) : undefined
+		if (!count || count < Number(row.value.replace(/\D/g, ''))) return publicRow(row)
+		const value = count >= 1000 ? `${number.format(Math.floor(count / 1000) * 1000)}+` : number.format(count)
+		return { ...publicRow(row), value, sub: row.liveSub || row.sub }
+	})
 }

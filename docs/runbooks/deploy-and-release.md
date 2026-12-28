@@ -1,6 +1,6 @@
 # Deploy and release
 
-Use this to ship code or configuration: what each workflow does, its inputs, and how a release moves from build to live. Jobs run on the self-hosted runner when one is idle, otherwise on GitHub-hosted runners ([`_runner.yml`](../../.github/workflows/_runner.yml)); the self-hosted runner has no `gh`, so jobs that call it first run `deployment/scripts/ensure-gh.sh`, which fetches a pinned, checksum-verified copy. The server only receives immutable toolkit releases over SSH. For a server that does not exist yet use [Fresh server](fresh-server.md).
+Use this to ship code or configuration: what each workflow does, its inputs, and how a release moves from build to live. Verify Code, Backup Verify and Rollback always run on GitHub-hosted runners; other jobs run on the self-hosted runner when one is idle, otherwise on GitHub-hosted runners ([`_runner.yml`](../../.github/workflows/_runner.yml)); the self-hosted runner has no `gh`, so jobs that call it first run `deployment/scripts/ensure-gh.sh`, which fetches a pinned, checksum-verified copy. The server only receives immutable toolkit releases over SSH. For a server that does not exist yet use [Fresh server](fresh-server.md).
 
 ## Targets
 
@@ -12,17 +12,17 @@ Images go to `ghcr.io/h7kz/portfoliov7/{web,cms}`. Analytics is the shared Umami
 
 ## Workflows
 
-| Workflow         | File                                        | Trigger                                        | Purpose                                                                                             |
-| ---------------- | ------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Verify Code      | `verify.yml`                                | pull request, manual, called                   | toolkit pin, type-check, lint, format check                                                         |
-| Deploy           | `deploy.yml`                                | manual                                         | verify, build or reuse images, Host Sync, deploy production (runs from `main` only)                 |
-| Host Sync        | `host-sync.yml`                             | push to `main` (toolkit files), manual, called | install the pinned toolkit, units and `/etc/toolkit/portfolio.env` on the VPS ([below](#host-sync)) |
-| Rollback         | `rollback.yml`                              | manual                                         | restore, activate or reconcile an existing release ([runbook](rollback-and-recovery.md))            |
-| Backup Verify    | `backup-verify.yml`                         | daily and weekly, manual                       | freshness check and restore drill ([runbook](backups.md))                                           |
-| Cleanup Registry | `registry-cleanup.yml`                      | weekly, manual (preview)                       | prune old GHCR image versions; digests retained on the VPS are protected                            |
-| reusable         | `_resolve.yml`, `_build.yml`, `_deploy.yml` | called                                         | resolve a ref to one SHA, build one image, apply one release                                        |
+| Workflow         | File                                        | Trigger                                        | Purpose                                                                                                    |
+| ---------------- | ------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Verify Code      | `verify.yml`                                | pull request, manual, called                   | toolkit pin, checks, audit, builds, schema                                                                 |
+| Deploy           | `deploy.yml`                                | manual                                         | verify, build or reuse images, Host Sync, deploy production (runs from `main` only)                        |
+| Host Sync        | `host-sync.yml`                             | push to `main` (toolkit files), manual, called | from `main` only: install the pinned toolkit, units and `/etc/toolkit/portfolio.env` ([below](#host-sync)) |
+| Rollback         | `rollback.yml`                              | manual                                         | restore, activate or reconcile an existing release ([runbook](rollback-and-recovery.md))                   |
+| Backup Verify    | `backup-verify.yml`                         | daily and weekly, manual                       | freshness check and restore drill ([runbook](backups.md))                                                  |
+| Cleanup Registry | `registry-cleanup.yml`                      | weekly, manual (preview)                       | prune old GHCR image versions; digests retained on the VPS are protected                                   |
+| reusable         | `_resolve.yml`, `_build.yml`, `_deploy.yml` | called                                         | resolve a ref to one SHA, build one image, apply one release                                               |
 
-Deploys are manual; there is no development environment. Deploy, Host Sync and Rollback post to `ALERT_DISCORD_WEBHOOK_URL` when they fail. The GitHub branch selector picks the workflow implementation; `ref` picks the source independently, but every target requires the workflow to run from `main` and a source commit on `main`.
+Deploys are manual; there is no development environment. Deploy, Host Sync, Rollback and Cleanup Registry post to `ALERT_DISCORD_WEBHOOK_URL` when they fail. The GitHub branch selector picks the workflow implementation; `ref` picks the source independently, but every target requires the workflow to run from `main` and a source commit on `main`. Deploy and Host Sync check both before they build, push or install anything.
 
 ## Inputs
 
@@ -50,31 +50,45 @@ Same names, order and defaults as the other repositories (see the [repository st
 ## What a deploy does
 
 1. Resolve `ref` to one full SHA; every later job uses it.
-2. Verify Code (unless `verify` is off): toolkit pin, type-check, lint, format.
+2. Verify Code (unless `verify` is off): see [Verify Code](#verify-code). A failure stops the deploy.
 3. Host Sync brings the VPS in line with the pin and `toolkit.conf` ([below](#host-sync)).
 4. Resolve images: digests from `digests`, or `<environment>-<SHA>` (or `image_tag`) in GHCR; build the ones that are missing, or all with `mode` `build`. New builds carry `<environment>-<full SHA>` and the release version.
 5. `_deploy.yml` verifies the toolkit pin on the controller and on the shipped copy, runs `deployment/prepare-release.py` to render the private dotenv, manifest and archive of tracked `deployment/` files, uploads them to `~/portfolio/incoming/<release-id>`, and runs `bash incoming/deployment/toolkit release <operation> <target>` as the deploy user.
-6. Toolkit takes the repository lock, extracts the immutable snapshot `~/portfolio/versions/<target>/<release-id>/`, uses images already on the host (pulls only missing digests), creates missing `portfolio-*` networks and volumes, applies Compose, waits for health through the host's own Traefik (`127.0.0.1:443` with the real hostname), and only then moves `current` and `previous`. A failed gate re-applies `current` and fails the run (`rolled back automatically`). Images of the newest three snapshots plus `current` and `previous` stay on the host.
+6. When a release is already running, toolkit first takes a full backup ([Backups](backups.md)) and [stops if it fails](troubleshooting.md#a-deploy-stops-because-the-backup-failed). Then it takes the repository lock, extracts the immutable snapshot `~/portfolio/versions/<target>/<release-id>/`, uses images already on the host (pulls only missing digests), creates missing `portfolio-*` networks and volumes, applies Compose, waits for health through the host's own Traefik (`127.0.0.1:443` with the real hostname), and only then moves `current` and `previous`. A failed gate re-applies `current` and fails the run (`rolled back automatically`). Images of the newest three snapshots plus `current` and `previous` stay on the host.
 
 Release IDs are the release version (CalVer `YYYY.MM.DD-<run number>` of the Deploy run; a rerun attempt appends `.<attempt>`). Images are tagged with it and deployed as `name:version@sha256:digest`, so `docker ps` shows the version. After a successful production `deploy`, job `release` tags the source commit `v<version>` and publishes a GitHub Release whose notes `deployment/release-notes.py` groups from the Conventional Commits since the previous `v*` tag (only that job has `contents: write`). A staged release activated later through Rollback gets no tag. Mechanics, locks, hooks and failure behaviour: the [Toolkit deployment contract](https://github.com/H7KZ/Toolkit/tree/main/toolkit/contracts/deployment-release-v1.md).
 
-Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the running CMS database into `~/portfolio/dumps/` before new containers start. Dumps are never pruned automatically. The CMS applies Payload migrations when it starts, and an image rollback does not undo them ([restore a dump](rollback-and-recovery.md#restore-a-cms-migration-dump)).
+Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the running CMS database into `~/portfolio/dumps/` before new containers start, then deletes dumps older than 30 days except the newest three. The CMS applies Payload migrations when it starts, and an image rollback does not undo them ([restore a dump](rollback-and-recovery.md#restore-a-cms-migration-dump)).
+
+## Verify Code
+
+Runs on pull requests to `main` and `develop`, by hand, and inside Deploy, always on GitHub-hosted runners and with read-only rights.
+
+| Job                                     | Checks                                                                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Verify toolkit pin                      | the vendored toolkit matches its lock                                                                                                      |
+| Type-check, lint, unit tests and format | the above, docs links, and no high or critical advisory in shipped packages ([audit](dependency-updates.md#audit-of-shipped-dependencies)) |
+| Production build                        | `pnpm build` of web and CMS                                                                                                                |
+| Schema and migrations                   | migrations run on an empty Postgres, `generate:types` changes nothing, `migrate:create` has nothing to add                                 |
+
+The last job is [`.github/scripts/check-schema.sh`](../../.github/scripts/check-schema.sh). Locally: point `DATABASE_URI` at an empty Postgres and run it with `bash`.
 
 ## Stage, then activate
 
-`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it when public health URLs cannot answer yet, for example before a DNS cutover.
+`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it to have everything on the server before a short switch, for example for a [Postgres upgrade](dependency-updates.md#postgres-patch-upgrade). A DNS cutover does not need it: the health check asks the server's own Traefik.
 
 ## Practical recipes
 
 - **Ship to production**: Deploy, `environment` `production`, `ref` a commit on `main`, `mode` `reuse` (no rebuild when the images exist).
 - **Redeploy exact images**: `mode` `existing` with `digests` from the earlier run's summary.
-- **Change Adminer or Postgres**: Deploy production. Third-party images (Postgres, Adminer) are pinned by digest in the Compose file.
+- **Change Adminer**: Deploy production. Third-party images are pinned by digest in the Compose file.
+- **Change Postgres** (image or settings): a normal deploy does not do it, see [Postgres patch upgrade](dependency-updates.md#postgres-patch-upgrade).
 
 A source ref older than the toolkit 0.11 migration has no `deployment/toolkit` and cannot be deployed or restored through these workflows.
 
 ## Host Sync
 
-`host-sync.yml` packs the pinned toolkit, `toolkit.conf` and `deployment/backup/`, renders `/etc/toolkit/portfolio.env` from GitHub secrets (`BACKUP_BUCKET` variable, `BACKUP_B2_KEY_ID`, `BACKUP_B2_KEY`, `BACKUP_AGE_RECIPIENT`, `HC_PING_KEY`, `ALERT_DISCORD_WEBHOOK_URL`) and runs `deployment/toolkit install --env-file` on the host, then `doctor`. It runs before every Deploy, on every push to `main` that touches the pin, `toolkit.conf` or `deployment/backup/`, and by hand. The toolkit refuses deploys on an unsynced host (`host is not synced`); rollback never needs it. Install generates and enables, from [`deployment/toolkit.conf`](../../deployment/toolkit.conf):
+`host-sync.yml` packs the pinned toolkit, `toolkit.conf` and `deployment/backup/`, renders `/etc/toolkit/portfolio.env` from GitHub secrets (`BACKUP_BUCKET` variable, `BACKUP_B2_KEY_ID`, `BACKUP_B2_KEY`, `BACKUP_AGE_RECIPIENT`, `HC_PING_KEY`, `ALERT_DISCORD_WEBHOOK_URL`) and runs `deployment/toolkit install --env-file` on the host, then `doctor`. It runs from `main` only, for a commit on `main`: before every Deploy, on every push to `main` that touches the pin, `toolkit.conf` or `deployment/backup/`, and by hand. The toolkit refuses deploys on an unsynced host (`host is not synced`); rollback never needs it. Install generates and enables, from [`deployment/toolkit.conf`](../../deployment/toolkit.conf):
 
 | Unit                                  | Runs                                                     | When                                                  |
 | ------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- |

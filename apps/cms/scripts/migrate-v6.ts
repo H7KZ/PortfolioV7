@@ -3,9 +3,8 @@
  *
  *   V6_DIR=../../../PortfolioV6 pnpm migrate:v6
  *
- * Idempotent: documents with a natural key (slug, legacy path, redirect source) are upserted, and
- * the keyless collections (experience, testimonials, services) are replaced wholesale. English is
- * written first and Czech second, reusing the English array row ids so localized sub-fields pair up.
+ * Refuses a database that already has content, because experience, testimonials and services are replaced
+ * wholesale. English is written first and Czech second, reusing the English array row ids so localized sub-fields pair up.
  */
 import { randomBytes } from 'node:crypto'
 import fs from 'node:fs/promises'
@@ -16,6 +15,8 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import matter from 'gray-matter'
 import { getPayload, type Payload } from 'payload'
 import config from '../src/payload.config'
+import { hasDrafts, withRowIds, type GlobalSlug, type Json } from './documents'
+import { importProblem, SCRIPT_USER } from './guard'
 import {
 	EXPERIENCE,
 	GEO_SUMMARY,
@@ -32,7 +33,6 @@ import {
 import { privacyMarkdown, termsMarkdown } from './v6/legal'
 
 type Locale = 'en' | 'cs'
-type Json = Record<string, unknown>
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const V6 = path.resolve(process.env.V6_DIR ?? path.join(dirname, '../../../../PortfolioV6'))
@@ -47,7 +47,16 @@ const MIME: Record<string, string> = {
 	'.pdf': 'application/pdf'
 }
 
+// A start sets keys, frees jobs and renders texts, and that belongs to the running CMS alone.
+process.env.PAYLOAD_DISABLE_JOBS = '1'
 const payload: Payload = await getPayload({ config })
+const CONTENT = ['projects', 'posts', 'pages', 'experience', 'testimonials', 'services', 'media', 'redirects'] as const
+const counts = await Promise.all(CONTENT.map(async collection => [collection, (await payload.count({ collection, trash: true })).totalDocs] as const))
+const problem = importProblem(Object.fromEntries(counts))
+if (problem) {
+	console.error(`migrate-v6: ${problem}`)
+	process.exit(1)
+}
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
 const strings: Record<Locale, Json> = {
 	en: JSON.parse(await fs.readFile(path.join(V6, 'src/locales/en.json'), 'utf8')),
@@ -63,25 +72,6 @@ function t(locale: Locale, key: string): string {
 	const value = key.split('.').reduce<unknown>((node, part) => (node as Json | undefined)?.[part], strings[locale])
 	if (typeof value !== 'string') throw new Error(`Missing ${locale} string ${key}`)
 	return value
-}
-
-function isObject(value: unknown): value is Json {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-/** Copies array row ids from the stored English document onto the Czech payload, so rows pair up by index. */
-function withRowIds(stored: unknown, next: unknown): unknown {
-	if (Array.isArray(next) && Array.isArray(stored)) {
-		return next.map((row, index) => {
-			const storedRow = stored[index]
-			if (!isObject(row) || !isObject(storedRow)) return row
-			return { ...(withRowIds(storedRow, row) as Json), id: storedRow.id }
-		})
-	}
-	if (isObject(next) && isObject(stored)) {
-		return Object.fromEntries(Object.entries(next).map(([key, value]) => [key, withRowIds(stored[key], value)]))
-	}
-	return next
 }
 
 function objectId(): string {
@@ -205,13 +195,11 @@ async function upsertBySlug(collection: 'projects' | 'posts', slug: string, perL
 	}
 }
 
-type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
-
-async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = false): Promise<void> {
+async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(payload, slug)): Promise<void> {
 	const status = drafts ? { _status: 'published' } : {}
-	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0 })
+	const saved = await payload.updateGlobal({ slug, locale: 'en', data: { ...build('en'), ...status } as never, depth: 0, user: SCRIPT_USER })
 	const cs = withRowIds(saved, { ...build('cs'), ...status })
-	await payload.updateGlobal({ slug, locale: 'cs', data: cs as never, depth: 0 })
+	await payload.updateGlobal({ slug, locale: 'cs', data: cs as never, depth: 0, user: SCRIPT_USER })
 	log(`global ${slug}`)
 }
 
@@ -305,7 +293,6 @@ async function importPosts(): Promise<void> {
 			slug,
 			date: new Date(front.date).toISOString(),
 			author: front.author ?? 'Jan Komínek',
-			readingTime: front.readingTime ?? null,
 			title: front.title,
 			description: front.description ?? null,
 			tags: front.tags ?? [],
@@ -725,7 +712,7 @@ async function importGlobals(): Promise<void> {
 		locale => ({
 			label: LEGAL_LABELS[locale].label,
 			title: LEGAL_LABELS[locale].privacyTitle,
-			updatedAt: today,
+			effectiveDate: today,
 			updatedLabel: LEGAL_LABELS[locale].updatedLabel,
 			bindingNote: LEGAL_LABELS[locale].bindingNote,
 			content: markdownToLexical(privacyMarkdown[locale]),
@@ -743,7 +730,7 @@ async function importGlobals(): Promise<void> {
 		locale => ({
 			label: LEGAL_LABELS[locale].label,
 			title: LEGAL_LABELS[locale].termsTitle,
-			updatedAt: today,
+			effectiveDate: today,
 			updatedLabel: LEGAL_LABELS[locale].updatedLabel,
 			bindingNote: LEGAL_LABELS[locale].bindingNote,
 			content: markdownToLexical(termsMarkdown[locale])

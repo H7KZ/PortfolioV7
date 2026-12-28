@@ -1,30 +1,37 @@
 /**
  * Writes the V7 redesign copy and images into Payload.
  *
- *   pnpm --filter @portfolio/cms run seed:v7 [-- --dry-run]
- *
- * The `--` matters: without it the flag does not reach this script and the run writes.
+ *   pnpm --filter @portfolio/cms run seed:v7                    prints what would change
+ *   SEED_V7_WRITE=1 pnpm --filter @portfolio/cms run seed:v7    writes it
  *
  * Reads docs/redesign/content/copy.{en,cs}.json and docs/redesign/assets (override with V7_COPY_DIR and
  * V7_ASSETS_DIR). English is written first and Czech second, reusing the English array row ids so localized
  * sub-fields pair up. Every document is compared with what is stored and only written when it differs, so a
- * second run reports no changes. --dry-run prints those differences and writes nothing.
+ * second run reports no changes.
  *
- * Refuses to run against anything but a local database unless SEED_V7_ALLOW_REMOTE=1 is set.
+ * Before anything else it compares the two copy files and stops when they differ in a field the CMS stores once for both languages.
+ *
+ * It overwrites the texts of published documents. It leaves a document alone that is unpublished, in the bin or
+ * has a draft, never shows or hides one that exists, and never deletes. Services and jobs are found by their title.
+ *
+ * Refuses any database that `setup:local` did not make unless SEED_V7_ALLOW_REMOTE=1 is set. There it creates a missing document or redirect only
+ * with SEED_V7_CREATE=1, because the owner may have deleted it. Missing files are uploaded either way, or the documents that show them would lose them.
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
-import { createLocalReq, getPayload, type Payload } from 'payload'
+import { createLocalReq, getPayload, type FlattenedField, type Payload } from 'payload'
+import { KEEP_FILE } from '../src/media/hooks'
 import config from '../src/payload.config'
-import { renderRichText } from '../src/rich-text/render'
+import { renderStoredHtml } from '../src/rich-text/stored-html'
+import { hasDrafts, isObject, withRowIds, type GlobalSlug, type Json } from './documents'
+import { ownerKeeps, readDatabase, SCRIPT_USER, seedCreates, seedWrites } from './guard'
+import { same, sharedConflicts } from './shared-fields'
 
 type Locale = 'en' | 'cs'
-type Json = Record<string, unknown>
 
 const LOCALES: Locale[] = ['en', 'cs']
-const DRY_RUN = process.argv.includes('--dry-run')
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const REDESIGN = path.resolve(dirname, '../../../docs/redesign')
 const COPY_DIR = path.resolve(process.env.V7_COPY_DIR ?? path.join(REDESIGN, 'content'))
@@ -73,7 +80,7 @@ const ALT: Record<string, Record<Locale, string>> = {
 		cs: 'Veřejná příručka Ohlídáme pro e-shopy s hledáním, filtry témat a kartami, první o tlačítku pro odstoupení od smlouvy povinném od ledna 2027'
 	},
 	'ohlidame-shop-hd': {
-		en: 'Fictional test e-shop used to exercise Ohlídáme, labelled as selling nothing, with a list of made-up paper machines',
+		en: 'Fictional test e-shop used to exercise Ohlídáme, labeled as selling nothing, with a list of made-up paper machines',
 		cs: 'Smyšlený testovací e-shop pro ověřování Ohlídáme, označený jako nic neprodávající, se seznamem vymyšlených papírových strojů'
 	},
 	'iont-photos-hd': {
@@ -82,7 +89,7 @@ const ALT: Record<string, Record<Locale, string>> = {
 	},
 	'kreditozrouti-usage-hd2': {
 		en: 'Umami dashboard of Kreditožrouti from 16 June to 24 December 2026: 742 visitors, 972 visits, 2.74k views, 14% bounce rate and a bar for every day',
-		cs: 'Přehled Umami pro Kreditožrouty od 16. června do 24. prosince 2026: 742 návštěvníků, 972 návštěv, 2,74 tis. zobrazení, 14 % míra okamžitého opuštění a sloupec za každý den'
+		cs: 'Přehled Umami pro Kreditožrouty od 16. června do 24. prosince 2026: 742 návštěvníků, 972 návštěv, 2,74 tis. zobrazení, míra okamžitého opuštění 14 % a sloupec za každý den'
 	},
 	'scorecard-report-hd': {
 		en: 'Two pages of an exported Scorecard PDF: the compliance overview with charts and the cyber-risk treatment table, demo data',
@@ -97,8 +104,8 @@ const ALT: Record<string, Record<Locale, string>> = {
 		cs: 'Tři telefony s aplikací IONT: hledání nabíječky, platba a průběh nabíjení v reálném čase'
 	},
 	'iont-charge-hd': {
-		en: 'IONT charge screen with the live session: energy delivered, time and price',
-		cs: 'Obrazovka nabíjení IONT s probíhající relací: dodaná energie, čas a cena'
+		en: 'Paying for a charge: pick an amount, see the price, pay by card',
+		cs: 'Platba za nabíjení: vyberete částku, vidíte cenu a zaplatíte kartou'
 	},
 	'iont-admin-hd': {
 		en: 'IONT admin panel running on the charger, with configuration and diagnostics',
@@ -283,22 +290,29 @@ const TRAEFIK_IMAGE_ALT: Record<string, Record<Locale, string>> = {
 }
 
 /** Strings the design needs that the copy JSON does not carry yet. */
-const EXTRA: Record<Locale, { homeTitle: string; navLabel: string; newTabLabel: string; primarySkillLabel: string; personDescription: string }> = {
+const EXTRA: Record<
+	Locale,
+	{ homeTitle: string; navLabel: string; newTabLabel: string; primarySkillLabel: string; locality: string; jobTitle: string; personDescription: string }
+> = {
 	en: {
 		homeTitle: 'Jan Komínek · Fullstack Engineer · Prague',
 		navLabel: 'Main navigation',
 		newTabLabel: '(opens in a new tab)',
 		primarySkillLabel: '(daily)',
+		locality: 'Prague',
+		jobTitle: 'Fullstack Engineer',
 		personDescription:
-			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for part-time B2B work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
+			'Freelance fullstack engineer based in Prague, Czech Republic. Takes products from an empty repository to production with TypeScript, Vue, React, Node.js, PostgreSQL and Docker. Seven companies since 2022; creates and runs Ohlídáme, a compliance check for Czech e-shops, and Kreditožrouti, a live course scheduler. Available for freelance work, around 10 hours a week, hybrid in Prague or fully remote. Not the Czech actor of the same name.'
 	},
 	cs: {
-		homeTitle: 'Jan Komínek · Fullstack Engineer · Praha',
+		homeTitle: 'Jan Komínek · Fullstack vývojář · Praha',
 		navLabel: 'Hlavní navigace',
 		newTabLabel: '(otevře se v nové kartě)',
 		primarySkillLabel: '(denně)',
+		locality: 'Praha',
+		jobTitle: 'Fullstack vývojář',
 		personDescription:
-			'Fullstack inženýr na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, živý plánovač rozvrhu. K dispozici na částečný B2B úvazek, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
+			'Fullstack vývojář na volné noze z Prahy. Dovádí produkty od prázdného repozitáře do produkce s TypeScriptem, Vue, Reactem, Node.js, PostgreSQL a Dockerem. Od roku 2022 sedm firem; vytvořil a provozuje Ohlídáme, kontrolu povinností pro české e-shopy, a Kreditožrouty, fungující plánovač rozvrhu. Bere zakázky na IČO, zhruba 10 hodin týdně, hybridně v Praze nebo plně na dálku. Nejde o stejnojmenného českého herce.'
 	}
 }
 
@@ -308,29 +322,19 @@ function log(message: string): void {
 	console.log(`seed-v7: ${message}`)
 }
 
-function isObject(value: unknown): value is Json {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-const LOCAL_DATABASE = { hosts: ['localhost', '127.0.0.1', '::1'], port: '45432' }
-
-/** The production database is reached through a tunnel on 127.0.0.1 too, so the port of docker-compose.local.yml is what tells them apart. */
-function assertLocalDatabase(): void {
-	const uri = process.env.DATABASE_URI ?? ''
-	if (!uri || process.env.SEED_V7_ALLOW_REMOTE === '1') return
-	const { hostname, port } = new URL(uri)
-	if (!LOCAL_DATABASE.hosts.includes(hostname) || port !== LOCAL_DATABASE.port) {
-		throw new Error(`DATABASE_URI points at ${hostname}:${port}, not the local Docker database. Set SEED_V7_ALLOW_REMOTE=1 to seed it on purpose.`)
-	}
-}
-
-assertLocalDatabase()
-
+// A start sets keys, frees jobs and renders texts, and that belongs to the running CMS alone.
+process.env.PAYLOAD_DISABLE_JOBS = '1'
 const payload: Payload = await getPayload({ config })
+const database = await readDatabase(payload)
+const DRY_RUN = !seedWrites(process.env, database)
+const CREATES = seedCreates(process.env, database)
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
-/** Czech typography: a one-letter word stays with the next word, and a number with its unit. */
+/** Czech typography: a one-letter word stays with the next word, a number with its unit and the thousands of a number with the rest of it. */
 function czechSpaces(text: string): string {
-	return text.replace(/(?<=^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1 ').replace(/(\d) (Kč|%|min|km|kW|GB|MB)(?![\p{L}])/gu, '$1 $2')
+	return text
+		.replace(/(?<=^|[\s(„])([ksvzouaiKSVZOUAI]) (?=\S)/g, '$1 ')
+		.replace(/(\d) (?=(?:Kč|%|min|km|kW|GB|MB|h|hodin|minut|dní|měsíců)(?!\p{L})|(?:tis|měs)\.)/gu, '$1 ')
+		.replace(/(?<![\p{L}\d.,])(\d{1,3}) (?=\d{3}(?!\d))/gu, '$1 ')
 }
 
 function withCzechSpaces<T>(value: T): T {
@@ -350,6 +354,15 @@ const manifest = JSON.parse(await fs.readFile(path.join(ASSETS_DIR, 'manifest.js
 
 let changed = 0
 let unchanged = 0
+const leftAlone = new Set<string>()
+
+/** During the first pass the writers only compare the languages, so a conflict stops the seed before anything is written. */
+let checking = true
+const conflicts: string[] = []
+
+function compareLanguages(label: string, fields: FlattenedField[], build: (locale: Locale) => Json): void {
+	conflicts.push(...sharedConflicts(fields, build('en'), build('cs')).map(conflict => `${label} ${conflict}`))
+}
 
 function pick<T = Json>(locale: Locale, dotted: string): T {
 	const value = dotted.split('.').reduce<unknown>((node, part) => (node as Json | undefined)?.[part], copy[locale])
@@ -358,13 +371,6 @@ function pick<T = Json>(locale: Locale, dotted: string): T {
 }
 
 // ------------------------------------------------------------------------------------------- diffing
-
-function same(a: unknown, b: unknown): boolean {
-	const empty = (value: unknown) => value === null || value === undefined || value === ''
-	if (empty(a) && empty(b)) return true
-	if (typeof a === 'number' || typeof b === 'number') return Number(a) === Number(b)
-	return a === b
-}
 
 /** Paths where `stored` differs from `desired`, looking only at keys `desired` sets and ignoring row ids. */
 function differences(stored: unknown, desired: unknown, prefix = ''): string[] {
@@ -402,21 +408,6 @@ function lexicalText(state: unknown): string {
 	return isObject(state) ? walk(state.root).trim() : ''
 }
 
-/** Copies array row ids from the stored English document onto the Czech payload, so rows pair up by index. */
-function withRowIds(stored: unknown, next: unknown): unknown {
-	if (Array.isArray(next) && Array.isArray(stored)) {
-		return next.map((row, index) => {
-			const storedRow = stored[index]
-			if (!isObject(row) || !isObject(storedRow)) return row
-			return { ...(withRowIds(storedRow, row) as Json), id: storedRow.id }
-		})
-	}
-	if (isObject(next) && isObject(stored) && !next.root) {
-		return Object.fromEntries(Object.entries(next).map(([key, value]) => [key, withRowIds(stored[key], value)]))
-	}
-	return next
-}
-
 function report(label: string, diff: string[]): boolean {
 	if (diff.length === 0) {
 		unchanged += 1
@@ -424,35 +415,75 @@ function report(label: string, diff: string[]): boolean {
 	}
 	changed += 1
 	log(`${DRY_RUN ? 'would change' : 'changing'} ${label}`)
-	for (const line of diff.slice(0, 25)) console.log(`    ${line}`)
-	if (diff.length > 25) console.log(`    ... ${diff.length - 25} more`)
+	// The dry run is where the owner looks for edits of their own, so it leaves nothing out.
+	const shown = DRY_RUN ? diff : diff.slice(0, 25)
+	for (const line of shown) console.log(`    ${line}`)
+	if (diff.length > shown.length) console.log(`    ... ${diff.length - shown.length} more`)
 	return true
 }
 
 // --------------------------------------------------------------------------------------------- writes
 
-type GlobalSlug = Parameters<Payload['updateGlobal']>[0]['slug']
 type CollectionSlug = 'pages' | 'projects' | 'posts' | 'experience' | 'testimonials' | 'services' | 'media'
 
-async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = false): Promise<void> {
+/** Says why a document stays as it is. Nothing the owner took off the site or is still writing may go public here. */
+function isKept(label: string, reason: string | null): boolean {
+	if (reason && !checking && !leftAlone.has(label)) {
+		leftAlone.add(label)
+		log(`left alone: ${label} ${reason}`)
+	}
+	return reason !== null
+}
+
+function missing(): string | null {
+	return CREATES ? null : 'is missing, and only SEED_V7_CREATE=1 creates it'
+}
+
+async function isDocumentKept(collection: CollectionSlug, id: number, label: string): Promise<boolean> {
+	const read = async (draft: boolean) => (await payload.findByID({ collection, id, depth: 0, draft, trash: true, locale: 'all' })) as unknown as Json
+	return isKept(label, ownerKeeps(await read(false), await read(true)))
+}
+
+async function isGlobalKept(slug: GlobalSlug): Promise<boolean> {
+	const read = async (draft: boolean) => (await payload.findGlobal({ slug, depth: 0, draft, locale: 'all' })) as unknown as Json
+	const [visible, newest] = [await read(false), await read(true)]
+	// A global that was never saved has no date, and its default status says nothing about the owner.
+	return Boolean(visible.createdAt || newest.createdAt) && isKept(`global ${slug}`, ownerKeeps(visible, newest))
+}
+
+async function writeGlobal(slug: GlobalSlug, build: (locale: Locale) => Json, drafts = hasDrafts(payload, slug)): Promise<void> {
+	if (checking) return compareLanguages(`global ${slug}`, payload.config.globals.find(global => global.slug === slug)!.flattenedFields, build)
 	const status = drafts ? { _status: 'published' } : {}
+	if (drafts && (await isGlobalKept(slug))) return
 	let english: unknown = null
 	for (const locale of LOCALES) {
 		const stored = await payload.findGlobal({ slug, locale, depth: 0, fallbackLocale: false as never })
 		const data = locale === 'en' ? { ...build('en'), ...status } : withRowIds(english ?? stored, { ...build('cs'), ...status })
 		const write = report(`global ${slug} [${locale}]`, differences(stored, data))
-		const saved = write && !DRY_RUN ? await payload.updateGlobal({ slug, locale, data: data as never, depth: 0 }) : stored
+		const saved = write && !DRY_RUN ? await payload.updateGlobal({ slug, locale, data: data as never, depth: 0, user: SCRIPT_USER }) : stored
 		if (locale === 'en') english = saved
 	}
 }
 
-/** Updates (or creates, when `id` is null) one document, English first, then Czech. Returns its id. */
-async function writeDocument(collection: CollectionSlug, label: string, id: number | null, build: (locale: Locale) => Json): Promise<number | null> {
+/** Updates (or creates, when `id` is null) one document, English first, then Czech. Returns its id. `onCreate` holds what only a new document gets. */
+async function writeDocument(
+	collection: CollectionSlug,
+	label: string,
+	id: number | null,
+	build: (locale: Locale) => Json,
+	onCreate: Json = {}
+): Promise<number | null> {
+	if (checking) {
+		compareLanguages(`${collection}/${label}`, payload.collections[collection].config.flattenedFields, build)
+		return id
+	}
+	if (!id && isKept(`${collection}/${label}`, missing())) return null
+	if (id && collection !== 'media' && (await isDocumentKept(collection, id, `${collection}/${label}`))) return id
 	let english: unknown = null
 	let docId = id
 	for (const locale of LOCALES) {
 		const stored = docId ? await payload.findByID({ collection, id: docId, locale, depth: 0, draft: false, fallbackLocale: false as never }) : null
-		const data = locale === 'en' ? build('en') : withRowIds(english ?? stored, build('cs'))
+		const data = locale === 'en' ? { ...build('en'), ...(id ? {} : onCreate) } : withRowIds(english ?? stored, build('cs'))
 		const write = report(`${collection}/${label} [${locale}]`, docId ? differences(stored, data) : ['(new document)'])
 		if (!write || DRY_RUN) {
 			if (locale === 'en') english = stored
@@ -472,8 +503,8 @@ async function writeDocument(collection: CollectionSlug, label: string, id: numb
 const mediaByName = new Map<string, number>()
 
 /** Built by docs/redesign/cv/build.mjs. A new version needs a new name, because the seed keeps a file it already has. */
-const CV_FILE = 'jan-kominek-cv-2026-12.pdf'
-const CV_FILE_CS = 'jan-kominek-cv-2026-12-cs.pdf'
+const CV_FILE = 'jan-kominek-cv-2026-12-27.pdf'
+const CV_FILE_CS = 'jan-kominek-cv-2026-12-27-cs.pdf'
 
 async function findMedia(filename: string): Promise<number | null> {
 	const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1, depth: 0 })
@@ -482,7 +513,7 @@ async function findMedia(filename: string): Promise<number | null> {
 
 async function uploadFile(filename: string): Promise<number | null> {
 	const existing = await findMedia(filename)
-	if (existing) return existing
+	if (existing || checking) return existing
 	changed += 1
 	log(`${DRY_RUN ? 'would upload' : 'uploading'} media ${filename}`)
 	if (DRY_RUN) return null
@@ -490,21 +521,29 @@ async function uploadFile(filename: string): Promise<number | null> {
 	const doc = await payload.create({
 		collection: 'media',
 		data: {},
+		context: KEEP_FILE,
 		file: { data, mimetype: MIME[path.extname(filename)] ?? 'application/octet-stream', name: filename, size: data.length }
 	})
 	return Number(doc.id)
 }
 
 /** Built by docs/redesign/share/build.mjs, which names the files with the same version. */
-const SHARE_VERSION = 'v1'
+const SHARE_VERSION = 'v2'
 
-/** A share image shows the title, so its alt text is that title. */
+/** A share image shows the title, so its alt text is that title. The one of the site shows the name and the trade. */
 function shareAlt(name: string): Record<Locale, string> | undefined {
 	const match = new RegExp(`^share-(.+)-(?:en|cs)-${SHARE_VERSION}$`).exec(name)
 	if (!match) return undefined
-	const title = (locale: Locale) =>
-		pick<CopyProject[]>(locale, 'collections.projects').find(project => project.slug === match[1])?.title ??
-		pick<Record<string, CopyPost>>(locale, 'collections.posts')[match[1]!]!.title
+	const title = (locale: Locale) => {
+		if (match[1] === 'site') {
+			const { name, subtitle } = pick<Json>(locale, 'globals.resume')
+			return `${String(name).replace(/\.$/, '')} · ${String(subtitle)}`
+		}
+		return (
+			pick<CopyProject[]>(locale, 'collections.projects').find(project => project.slug === match[1])?.title ??
+			pick<Record<string, CopyPost>>(locale, 'collections.posts')[match[1]!]!.title
+		)
+	}
 	return { en: title('en'), cs: title('cs') }
 }
 
@@ -540,6 +579,8 @@ async function importMedia(): Promise<void> {
 
 function image(name: string | undefined | null): number | null {
 	if (!name) return null
+	// Nothing is uploaded yet during the check, but two names still have to be two different pictures.
+	if (checking) return manifest.assets.findIndex(asset => asset.name === name) + 1 || null
 	return mediaByName.get(name) ?? null
 }
 
@@ -575,6 +616,7 @@ async function importGlobals(): Promise<void> {
 			items: (nav.items as Json[]).map(item => ({ label: item.label, href: item.href, match: item.match, visible: true })),
 			hire: nav.hire,
 			toggleLanguageLabel: nav.toggleLanguageLabel,
+			languageLabel: nav.languageLabel,
 			toggleMenuLabel: nav.toggleMenuLabel,
 			closeMenuLabel: nav.closeMenuLabel,
 			currentLabel: nav.currentLabel,
@@ -587,6 +629,7 @@ async function importGlobals(): Promise<void> {
 
 	await writeGlobal('footer', locale => {
 		const footer = pick<Json>(locale, 'globals.footer')
+		const labelOf = (href: string) => (footer.links as Json[]).find(row => row.href === href)?.label
 		const cta = footer.cta as Json
 		const terminal = cta.terminal as { prompt: string; rows: Json[] }
 		return {
@@ -606,8 +649,8 @@ async function importGlobals(): Promise<void> {
 				external: row.external === true,
 				arrow: row.arrow === true
 			})),
-			privacyLabel: (footer.links as Json[])[0]?.label,
-			termsLabel: (footer.links as Json[])[1]?.label
+			privacyLabel: labelOf('/privacy'),
+			termsLabel: labelOf('/terms')
 		}
 	})
 
@@ -635,7 +678,13 @@ async function importGlobals(): Promise<void> {
 					label: now.label,
 					moreLabel: now.moreLabel,
 					updated: now.updated,
-					items: (now.items as Json[]).map(item => ({ key: item.key, value: item.value, href: item.href ?? null, detail: item.detail ?? null }))
+					items: (now.items as Json[]).map(item => ({
+						key: item.key,
+						value: item.value,
+						href: item.href ?? null,
+						detail: item.detail ?? null,
+						onHome: item.onHome === true
+					}))
 				},
 				work: { heading: work.heading, sub: work.sub },
 				readCaseStudyLabel: work.readCaseStudyLabel,
@@ -654,13 +703,13 @@ async function importGlobals(): Promise<void> {
 						external: item.external === true
 					}))
 				},
-				services: { heading: services.heading, sub: services.sub },
+				services: { heading: services.heading, sub: services.sub, moreLabel: services.moreLabel, moreHref: services.moreHref },
 				testimonials: { heading: testimonials.heading, sub: testimonials.sub },
 				readMoreLabel: testimonials.readMoreLabel,
 				allRecommendationsLabel: testimonials.allRecommendationsLabel,
 				allRecommendationsUrl: testimonials.allRecommendationsUrl,
 				quoteLimit: testimonials.quoteLimit,
-				meta: { title: EXTRA[locale].homeTitle, description: hero.valueProp }
+				meta: { title: EXTRA[locale].homeTitle, description: home.metaDescription, image: shareImage('site', locale) }
 			}
 		},
 		true
@@ -700,7 +749,7 @@ async function importGlobals(): Promise<void> {
 				education: header('education'),
 				skills: header('skills'),
 				primarySkillLabel: EXTRA[locale].primarySkillLabel,
-				meta: { title: navLabel(locale, '/resume'), description: resume.bio },
+				meta: { title: navLabel(locale, '/resume'), description: resume.metaDescription, image: shareImage('site', locale) },
 				skillGroups: (resume.skillGroups as { title: string; skills: string[] }[]).map(group => ({
 					title: group.title,
 					skills: group.skills.map(skill => ({ name: skill.replace(/\*$/, ''), primary: skill.endsWith('*') }))
@@ -712,7 +761,7 @@ async function importGlobals(): Promise<void> {
 
 	await writeGlobal('contact', locale => {
 		const contact = pick<Json>(locale, 'globals.contact')
-		return { ...contact, meta: { title: navLabel(locale, '/contact'), description: contact.intro } }
+		return { ...contact, meta: { title: navLabel(locale, '/contact'), description: contact.intro, image: shareImage('site', locale) } }
 	})
 
 	await writeGlobal('contact-form', locale => {
@@ -725,6 +774,8 @@ async function importGlobals(): Promise<void> {
 			email: form.email,
 			message: { label: message.label, placeholder: message.placeholder, placeholderShort: message.placeholderShort, hint: message.hint },
 			budget: { label: budget.label, hint: budget.hint, options: budget.options },
+			topicLine: form.topicLine,
+			projectType: form.projectType,
 			advancedLabel: form.advancedLabel,
 			advancedHint: form.advancedHint,
 			privacyNote: form.privacyNote,
@@ -747,30 +798,14 @@ async function importGlobals(): Promise<void> {
 		}
 	})
 
-	const storedErrors: Record<Locale, Json> = {
-		en: (await payload.findGlobal({ slug: 'errors', locale: 'en', depth: 0 })) as unknown as Json,
-		cs: (await payload.findGlobal({ slug: 'errors', locale: 'cs', depth: 0 })) as unknown as Json
-	}
-	await writeGlobal('errors', locale => {
-		const errors = pick<Json>(locale, 'globals.errors')
-		const fresh = errors.messages as Json[]
-		const kept = ((storedErrors[locale].messages as Json[] | undefined) ?? []).filter(row => !fresh.some(entry => entry.status === row.status))
-		const ordered = [...fresh, ...kept].map(row => ({ status: row.status, title: row.title, message: row.message }))
-		return {
-			backLabel: errors.backLabel,
-			fallbackMessage: errors.fallbackMessage,
-			codeLabel: errors.codeLabel,
-			messages: ordered,
-			suggestions: errors.suggestions
-		}
-	})
+	await writeGlobal('errors', locale => ({ ...pick<Json>(locale, 'globals.errors') }))
 
 	await writeGlobal('blog', locale => {
 		const blog = pick<Json>(locale, 'globals.blog')
-		return { ...blog, meta: { title: navLabel(locale, '/blog'), description: blog.lead } }
+		return { ...blog, meta: { title: navLabel(locale, '/blog'), description: blog.lead, image: shareImage('site', locale) } }
 	})
 
-	// updatedAt is the real date of the last edit and stays as it is; only the wording around it is seeded.
+	// effectiveDate is a legal date that only the owner sets, so just the wording around it is seeded.
 	for (const slug of ['privacy', 'terms'] as const) {
 		await writeGlobal(
 			slug,
@@ -782,7 +817,7 @@ async function importGlobals(): Promise<void> {
 					updatedLabel: page.updatedLabel,
 					bindingNote: page.bindingNote,
 					tocLabel: page.tocLabel,
-					meta: { description: page.metaDescription }
+					meta: { description: page.metaDescription, image: shareImage('site', locale) }
 				}
 			},
 			true
@@ -798,28 +833,42 @@ async function importGlobals(): Promise<void> {
 			llmsTxt: texts.short,
 			llmsFullTxt: texts.full,
 			newTabLabel: EXTRA[locale].newTabLabel,
-			jobTitle: 'Fullstack Engineer',
+			locality: EXTRA[locale].locality,
+			jobTitle: EXTRA[locale].jobTitle,
 			personDescription: EXTRA[locale].personDescription,
 			description: EXTRA[locale].personDescription,
+			// The field holds one picture for both languages. It shows only on an address without a page of its own; every page has its card in `meta`.
+			image: shareImage('site', 'en'),
 			sameAs: ['https://www.linkedin.com/in/jan-kominek', 'https://github.com/H7KZ'],
 			knowsAbout: skills.map(skill => skill.replace(/\*$/, ''))
 		}
 	})
 }
 
-/** /llms.txt and /llms-full.txt, built from the English copy so they say what the site says. */
+/** /llms.txt and /llms-full.txt, built from the English copy so they say what the site says. The Czech pages are listed too, for questions in Czech. */
 function llmsTexts(siteUrl: string): { short: string; full: string } {
-	const home = pick<Json>('en', 'globals.home')
-	const hero = home.hero as Json
+	const hero = pick<Json>('en', 'globals.home.hero')
 	const resume = pick<Json>('en', 'globals.resume')
 	const contact = pick<Json>('en', 'globals.contact')
-	const blog = pick<Json>('en', 'globals.blog')
 	const projects = pick<CopyProject[]>('en', 'collections.projects')
 	const experience = pick<Record<string, Json[]>>('en', 'collections.experience')
 	const skills = (resume.skillGroups as { title: string; skills: string[] }[]).map(
 		group => `${group.title}: ${group.skills.map(skill => skill.replace(/\*$/, '')).join(', ')}`
 	)
 	const name = (title: string) => title.replace(/\.$/, '')
+	const address = (locale: Locale, target: string) => (locale === 'cs' ? `${siteUrl}/cs${target}`.replace(/\/$/, '') : siteUrl + target)
+	const keyPages = (locale: Locale) => [
+		`- [${locale === 'cs' ? 'Domů' : 'Home'}](${address(locale, '/')}): ${pick<string>(locale, 'globals.home.hero.headline').replace(/\n/g, ' ')}`,
+		`- [${navLabel(locale, '/resume')}](${address(locale, '/resume')}): ${pick<string>(locale, 'globals.resume.bio')}`,
+		`- [${navLabel(locale, '/contact')}](${address(locale, '/contact')}): ${pick<string>(locale, 'globals.contact.intro')}`,
+		`- [${navLabel(locale, '/blog')}](${address(locale, '/blog')}): ${pick<string>(locale, 'globals.blog.lead')}`,
+		...pick<CopyPage[]>(locale, 'collections.pages')
+			.filter(page => page.language === 'both' || page.language === locale)
+			.map(page => `- [${name(page.title)}](${address(locale, `/${page.slug}`)}): ${page.lede}`)
+	]
+	const links = (locale: Locale, folder: string, rows: { slug: string; title: string; lede?: string }[]) =>
+		rows.map(row => `- [${name(row.title)}](${address(locale, `/${folder}/${row.slug}`)})${row.lede ? `: ${row.lede}` : ''}`)
+	const posts = (locale: Locale) => Object.entries(pick<Record<string, CopyPost>>(locale, 'collections.posts')).map(([slug, { title }]) => ({ slug, title }))
 
 	const head = [
 		'# Jan Komínek · Fullstack Engineer',
@@ -830,17 +879,21 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 		'',
 		'## Key pages',
 		'',
-		`- [Home](${siteUrl}/): ${String(hero.headline).replace(/\n/g, ' ')}`,
-		`- [Résumé](${siteUrl}/resume): ${resume.bio}`,
-		`- [Contact](${siteUrl}/contact): ${contact.intro}`,
-		`- [Blog](${siteUrl}/blog): ${blog.lead}`,
-		...pick<CopyPage[]>('en', 'collections.pages')
-			.filter(page => page.language !== 'cs')
-			.map(page => `- [${name(page.title)}](${siteUrl}/${page.slug}): ${page.lede}`),
+		...keyPages('en'),
 		'',
 		'## Case studies',
 		'',
-		...projects.map(project => `- [${name(project.title)}](${siteUrl}/projects/${project.slug}): ${project.lede}`),
+		...links('en', 'projects', projects),
+		'',
+		'## Blog',
+		'',
+		...links('en', 'blog', posts('en')),
+		'',
+		'## Česky',
+		'',
+		...keyPages('cs'),
+		...links('cs', 'projects', pick<CopyProject[]>('cs', 'collections.projects')),
+		...links('cs', 'blog', posts('cs')),
 		'',
 		'## Profiles',
 		'',
@@ -862,7 +915,7 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 		'',
 		`${project.kicker} · ${project.role} · ${project.timeline} · ${project.sector}`,
 		'',
-		...project.challenge.flatMap(paragraph => [paragraph, '']),
+		...project.challenge.flatMap(paragraph => [paragraph.replaceAll('](/', `](${siteUrl}/`), '']),
 		...project.contributions.map(item => `- ${item.title}: ${item.body}`),
 		'',
 		`Stack: ${project.stack.join(', ')}`,
@@ -888,12 +941,16 @@ function llmsTexts(siteUrl: string): { short: string; full: string } {
 
 // --------------------------------------------------------------------------------------- collections
 
+function idOf(doc: { id: number | string } | undefined): number | null {
+	return doc ? Number(doc.id) : null
+}
+
 async function importServices(): Promise<void> {
-	const stored = await payload.find({ collection: 'services', sort: 'order', limit: 100, depth: 0, draft: false })
+	const stored = await payload.find({ collection: 'services', limit: 100, depth: 0, draft: false, trash: true })
 	const rows = pick<Json[]>('en', 'collections.services')
-	for (const [index] of rows.entries()) {
-		const id = stored.docs[index] ? Number(stored.docs[index].id) : null
-		await writeDocument('services', String(index + 1), id, locale => {
+	for (const [index, { title }] of rows.entries()) {
+		const id = idOf(stored.docs.find(doc => doc.title === title))
+		await writeDocument('services', String(title), id, locale => {
 			const row = pick<Json[]>(locale, 'collections.services')[index]!
 			return {
 				order: row.order,
@@ -912,12 +969,12 @@ async function importServices(): Promise<void> {
 }
 
 async function importTestimonials(): Promise<void> {
-	const stored = await payload.find({ collection: 'testimonials', limit: 100, depth: 0, draft: false })
+	const stored = await payload.find({ collection: 'testimonials', limit: 100, depth: 0, draft: false, trash: true })
 	const rows = pick<Json[]>('en', 'collections.testimonials')
 	for (const [index, row] of rows.entries()) {
 		const project = row.project ? await findProject(String(row.project)) : null
-		const id = stored.docs.find(doc => doc.name === row.name)?.id ?? null
-		await writeDocument('testimonials', String(row.name), id ? Number(id) : null, locale => {
+		const id = idOf(stored.docs.find(doc => doc.name === row.name))
+		const build = (locale: Locale) => {
 			const localized = pick<Json[]>(locale, 'collections.testimonials')[index]!
 			return {
 				order: localized.order,
@@ -926,29 +983,26 @@ async function importTestimonials(): Promise<void> {
 				role: localized.role,
 				quote: localized.quote,
 				linkedinUrl: pick<string>(locale, 'globals.home.testimonials.allRecommendationsUrl'),
-				show: true,
 				quoteLanguage: 'en',
 				project: project?.id ?? null,
 				_status: 'published'
 			}
-		})
-	}
-	for (const doc of stored.docs.filter(doc => !rows.some(row => row.name === doc.name))) {
-		await writeDocument('testimonials', doc.name, Number(doc.id), () => ({ show: false, _status: 'published' }))
+		}
+		await writeDocument('testimonials', String(row.name), id, build, { show: true })
 	}
 }
 
 async function importExperience(): Promise<void> {
 	const groups = pick<Record<string, Json[]>>('en', 'collections.experience')
-	const stored = await payload.find({ collection: 'experience', sort: 'order', limit: 200, depth: 0, draft: false })
+	const stored = await payload.find({ collection: 'experience', limit: 200, depth: 0, draft: false, trash: true })
 	let order = 0
 	for (const [kind, entries] of Object.entries(groups)) {
-		const existing = stored.docs.filter(doc => doc.kind === kind)
-		for (const [index] of entries.entries()) {
+		for (const [index, { role, organization }] of entries.entries()) {
 			order += 1
 			const position = order
-			const id = existing[index] ? Number(existing[index].id) : null
-			await writeDocument('experience', `${kind}#${index + 1}`, id, locale => {
+			// The role of an own product holds its name, and the line under it may change.
+			const id = idOf(stored.docs.find(doc => doc.kind === kind && doc.role === role && (kind === 'ownProduct' || doc.organization === organization)))
+			await writeDocument('experience', `${kind}/${String(role)}, ${String(organization)}`, id, locale => {
 				const entry = pick<Record<string, Json[]>>(locale, 'collections.experience')[kind]![index]!
 				return {
 					kind,
@@ -966,12 +1020,6 @@ async function importExperience(): Promise<void> {
 				}
 			})
 		}
-		const surplus = existing.slice(entries.length)
-		for (const doc of surplus) {
-			changed += 1
-			log(`${DRY_RUN ? 'would delete' : 'deleting'} experience ${doc.role} (not in the V7 résumé)`)
-			if (!DRY_RUN) await payload.delete({ collection: 'experience', id: doc.id })
-		}
 	}
 }
 
@@ -988,6 +1036,9 @@ interface CopyProject {
 	kicker: string
 	title: string
 	lede: string
+	/** For search results and shared links, where the title alone says too little and the intro is too long. */
+	metaTitle: string
+	metaDescription: string
 	role: string
 	timeline: string
 	sector: string
@@ -1005,32 +1056,30 @@ interface CopyProject {
 }
 
 /**
- * Domains of client sites. The case study shows the domain in the hero window and the status tile. Set `live` once the site answers there and seed again:
- * only then the tile says Live and the page links to it, so nothing ever links to a domain the client does not run yet.
+ * Domains of client sites. Set `live` once the site answers there and seed again: only then the case study names the domain, says Live and links to it.
+ * Until then anybody could register the name, so nothing on the page may show it.
  */
 const CLIENT_DOMAINS: Record<string, { domain: string; live: boolean }> = { kmk_family: { domain: 'kmkbusiness.cz', live: false } }
 
-const CLIENT_COPY: Record<Locale, { moving: string; status: string; sentence: string; visit: string }> = {
-	en: { moving: 'Moving to', status: 'Live', sentence: 'The site is live at', visit: 'Visit' },
-	cs: { moving: 'Stěhuje se na', status: 'Živě', sentence: 'Web běží na', visit: 'Otevřít' }
+const CLIENT_COPY: Record<Locale, { status: string; sentence: string; visit: string }> = {
+	en: { status: 'Live', sentence: 'The site is live at', visit: 'Visit' },
+	cs: { status: 'V provozu', sentence: 'Web běží na', visit: 'Otevřít' }
 }
 
 function withClientDomain(project: CopyProject, locale: Locale): Json {
 	const client = CLIENT_DOMAINS[project.slug]
-	if (!client) return projectData(project, locale)
-	const { domain, live } = client
-	const { moving, status, sentence, visit } = CLIENT_COPY[locale]
-	const tile = live ? { value: status, sub: domain } : { sub: `${moving} ${domain}` }
+	if (!client?.live) return projectData(project, locale)
+	const { domain } = client
+	const { status, sentence, visit } = CLIENT_COPY[locale]
 	const data = projectData(
 		{
 			...project,
 			hero: { ...project.hero, path: domain },
-			impact: project.impact.map((row, index) => (index === project.impact.length - 1 ? { ...row, ...tile } : row)),
-			links: live ? [{ label: `${visit} ${domain}`, href: `https://${domain}` }] : project.links
+			impact: project.impact.map((row, index) => (index === project.impact.length - 1 ? { ...row, value: status, sub: domain } : row)),
+			links: [{ label: `${visit} ${domain}`, href: `https://${domain}` }]
 		},
 		locale
 	)
-	if (!live) return data
 	const markdown = [...project.challenge, `${sentence} [${domain}](https://${domain}).`].join('\n\n')
 	return { ...data, content: convertMarkdownToLexical({ editorConfig, markdown }) }
 }
@@ -1044,17 +1093,15 @@ const NEW_PROJECT_DATES: Record<string, string> = {
 }
 
 async function findProject(slug: string): Promise<{ id: number; slug: string } | null> {
-	const found = await payload.find({ collection: 'projects', where: { slug: { equals: slug } }, limit: 1, depth: 0, draft: true })
+	const found = await payload.find({ collection: 'projects', where: { slug: { equals: slug } }, limit: 1, depth: 0, trash: true })
 	return found.docs[0] ? { id: Number(found.docs[0].id), slug: found.docs[0].slug } : null
 }
 
 function projectData(project: CopyProject, locale: Locale): Json {
 	// Localized upload fields fall back to English, so the Czech screenshot is only ever written in Czech.
 	const local = (row: { imageCs?: string }) => (locale === 'cs' ? { imageLocal: image(row.imageCs) } : {})
-	const share = shareImage(project.slug, locale)
 	const card = project.card.show
 		? {
-				show: true,
 				size: project.card.size,
 				badge: project.card.badge ?? null,
 				year: project.card.year,
@@ -1063,7 +1110,7 @@ function projectData(project: CopyProject, locale: Locale): Json {
 				chips: project.card.chips,
 				cta: 'readCaseStudy'
 			}
-		: { show: false }
+		: {}
 	const architecture = project.architecture
 		? {
 				nodes: (project.architecture.nodes as Json[]).map(node => ({
@@ -1103,7 +1150,7 @@ function projectData(project: CopyProject, locale: Locale): Json {
 		learned: project.learned ?? null,
 		video: image(project.video),
 		videoLabel: project.video ? ALT[project.video]?.[locale] : null,
-		...(share ? { meta: { image: share } } : {}),
+		meta: { title: project.metaTitle, description: project.metaDescription, image: shareImage(project.slug, locale) },
 		heroPath: project.hero.path,
 		heroPlaceholderLabel: project.hero.placeholder?.label ?? null,
 		heroPlaceholderSpec: project.hero.placeholder?.spec ?? null,
@@ -1135,22 +1182,22 @@ function projectData(project: CopyProject, locale: Locale): Json {
 
 async function importProjects(): Promise<void> {
 	const projects = pick<CopyProject[]>('en', 'collections.projects')
-	const seeded = new Set<string>()
-
 	for (const [index, project] of projects.entries()) {
 		const target = (await findProject(project.slug)) ?? (await firstExisting(project.redirectFrom?.slice(0, 1) ?? []))
-		const id = await writeDocument('projects', project.slug, target?.id ?? null, locale => {
-			const localized = pick<CopyProject[]>(locale, 'collections.projects')[index]!
-			const data = withClientDomain(localized, locale)
-			return target ? data : { ...data, date: NEW_PROJECT_DATES[project.slug] ?? new Date().toISOString() }
+		if (!target && isKept(`projects/${project.slug}`, await movedAway(`/projects/${project.slug}`))) continue
+		const build = (locale: Locale) => withClientDomain(pick<CopyProject[]>(locale, 'collections.projects')[index]!, locale)
+		const card = { ...(build('en').card as Json), show: project.card.show }
+		await writeDocument('projects', project.slug, target?.id ?? null, build, {
+			card,
+			date: NEW_PROJECT_DATES[project.slug] ?? new Date().toISOString()
 		})
-		if (id) seeded.add(String(id))
 	}
+}
 
-	const others = await payload.find({ collection: 'projects', limit: 200, depth: 0, draft: false })
-	for (const doc of others.docs.filter(doc => !seeded.has(String(doc.id)) && doc.card?.show !== false)) {
-		await writeDocument('projects', doc.slug, Number(doc.id), () => ({ card: { show: false }, _status: 'published' }))
-	}
+/** A redirect from its address means the owner gave a document another slug, so writing it here would bring a second one. */
+async function movedAway(address: string): Promise<string | null> {
+	const { docs } = await payload.find({ collection: 'redirects', where: { from: { equals: address } }, limit: 1, depth: 0 })
+	return docs[0] ? `was moved to ${docs[0].to}` : null
 }
 
 async function firstExisting(paths: string[]): Promise<{ id: number; slug: string } | null> {
@@ -1168,15 +1215,27 @@ async function importPostImageAlts(): Promise<void> {
 	}
 }
 
+/** Product names stay as they are; a tag that is not listed is the same word in both languages. */
+const CZECH_TAGS: Record<string, string> = { 'AI agents': 'AI agenti', Infrastructure: 'Infrastruktura' }
+
+function postTags(tags: string[], locale: Locale): string[] {
+	return locale === 'cs' ? tags.map(tag => CZECH_TAGS[tag] ?? tag) : tags
+}
+
+/** The day the text of the Traefik post was corrected, see TRAEFIK_UPDATE_MARK. */
+const TRAEFIK_UPDATED_ON = '2026-12-28T00:00:00.000Z'
+
 async function importPostCover(): Promise<void> {
 	const cover = image('post-traefik-diagram-hd')
 	const found = await payload.find({ collection: 'posts', where: { slug: { like: 'traefik' } }, limit: 1, depth: 0, draft: false })
 	const post = found.docs[0]
 	if (!post || !cover) return
 	const related = await relatedProject(post.slug)
+	const tags = (post.tags ?? []).filter((tag: string) => tag !== 'EN')
 	await writeDocument('posts', post.slug, Number(post.id), locale => ({
 		thumbnail: cover,
-		tags: (post.tags ?? []).filter((tag: string) => tag !== 'EN'),
+		tags: postTags(tags, locale),
+		...(lexicalText(post.content).includes(TRAEFIK_UPDATE_MARK) ? { updatedOn: TRAEFIK_UPDATED_ON } : {}),
 		relatedProject: related,
 		...postMeta(post.slug, locale),
 		_status: 'published'
@@ -1207,7 +1266,7 @@ async function importTraefikCzech(): Promise<void> {
 	const slug = 'traefik_with_cloudflare_inside_docker_simplified'
 	const found = await payload.find({ collection: 'posts', where: { slug: { equals: slug } }, limit: 1, depth: 0, draft: false, locale: 'en' })
 	const post = found.docs[0]
-	if (!post) return
+	if (!post || (await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`))) return
 	const translation = JSON.parse(await fs.readFile(path.join(COPY_DIR, 'posts', `${slug}.cs.json`), 'utf8')) as Translation
 	const missing: string[] = []
 	const walk = (node: unknown): unknown => {
@@ -1267,7 +1326,6 @@ const TRAEFIK_FILENAMES: [string, string][] = [
 	['networks:\n    public:', '~/traefik/docker-compose.yml']
 ]
 
-/** Its presence in the stored post means the 2026-12 corrections below are in. */
 const TRAEFIK_UPDATE_MARK = 'Updated December 2026'
 
 /** Corrections to the Traefik post's prose, run in Docker against traefik:v3.8. The paragraph or list item that starts with the first string becomes the markdown. */
@@ -1338,15 +1396,46 @@ const TRAEFIK_CODE: [string, string][] = [
 	]
 ]
 
-function correctTraefik(content: unknown): unknown {
-	if (lexicalText(content).includes(TRAEFIK_UPDATE_MARK)) return content
-	const pending = new Set([...TRAEFIK_BLOCKS, ...TRAEFIK_CODE].map(([from]) => from))
+interface TraefikRound {
+	/** Its presence in the stored post means that this round is in. */
+	mark: string
+	blocks: [string, string][]
+	codes: [string, string][]
+}
+
+/** One after the other, because a post that has the first round still needs the second. Compose names the container itself, so `docker logs traefik` finds none. */
+const TRAEFIK_ROUNDS: TraefikRound[] = [
+	{ mark: TRAEFIK_UPDATE_MARK, blocks: TRAEFIK_BLOCKS, codes: TRAEFIK_CODE },
+	{
+		mark: 'docker compose logs -f traefik',
+		blocks: [
+			[
+				'A few things worth noting:',
+				'Save it next to `.env` and start Traefik from that folder with `docker compose up -d`.\n\nA few things worth noting:'
+			],
+			[
+				'The first certificate takes several minutes.',
+				"**The first certificate takes several minutes.** DNS propagation plus Let's Encrypt's polling window both take time. Your browser will show a TLS warning until the cert is issued. Watch Traefik's logs with `docker compose logs -f traefik` in the same folder: you'll see the challenge being created, verified, and the cert being stored."
+			]
+		],
+		codes: [
+			[
+				'networks:\n    - public\n\nlabels:\n    - traefik.enable=true\n\n    # Subdomain for this service\n    - traefik.http.routers.yourservice.rule=Host(`service.yourdomain.com`)\n\n    # The port your container listens on internally\n    - traefik.http.services.yourservice.loadbalancer.server.port=3333\n\n    - traefik.http.routers.yourservice.entrypoints=websecure',
+				'services:\n    yourservice:\n        image: your-image\n\n        networks:\n            - public\n\n        labels:\n            - traefik.enable=true\n\n            # Subdomain for this service\n            - traefik.http.routers.yourservice.rule=Host(`service.yourdomain.com`)\n\n            # The port your container listens on internally\n            - traefik.http.services.yourservice.loadbalancer.server.port=3333\n\n            - traefik.http.routers.yourservice.entrypoints=websecure\n\n# The network from step 2\nnetworks:\n    public:\n        external: true'
+			]
+		]
+	}
+]
+
+function correctTraefik(content: unknown, { mark, blocks, codes }: TraefikRound): unknown {
+	if (lexicalText(content).includes(mark)) return content
+	const pending = new Set([...blocks, ...codes].map(([from]) => from))
 	const walk = (node: unknown): unknown[] => {
 		if (!isObject(node)) return [node]
 		const fields = node.fields
 		if (node.type === 'block' && isObject(fields) && typeof fields.code === 'string') {
 			let code = fields.code
-			for (const [from, to] of TRAEFIK_CODE) {
+			for (const [from, to] of codes) {
 				if (!code.includes(from)) continue
 				code = code.split(from).join(to)
 				pending.delete(from)
@@ -1354,7 +1443,7 @@ function correctTraefik(content: unknown): unknown {
 			return [{ ...node, fields: { ...fields, code } }]
 		}
 		if (node.type === 'paragraph' || node.type === 'listitem') {
-			const block = TRAEFIK_BLOCKS.find(([from]) => lexicalText({ root: node }).startsWith(from))
+			const block = blocks.find(([from]) => lexicalText({ root: node }).startsWith(from))
 			if (!block) return [node]
 			pending.delete(block[0])
 			const next = convertMarkdownToLexical({ editorConfig, markdown: block[1] }).root.children as unknown as Json[]
@@ -1397,10 +1486,10 @@ function cleanTree(node: unknown): unknown {
 async function importPostText(): Promise<void> {
 	const found = await payload.find({ collection: 'posts', where: { slug: { like: 'traefik' } }, limit: 1, depth: 0, draft: false, locale: 'en' })
 	const post = found.docs[0]
-	if (!post) return
+	if (!post || (await isDocumentKept('posts', Number(post.id), `posts/${String(post.slug)}`))) return
 	const cleaned = cleanTree(post.content)
 	setFilenames(cleaned)
-	const content = correctTraefik(cleaned)
+	const content = TRAEFIK_ROUNDS.reduce(correctTraefik, cleaned)
 	const description = fixDashes(post.description ?? '')
 	if (JSON.stringify([content, description]).includes('\u2014'))
 		throw new Error(
@@ -1417,29 +1506,16 @@ async function importPostText(): Promise<void> {
 	await payload.update({ collection: 'posts', id: post.id, locale: 'en', data: { content: content as never, description, _status: 'published' }, depth: 0 })
 }
 
-/**
- * The HTML of a post is rendered when it is saved, so a change to the renderer (code block markup, colors) only reaches a post that is saved again.
- * Saving would also publish drafts, add versions and re-encode link URLs, and reading through the API re-encodes them too, so the stored content is read
- * and the stored HTML replaced in SQL.
- */
-async function renderPosts(): Promise<void> {
-	const req = await createLocalReq({}, payload)
-	const pool = (payload.db as unknown as { pool: { query(sql: string, values?: unknown[]): Promise<{ rows: Json[] }> } }).pool
-	const { rows } = await pool.query(
-		"select p.id, p.slug, l.content, l.content_html from posts p join posts_locales l on l._parent_id = p.id where l._locale = 'en' and l.content is not null order by p.id"
-	)
-	for (const row of rows) {
-		const html = await renderRichText(row.content as never, req)
-		if (!report(`posts/${row.slug} html [en]`, html === (row.content_html ?? '') ? [] : ['contentHtml'])) continue
-		if (!DRY_RUN) await pool.query("update posts_locales set content_html = $1 where _parent_id = $2 and _locale = 'en'", [html, row.id])
-	}
+/** The CMS does this after every start. Here it only spares a restart, and the dry run shows what a new renderer changes. */
+async function renderTexts(): Promise<void> {
+	const rows = await renderStoredHtml(await createLocalReq({}, payload), { dryRun: DRY_RUN })
+	for (const row of rows) report(`html ${row}`, ['contentHtml'])
 }
 
 /** Posts written for V7. The body is `docs/redesign/content/posts/<slug>.<locale>.md`. */
 const V7_POSTS: {
 	slug: string
 	date: string
-	readingTime: number
 	tags: string[]
 	thumbnail: string
 	title: Record<Locale, string>
@@ -1448,7 +1524,6 @@ const V7_POSTS: {
 	{
 		slug: 'ohlidame_61_days_with_ai_agents',
 		date: '2026-11-01T00:00:00.000Z',
-		readingTime: 6,
 		tags: ['AI agents', 'SaaS', 'Infrastructure'],
 		thumbnail: 'ohlidame-hero-dark-hd',
 		title: {
@@ -1464,7 +1539,8 @@ const V7_POSTS: {
 
 async function importV7Posts(): Promise<void> {
 	for (const post of V7_POSTS) {
-		const found = await payload.find({ collection: 'posts', where: { slug: { equals: post.slug } }, limit: 1, depth: 0, draft: false })
+		const found = await payload.find({ collection: 'posts', where: { slug: { equals: post.slug } }, limit: 1, depth: 0, draft: false, trash: true })
+		if (!found.docs[0] && isKept(`posts/${post.slug}`, await movedAway(`/blog/${post.slug}`))) continue
 		const bodies = {
 			en: await fs.readFile(path.join(COPY_DIR, 'posts', `${post.slug}.en.md`), 'utf8'),
 			cs: czechSpaces(await fs.readFile(path.join(COPY_DIR, 'posts', `${post.slug}.cs.md`), 'utf8'))
@@ -1473,8 +1549,7 @@ async function importV7Posts(): Promise<void> {
 		await writeDocument('posts', post.slug, found.docs[0] ? Number(found.docs[0].id) : null, locale => ({
 			slug: post.slug,
 			date: post.date,
-			readingTime: post.readingTime,
-			tags: post.tags,
+			tags: postTags(post.tags, locale),
 			thumbnail: image(post.thumbnail),
 			relatedProject: related,
 			...postMeta(post.slug, locale),
@@ -1502,11 +1577,14 @@ interface CopyPage {
 	faqHeading?: string
 	faq?: { question: string; answer: string }[]
 	metaDescription?: string
+	/** Title for search results, where the heading says too little. */
+	metaTitle?: string
 }
 
 async function importPages(): Promise<void> {
 	for (const [index, page] of pick<CopyPage[]>('en', 'collections.pages').entries()) {
-		const found = await payload.find({ collection: 'pages', where: { slug: { equals: page.slug } }, limit: 1, depth: 0, draft: false })
+		const found = await payload.find({ collection: 'pages', where: { slug: { equals: page.slug } }, limit: 1, depth: 0, draft: false, trash: true })
+		if (!found.docs[0] && isKept(`pages/${page.slug}`, await movedAway(`/${page.slug}`))) continue
 		// Shared fields come from the language the page exists in.
 		const shared = page.language === 'cs' ? pick<CopyPage[]>('cs', 'collections.pages')[index]! : page
 		const projects = await Promise.all((shared.projects ?? []).map(async slug => (await findProject(slug))?.id ?? null))
@@ -1527,7 +1605,11 @@ async function importPages(): Promise<void> {
 				projects: projects.filter(id => id !== null),
 				faqHeading: copy.faqHeading ?? null,
 				...(copy.faq || locale === 'en' ? { faq: copy.faq ?? shared.faq ?? [] } : {}),
-				meta: { title: copy.title.replace(/\.$/, ''), description: copy.metaDescription ?? null },
+				meta: {
+					title: copy.metaTitle ?? copy.title.replace(/\.$/, ''),
+					description: copy.metaDescription ?? null,
+					image: shareImage('site', locale)
+				},
 				_status: 'published'
 			}
 		})
@@ -1542,8 +1624,10 @@ async function importPrivacyFixes(): Promise<void> {
 	for (const locale of LOCALES) {
 		const fixes = pick<{ from: string; to: string }[]>(locale, 'globals.privacy.corrections')
 		const stored = await payload.findGlobal({ slug: 'privacy', locale, depth: 0 })
-		const plain = (markdown: string) => lexicalText(convertMarkdownToLexical({ editorConfig, markdown }))
-		const text = lexicalText(stored.content)
+		// Which spaces do not break is a matter of typography, not of wording.
+		const flat = (value: string) => value.replace(/\s+/g, ' ')
+		const plain = (markdown: string) => flat(lexicalText(convertMarkdownToLexical({ editorConfig, markdown })))
+		const text = flat(lexicalText(stored.content))
 		if (fixes.every(fix => text.includes(plain(fix.to)))) {
 			report(`privacy text [${locale}]`, [])
 			continue
@@ -1552,7 +1636,7 @@ async function importPrivacyFixes(): Promise<void> {
 		const walk = (node: unknown): unknown[] => {
 			if (!isObject(node)) return [node]
 			if (node.type === 'paragraph' || node.type === 'listitem') {
-				const fix = fixes.find(entry => lexicalText({ root: { ...node, type: 'inline' } }).startsWith(entry.from))
+				const fix = fixes.find(entry => flat(lexicalText({ root: { ...node, type: 'inline' } })).startsWith(flat(entry.from)))
 				if (!fix) return [node]
 				pending.delete(fix.from)
 				const next = convertMarkdownToLexical({ editorConfig, markdown: fix.to }).root.children as unknown as Json[]
@@ -1560,6 +1644,7 @@ async function importPrivacyFixes(): Promise<void> {
 			}
 			return Array.isArray(node.children) ? [{ ...node, children: node.children.flatMap(walk) }] : [node]
 		}
+		if (await isGlobalKept('privacy')) continue
 		const content = { ...(stored.content as unknown as Json), root: walk((stored.content as unknown as Json).root)[0] }
 		if (pending.size > 0) throw new Error(`Privacy policy [${locale}]: no match for ${[...pending].join(' / ')}`)
 		if (
@@ -1585,6 +1670,8 @@ async function importRedirects(): Promise<void> {
 	for (const row of rows) {
 		const existing = await payload.find({ collection: 'redirects', where: { from: { equals: row.from } }, limit: 1, depth: 0 })
 		const stored = existing.docs[0]
+		if (stored && stored.to !== row.to && isKept(`redirect ${row.from}`, `leads to ${stored.to}`)) continue
+		if (!stored && isKept(`redirect ${row.from}`, missing())) continue
 		if (!report(`redirect ${row.from}`, stored ? differences(stored, { ...row, permanent: true }) : ['(new redirect)'])) continue
 		if (DRY_RUN) continue
 		if (stored) await payload.update({ collection: 'redirects', id: stored.id, data: { ...row, permanent: true } })
@@ -1594,7 +1681,16 @@ async function importRedirects(): Promise<void> {
 
 // ---------------------------------------------------------------------------------------------- main
 
-log(`${DRY_RUN ? 'dry run, nothing is written' : 'writing'} · copy ${COPY_DIR} · assets ${ASSETS_DIR}`)
+log(`${DRY_RUN ? 'dry run, nothing is written; SEED_V7_WRITE=1 writes' : 'writing'} · copy ${COPY_DIR} · assets ${ASSETS_DIR}`)
+
+for (const writeBothLanguages of [importGlobals, importServices, importExperience, importProjects, importTestimonials, importPages]) await writeBothLanguages()
+if (conflicts.length > 0) {
+	log('stopped, nothing was written. The CMS stores these fields once for both languages, so copy.en.json and copy.cs.json need the same value:')
+	for (const conflict of conflicts) console.log(`    ${conflict}`)
+	process.exit(1)
+}
+checking = false
+
 await importMedia()
 await importGlobals()
 await importServices()
@@ -1608,7 +1704,7 @@ await importPostText()
 await importTraefikCzech()
 await importPostCover()
 await importV7Posts()
-await renderPosts()
+await renderTexts()
 await importRedirects()
-log(`done · ${changed} ${DRY_RUN ? 'would change' : 'changed'} · ${unchanged} unchanged`)
+log(`done · ${changed} ${DRY_RUN ? 'would change' : 'changed'} · ${unchanged} unchanged · ${leftAlone.size} left alone`)
 process.exit(0)
