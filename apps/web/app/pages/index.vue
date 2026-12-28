@@ -130,7 +130,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 				featured
 				@open="track('project-open', { project: featured.slug })"
 			/>
-			<ul v-if="others.length" class="-mt-3 grid list-none gap-4 p-0 md:-mt-5 lg:-mt-4 lg:gap-6 wide:grid-cols-2 roomy:grid-cols-3">
+			<ul v-if="others.length" role="list" class="-mt-3 grid list-none gap-4 p-0 md:-mt-5 lg:-mt-4 lg:gap-6 wide:grid-cols-2 roomy:grid-cols-3">
 				<li
 					v-for="(project, index) in others"
 					:key="project.slug"
@@ -187,6 +187,7 @@ useHead(() => ({ link: portrait.value ? [imagePreload('preload-portrait', portra
 					<span :class="group.folds ? 'phone-collapsed' : ''">{{ group.label }}</span>
 				</h3>
 				<ul
+					role="list"
 					:id="`${group.id}-list`"
 					class="list-none p-0"
 					:class="group.folds && !unfolded ? 'phone-collapsed' : ''"

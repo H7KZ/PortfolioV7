@@ -20,7 +20,7 @@ function contactLink(topic: string | null | undefined): string {
 	<SectionHeader v-if="header?.heading" :heading="header.heading" :sub="header.sub">
 		<p v-if="sharedPrice" class="type-body-medium text-ink">{{ sharedPrice }}</p>
 	</SectionHeader>
-	<ul class="grid list-none gap-3 p-0 lg:gap-6 roomy:grid-cols-3">
+	<ul role="list" class="grid list-none gap-3 p-0 lg:gap-6 roomy:grid-cols-3">
 		<li v-for="service in services" :key="service.id" class="min-w-0">
 			<EngagementCard
 				:title="service.title"

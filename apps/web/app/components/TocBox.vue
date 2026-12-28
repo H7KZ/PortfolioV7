@@ -23,8 +23,9 @@ const mounted = ref(false)
 function mark(): void {
 	const headings = items.flatMap(({ id }) => document.getElementById(id) ?? [])
 	// Twice the distance at which a link to the heading stops, so the section just opened counts and the next one does not.
-	const passed = headings.filter(heading => heading.getBoundingClientRect().top <= 2 * Number.parseFloat(getComputedStyle(heading).scrollMarginTop))
 	const { scrollHeight, clientHeight } = document.documentElement
+	const stop = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+	const passed = headings.filter(heading => heading.getBoundingClientRect().top <= 2 * stop)
 	const atEnd = window.scrollY > 0 && window.scrollY + clientHeight >= scrollHeight - 2
 	active.value = (atEnd ? headings : passed).at(-1)?.id
 }
@@ -56,7 +57,7 @@ onBeforeUnmount(() => {
 			:lang="lang"
 			:aria-current="active === item.id ? 'location' : undefined"
 			class="flex w-full items-center gap-2.5 type-body-s no-underline transition-colors duration-150 ease-(--ease) before:h-4 before:w-0.5 before:shrink-0 before:content-['']"
-			:class="active === item.id ? 'text-ink before:bg-accent' : 'text-mute before:bg-line-strong hover:text-ink'"
+			:class="active === item.id ? 'text-ink before:bg-accent forced-colors:before:bg-[CanvasText]' : 'text-mute before:bg-line-strong hover:text-ink'"
 			>{{ item.text }}</a
 		>
 	</nav>

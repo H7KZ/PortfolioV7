@@ -61,7 +61,9 @@ watch(
 						:lang="code"
 						:aria-current="code === currentLocale ? 'true' : undefined"
 						class="tap-target inline-flex h-full min-w-12 items-center justify-center rounded-[5px] type-mono-s no-underline transition-colors duration-150 ease-(--ease)"
-						:class="code === currentLocale ? 'bg-surface-2 text-ink inset-ring inset-ring-control' : 'text-mute hover:text-ink'"
+						:class="
+							code === currentLocale ? 'bg-surface-2 text-ink inset-ring inset-ring-control forced-colors:border' : 'text-mute hover:text-ink'
+						"
 						@click="chooseLocale(code)"
 						>{{ languageLabels[index] ?? code }}<span v-if="languageNames?.[code]" class="sr-only"> ({{ languageNames[code] }})</span></NuxtLink
 					>
@@ -95,7 +97,9 @@ watch(
 					<UiLink :to="href(item.href)" :current="currentOf(item)">{{ item.label }}</UiLink>
 				</li>
 				<li>
-					<UiLink :to="localePath(otherLocale)">{{ navigation.toggleLanguageLabel }}</UiLink>
+					<UiLink :to="localePath(otherLocale)" :lang="otherLocale" :hreflang="otherLocale">{{
+						languageNames?.[otherLocale] ?? navigation.toggleLanguageLabel
+					}}</UiLink>
 				</li>
 			</ul>
 		</nav>

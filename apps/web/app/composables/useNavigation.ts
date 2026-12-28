@@ -19,6 +19,13 @@ export function useBarePath() {
 	return computed(() => route.path.replace(/^\/cs(?=\/|$)/, '') || '/')
 }
 
+/** Language of a post's title where the page has another one, because the post has no Czech text yet. */
+export function usePostLang(): (slug: string) => 'en' | undefined {
+	const locale = useLocaleCode()
+	const { data: layout } = useLayoutContent()
+	return slug => (locale.value === 'cs' && layout.value?.untranslatedPaths.includes(`/blog/${slug}`) ? 'en' : undefined)
+}
+
 export function useNavigation(layout: Ref<LayoutData | undefined>) {
 	const locale = useLocaleCode()
 	const barePath = useBarePath()

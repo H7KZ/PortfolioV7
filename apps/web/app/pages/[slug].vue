@@ -67,7 +67,7 @@ useSeo(() => ({
 
 		<section v-if="data.projects.length" :class="SPLIT" :aria-labelledby="page.projectsHeading ? 'page-projects' : undefined">
 			<h2 v-if="page.projectsHeading" id="page-projects" class="m-0 type-h3 text-ink">{{ page.projectsHeading }}</h2>
-			<ul class="m-0 list-none border-t border-line p-0 lg:col-start-2">
+			<ul role="list" class="m-0 list-none border-t border-line p-0 lg:col-start-2">
 				<li
 					v-for="project in data.projects"
 					:key="project.slug"

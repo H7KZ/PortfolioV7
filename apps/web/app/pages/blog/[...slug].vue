@@ -21,6 +21,7 @@ const body = computed(() => {
 	return { lead, rest: html.slice(lead.length) }
 })
 /** A post without Czech text shows the English one, which has its home at the English address and must not be read out as Czech. */
+const postLang = usePostLang()
 const contentLang = computed(() => (post.value.untranslated ? 'en' : undefined))
 const address = computed(() => {
 	const path = `/blog/${post.value.slug}`
@@ -193,6 +194,7 @@ useHead(() => ({
 					v-if="data.next?.title && page.nextPostLabel"
 					:label="page.nextPostLabel"
 					:title="data.next.title"
+					:title-lang="postLang(data.next.slug)"
 					:to="href(`/blog/${data.next.slug}`)"
 					class="[&>span:first-child]:text-mute"
 				/>

@@ -50,7 +50,7 @@ useHead(() => ({
 			<p v-if="page.lead" class="type-body-l text-ink-soft">{{ page.lead }}</p>
 		</header>
 
-		<ul class="flex list-none flex-col gap-5 p-0 roomy:gap-0 roomy:border-t roomy:border-line">
+		<ul role="list" class="flex list-none flex-col gap-5 p-0 roomy:gap-0 roomy:border-t roomy:border-line">
 			<li v-for="{ post, image, day, facts, tags, lang } in cards" :key="post.slug">
 				<article
 					class="group relative flex flex-col gap-3.5 overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 ease-(--ease) hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus roomy:flex-row roomy:gap-10 roomy:overflow-visible roomy:rounded-none roomy:border-0 roomy:border-b roomy:bg-transparent roomy:py-10 roomy:hover:border-line"

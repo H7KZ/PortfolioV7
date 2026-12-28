@@ -37,6 +37,12 @@ for (const path of ['/blog/ohlidame_61_days_with_ai_agents', '/cs/blog/ohlidame_
 		await expect(alternates).toHaveCount(0)
 	})
 
+test('a link to a post without Czech text marks its English title on a Czech page', async ({ page }) => {
+	const path = '/cs/blog/traefik_with_cloudflare_inside_docker_simplified'
+	await openWith<LayoutData>(page, 'layout', path, layout => (layout.untranslatedPaths = ['/blog/ohlidame_61_days_with_ai_agents']))
+	await expect(page.locator('main a[href="/cs/blog/ohlidame_61_days_with_ai_agents"] [lang="en"]')).toHaveText(/\S/)
+})
+
 for (const path of ['/privacy', '/cs/terms', '/blog/traefik_with_cloudflare_inside_docker_simplified'])
 	test(`${path} has no full stop inside its tab title`, async ({ page }) => {
 		await page.goto(path)

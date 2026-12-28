@@ -243,7 +243,7 @@ if (query.sent || query.error) {
 </script>
 
 <template>
-	<section id="brief" class="flex scroll-mt-24 flex-col gap-4.5 rounded-lg border border-line bg-surface p-5 md:p-7 lg:gap-5" aria-labelledby="brief-title">
+	<section id="brief" class="flex flex-col gap-4.5 rounded-lg border border-line bg-surface p-5 md:p-7 lg:gap-5" aria-labelledby="brief-title">
 		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
 			<h2 id="brief-title" class="type-h3">{{ page.briefTitle }}</h2>
 			<p class="type-mono-s" :class="sentName !== null ? 'text-accent' : 'text-mute'">{{ sentName !== null ? page.briefSentLabel : page.briefStep }}</p>
@@ -252,7 +252,7 @@ if (query.sent || query.error) {
 		<div v-if="sentName !== null" class="flex min-w-0 flex-col items-start gap-4.5 lg:gap-5">
 			<div class="flex flex-col items-start gap-4 pt-2">
 				<span class="grid h-12 w-12 place-items-center rounded-full bg-accent-soft type-mono-m text-accent" aria-hidden="true">✓</span>
-				<h3 ref="successTitle" tabindex="-1" class="scroll-mt-24 type-h3 outline-none">{{ successHeading }}</h3>
+				<h3 ref="successTitle" tabindex="-1" class="type-h3 outline-none">{{ successHeading }}</h3>
 				<MailText v-if="config.success?.body" :text="config.success.body" class="type-body text-ink-soft" />
 			</div>
 			<details v-if="form.message" class="group w-full border-y border-line">
@@ -298,7 +298,7 @@ if (query.sent || query.error) {
 				ref="summary"
 				tabindex="-1"
 				role="alert"
-				class="flex scroll-mt-24 items-start gap-2.5 rounded-[8px] border border-danger bg-danger-soft px-4 py-3.5 type-body-s text-ink"
+				class="flex items-start gap-2.5 rounded-[8px] border border-danger bg-danger-soft px-4 py-3.5 type-body-s text-ink"
 			>
 				<span aria-hidden="true" class="type-mono-s text-danger">!</span>
 				<MailText v-if="failure" :text="failure" :body="form.message" class="min-w-0 flex-1" />

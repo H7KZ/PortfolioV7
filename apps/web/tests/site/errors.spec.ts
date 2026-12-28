@@ -67,6 +67,8 @@ test('a request that never gets an answer counts as offline', async ({ page }) =
 	await page.route('**/api/content/**', route => route.abort())
 	await link(page, '/resume').click()
 	await expect(title(page)).toHaveText("You're offline.")
+	// The page that had the focus is gone, and a screen reader says only what gets it.
+	await expect(title(page)).toBeFocused()
 })
 
 test.describe('without the CMS', () => {

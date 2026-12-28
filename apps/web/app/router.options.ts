@@ -5,7 +5,17 @@ const withoutLocale = (path: string) => path.replace(/^\/cs(?=\/|$)/, '') || '/'
 
 function placeOf(hash: string, behavior: ScrollBehavior) {
 	const el = document.getElementById(hash.slice(1))
-	return el ? { el, top: Number.parseFloat(getComputedStyle(el).scrollMarginTop), behavior } : { left: 0, top: 0 }
+	return el ? { el, top: Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), behavior } : { left: 0, top: 0 }
+}
+
+/** A link of the router only scrolls. The focus has to follow, or Tab goes on from the link and a screen reader says nothing. */
+function goTo(hash: string, behavior: ScrollBehavior) {
+	const place = placeOf(hash, behavior)
+	if ('el' in place && !place.el.contains(document.activeElement)) {
+		place.el.tabIndex = -1
+		place.el.focus({ preventScroll: true })
+	}
+	return place
 }
 
 export default {
@@ -13,7 +23,7 @@ export default {
 		if (from === START_LOCATION) return savedPosition ?? (to.hash ? placeOf(to.hash, 'instant') : false)
 		if (to.path === from.path) {
 			if (savedPosition) return savedPosition
-			if (to.hash) return placeOf(to.hash, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
+			if (to.hash) return goTo(to.hash, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
 			// A link to the current address goes to its top; a changed query alone moves nothing.
 			return from.hash || to.fullPath === from.fullPath ? { left: 0, top: 0 } : false
 		}
@@ -27,7 +37,7 @@ export default {
 				requestAnimationFrame(() => {
 					// Another click can overtake a page that is still loading, and its scroll must not move the newer one.
 					if (router.currentRoute.value.fullPath !== to.fullPath) return resolve(false)
-					resolve(savedPosition ?? (to.hash ? placeOf(to.hash, 'instant') : { left: 0, top: 0 }))
+					resolve(savedPosition ?? (to.hash ? goTo(to.hash, 'instant') : { left: 0, top: 0 }))
 				})
 			})
 		})

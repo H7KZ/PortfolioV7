@@ -85,7 +85,7 @@ useSeo(() => ({
 			:aria-labelledby="`${section.id}-heading`"
 		>
 			<SectionHeader :id="`${section.id}-heading`" :heading="page[section.header].heading" :sub="sub(section.header)" />
-			<ol class="m-0 list-none p-0 pt-7 md:pt-9 lg:pt-12 lg:pl-[30%]">
+			<ol role="list" class="m-0 list-none p-0 pt-7 md:pt-9 lg:pt-12 lg:pl-[30%]">
 				<TimelineItem
 					v-for="entry in entries(section.kind)"
 					:key="entry.id"
@@ -107,7 +107,7 @@ useSeo(() => ({
 				>
 					<h3 class="m-0 type-mono-label text-mute">{{ group.title }}</h3>
 					<div class="h-px w-full bg-line" aria-hidden="true"></div>
-					<ul class="m-0 flex list-none gap-y-2 p-0 lg:gap-y-2.5" :class="group.wide ? 'flex-wrap gap-x-6' : 'flex-col'">
+					<ul role="list" class="m-0 flex list-none gap-y-2 p-0 lg:gap-y-2.5" :class="group.wide ? 'flex-wrap gap-x-6' : 'flex-col'">
 						<li
 							v-for="skill in group.skills ?? []"
 							:key="skill.id ?? skill.name"
@@ -116,7 +116,7 @@ useSeo(() => ({
 						>
 							{{ skill.name }}
 							<template v-if="skill.primary">
-								<span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+								<span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
 								<span v-if="page.primarySkillLabel" class="sr-only">{{ page.primarySkillLabel }}</span>
 							</template>
 						</li>
