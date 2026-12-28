@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
-import type { ProjectData } from '../../shared/types/content'
-import { LOCALES, localized, type Locale } from './_routes'
+import type { HomeData, ProjectData } from '../../shared/types/content'
+import { BASE_URL, LOCALES, localized, type Locale } from './_routes'
 import { expect, fetchContent, open, openWith, test } from './_test'
 
 const PHONE = { width: 375, height: 812 }
@@ -53,16 +53,20 @@ test.describe('intro', () => {
 		test(`puts facts and results in one row each at ${viewport.width}`, async ({ page }) => {
 			await page.setViewportSize(viewport)
 			await open(page, '/projects/kmk_family')
-			for (const list of await page.locator('article dl').all()) {
-				for (const row of await list.locator('> div').all()) await expectRow(row)
-			}
+			const rows = await page.locator('article dl > div').all()
+			expect(rows.length).toBeGreaterThan(0)
+			for (const row of rows) await expectRow(row)
 		})
 	}
 
 	test('leads back to the list that holds the project', async ({ page }) => {
-		await open(page, '/projects/ohlidame')
-		await expect(page.getByRole('link', { name: 'All work' })).toHaveAttribute('href', '/#work')
-		await open(page, '/cs/projects/disenchantment')
+		const { projects, page: home } = await fetchContent<HomeData>(page, 'home')
+		const cards = projects.map(({ slug }) => `/projects/${slug}`)
+		const row = home.more.items!.find(({ href }) => href?.startsWith('/projects/') && !cards.includes(href))!
+		const { labels } = await content(page, projects[0]!.slug)
+		await open(page, cards[0]!)
+		await expect(page.locator('article header').getByRole('link', { name: labels.backLabel.replace(/^← /, '') })).toHaveAttribute('href', '/#work')
+		await open(page, `/cs${row.href}`)
 		await expect(page.locator('article header a').first()).toHaveAttribute('href', '/cs#more-work')
 	})
 })
@@ -85,7 +89,8 @@ test.describe('diagram', () => {
 		await page.setViewportSize(DESKTOP)
 		await open(page, '/projects/ohlidame')
 		await expect(drawing(page)).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Show the diagram' })).toBeHidden()
+		await expect(page.locator('section[aria-labelledby="architecture"] button')).toHaveCount(1)
+		await expect(page.locator('section[aria-labelledby="architecture"] button')).toBeHidden()
 		await page.setViewportSize(PHONE)
 		await openChanged(page, 'proofstone', ({ labels }) => (labels.diagramLabel = null))
 		await expect(drawing(page)).toBeVisible()
@@ -158,7 +163,11 @@ test.describe('diagram', () => {
 
 	test('separates the tools with commas for a screen reader', async ({ page }) => {
 		await open(page, '/projects/ohlidame')
-		await expect(page.locator('section[aria-labelledby="architecture"]')).toContainText(/Alloy\s*,\s*Prometheus/)
+		const { project } = await content(page, 'ohlidame')
+		const tools = project.architecture!.observability!.split('→').map(tool => tool.trim())
+		expect(tools.length).toBeGreaterThan(1)
+		const text = (await page.locator('section[aria-labelledby="architecture"]').textContent())!
+		expect(text.replace(/\s+/g, ' ').replace(/ ?, ?/g, ', ')).toContain(tools.join(', '))
 	})
 })
 
@@ -169,7 +178,9 @@ test.describe('without JavaScript', () => {
 		await page.goto('/projects/ohlidame')
 		await expect(drawing(page)).toBeVisible()
 		await expect(page.locator('section[aria-labelledby="architecture"] button')).toBeHidden()
-		await expect(page.getByText('Async scan over BullMQ')).toBeHidden()
+		const legend = page.locator('section[aria-labelledby="architecture"] ul')
+		await expect(legend).toHaveCount(1)
+		await expect(legend).toBeHidden()
 	})
 })
 
@@ -276,16 +287,17 @@ test.describe('tablet', () => {
 test.describe('video', () => {
 	test('fills the screen after it started', async ({ page }) => {
 		await open(page, '/projects/ohlidame')
-		await page.getByRole('button', { name: 'Play the tour' }).click()
+		const { labels } = await content(page, 'ohlidame')
+		await page.getByRole('button', { name: labels.playLabel! }).click()
 		await page.getByRole('button', { name: /^Open full size/ }).click()
 		await expect.poll(() => page.evaluate(() => document.fullscreenElement?.tagName)).toBe('VIDEO')
 	})
 
 	test('goes back to the picture and says so when it does not load', async ({ page }) => {
 		// A wrong address, because WebKit loads a video past the routes of a test.
-		await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.video as object, { url: '/media/missing.mp4' }))
-		await page.getByRole('button', { name: 'Play the tour' }).click()
-		await expect(page.getByRole('button', { name: "Video didn't load" })).toBeVisible()
+		const { labels } = await openChanged(page, 'ohlidame', ({ project }) => Object.assign(project.video as object, { url: '/media/missing.mp4' }))
+		await page.getByRole('button', { name: labels.playLabel! }).click()
+		await expect(page.getByRole('button', { name: labels.videoErrorLabel! })).toBeVisible()
 		await expect(page.locator('video')).toHaveCount(0)
 		await expect(firstZoom(page)).toBeVisible()
 	})
@@ -294,8 +306,9 @@ test.describe('video', () => {
 test.describe('end and data', () => {
 	test('the related post and the next case study both look like a way on', async ({ page }) => {
 		await open(page, '/projects/ohlidame')
-		const post = page.getByRole('link', { name: /^From the blog/ })
-		const next = page.getByRole('link', { name: /^Next case study/ })
+		const { labels, post: related, next: following } = await content(page, 'ohlidame')
+		const post = page.getByRole('link', { name: `${labels.relatedPostLabel} ${related!.title}` })
+		const next = page.getByRole('link', { name: `${labels.nextLabel} ${following!.title.replace(/\.$/, '')}` })
 		for (const link of [post, next]) await expect(link.locator('svg')).toBeVisible()
 		expect((await box(post)).width).toBe((await box(next)).width)
 	})
@@ -303,10 +316,12 @@ test.describe('end and data', () => {
 	for (const locale of LOCALES) {
 		test(`structured data names the page in its language, ${locale}`, async ({ page }) => {
 			await open(page, localized('/projects/ohlidame', locale))
+			const { project } = await content(page, 'ohlidame', locale)
 			const data = await structuredData(page)
-			expect(data.url).toBe(await page.locator('link[rel="canonical"]').getAttribute('href'))
+			expect(data.url).toBe(BASE_URL + localized('/projects/ohlidame', locale))
 			expect(data.inLanguage).toBe(locale)
-			expect(data.dateCreated).toMatch(/^2026-08-26/)
+			expect(project.date).toBeTruthy()
+			expect(data.dateCreated).toBe(project.date)
 		})
 	}
 

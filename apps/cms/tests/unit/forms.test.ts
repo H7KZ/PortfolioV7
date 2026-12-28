@@ -87,13 +87,15 @@ describe('the forms', () => {
 		expect(paths(blocking)).toEqual([])
 	})
 
-	it.each(['home.headline', 'navigation.wordmark', 'project-page.architectureLabel', 'errors.backLabel'])('do not accept an empty %s', path => {
+	it.each(['home.headline', 'navigation.wordmark', 'project-page.architectureLabel', 'errors.backLabel'])('do not accept an empty %s', async path => {
 		const field = visible.find(entry => entry.path === path)!
-		expect(field.required || field.validate?.('', {}) !== true).toBe(true)
+		expect(field.required === true || typeof (await field.validate?.('', {})) === 'string').toBe(true)
 	})
 
 	it('begin a post with what every post needs', () => {
-		const top = Posts.fields.flatMap(field => ('name' in field && field.admin && 'position' in field.admin && field.admin.position ? [] : 'name' in field ? [field.name] : []))
+		const top = Posts.fields.flatMap(field =>
+			'name' in field && field.admin && 'position' in field.admin && field.admin.position ? [] : 'name' in field ? [field.name] : []
+		)
 		expect(top.slice(0, 6)).toEqual(['title', 'slug', 'date', 'thumbnail', 'description', 'content'])
 	})
 })
