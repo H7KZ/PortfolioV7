@@ -110,7 +110,11 @@ describe('the forms', () => {
 
 	it('warn before the language is switched wherever nothing is saved while typing', () => {
 		const warned = ENTITIES.filter(({ admin }) => /Save before you switch the language/.test(String(admin?.description))).map(({ slug }) => slug)
-		expect(warned.sort()).toEqual(ENTITIES.filter(({ versions }) => !(versions as { drafts?: unknown }).drafts).map(({ slug }) => slug).sort())
+		expect(warned.sort()).toEqual(
+			ENTITIES.filter(({ versions }) => !(versions as { drafts?: unknown }).drafts)
+				.map(({ slug }) => slug)
+				.sort()
+		)
 		expect(warned).toEqual(expect.arrayContaining(['contact-form', 'errors', 'project-page', 'site']))
 	})
 
