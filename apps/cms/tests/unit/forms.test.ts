@@ -90,9 +90,9 @@ describe('the forms', () => {
 	it.each([
 		...['home.headline', 'navigation.wordmark', 'project-page.architectureLabel', 'project-page.closeLabel', 'errors.backLabel'],
 		...['success.title', 'success.titleNoName', 'validation.summaryOne', 'validation.summaryMany'].map(name => `contact-form.${name}`)
-	])('do not accept an empty %s', path => {
+	])('do not accept an empty %s', async path => {
 		const field = visible.find(entry => entry.path === path)!
-		expect(field.required || field.validate?.('', {}) !== true).toBe(true)
+		expect(field.required === true || typeof (await field.validate?.('', {})) === 'string').toBe(true)
 	})
 
 	it.each(['resume.hireCta', 'resume.hireCta.label', 'resume.hireCta.href', 'blog.label', 'blog.rssLabel', 'services.label', 'services.chips'])(

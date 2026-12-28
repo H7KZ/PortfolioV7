@@ -52,6 +52,10 @@ describe('posts without a Czech text', () => {
 	it('marks the open post itself, not the first one of the list', async () => {
 		expect((await loaders.post('post-2', 'cs', false))?.post.untranslated).toBe(true)
 	})
+
+	it('are known to every page in both languages, so none of them names a Czech version', async () => {
+		for (const locale of ['en', 'cs'] as const) expect((await loaders.layout(locale, false)).untranslatedPaths).toEqual(['/blog/post-2', '/blog/post-3'])
+	})
 })
 
 it.each([
@@ -63,8 +67,23 @@ it.each([
 	expect((await loaders.project('one', 'en', false))?.backTo).toBe(backTo)
 })
 
-it('the layout carries the offline texts and leaves the other error texts out', async () => {
-	expect((await loaders.layout('en', false)).errors).toEqual({ offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' })
+it('a picture carries its important part, and none when the CMS has none', async () => {
+	const thumbnail = { filename: 'a.png', mimeType: 'image/png', filesize: 1 }
+	cms.lists.projects = published([
+		{ id: 1, slug: 'one', title: 'One.', kicker: 'x', card: { show: true }, thumbnail: { ...thumbnail, focalX: 70, focalY: 20 } },
+		{ id: 2, slug: 'two', title: 'Two.', kicker: 'x', card: { show: true }, thumbnail }
+	])
+	await start()
+	const { projects } = await loaders.home('en', false)
+	expect(projects.map(project => project.thumbnail)).toMatchObject([
+		{ focalX: 70, focalY: 20 },
+		{ focalX: null, focalY: null }
+	])
+})
+
+it('the layout carries the offline texts of both languages and leaves the other error texts out', async () => {
+	const texts = { offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' }
+	expect((await loaders.layout('en', false)).offline).toEqual({ en: texts, cs: texts })
 })
 
 describe('a document that must not be seen', () => {
@@ -90,7 +109,7 @@ describe('a document that must not be seen', () => {
 
 		const home = await loaders.home('en', false)
 		expect(home.projects.map(card => card.slug)).toEqual(['two'])
-		expect(home.projectCount).toBe(1)
+		expect(home.projects).toHaveLength(1)
 		expect(await loaders.project('one', 'en', false)).toBeNull()
 		expect((await loaders.sitemap()).projects.map(entry => entry.slug)).toEqual(['two'])
 		expect((await loaders.page('page', 'en', false))?.projects).toEqual([])
@@ -153,4 +172,39 @@ it('asks the CMS for every document, and only for published ones', () => {
 		if (StubCms.nameOf(url) !== 'redirects') expect(url.searchParams.get('where[_status][equals]')).toBe('published')
 		expect(url.searchParams.has('draft')).toBe(false)
 	}
+})
+
+it('a post brings the label that opens its pictures, which it shares with the case studies', async () => {
+	expect((await loaders.post('post-1', 'en', false))?.zoomLabel).toBeNull()
+	cms.globals['project-page'] = { zoomLabel: 'Open full size' }
+	await start()
+	expect((await loaders.post('post-1', 'en', false))?.zoomLabel).toBe('Open full size')
+})
+
+describe('links in a text', () => {
+	const LINKS = '/contact /#work / /cs/blog /media/a.png /cv.pdf /projects/ohlidame?x=1#top //example.com/a https://example.com/b mailto:a@b.cz #here'.split(
+		' '
+	)
+	const textWith = (links: string[]) => links.map(link => `<a class="link" href="${link}">x</a>`).join('')
+
+	it('lead to the page in the language of the text', async () => {
+		cms.lists.pages = () => [{ id: 1, slug: 'now', title: 'Now', language: 'both', contentHtml: textWith(LINKS), _status: 'published' }]
+		await start()
+		expect((await loaders.page('now', 'en', false))?.page?.contentHtml).toBe(textWith(LINKS))
+		expect((await loaders.page('now', 'cs', false))?.page?.contentHtml).toBe(
+			textWith([
+				'/cs/contact',
+				'/cs#work',
+				'/cs',
+				'/cs/blog',
+				'/media/a.png',
+				'/cv.pdf',
+				'/cs/projects/ohlidame?x=1#top',
+				'//example.com/a',
+				'https://example.com/b',
+				'mailto:a@b.cz',
+				'#here'
+			])
+		)
+	})
 })

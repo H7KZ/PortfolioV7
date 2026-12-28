@@ -25,3 +25,8 @@ export function useLayoutContent() {
 		query: { locale }
 	})
 }
+
+/** Texts for a lost connection. Nuxt drops the layout of one language when the other is asked for, and offline the other never comes, so they are kept apart. */
+export function useOfflineTexts() {
+	return useState<LayoutData['offline'] | null>('offline-texts', () => null)
+}

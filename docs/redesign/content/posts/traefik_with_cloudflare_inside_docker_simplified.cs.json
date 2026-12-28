@@ -72,6 +72,10 @@
     "Traefik discovers services by watching containers on a shared Docker network. Create it once before starting anything:": "Traefik hledá služby tak, že sleduje kontejnery ve sdílené Docker síti. Vytvořte ji jednou, než cokoli spustíte:",
     "All your services will join this network via their Compose files.": "Všechny služby se do téhle sítě připojí přes svoje Compose soubory.",
     "Step 3: The Traefik Compose config": "Krok 3: Compose konfigurace pro Traefik",
+    "Save it next to ": "Uložte ji vedle ",
+    " and start Traefik from that folder with ": " a v té složce Traefik spusťte přes ",
+    "docker compose up -d": "docker compose up -d",
+    ".": ".",
     "A few things worth noting:": "Pár věcí, které stojí za zmínku:",
     "exposedbydefault=false": "exposedbydefault=false",
     " means containers are invisible to Traefik until you add ": " znamená, že Traefik kontejner nevidí, dokud mu nepřidáte ",
@@ -105,6 +109,8 @@
     " DNS propagation plus Let's Encrypt's polling window both take time. Your browser will show a TLS warning until the cert is issued. Watch Traefik's logs with ": " Chvíli zabere propagace DNS a chvíli to, než Let's Encrypt záznam ověří. Do vystavení certifikátu bude prohlížeč hlásit varování o TLS. Logy Traefiku sledujte přes ",
     "docker logs traefik -f": "docker logs traefik -f",
     ": you'll see the challenge being created, verified, and the cert being stored.": ": uvidíte, jak se challenge vytvoří a ověří a jak se certifikát uloží.",
+    "docker compose logs -f traefik": "docker compose logs -f traefik",
+    " in the same folder: you'll see the challenge being created, verified, and the cert being stored.": " ve stejné složce: uvidíte, jak se challenge vytvoří a ověří a jak se certifikát uloží.",
     "Use the staging endpoint during testing.": "Při testování používejte staging endpoint.",
     " Add this command to Traefik while you're iterating:": " Dokud konfiguraci ladíte, přidejte Traefiku do sekce command tenhle řádek:",
     "Staging certs aren't browser-trusted but they bypass the production rate limits entirely. Switch to the production endpoint (by removing that line) only when you've confirmed the flow works end-to-end.": "Certifikátům ze stagingu prohlížeč nevěří, ale produkční rate limity se na ně vůbec nevztahují. Na produkční endpoint přejděte (stačí ten řádek smazat), až když máte ověřené, že všechno funguje od začátku do konce.",
@@ -135,6 +141,9 @@
     "            # Dashboard, routed to its own subdomain": "            # Dashboard na vlastní subdoméně",
     "            # Protect the dashboard with Basic Auth": "            # Dashboard chráněný přes Basic Auth",
     "    # Subdomain for this service": "    # Subdoména pro tuhle službu",
-    "    # The port your container listens on internally": "    # Port, na kterém kontejner uvnitř poslouchá"
+    "    # The port your container listens on internally": "    # Port, na kterém kontejner uvnitř poslouchá",
+    "            # Subdomain for this service": "            # Subdoména pro tuhle službu",
+    "            # The port your container listens on internally": "            # Port, na kterém kontejner uvnitř poslouchá",
+    "# The network from step 2": "# Síť z kroku 2"
   }
 }

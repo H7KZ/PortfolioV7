@@ -73,6 +73,8 @@ function toMediaView(value: Record<string, unknown>): MediaView {
 		mimeType: (value.mimeType as string | null) ?? null,
 		width: (value.width as number | null) ?? null,
 		height: (value.height as number | null) ?? null,
+		focalX: (value.focalX as number | null) ?? null,
+		focalY: (value.focalY as number | null) ?? null,
 		formats: {
 			avif: siteUrl(formats.avif),
 			avif800: siteUrl(formats.avif800),
@@ -83,8 +85,12 @@ function toMediaView(value: Record<string, unknown>): MediaView {
 	}
 }
 
-/** Rewrites populated media to site-relative views and drops raw Lexical JSON when its rendered HTML sibling exists. */
+/**
+ * Rewrites populated media to site-relative views and drops raw Lexical JSON when its rendered HTML sibling exists. A cleared text field
+ * holds an empty string, and becomes null like one never filled in, so that pages have one way to be empty.
+ */
 export function resolve<T>(value: T): T {
+	if (value === '') return null as T
 	if (Array.isArray(value)) return value.map(item => resolve(item)) as T
 	if (typeof value !== 'object' || value === null) return value
 

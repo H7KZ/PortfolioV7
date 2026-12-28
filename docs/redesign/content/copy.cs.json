@@ -70,7 +70,7 @@
           "href": "/contact"
         },
         "secondaryCta": {
-          "label": "Domluvit hovor (30 min zdarma)",
+          "label": "Domluvit hovor zdarma (30 min)",
           "action": "cal"
         },
         "terminal": {
@@ -89,16 +89,8 @@
           ]
         }
       },
-      "copyright": "© 2026 Jan Komínek · Praha, CZ",
+      "copyright": "© Jan Komínek · Praha, CZ",
       "links": [
-        {
-          "label": "Soukromí",
-          "href": "/privacy"
-        },
-        {
-          "label": "Podmínky",
-          "href": "/terms"
-        },
         {
           "label": "Právě teď",
           "href": "/now"
@@ -112,10 +104,6 @@
           "href": "/vyvoj-aplikaci"
         },
         {
-          "label": "RSS",
-          "href": "/feed.xml"
-        },
-        {
           "label": "GitHub",
           "href": "https://github.com/H7KZ",
           "external": true,
@@ -126,10 +114,23 @@
           "href": "https://www.linkedin.com/in/jan-kominek",
           "external": true,
           "arrow": true
+        },
+        {
+          "label": "RSS",
+          "href": "/feed.xml"
+        },
+        {
+          "label": "Soukromí",
+          "href": "/privacy"
+        },
+        {
+          "label": "Podmínky",
+          "href": "/terms"
         }
       ]
     },
     "home": {
+      "metaDescription": "Jan Komínek, fullstack vývojář na volné noze z Prahy. Webové produkty pro firmy a zakladatele, od návrhu po servery, a opravy těch, které se zasekly.",
       "hero": {
         "eyebrowCommand": "whoami  # Jan Komínek · fullstack vývojář na volné noze · Praha, CZ",
         "eyebrowCommandShort": "whoami  # Jan Komínek · Praha",
@@ -270,7 +271,7 @@
       "services": {
         "heading": "Tři způsoby spolupráce.",
         "sub": "Part-time spolupráce na IČO. Za svou oblast nesu plnou odpovědnost: architekturu, kód, dodání i nasazení.",
-        "moreLabel": "Jak spolupráce probíhá a na co se klienti ptají",
+        "moreLabel": "Průběh spolupráce a časté otázky",
         "moreHref": "/vyvoj-aplikaci"
       },
       "testimonials": {
@@ -311,6 +312,7 @@
       "name": "Jan Komínek.",
       "subtitle": "Fullstack vývojář na volné noze · Praha, CZ",
       "bio": "Dostávám produkty od prázdného repozitáře až do produkce. Od roku 2022 sedm firem, produkty postavené od nuly a spuštěné naostro a dva, které provozuju sám. Všude TypeScript: Vue a React na frontendu, za nimi Node, na data PostgreSQL, Redis a Elasticsearch, pod tím Docker a CI/CD.",
+      "metaDescription": "Životopis: Jan Komínek, fullstack vývojář na volné noze z Prahy. Sedm firem od roku 2022, vlastní produkty, vzdělání a dovednosti. Ke stažení i v PDF.",
       "downloadLabel": "Stáhnout životopis ↓",
       "hireCta": {
         "label": "Napsat mi",
@@ -432,7 +434,7 @@
         "label": "Zpráva *",
         "placeholder": "",
         "placeholderShort": "",
-        "hint": "Hodí se vědět: jaký problém řešíte, jak velké to má být, jaký máte tým a technologie, pokud nějaké jsou, a dokdy to potřebujete."
+        "hint": "Pomůže mi vědět, jaký problém řešíte, jak velké to má být, dokdy to potřebujete a případně jaký máte tým a technologie."
       },
       "budget": {
         "label": "Předpokládaný rozpočet",
@@ -538,7 +540,7 @@
       "validation": {
         "summaryOne": "Před odesláním je potřeba opravit jedno pole: {fields}.",
         "summaryMany": "Před odesláním je potřeba opravit pole ({count}): {fields}.",
-        "required": "Toto pole je povinné.",
+        "required": "Vyplňte prosím tohle pole.",
         "invalidEmail": "Zadejte celou e-mailovou adresu, třeba jana@firma.cz",
         "tooShort": "Napište o projektu pár vět, alespoň 20 znaků.",
         "tooLong": "Maximálně {max} znaků.",
@@ -718,6 +720,8 @@
         "kicker": "Vlastní produkt · 2026",
         "title": "Ohlídáme.",
         "lede": "Samoobslužný SaaS, který zkontroluje český e-shop proti pravidlům, jež musí dodržovat, a srozumitelně vysvětlí, co opravit. Je to můj vlastní byznys: vlastním produkt, architekturu i každé rozhodnutí a postavil jsem ho s AI agenty.",
+        "metaTitle": "Ohlídáme: kontrola povinností e-shopů",
+        "metaDescription": "Samoobslužný SaaS, který zkontroluje český e-shop proti pravidlům a srozumitelně vysvětlí, co opravit. V produkci 61 dní po prvním commitu.",
         "role": "Zakladatel, produkt a vývoj",
         "timeline": "srpen 2026 – dosud",
         "sector": "Compliance · České e-shopy",
@@ -948,6 +952,8 @@
         "kicker": "IONT tech · 2023–2024",
         "title": "Platforma IONT.",
         "lede": "Veřejná síť nabíjecích stanic od prázdného repozitáře až ke spuštění: aplikace pro řidiče, platební brána certifikovaná ČSOB a administrace běžící na Raspberry Pi přímo v nabíječce.",
+        "metaTitle": "Platforma IONT: veřejná síť nabíjecích stanic",
+        "metaDescription": "Veřejná síť nabíjecích stanic od prázdného repozitáře po spuštění: aplikace pro řidiče, platební brána certifikovaná ČSOB a administrace přímo v nabíječce.",
         "role": "Fullstack Engineer",
         "timeline": "srpen 2023 – září 2024",
         "sector": "Čistá energie · Platby",
@@ -1036,6 +1042,8 @@
         "kicker": "CORAC Engineering · 2025–2026",
         "title": "DeepTrace.",
         "lede": "Zero-trust platforma pro ověřování původu dat z pozorování Země. Původ a integritu souborů ověřuje v prohlížeči, aniž by se citlivé soubory kamkoli přenášely.",
+        "metaTitle": "DeepTrace: původ dat z pozorování Země",
+        "metaDescription": "Zero-trust platforma pro ověřování původu dat z pozorování Země. Původ i integritu souborů ověřuje v prohlížeči, citlivé soubory se nikam nepřenášejí.",
         "role": "Senior Frontend Engineer",
         "timeline": "duben 2025 – srpen 2026",
         "sector": "GovTech · Letectví a kosmonautika",
@@ -1103,6 +1111,8 @@
         "kicker": "Vlastní produkt · 2025",
         "title": "Kreditožrouti.",
         "lede": "Rozvrhovač předmětů pro studenty VŠE, běží na kreditozrouti.cz. Vytvořil jsem ho a provozuju sám, od scrapování InSISu po nasazování. Čísla jsou záměrně skromná: každý den v tichosti zachrání semestr pár studentům.",
+        "metaTitle": "Kreditožrouti: rozvrhovač pro studenty VŠE",
+        "metaDescription": "Rozvrhovač předmětů pro studenty VŠE, běží na kreditozrouti.cz. Jan Komínek ho vytvořil a sám provozuje, od scrapování InSISu po nasazování.",
         "role": "Autor a jediný správce",
         "timeline": "září 2025 – dosud",
         "sector": "EdTech · Vysoké školství",
@@ -1125,7 +1135,7 @@
         ],
         "challenge": [
           "[Kreditožrouti](https://kreditozrouti.cz) je rozvrhovač předmětů pro studenty Vysoké školy ekonomické v Praze. Stahuje veřejná data o předmětech z InSISu a staví nad nimi rychlejší a přehlednější vyhledávání a plánování, takže student zaplní díru v rozvrhu za pár vteřin, místo aby se proklikával univerzitním systémem.",
-          "Nikdy to nebyl startup a čísla jsou záměrně skromná: pár stovek studentů, každý den hrstka z nich, kteří ho našli hlavně přes Discord, Facebook a doporučení. Vedle práce pro klienty ho mám celý ve svých rukou: běží, je udržovaný a v prosinci 2026 jsem ho stránku po stránce přepracoval."
+          "Nikdy to nebyl startup a čísla jsou záměrně skromná: pár stovek studentů, každý den hrstka z nich, kteří ho našli hlavně přes Discord, Facebook a doporučení. Vedle práce pro klienty ho mám celý ve svých rukou: běží, je udržovaný a v prosinci 2026 jsem ho stránku po stránce přepracoval. S daty ze stejného systému pracuje i moje bakalářka [InSIS MCP](/cs/projects/insis_mcp)."
         ],
         "contributions": [
           {
@@ -1312,6 +1322,8 @@
         "kicker": "KMK family · 2026",
         "title": "KMK family.",
         "lede": "Jednostránkový web pro rodinnou účetní firmu z Rudné u Prahy. Udělal jsem rešerši, texty, design, šablonu pro WordPress i hosting a klient si každý text upraví beze mě.",
+        "metaTitle": "KMK family: web pro účetní firmu",
+        "metaDescription": "Jednostránkový web pro rodinnou účetní firmu z Rudné u Prahy: texty, design, šablona pro WordPress i hosting. Klient si každý text upraví sám.",
         "role": "Design, vývoj a hosting",
         "timeline": "prosinec 2026 – dosud",
         "sector": "Účetnictví · Malé firmy",
@@ -1400,6 +1412,8 @@
         "kicker": "Intedat · 2024–2026",
         "title": "Intedat.",
         "lede": "Skoro dva roky funkcí dodaných celých na datové platformě, od frontendu v Nuxtu přes backend v AdonisJS po PostgreSQL a Redis.",
+        "metaTitle": "Intedat: funkce pro B2B datovou platformu",
+        "metaDescription": "Skoro dva roky funkcí dodaných celých na datové platformě pro B2B prodej, od frontendu v Nuxtu přes backend v AdonisJS po PostgreSQL a Redis.",
         "role": "Fullstack Engineer",
         "timeline": "září 2024 – červen 2026",
         "sector": "B2B prodej · Datová platforma",
@@ -1455,6 +1469,8 @@
         "kicker": "CORAC Engineering · 2025–2026",
         "title": "Scorecard.",
         "lede": "Nástroj na reporty z bezpečnostních auditů pro kyberbezpečnostní profesionály. Z dat analýzy rizik vytvoří během minut PDF report plně ve značce klienta.",
+        "metaTitle": "Scorecard: PDF reporty z bezpečnostních auditů",
+        "metaDescription": "Nástroj na reporty z bezpečnostních auditů pro kyberbezpečnostní profesionály. Z dat analýzy rizik vytvoří během minut PDF report ve značce klienta.",
         "role": "Frontend Engineer",
         "timeline": "listopad 2025 – srpen 2026",
         "sector": "GovTech · Reporting",
@@ -1505,6 +1521,8 @@
         "kicker": "Open source · od roku 2023",
         "title": "Disenchantment.",
         "lede": "Plugin do Minecraftu, který znovu vymýšlí kovadlinu: hráči mohou z předmětů odebírat a získávat zpět očarování, což přidává hloubku práci s inventářem. Pro verze 1.18 až 26.x.",
+        "metaTitle": "Disenchantment: plugin do Minecraftu",
+        "metaDescription": "Open source plugin do Minecraftu: hráči na kovadlině odeberou očarování z předmětů a získají je zpět. Pro verze 1.18 až 26.x, licence MIT.",
         "role": "Autor a správce",
         "timeline": "červen 2023 – dosud",
         "sector": "Hry · Plugin do Minecraftu",
@@ -1529,7 +1547,7 @@
           }
         ],
         "challenge": [
-          "Disenchantment je plugin do Minecraftu v Javě nad Spigot API, který řeší dlouholeté omezení vanilla hry: očarování jde z předmětu smazat, ale zpátky ho nikdy nedostanete. Plugin přidává mechaniku, díky které hráči přes přepracovanou kovadlinu očarování z předmětů odeberou a získají zpět, což práci s předměty dává skutečnou strategickou hloubku. Je postavený s důrazem na kompatibilitu a výkon, běží na verzích 1.18–26.x na Spigotu, Paperu i Folii, nevyžaduje žádný další plugin a je open source na [GitHubu](https://github.com/H7KZ/Disenchantment). Ke stažení je na [SpigotMC](https://www.spigotmc.org/resources/110741/) a [Modrinthu](https://modrinth.com/plugin/disenchantment)."
+          "Disenchantment je plugin do Minecraftu v Javě nad Spigot API, který řeší dlouholeté omezení vanilla hry: očarování jde z předmětu smazat, ale zpátky ho nikdy nedostanete. Plugin přidává mechaniku, díky které hráči přes přepracovanou kovadlinu očarování z předmětů odeberou a získají zpět, což práci s předměty dává skutečnou strategickou hloubku. Je postavený s důrazem na kompatibilitu a výkon, běží na verzích 1.18–26.x na Spigotu, Paperu i Folii, nevyžaduje žádný další plugin a je open source na [GitHubu](https://github.com/H7KZ/Disenchantment). Ke stažení je na [SpigotMC](https://www.spigotmc.org/resources/110741/) a [Modrinthu](https://modrinth.com/plugin/disenchantment). Každou noc ho na skutečných serverech testuje [Proofstone](/cs/projects/proofstone)."
         ],
         "contributions": [
           {
@@ -1595,6 +1613,8 @@
         "kicker": "Bakalářská práce · 2026",
         "title": "InSIS MCP.",
         "lede": "Veřejný server, díky kterému AI asistenti odpovídají na otázky ke studiu na VŠE: předměty, rozvrhy, studijní plány a studijní oddělení. Nevyžaduje přihlášení, nevidí ničí známky ani zápis a běží od prosince 2026.",
+        "metaTitle": "InSIS MCP: data o studiu na VŠE pro AI",
+        "metaDescription": "Veřejný server, díky kterému AI asistenti odpovídají na otázky ke studiu na VŠE: předměty, rozvrhy, studijní plány a studijní oddělení. Bez přihlášení.",
         "role": "Autor a správce",
         "timeline": "srpen 2026 – dosud",
         "sector": "EdTech · Vysoké školství",
@@ -1617,7 +1637,7 @@
         ],
         "challenge": [
           "InSIS je studijní informační systém Vysoké školy ekonomické v Praze. Co student potřebuje vědět, v něm je, jenže kvůli jedné otázce může procházet katalog předmětů, rozvrh i studijní plán. [InSIS MCP](https://bpmcp.vse.cz) dává stejná veřejná data AI asistentovi přes Model Context Protocol, takže se student prostě zeptá.",
-          "Jazykový model umí podat odhad, jako by to byl fakt. Velká část práce proto byla v tom, co server posílá a kdy přizná, že něco neví. Každá odpověď nese datum dat a web vypisuje, co služba neumí. Je to moje bakalářská práce na FIS VŠE, ne oficiální součást InSIS."
+          "Jazykový model umí podat odhad, jako by to byl fakt. Velká část práce proto byla v tom, co server posílá a kdy přizná, že něco neví. Každá odpověď nese datum dat a web vypisuje, co služba neumí. Je to moje bakalářská práce na FIS VŠE, ne oficiální součást InSISu."
         ],
         "contributions": [
           {
@@ -1630,7 +1650,7 @@
           },
           {
             "title": "Noční kopie dat",
-            "body": "Server se InSIS sám nikdy neptá. Samostatná úloha zkopíruje studijní data do PostgreSQL, vedle současného snímku postaví celý nový a na konci je prohodí. Když běh selže, zůstanou předchozí data."
+            "body": "Server se InSISu sám nikdy neptá. Samostatná úloha zkopíruje studijní data do PostgreSQL, vedle současného snímku postaví celý nový a na konci je prohodí. Když běh selže, zůstanou předchozí data."
           },
           {
             "title": "Soukromí",
@@ -1724,8 +1744,8 @@
             "async": "Noční kopie dat"
           },
           "observability": "Monitoring: Alloy → Prometheus a Loki → Grafana. Alertmanager → Discord.",
-          "caption": "Veřejný server a noční úloha mají společnou jen databázi. Úloha uloží do PostgreSQL hotový snímek a server ho pouze čte, takže se otázka studenta k InSIS nikdy nedostane.",
-          "textAlternative": "AI asistent posílá otázku studenta přes Traefik na MCP server, který čte z PostgreSQL. Prohlížeč otevírá web s návody přes stejný Traefik a server. Nezávisle na tom noční úloha vezme z InSIS kopii studijních dat VŠE a uloží do PostgreSQL nový snímek."
+          "caption": "Veřejný server a noční úloha mají společnou jen databázi. Úloha uloží do PostgreSQL hotový snímek a server ho pouze čte, takže se otázka studenta k InSISu nikdy nedostane.",
+          "textAlternative": "AI asistent posílá otázku studenta přes Traefik na MCP server, který čte z PostgreSQL. Prohlížeč otevírá web s návody přes stejný Traefik a server. Nezávisle na tom noční úloha vezme z InSISu kopii studijních dat VŠE a uloží do PostgreSQL nový snímek."
         },
         "hero": {
           "path": "~/projects/insis_mcp",
@@ -1761,6 +1781,8 @@
         "kicker": "Open source · 2026",
         "title": "Proofstone.",
         "lede": "Open source framework, který testuje pluginy do Minecraftu na skutečných serverech. Spustí server v Dockeru, připojí klienta, který se chová jako hráč, a porovná, co ví server a co dostal klient.",
+        "metaTitle": "Proofstone: testy pluginů do Minecraftu",
+        "metaDescription": "Open source framework, který testuje pluginy do Minecraftu na skutečných serverech. Spustí server v Dockeru a připojí klienta, který se chová jako hráč.",
         "role": "Autor a správce",
         "timeline": "listopad 2026 – dosud",
         "sector": "Vývojářské nástroje · Testování",
@@ -1782,7 +1804,7 @@
           }
         ],
         "challenge": [
-          "Můj plugin [Disenchantment](https://github.com/H7KZ/Disenchantment) mění chování kovadliny v mnoha verzích Minecraftu. Nástroje, které server jen napodobují, nevidí jeho vnitřní kód, skutečné inventáře, síťové pakety ani to, co nakonec uvidí hráč. A zkoušet každou verzi ručně se nedá.",
+          "Můj plugin [Disenchantment](/cs/projects/disenchantment) mění chování kovadliny v mnoha verzích Minecraftu. Nástroje, které server jen napodobují, nevidí jeho vnitřní kód, skutečné inventáře, síťové pakety ani to, co nakonec uvidí hráč. A zkoušet každou verzi ručně se nedá.",
           "Začal jsem prototypem, který plugin spustil na Paperu a Folii. Ukázal, že vzdálená konzole se na kontrolu výsledků nehodí: dlouhé odpovědi ořízne, syntaxe se mezi verzemi mění a Folia na některé příkazy neodpoví vůbec. Z toho vznikl [Proofstone](https://github.com/H7KZ/Proofstone). Do verze 1.0 mu ještě kus chybí a jako první ho začal používat můj vlastní plugin."
         ],
         "contributions": [
@@ -2034,7 +2056,7 @@
           "dates": "srpen 2026 – dosud",
           "duration": "běží",
           "role": "Ohlídáme · zakladatel a jediný vlastník",
-          "organization": "ohlidame.cz · České e-shopy",
+          "organization": "České e-shopy · případová studie",
           "description": "Samoobslužný SaaS, který zkontroluje veřejné stránky e-shopu proti vybraným povinnostem, srozumitelně a bez právničiny. Vlastním produkt, byznys, architekturu i provoz. Není napojený na ČOI.",
           "highlights": [
             "Od prvního commitu do produkce za 61 dní, s AI agenty: do prosince 2026 má Clauda jako spoluautora 1 888 z 2 148 commitů",
@@ -2050,7 +2072,7 @@
           "dates": "září 2025 – dosud",
           "duration": "běží",
           "role": "Kreditožrouti · autor a jediný správce",
-          "organization": "kreditozrouti.cz · přes 250 studentů",
+          "organization": "přes 250 studentů · případová studie",
           "description": "Rozvrhovač předmětů pro studenty VŠE. Autor a jediný správce.",
           "highlights": [
             "Stahuje veřejná data o předmětech z InSISu a nabízí lepší vyhledávání a plánování, než má univerzitní systém",
@@ -2173,7 +2195,7 @@
           "## Co drží kvalitu",
           "- **Společný slovník.** Pojmy jsou sepsané ve slovníku, takže se stejná věc jmenuje stejně v kódu, v dokumentaci i v zadání.\n- **Zapsaná rozhodnutí.** Vyřešená otázka má záznam i s důvodem. Agenti si ho přečtou a znovu ji neotevírají.\n- **Pravidla, která hlídá build.** Důležité hranice nejsou jen popsané, kontroluje je CI. Změna, která je poruší, neprojde.\n- **Testy jako smlouva.** V Ohlídáme je víc testů než samotného kódu a hlavní průchody se zkoušejí na produkčních imagích.",
           "## Jak to vypadalo v praxi",
-          "[Ohlídáme](/projects/ohlidame) jsem dovedl od prvního commitu do produkce za 61 dní, sám. Do prosince 2026 má 1 888 z 2 148 commitů Claude jako spoluautora. Sepsal jsem, [co fungovalo a co ne](/blog/ohlidame_61_days_with_ai_agents).",
+          "[Ohlídáme](/cs/projects/ohlidame) jsem dovedl od prvního commitu do produkce za 61 dní, sám. Do prosince 2026 má 1 888 z 2 148 commitů Claude jako spoluautora. Sepsal jsem, [co fungovalo a co ne](/cs/blog/ohlidame_61_days_with_ai_agents).",
           "## Kde to nepomůže",
           "Agenti píšou rychleji, než stíhám číst. Úzkým hrdlem je tedy kontrola a změny držím malé. A když se nikdo nezeptá na příčinu, opravují jen příznaky. Ptát se je pořád moje práce."
         ],
@@ -2186,6 +2208,7 @@
         "language": "cs",
         "label": "Vývoj na míru",
         "title": "Webová aplikace, která se opravdu spustí.",
+        "metaTitle": "Vývoj webových aplikací na míru, Praha",
         "lede": "Pomáhám českým firmám a zakladatelům dostat do provozu první verzi produktu, nebo opravit aplikaci, na které se vývoj zastavil. Mluvíte přímo s tím, kdo ji píše.",
         "ctaLabel": "Popsat projekt",
         "ctaHref": "/contact",
