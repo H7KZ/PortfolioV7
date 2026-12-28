@@ -14,7 +14,7 @@ export const Pages: CollectionConfig = {
 	admin: {
 		group: 'Content',
 		useAsTitle: 'title',
-		defaultColumns: ['title', 'slug', 'language', 'czech', '_status'],
+		defaultColumns: ['title', 'czech', '_status', 'language', 'slug'],
 		description: `Single pages, such as /now. Home, Resume, Blog, Contact and the legal pages are under Pages in the menu. ${PUBLISH_NOTE}`,
 		preview: (doc, { locale }) => previewUrl(`/${doc.slug as string}`, locale)
 	},
