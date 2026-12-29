@@ -67,7 +67,7 @@ Application runtime secrets live only in the GitHub Environments and in the priv
 
 ## Rotate a secret
 
-1. Change it in GitHub (backup and alert values: rerun the Toolkit's `setup-secrets.py --apply`, then Host Sync). 2. Run **Deploy** for the target, `mode` `reuse`, so a new snapshot with the new dotenv goes live. 3. Rolling back restores the old snapshot with its old secrets until you deploy again.
+1. Change it in GitHub (backup and alert values: rerun the Toolkit's `setup-secrets.py --apply`, then Host Sync). 2. Run **Deploy** for the target, `mode` `reuse`, so a new snapshot with the new dotenv goes live. The images are the same, so both web containers restart at the same time and the site is away until one is healthy again; choose a quiet moment. 3. Rolling back restores the old snapshot with its old secrets until you deploy again.
 
 `OPS_BASIC_AUTH` is one or more bcrypt htpasswd entries (`htpasswd -nbB admin '<password>'`, comma-separated, **local**) that Traefik's basic auth requires on every `/ops/*` router (Adminer), on top of Cloudflare Access. The release renderer checks the format and the deploy refuses to start without it.
 
