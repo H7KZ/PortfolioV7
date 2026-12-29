@@ -1,6 +1,6 @@
 # Rollback and recovery
 
-Use this when a release misbehaves, a staged release must go live, containers did not come back after a reboot, or data must be restored. A deploy whose health gate fails needs none of it, unless it brought a migration: the toolkit already re-applied `current` and the run failed and alerted Discord, but the database keeps the newer schema. Run [the check](#roll-back-across-a-migration) between `current` and the failed release; when it prints a statement, put the database back as described there. For a lost server use [Fresh server](fresh-server.md) and [Backups](backups.md).
+Use this when a release misbehaves, a staged release must go live, containers did not come back after a reboot, or data must be restored. A deploy whose health gate fails needs none of it, unless it brought a migration: the toolkit already re-applied `current` and the run failed and alerted Discord, but the database keeps the newer schema. Run [the check](#roll-back-across-a-migration) with `older=v<current release>` and `newer=<commit of the failed run>`, because only a deploy that succeeded gets a tag. When it prints a statement, [restore the dump](#restore-a-dump-into-the-cms-database) that the failed deploy took and start the CMS again at the end: the older release already runs, so no Rollback follows. For a lost server use [Fresh server](fresh-server.md) and [Backups](backups.md).
 
 A release is an immutable snapshot under `~/portfolio/versions/<target>/<release-id>/` on the VPS, with `current` and `previous` pointers. Rollback switches pointers and containers to a stored snapshot; it never rebuilds, never renders new secrets and never touches data. It restores that snapshot's Compose model, pinned image digests and private environment exactly as they were.
 
@@ -24,15 +24,17 @@ The database keeps the newer schema, and an older release may not be able to rea
 ```bash
 older=v<older release> newer=v<newer release>
 git fetch --tags
-git diff --name-only "$older" "$newer" -- 'apps/cms/src/migrations/*.ts' ':!apps/cms/src/migrations/index.ts' | while read -r file; do
+git log -1 --format="older %h" "$older" && git log -1 --format="newer %h" "$newer" && git diff --name-only "$older" "$newer" -- 'apps/cms/src/migrations/*.ts' ':!apps/cms/src/migrations/index.ts' | while read -r file; do
   echo "$file"
   git show "$newer:$file" | sed '/function down/,$d' | grep -E 'DROP (COLUMN|TABLE)|RENAME|SET DATA TYPE|SET NOT NULL' || true
 done
 ```
 
-**It prints nothing:** roll back as above, nothing else to do.
+It starts with one line for each release. An error there means that the name is wrong and says nothing about the migrations.
 
-**It prints only file names:** the older CMS works on the newer schema, but it does not know the newer fields, so **every save in the CMS silently drops them from the saved document**.
+**It prints nothing else:** roll back as above, nothing else to do.
+
+**It prints only file names after that:** the older CMS works on the newer schema, but it does not know the newer fields, so **every save in the CMS silently drops them from the saved document**.
 
 1. Stop editing in the CMS, and tell everyone who edits, until the newer release runs again. Contact messages may keep coming.
 2. Roll back as above. Do not run `payload migrate:down`: it deletes the newer columns with their content, and it does not run for every migration.
