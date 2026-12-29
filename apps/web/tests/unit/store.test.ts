@@ -55,7 +55,7 @@ async function everything({ loaders }: Web): Promise<string> {
 const titleOf = async (web: Web) => (await web.loaders.home('en', false)).page as unknown as { title: string }
 
 /** A finished run plans the next one. */
-const finishedRuns = () => timers.mock.calls.filter(([, ms]) => ms === 5 * SECOND || ms === 5 * MINUTE).length
+const finishedRuns = () => timers.mock.calls.filter(([, ms]) => [5, 10, 20, 40, 80, 160, 300].includes(Number(ms) / SECOND)).length
 
 /** Moves the clock and lets the run that a timer started come to its end. */
 async function pass(ms: number): Promise<void> {
@@ -209,6 +209,17 @@ it('keeps the published text of a global that was unpublished, over a restart to
 	expect((await titleOf(await startWeb(runtimeConfig.contentDir))).title).toBe('old')
 })
 
+it('names an unpublished global of which nothing is stored, and never shows its draft', async () => {
+	cms.globals.privacy = { title: 'half done', _status: 'draft' }
+	const web = await startWeb()
+	await web.refresh()
+	const missing = ['/globals/privacy?locale=en', '/globals/privacy?locale=cs']
+	expect(warn.mock.calls).toEqual([[`content.unpublished_missing publish=${missing.join(',')}`]])
+	expect(web.storeState().missing.map(name => name.split('&')[0])).toEqual(missing)
+	await expect(web.loaders.legal('privacy', 'en', false)).rejects.toMatchObject({ statusCode: 503 })
+	expect((await titleOf(web)).title).toBe('old')
+})
+
 it('drops a document that left its list from every place, also the last one', async () => {
 	const web = await startWeb()
 	await web.refresh()
@@ -297,7 +308,7 @@ it('reads the CMS every five minutes without any call, and believes an older dat
 	expect((await web.loaders.site()).name).toBe('restored')
 })
 
-it('a web that started with the stored file asks every five seconds until it has read everything once', async () => {
+it('a web that started with the stored file asks again soon until it has read everything once', async () => {
 	await (await startWeb()).refresh()
 	// The first web is gone, so its plans must not count as those of the second.
 	vi.clearAllTimers()
@@ -309,12 +320,29 @@ it('a web that started with the stored file asks every five seconds until it has
 	await pass(5 * SECOND)
 	expect((await titleOf(web)).title).toBe('newer')
 	cms.answer = () => undefined
-	await pass(5 * SECOND)
+	await pass(10 * SECOND)
 	cms.requests = []
 	await pass(5 * MINUTE - SECOND)
 	expect(cms.requests).toEqual([])
 	await pass(SECOND)
 	expect(cms.requests).toHaveLength(39)
+})
+
+it('asks more and more seldom while the CMS answers but something stays missing, and at once after a save', async () => {
+	cms.globals.terms = { title: 'half done', _status: 'draft' }
+	const web = await startWeb()
+	await web.refresh()
+	for (const seconds of [5, 10, 20, 40, 80, 160, 300, 300]) {
+		cms.requests = []
+		await pass((seconds - 1) * SECOND)
+		expect(cms.requests).toEqual([])
+		await pass(SECOND)
+		expect(cms.requests).toHaveLength(39)
+	}
+	cms.globals.terms = { title: 'Terms' }
+	web.refreshSoon()
+	await pass(SECOND)
+	expect(web.storeState().missing).toEqual([])
 })
 
 it('asks the CMS at most four things at once', async () => {
@@ -412,7 +440,20 @@ describe('the stored file', () => {
 
 	it('is whole at every moment while two webs write it', async () => {
 		const folder = newFolder()
-		const webs = [await startWeb(folder), await startWeb(folder)]
+		// In production each web is a container with a name of its own, and the same process number.
+		const webs: Web[] = []
+		const copies = new Set<string>()
+		for (const name of ['web-1', 'web-2']) {
+			vi.doMock('node:os', async original => ({ ...(await original<typeof import('node:os')>()), hostname: () => name }))
+			vi.doMock('node:fs/promises', async original => {
+				const disk = await original<typeof import('node:fs/promises')>()
+				const writeFile = (file: string, ...rest: [string]) => (copies.add(path.basename(file)), disk.writeFile(file, ...rest))
+				return { ...disk, writeFile }
+			})
+			webs.push(await startWeb(folder))
+		}
+		vi.doUnmock('node:os')
+		vi.doUnmock('node:fs/promises')
 		const texts: string[] = []
 		let writing = true
 		const reader = (async () => {
@@ -431,6 +472,7 @@ describe('the stored file', () => {
 		expect(texts.length).toBeGreaterThan(10)
 		for (const text of texts) expect(Object.keys(JSON.parse(text).answers)).toHaveLength(39)
 		expect(readdirSync(folder)).toEqual(['content.json'])
+		expect([...copies].sort()).toEqual([`content.json.web-1-${process.pid}`, `content.json.web-2-${process.pid}`])
 	})
 })
 
