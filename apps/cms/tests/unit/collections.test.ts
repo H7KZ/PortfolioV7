@@ -54,6 +54,42 @@ describe('users', () => {
 	})
 })
 
+describe('a field that nobody sees in the form', () => {
+	/** The times Payload adds, the rendered text, the names in a message somebody sent, and the choices old messages were made from. */
+	const STILL_READ = [
+		/\.(updatedAt|createdAt|deletedAt)$/,
+		/Html$/,
+		/^contact-form\.(projectType\.label|(features|technologies|assets|audiences|hosting|support|legals|priority)(\..*)?)$/
+	]
+
+	it('does not leave the CMS with what the site reads', async () => {
+		const { collections, globals } = await config
+		const hidden: { path: string; read?: (args: never) => unknown }[] = []
+		const collect = (fields: Field[], place: string, inHidden = false) => {
+			for (const one of fields) {
+				const path = 'name' in one ? `${place}.${one.name}` : place
+				const isHidden = inHidden || Boolean(one.admin && 'hidden' in one.admin && one.admin.hidden)
+				const read = 'access' in one ? (one.access as { read?: (args: never) => unknown } | undefined)?.read : undefined
+				if (isHidden && 'name' in one && one.name !== 'id') hidden.push({ path, read })
+				// Whoever may not read a group reads nothing inside it.
+				if (isHidden && read) continue
+				if ('fields' in one) collect(one.fields, path, isHidden)
+				if ('tabs' in one) for (const tab of one.tabs) collect(tab.fields, 'name' in tab ? `${path}.${tab.name}` : path, isHidden)
+			}
+		}
+		for (const { slug, fields } of [...collections, ...globals])
+			if (!slug.startsWith('payload-') && slug !== 'users' && slug !== 'media') collect(fields, slug)
+		const open = hidden.filter(({ path, read }) => !STILL_READ.some(pattern => pattern.test(path)) && read?.(as('reader')) !== false)
+		expect(open.map(({ path }) => path)).toEqual([])
+
+		const client = hidden.find(({ path }) => path === 'projects.client')
+		expect(client?.read?.(as('admin'))).toBe(true)
+		expect(hidden.map(({ path }) => path)).toEqual(
+			expect.arrayContaining(['posts.legacyMarkdown', 'projects.gallery', 'projects.card.company', 'home.stats'])
+		)
+	})
+})
+
 it('a redirect is temporary by default, because browsers never forget a permanent one', () => {
 	expect(field(Redirects.fields, 'permanent').defaultValue).toBe(false)
 })

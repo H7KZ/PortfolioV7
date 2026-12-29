@@ -8,9 +8,10 @@ import { downloads, liveSources } from './live'
 
 /**
  * Raise it when `readCms` returns something else for the same CMS answer, and when pages cannot do without a field that older
- * answers lack. A file with another number is ignored.
+ * answers lack. A file with another number is ignored. Give the file a new name with it, so that a rollback still finds its own content.
  */
 const FORMAT = 2
+const FILE = 'content.json'
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
@@ -92,7 +93,7 @@ export function storeState(): { missing: string[]; ageSeconds: number | null; wr
 	}
 }
 
-const contentFile = () => path.join(useRuntimeConfig().contentDir, 'content.json')
+const contentFile = () => path.join(useRuntimeConfig().contentDir, FILE)
 
 /** Synchronous, because Nitro does not wait for a plugin and the first request must already find the content. */
 export function loadStore(): void {
@@ -148,10 +149,13 @@ async function refreshLive(): Promise<void> {
 /** The CMS puts the time of the last save on every global, and leaves it out for one that was never saved. */
 const wasSaved = (global: unknown) => isObject(global) && typeof global.updatedAt === 'string'
 
-async function run(): Promise<void> {
+/** Whether the CMS was there to be asked for everything. */
+async function run(): Promise<boolean> {
 	const fresh = new Map<string, unknown>()
 	const failed: string[] = []
 	const unpublished: string[] = []
+	const withheld: string[] = []
+	const neverPublished: string[] = []
 	let reason = ''
 	const read = async (wanted: string) => {
 		const name = wanted.split('&')[0]!
@@ -159,9 +163,11 @@ async function run(): Promise<void> {
 			const answer = await readCms<{ _status?: string }>(wanted)
 			const isGlobal = wanted.startsWith('/globals/')
 			if (isGlobal && !wasSaved(answer) && wasSaved(answers.get(wanted))) throw new Error('an empty global in place of a saved one')
-			// The page of an unpublished global has to exist, so it keeps the text that was published last.
-			if (isGlobal && answer._status === 'draft') unpublished.push(name)
+			// The page of an unpublished global has to exist, so it keeps the text that was published last. Without one it stays missing: a draft is not for visitors.
+			const isDraft = isGlobal && answer._status === 'draft'
+			if (isDraft && wasSaved(answer)) (answers.has(wanted) ? unpublished : withheld).push(name)
 			else fresh.set(wanted, answer)
+			if (isDraft && !wasSaved(answer)) neverPublished.push(name)
 		} catch (error) {
 			failed.push(name)
 			reason ||= (error as Error).message
@@ -179,7 +185,9 @@ async function run(): Promise<void> {
 
 	if (failed.length > 0) console.warn(`content.refresh_failed kept=${failed.join(',')} error=${reason}`)
 	if (unpublished.length > 0) console.warn(`content.unpublished kept=${unpublished.join(',')}`)
-	if (!fresh.has(GATE)) return
+	if (withheld.length > 0) console.warn(`content.unpublished_missing publish=${withheld.join(',')}`)
+	if (neverPublished.length > 0) console.warn(`content.never_published empty=${neverPublished.join(',')}`)
+	if (!fresh.has(GATE)) return false
 
 	for (const [wanted, answer] of fresh) answers.set(wanted, answer)
 	if (failed.length === 0) {
@@ -188,11 +196,14 @@ async function run(): Promise<void> {
 	}
 	await refreshLive()
 	await saveStore()
+	return true
 }
 
 let running: Promise<void> | undefined
 let again = false
 let next: NodeJS.Timeout | undefined
+/** How long to wait while the CMS answers but not everything could be read. Reading it all is work for the CMS, so the wait doubles. */
+let pause = 5 * SECOND
 
 /** Replaces the content with what the CMS says now. Never rejects, and plans the next run itself. */
 export function refresh(): Promise<void> {
@@ -202,12 +213,22 @@ export function refresh(): Promise<void> {
 	}
 	clearTimeout(next)
 	running = (async () => {
+		let wasThere: boolean
 		do {
 			again = false
-			await run().catch((error: Error) => console.error(`content.refresh_crashed error=${error.message}`))
+			wasThere = await run().catch((error: Error) => {
+				console.error(`content.refresh_crashed error=${error.message}`)
+				return true
+			})
 		} while (again)
 		running = undefined
-		next = setTimeout(refresh, readSinceStart && storeState().missing.length === 0 ? 5 * MINUTE : 5 * SECOND)
+		if (readSinceStart && storeState().missing.length === 0) {
+			pause = 5 * SECOND
+			next = setTimeout(refresh, 5 * MINUTE)
+		} else {
+			next = setTimeout(refresh, wasThere ? pause : 5 * SECOND)
+			if (wasThere) pause = Math.min(2 * pause, MINUTE)
+		}
 	})()
 	return running
 }
@@ -222,6 +243,7 @@ let later: NodeJS.Timeout | undefined
  */
 export function refreshSoon(): void {
 	const now = Date.now()
+	pause = 5 * SECOND
 	firstCall ||= now
 	clearTimeout(soon)
 	clearTimeout(later)

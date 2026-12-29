@@ -33,7 +33,10 @@ describe('a document of which one language was published', () => {
 	// Payload keeps a copy marked as a draft each time, also when nothing in it waits.
 	const copy = { ...live, _status: 'draft', updatedAt: '2', title: { en: 'A', cs: null } }
 
-	it('has no draft when the copy says the same', () => expect(ownerKeeps(live, copy)).toBeNull())
+	it('has no draft when the copy says the same', () => {
+		expect(ownerKeeps(live, copy)).toBeNull()
+		expect(ownerKeeps(live, { ...copy, title: { en: 'A', cs: '' }, rows: [{ id: 'new', text: { en: 'One', cs: 'Jedna' } }] })).toBeNull()
+	})
 	it('has one when the other language waits in it', () => {
 		expect(ownerKeeps(live, { ...copy, title: { en: 'A', cs: 'Rozepsané' } })).toMatch(/has a draft/)
 		expect(ownerKeeps(live, { ...copy, rows: [{ id: 'x', text: { en: 'One', cs: 'Dvě' } }] })).toMatch(/has a draft/)
