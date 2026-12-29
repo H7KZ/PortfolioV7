@@ -55,7 +55,7 @@ async function everything({ loaders }: Web): Promise<string> {
 const titleOf = async (web: Web) => (await web.loaders.home('en', false)).page as unknown as { title: string }
 
 /** A finished run plans the next one. */
-const finishedRuns = () => timers.mock.calls.filter(([, ms]) => [5, 10, 20, 40, 80, 160, 300].includes(Number(ms) / SECOND)).length
+const finishedRuns = () => timers.mock.calls.filter(([, ms]) => [5, 10, 20, 40, 60, 300].includes(Number(ms) / SECOND)).length
 
 /** Moves the clock and lets the run that a timer started come to its end. */
 async function pass(ms: number): Promise<void> {
@@ -340,7 +340,7 @@ it('asks more and more seldom while the CMS answers but something stays missing,
 	cms.globals.terms = { title: 'half done', _status: 'draft' }
 	const web = await startWeb()
 	await web.refresh()
-	for (const seconds of [5, 10, 20, 40, 80, 160, 300, 300]) {
+	for (const seconds of [5, 10, 20, 40, 60, 60]) {
 		cms.requests = []
 		await pass((seconds - 1) * SECOND)
 		expect(cms.requests).toEqual([])

@@ -223,7 +223,7 @@ export function refresh(): Promise<void> {
 			next = setTimeout(refresh, 5 * MINUTE)
 		} else {
 			next = setTimeout(refresh, wasThere ? pause : 5 * SECOND)
-			if (wasThere) pause = Math.min(2 * pause, 5 * MINUTE)
+			if (wasThere) pause = Math.min(2 * pause, MINUTE)
 		}
 	})()
 	return running
