@@ -1,4 +1,5 @@
 import type { ArrayField, CollapsibleField, DateField, Field, GroupField, TextareaField, TextField } from 'payload'
+import { isAdminField } from './access'
 import { checked, linkProblem, trimmed } from './hooks/content/checks'
 import { validateSlug } from './hooks/slug'
 
@@ -62,12 +63,17 @@ export function rarely(label: string, fields: Field[]): CollapsibleField {
 	return { type: 'collapsible', label, fields, admin: { initCollapsed: true } }
 }
 
+/** Leaves the form. Nothing about the field may stop a save, because the message would point at a field nobody can see. */
+export function outOfForm<T extends Field>(field: T): T {
+	return { ...field, validate: () => true, admin: { ...field.admin, hidden: true } } as T
+}
+
 /**
- * A field the site does not read. It keeps its column until the clean-up migration and leaves the form until then. Nothing about it may stop a
- * save, because the message would point at a field nobody can see.
+ * A field the site does not show. It keeps its column until the clean-up migration. Until then only an admin can read it: everything the site
+ * gets can end up in the data of a public page, and nobody could empty a field that is not in the form.
  */
 export function unused<T extends Field>(field: T): T {
-	return { ...field, validate: () => true, admin: { ...field.admin, hidden: true } } as T
+	return { ...outOfForm(field), access: { read: isAdminField } } as T
 }
 
 /** On a phone the sidebar comes after the whole form, so what every new entry needs stands in the form itself. */

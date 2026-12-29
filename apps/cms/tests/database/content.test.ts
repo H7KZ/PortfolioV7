@@ -70,7 +70,7 @@ async function call(method: string, address: string, body?: object, who: Who = '
 		request: new Request(`http://localhost:43000/api${address}`, { method, headers, body: sent })
 	})
 	const answer = (await response.json()) as { doc?: Doc; message?: string; errors?: { message: string }[] }
-	return { status: response.status, doc: answer.doc as Doc, error: answer.errors?.[0]?.message ?? '' }
+	return { status: response.status, doc: answer.doc as Doc, error: answer.errors?.[0]?.message ?? '', answer: answer as Record<string, unknown> }
 }
 
 const text = (...children: object[]) => ({ root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children } })
@@ -366,6 +366,24 @@ describe('only an admin changes content', () => {
 			}
 			expect((await payload.count({ collection, where: { id: { equals: id } } })).totalDocs, collection).toBe(1)
 		}
+	})
+
+	it('and gets no field that the form does not show, but every one that it does', async () => {
+		const data = {
+			title: 'Shown.',
+			slug: 'hidden-fields',
+			kicker: 'x',
+			client: 'Somebody',
+			card: { show: true, company: 'Somebody' },
+			_status: 'published'
+		}
+		const { id } = await payload.create({ collection: 'projects', data: data as never })
+		const read = async (who: Who) => (await call('GET', `/projects/${id}?depth=0`, undefined, who)).answer as { title: string; card: object }
+		const [site, admin] = [await read('reader'), await read('admin')]
+		expect(site.title).toBe('Shown.')
+		expect(site.card).toMatchObject({ show: true })
+		expect(JSON.stringify(site)).not.toContain('Somebody')
+		expect(admin).toMatchObject({ client: 'Somebody', card: { company: 'Somebody' } })
 	})
 
 	it('and in every global, versions included', async () => {

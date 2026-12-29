@@ -17,8 +17,6 @@ const DOCUMENT_TEXTS: Record<string, string[]> = {
 
 /** The same for the rows inside a document or a global, by their place in it. */
 const ROW_TEXTS: Record<string, string[]> = {
-	taglines: ['text'],
-	stats: ['value', 'label'],
 	'now.items': ['key', 'value'],
 	'more.items': ['meta', 'title'],
 	impact: ['label', 'value'],
