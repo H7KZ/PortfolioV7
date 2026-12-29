@@ -3209,6 +3209,34 @@
                   "children": [
                     {
                       "mode": "normal",
+                      "text": "Unsent message.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " If you start filling in the contact form, this browser tab keeps your text until you send it or close the tab.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 4,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
                       "text": "Statistics off.",
                       "type": "text",
                       "style": "",
@@ -4066,6 +4094,34 @@
                 {
                   "type": "listitem",
                   "value": 3,
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Rozepsaná zpráva.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 1,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": " Když začnete vyplňovat kontaktní formulář, tato záložka prohlížeče si text pamatuje, dokud ho neodešlete nebo záložku nezavřete.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null
+                },
+                {
+                  "type": "listitem",
+                  "value": 4,
                   "format": "",
                   "indent": 0,
                   "version": 1,

@@ -94,6 +94,20 @@ describe('the notes of a video', () => {
 		expect(clean.includes('tfhd')).toBe(true)
 	})
 
+	it('are blank where a track names the file it came from', () => {
+		const source = box('dinf', box('dref', zeros(4), '\0\0\0\x01', box('alis', '\0\0\0\x01', 'Disk:Users:somebody:Client:film.mov')))
+		const from = box(
+			'trak',
+			box('mdia', box('hdlr', zeros(8), 'vide', zeros(13)), box('minf', source, box('stbl', box('stsd', zeros(4), '\0\0\0\x01', box('avc1', zeros(8))))))
+		)
+		const dirty = mp4(box('moov', from), box('mdat', 'the film'))
+		const clean = cleanVideo(dirty)
+		expect(clean.includes('somebody')).toBe(false)
+		expect(clean).toHaveLength(dirty.length)
+		expect(clean.includes('\0\0\0\x01alis') || clean.includes('alis\0\0\0\x01')).toBe(true)
+		expect(cleanVideo(clean).equals(clean)).toBe(true)
+	})
+
 	it('that are not there change no byte, also not in the films of the projects', async () => {
 		const plain = mp4(box('moov', film, track('soun', 'mp4a')), sized(0, 'mdat', '\xa9xyz loci'))
 		expect(cleanVideo(plain).equals(plain)).toBe(true)

@@ -24,7 +24,7 @@ The deploy applies the V7 schema migration when the CMS starts. Until the seed r
 3. Dump the database, so the seed can be undone ([restore a dump](rollback-and-recovery.md#restore-a-dump-into-the-cms-database)). The next deploys clean the file up like their own dumps:
 
 ```bash
-ssh <vps> 'umask 077 && docker exec portfolio-postgres-1 sh -c '\''pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'\'' > ~/portfolio/dumps/portfolio-$(date -u +%Y%m%dT%H%M%S)-seed.dump && ls -l ~/portfolio/dumps'
+ssh <vps> 'umask 077 && mkdir -p ~/portfolio/dumps && docker exec portfolio-postgres-1 sh -c '\''pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'\'' > ~/portfolio/dumps/portfolio-$(date -u +%Y%m%dT%H%M%S)-seed.dump && ls -l ~/portfolio/dumps'
 ```
 
 4. Open the database tunnel from a separate terminal:

@@ -36,11 +36,11 @@ async function readBody(event: H3Event): Promise<string | undefined> {
 	const chunks: Buffer[] = []
 	let size = 0
 	for await (const chunk of event.node.req) {
+		// Always to the end, what is too much is thrown away: the connection serves the next request after this one.
 		size += (chunk as Buffer).length
-		if (size > MAX_BODY_BYTES) return undefined
-		chunks.push(chunk as Buffer)
+		if (size <= MAX_BODY_BYTES) chunks.push(chunk as Buffer)
 	}
-	return Buffer.concat(chunks).toString('utf8')
+	return size > MAX_BODY_BYTES ? undefined : Buffer.concat(chunks).toString('utf8')
 }
 
 function parseJson(text: string): Fields | null {

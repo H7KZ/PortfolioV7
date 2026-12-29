@@ -12,11 +12,11 @@ const parts = computed(() => {
 	return { before: text.slice(0, start), address, after: text.slice(start + address.length) }
 })
 
-/** Windows does not open a longer link at all, and half a message would be sent as if it were whole. */
+/** Half a character, as a cut emoji leaves it, would throw. Windows does not open a longer link at all, and half a message would be sent as if it were whole. */
 const MAX_LINK_LENGTH = 2000
 const href = computed(() => {
 	const plain = `mailto:${parts.value.address}`
-	const full = `${plain}?body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`
+	const full = `${plain}?body=${encodeURIComponent(body.replace(/\p{Surrogate}/gu, '\ufffd').replace(/\n/g, '\r\n'))}`
 	return body && full.length <= MAX_LINK_LENGTH ? full : plain
 })
 </script>

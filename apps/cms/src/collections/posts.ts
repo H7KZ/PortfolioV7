@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { canReadContent, isAdmin } from '../access'
-import { day, drafts, inForm, PUBLISH_NOTE, rarely, slug, text, textarea, withHint } from '../fields'
+import { day, drafts, inForm, PUBLISH_NOTE, rarely, slug, text, textarea, unused, withHint } from '../fields'
 import { czech, czechEndpoint } from '../hooks/content/translations'
 import { requireEnglishTitle } from '../hooks/english-title'
 import { revalidateCollectionAfterChange, revalidateCollectionAfterDelete } from '../hooks/revalidate'
@@ -93,10 +93,6 @@ export const Posts: CollectionConfig = {
 			admin: { position: 'sidebar', readOnly: true, description: 'Minutes, counted from the text of this language on every save.' }
 		},
 		rarely('Author', [text('author', { localized: false, defaultValue: 'Jan Komínek', hint: 'Only for search engines.' })]),
-		{
-			name: 'legacyMarkdown',
-			type: 'textarea',
-			admin: { hidden: true }
-		}
+		unused({ name: 'legacyMarkdown', type: 'textarea' })
 	]
 }

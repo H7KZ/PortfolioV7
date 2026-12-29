@@ -9,7 +9,8 @@ export function isReserved(path: string): boolean {
 export function normalizePath(value: string): string {
 	const path = value.trim().replace(/[?#].*$/, '')
 	if (!path.startsWith('/')) return path
-	const encoded = new URL(path.replace(/^\/+/, '/'), 'http://site').pathname
+	// A browser reads a backslash as a slash and skips tabs, and two slashes in front would name another site.
+	const encoded = new URL(path.replace(/[\t\r\n]/g, '').replace(/^[/\\]+/, '/'), 'http://site').pathname
 	return (
 		encoded
 			.toLowerCase()
