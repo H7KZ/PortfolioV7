@@ -143,7 +143,7 @@ it('answers every refusal with a code or the fields, and logs one line without p
 	])
 })
 
-it('stops reading a body that is too large, also one that does not say how large it is', async () => {
+it('refuses a body that is too large, also one that does not say how large it is', async () => {
 	const status = await new Promise<number | undefined>((resolve, reject) => {
 		const headers = { 'content-type': 'application/json', origin: ORIGIN, 'cf-connecting-ip': `203.0.113.${visitor}` }
 		const request = http.request(url, { method: 'POST', headers }, response => resolve(response.resume().statusCode))
@@ -155,6 +155,30 @@ it('stops reading a body that is too large, also one that does not say how large
 	expect(status).toBe(413)
 	expect(logged()).toEqual(['contact.refused status=413 reason=body_too_large'])
 	expect(rows).toHaveLength(0)
+})
+
+it('serves the next request on the same connection after every kind of refusal', async () => {
+	const agent = new http.Agent({ keepAlive: true, maxSockets: 1 })
+	const json = { 'content-type': 'application/json', origin: ORIGIN }
+	const ask = (headers: Record<string, string | number>, ...parts: string[]) =>
+		new Promise<string>((resolve, reject) => {
+			const request = http.request(url, { method: 'POST', agent, timeout: 1000, headers: { 'cf-connecting-ip': `203.0.113.${visitor}`, ...headers } })
+			request.on('response', response => response.resume().on('end', () => resolve(`${response.statusCode} on port ${request.socket?.localPort}`)))
+			request.on('timeout', () => request.destroy(new Error('no answer')))
+			request.on('error', reject)
+			for (const part of parts) request.write(part)
+			request.end()
+		})
+	const large = Array<string>(16).fill('x'.repeat(65_536))
+	const first = await ask(json, ...large)
+	const port = first.split(' ').at(-1)
+	expect(first).toBe(`413 on port ${port}`)
+	expect(await ask({ ...json, 'content-length': 16 * 65_536 }, ...large)).toBe(`413 on port ${port}`)
+	expect(await ask({ ...json, 'content-type': 'text/plain' }, ...large)).toBe(`415 on port ${port}`)
+	expect(await ask({ ...json, origin: 'https://other.test' }, ...large)).toBe(`403 on port ${port}`)
+	expect(await ask(json, JSON.stringify({ values }))).toBe(`200 on port ${port}`)
+	expect(rows).toHaveLength(1)
+	agent.destroy()
 })
 
 it('stores a message with a filled honeypot and marks it', async () => {
