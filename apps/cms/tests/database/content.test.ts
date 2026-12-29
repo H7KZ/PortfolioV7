@@ -372,6 +372,7 @@ describe('only an admin changes content', () => {
 		const data = {
 			title: 'Shown.',
 			slug: 'hidden-fields',
+			date: '2026-01-01T00:00:00.000Z',
 			kicker: 'x',
 			client: 'Somebody',
 			card: { show: true, company: 'Somebody' },
