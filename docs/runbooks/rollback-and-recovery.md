@@ -158,5 +158,5 @@ Database or media loss, a wrong delete, or a rebuilt server: [Backups: restore](
 
 ## Drills
 
-- **Rollback drill** (quarterly, and after toolkit changes): on production (staged copy, or in a quiet window), Rollback with `release_id` `previous`, then `operation` `activate` back to the newer release; both green.
+- **Rollback drill** (quarterly, and after toolkit changes): only while [the check for migrations](#roll-back-across-a-migration) between `previous` and `current` prints nothing; otherwise wait until two releases without a migration in between are on the host. On production (staged copy, or in a quiet window), Rollback with `release_id` `previous`, then `operation` `activate` back to the newer release; both green.
 - **Reboot drill** (after host changes): reboot the host; every container of `current` comes back and `doctor` is clean.
