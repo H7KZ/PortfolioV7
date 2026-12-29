@@ -1,6 +1,6 @@
 # Rollback and recovery
 
-Use this when a release misbehaves, a staged release must go live, containers did not come back after a reboot, or data must be restored. A deploy whose health gate fails needs none of it, unless it brought a migration: the toolkit already re-applied `current` and the run failed and alerted Discord, but the database keeps the newer schema. Run [the check](#roll-back-across-a-migration) with `older=v<current release>` and `newer=<commit of the failed run>`, because only a deploy that succeeded gets a tag. When it prints a statement, [restore the dump](#restore-a-dump-into-the-cms-database) that the failed deploy took and start the CMS again at the end: the older release already runs, so no Rollback follows. For a lost server use [Fresh server](fresh-server.md) and [Backups](backups.md).
+Use this when a release misbehaves, a staged release must go live, containers did not come back after a reboot, or data must be restored. A deploy whose health gate fails needs none of it, unless it brought a migration: the toolkit already re-applied `current` and the run failed and alerted Discord, but the database keeps the newer schema. Then follow [After a failed deploy with a migration](#after-a-failed-deploy-with-a-migration). For a lost server use [Fresh server](fresh-server.md) and [Backups](backups.md).
 
 A release is an immutable snapshot under `~/portfolio/versions/<target>/<release-id>/` on the VPS, with `current` and `previous` pointers. Rollback switches pointers and containers to a stored snapshot; it never rebuilds, never renders new secrets and never touches data. It restores that snapshot's Compose model, pinned image digests and private environment exactly as they were.
 
@@ -30,7 +30,7 @@ git log -1 --format="older %h" "$older" && git log -1 --format="newer %h" "$newe
 done
 ```
 
-It starts with one line for each release. An error there means that the name is wrong and says nothing about the migrations.
+It starts with one line for each release. An error there means that the name is wrong and says nothing about the migrations. A release that failed, was activated after `stage` or came from a repeated run has no tag of its own: use the commit from the summary of its run.
 
 **It prints nothing else:** roll back as above, nothing else to do.
 
@@ -46,6 +46,15 @@ It starts with one line for each release. An error there means that the name is 
 1. Load the dump that the deploy of the newer release took before it migrated, stop the CMS, carry over the messages and swap: the first three commands of [the restore](#restore-a-dump-into-the-cms-database). **Leave the CMS stopped**, or the newer one migrates the database again.
 2. Roll back as above, at once. It starts the older CMS.
 3. CMS edits made after that deploy are in `cms_before_restore`. Going forward again needs nothing special: the newer CMS migrates when it starts. Look through **Messages** once afterwards: a migration that brings a new way of sending notices counts the messages from before it as announced.
+
+### After a failed deploy with a migration
+
+The toolkit went back to `current` by itself, so do not run a rollback: `previous` is one release older than that.
+
+1. Run the check above with `older` = the current release and `newer` = the commit of the failed run.
+2. It prints no statement: there is nothing to restore. Fix forward, and when it named files, do not edit in the CMS until the fixed release runs.
+3. It prints a statement: [restore the dump](#restore-a-dump-into-the-cms-database) of the **first** deploy that brought the migration. A repeated run took its dump after the migration, so that one changes nothing.
+4. End with **Rollback**, `operation` `reconcile`. It starts the CMS, puts every container on the current release and waits until they are healthy, also when the automatic way back had failed.
 
 ### Activate a staged release
 

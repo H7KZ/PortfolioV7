@@ -75,7 +75,7 @@ The last job is [`.github/scripts/check-schema.sh`](../../.github/scripts/check-
 
 ## Stage, then activate
 
-`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it to have everything on the server before a short switch, for example for a [Postgres upgrade](dependency-updates.md#postgres-patch-upgrade). A DNS cutover does not need it: the health check asks the server's own Traefik.
+`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. When Host Sync fails, the release is staged all the same, but the run ends red. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it to have everything on the server before a short switch, for example for a [Postgres upgrade](dependency-updates.md#postgres-patch-upgrade). A DNS cutover does not need it: the health check asks the server's own Traefik.
 
 ## Practical recipes
 
