@@ -163,7 +163,7 @@ async function run(): Promise<boolean> {
 			const isGlobal = wanted.startsWith('/globals/')
 			if (isGlobal && !wasSaved(answer) && wasSaved(answers.get(wanted))) throw new Error('an empty global in place of a saved one')
 			// The page of an unpublished global has to exist, so it keeps the text that was published last. Without one it stays missing: a draft is not for visitors.
-			if (isGlobal && answer._status === 'draft') (answers.has(wanted) ? unpublished : withheld).push(name)
+			if (isGlobal && answer._status === 'draft' && wasSaved(answer)) (answers.has(wanted) ? unpublished : withheld).push(name)
 			else fresh.set(wanted, answer)
 		} catch (error) {
 			failed.push(name)
