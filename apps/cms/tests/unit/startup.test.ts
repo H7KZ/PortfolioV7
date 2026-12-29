@@ -1,7 +1,11 @@
 import { createHmac } from 'node:crypto'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { EventEmitter } from 'node:events'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { config } from '../../src/config'
-import { releaseStuckJobs, setApiKeys } from '../../src/startup'
+import { refreshStoredHtml } from '../../src/rich-text/refresh'
+import { onInit, releaseStuckJobs, setApiKeys } from '../../src/startup'
+
+vi.mock('../../src/rich-text/refresh', () => ({ refreshStoredHtml: vi.fn(async () => {}) }))
 
 const SECRET = 'payload-secret'
 const indexOf = (key: string) => createHmac('sha256', SECRET).update(key).digest('hex')
@@ -64,4 +68,32 @@ it('frees the jobs a stopped process left behind', async () => {
 	expect(updateMany).toHaveBeenLastCalledWith(
 		expect.objectContaining({ where: { and: [{ processing: { equals: true } }, { queue: { equals: 'contact' } }] } })
 	)
+})
+
+describe('the start of the CMS', () => {
+	const start = async () => {
+		const pool = new EventEmitter()
+		users = [account(2, 'reader', 'old'), account(3, 'contact', 'old')]
+		await onInit({ ...payload, db: { ...payload.db, pool } } as never)
+		return pool
+	}
+	beforeEach(() => void vi.mocked(refreshStoredHtml).mockClear())
+	afterEach(() => vi.unstubAllEnvs())
+
+	it('frees jobs, sets the keys, renews the texts and outlives a database that restarts', async () => {
+		const pool = await start()
+		expect(updateMany).toHaveBeenCalledOnce()
+		expect(users).toEqual([account(2, 'reader', 'new-read'), account(3, 'contact', 'new-contact')])
+		expect(refreshStoredHtml).toHaveBeenCalledOnce()
+		expect(() => pool.emit('error', new Error('terminating connection'))).not.toThrow()
+		expect(logger.warn).toHaveBeenLastCalledWith('database.connection_lost error=terminating connection')
+	})
+
+	it('is left alone by a script that runs next to it', async () => {
+		vi.stubEnv('PAYLOAD_DISABLE_JOBS', '1')
+		await start()
+		expect(updateMany).not.toHaveBeenCalled()
+		expect(update).not.toHaveBeenCalled()
+		expect(refreshStoredHtml).not.toHaveBeenCalled()
+	})
 })

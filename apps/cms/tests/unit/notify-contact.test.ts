@@ -53,6 +53,9 @@ const run = () => (notifyContact.handler as (args: object) => Promise<{ output: 
 const posts = () => calls.filter(call => call.url === WEBHOOK)
 const pings = () => calls.filter(call => call.url === PING)
 
+/** Taken before a test stops the clock. */
+const realTime = performance.now.bind(performance)
+
 beforeEach(() => {
 	vi.useFakeTimers({ now: NOW })
 	calls.length = 0
@@ -187,9 +190,9 @@ it('sends every notice before it looks at the site, and reports that all is well
 it('is done within seconds while a web hangs', async () => {
 	rows = [{ id: 1, createdAt: ago(1) }]
 	web = () => new Promise(() => {})
-	const start = performance.now()
+	const start = realTime()
 	expect((await run()).output).toEqual({ sent: 1, late: 0 })
-	expect(performance.now() - start).toBeLessThan(4500)
+	expect(realTime() - start).toBeLessThan(4500)
 	expect(pings()).toEqual([])
 })
 
