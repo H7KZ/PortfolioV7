@@ -1,6 +1,6 @@
 # Rollback and recovery
 
-Use this when a release misbehaves, a staged release must go live, containers did not come back after a reboot, or data must be restored. A deploy whose health gate fails needs none of it: the toolkit already re-applied `current` and the run failed and alerted Discord. For a lost server use [Fresh server](fresh-server.md) and [Backups](backups.md).
+Use this when a release misbehaves, a staged release must go live, containers did not come back after a reboot, or data must be restored. A deploy whose health gate fails needs none of it, unless it brought a migration: the toolkit already re-applied `current` and the run failed and alerted Discord, but the database keeps the newer schema. Run [the check](#roll-back-across-a-migration) between `current` and the failed release; when it prints a statement, put the database back as described there. For a lost server use [Fresh server](fresh-server.md) and [Backups](backups.md).
 
 A release is an immutable snapshot under `~/portfolio/versions/<target>/<release-id>/` on the VPS, with `current` and `previous` pointers. Rollback switches pointers and containers to a stored snapshot; it never rebuilds, never renders new secrets and never touches data. It restores that snapshot's Compose model, pinned image digests and private environment exactly as they were.
 
