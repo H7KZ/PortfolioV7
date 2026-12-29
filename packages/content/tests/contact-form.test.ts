@@ -37,6 +37,17 @@ describe('contact form schema', () => {
 		expect(errors({ email: 'jana@' })).toEqual({ email: 'email' })
 		expect(errors({ message: 'too short' })).toEqual({ message: 'short' })
 	})
+	it('says nothing instead of English words of its own when the CMS has no sentence', () => {
+		const silent = { ...config, validation: {} } as unknown as ContactFormConfig
+		const wrong = { fullName: 5, email: 'jana@', message: 'x'.repeat(6000), projectType: 'x'.repeat(1000), features: 'web', deadline: 'soon' }
+		const parsed = buildContactSchema(silent).safeParse({ ...valid, ...wrong })
+		expect(contactFieldErrors(parsed.error!)).toEqual({ fullName: '', email: '', message: '', projectType: '', features: '', deadline: '' })
+	})
+	it('takes no half characters, which the database refuses', () => {
+		const parsed = buildContactSchema(config).parse({ ...valid, message: `${valid.message} \ud83d`, projectType: '\ud800', features: ['\udc00', '😀'] })
+		expect(parsed.message).toBe(`${valid.message} \ufffd`)
+		expect([parsed.projectType, parsed.features]).toEqual(['\ufffd', ['\ufffd', '😀']])
+	})
 	it('refuses a message over the limit instead of cutting it', () => {
 		expect(errors({ message: 'x'.repeat(5000) })).toEqual({})
 		expect(errors({ message: 'x'.repeat(5001) })).toEqual({ message: 'max 5000' })
