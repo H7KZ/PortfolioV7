@@ -22,9 +22,20 @@ function pointsAtMedia(field: FlattenedField): boolean {
 	return (field.type === 'upload' || field.type === 'relationship') && [field.relationTo].flat().includes('media')
 }
 
+/** An address can be written with or without the codes of its letters, and the codes in small or capital letters. */
+function decoded(text: string): string {
+	return text.replace(/(?:%[0-9a-f]{2})+/gi, codes => {
+		try {
+			return decodeURIComponent(codes)
+		} catch {
+			return codes
+		}
+	})
+}
+
 /** Whether rich text shows the file, or any text links to its address. */
 function mentions(value: unknown, file: File): boolean {
-	if (typeof value === 'string') return value.includes(`/media/${encodeURIComponent(file.filename)}`)
+	if (typeof value === 'string') return decoded(value).includes(`/media/${file.filename}`)
 	if (typeof value !== 'object' || value === null) return false
 	const node = value as Json
 	if (node.type === 'upload' && node.relationTo === 'media') return !file.byAddress && idOf(node.value) === file.id
