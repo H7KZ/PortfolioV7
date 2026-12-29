@@ -129,7 +129,7 @@ docker ps --format '{{.Names}}' | grep '^portfolio-' | xargs -r docker stop
 
 1. The commands above stop the schedules and the old containers. Keep the server powered but idle for a few days as a fallback.
 2. Revoke what the old host held: its B2 writer key (create a new one for the new host's `/etc/toolkit/portfolio.env`), its deploy key in GitHub if separate, and the Cloudflare token if it was host-specific.
-3. Take a final provider-level snapshot if you want one, then delete the server. If it was a shared host, remove only this repository's resources: containers `portfolio-*`, then volumes `portfolio-*-volume` and networks `portfolio-*-network`, after confirming the restore is good. Never prune the host.
+3. Take a final provider-level snapshot if you want one, then delete the server. If it was a shared host, remove only this repository's resources: containers `portfolio-*`, then volumes `portfolio-*-volume` and networks `portfolio-*-network`, after confirming the restore is good. Then its files, which hold every contact message and all secrets: `rm -rf /home/deploy/portfolio /opt/toolkit/portfolio /etc/toolkit/portfolio.env`. This cannot be undone. Never prune the host.
 
 ## Verify
 
