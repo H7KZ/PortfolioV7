@@ -11,6 +11,7 @@ const NEEDED: Record<string, string[]> = {
 	trak: ['tkhd', 'edts', 'mdia'],
 	mdia: ['mdhd', 'hdlr', 'minf'],
 	minf: ['vmhd', 'smhd', 'dinf', 'stbl'],
+	dinf: ['dref'],
 	stbl: ['stsd', 'stts', 'ctts', 'cslg', 'stsc', 'stsz', 'stz2', 'stco', 'co64', 'stss', 'sdtp', 'sbgp', 'sgpd'],
 	moof: ['mfhd', 'traf'],
 	traf: ['tfhd', 'tfdt', 'trun', 'sdtp', 'sbgp', 'sgpd']
@@ -59,6 +60,8 @@ export function cleanVideo(input: Buffer): Buffer {
 
 			if (POINTS_INTO_FILM.includes(type)) throw new FileProblem(OTHER_TRACK)
 			if (parent === 'stsd') entries.push(type)
+			// Where the film lay when it was made, up to the name of the user. Only the flags in front count: they say that it lies in this file.
+			else if (parent === 'dref') data.fill(0, Math.min(body + 4, next), next)
 			else if (!NEEDED[parent]!.includes(type)) {
 				data.write('free', start + 4, 'latin1')
 				data.fill(0, body, next)
@@ -66,7 +69,7 @@ export function cleanVideo(input: Buffer): Buffer {
 				handler = text(body + 8)
 				// The name of the track is free text.
 				data.fill(0, Math.min(body + 24, next), next)
-			} else if (type === 'stsd') walk(body + 8, next, type)
+			} else if (type === 'stsd' || type === 'dref') walk(body + 8, next, type)
 			else if (NEEDED[type]) {
 				if (type === 'trak') [handler, entries] = ['', []]
 				walk(body, next, type)
