@@ -202,7 +202,8 @@ jobs:
     name: Deploy release
     needs: [source, host-sync, resolve-images, build-web, build-cms]
     if: >-
-      !cancelled() && needs.host-sync.result == 'success' && needs.resolve-images.result == 'success' &&
+      !cancelled() && (needs.host-sync.result == 'success' || inputs.operation == 'stage') &&
+      needs.resolve-images.result == 'success' &&
       (needs.build-web.result == 'success' || needs.resolve-images.outputs.web_digest != '') &&
       (needs.build-cms.result == 'success' || needs.resolve-images.outputs.cms_digest != '')
     permissions:
