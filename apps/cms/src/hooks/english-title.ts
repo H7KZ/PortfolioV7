@@ -17,7 +17,7 @@ export const requireEnglishTitle: CollectionBeforeChangeHook = async ({ collecti
 		if (!isFilled(title)) {
 			throw new APIError(
 				onlyCzech
-					? 'This page is only in Czech. Switch the language to Čeština at the top of the page, fill in Title and publish there.'
+					? 'This page is only in Czech. Switch the language to Čeština at the top of the page, fill in Title and publish there. To bring back an old version, choose Restore as draft first.'
 					: 'Fill in the English title before you publish.',
 				400,
 				null,
