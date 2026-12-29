@@ -43,7 +43,7 @@ done
 
 1. Load the dump that the deploy of the newer release took before it migrated, stop the CMS, carry over the messages and swap: the first three commands of [the restore](#restore-a-dump-into-the-cms-database). **Leave the CMS stopped**, or the newer one migrates the database again.
 2. Roll back as above, at once. It starts the older CMS.
-3. CMS edits made after that deploy are in `cms_before_restore`. Going forward again needs nothing special: the newer CMS migrates when it starts.
+3. CMS edits made after that deploy are in `cms_before_restore`. Going forward again needs nothing special: the newer CMS migrates when it starts. Look through **Messages** once afterwards: a migration that brings a new way of sending notices counts the messages from before it as announced.
 
 ### Activate a staged release
 
