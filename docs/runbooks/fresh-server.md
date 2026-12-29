@@ -49,7 +49,7 @@ systemctl enable --now docker
 usermod -aG docker deploy
 ```
 
-Harden SSH (key-only, no root login) and keep a second session open while you test it. Record the host key fingerprint for the `SSH_HOST_FINGERPRINT` secret:
+Harden SSH (key-only) and keep a second session open while you test it. Step 3 still needs root: switch root login off after it, and only when another way to root is left, such as the provider's console. Record the host key fingerprint for the `SSH_HOST_FINGERPRINT` secret:
 
 ```bash
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256

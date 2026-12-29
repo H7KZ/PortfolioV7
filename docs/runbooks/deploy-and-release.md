@@ -64,12 +64,12 @@ Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the r
 
 Runs on pull requests to `main` and `develop`, by hand, and inside Deploy, always on GitHub-hosted runners and with read-only rights.
 
-| Job                                     | Checks                                                                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Verify toolkit pin                      | the vendored toolkit matches its lock                                                                                                      |
-| Type-check, lint, unit tests and format | the above, docs links, and no high or critical advisory in shipped packages ([audit](dependency-updates.md#audit-of-shipped-dependencies)) |
-| Production build                        | `pnpm build` of web and CMS                                                                                                                |
-| Schema and migrations                   | migrations run on an empty Postgres, `generate:types` changes nothing, `migrate:create` has nothing to add                                 |
+| Job                                     | Checks                                                                                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Verify toolkit pin                      | the vendored toolkit matches its lock                                                                                                                              |
+| Type-check, lint, unit tests and format | the above, docs links, and, on pull requests only, no high or critical advisory in shipped packages ([audit](dependency-updates.md#audit-of-shipped-dependencies)) |
+| Production build                        | `pnpm build` of web and CMS                                                                                                                                        |
+| Schema and migrations                   | migrations run on an empty Postgres, `generate:types` changes nothing, `migrate:create` has nothing to add                                                         |
 
 The last job is [`.github/scripts/check-schema.sh`](../../.github/scripts/check-schema.sh). Locally: point `DATABASE_URI` at an empty Postgres and run it with `bash`.
 
