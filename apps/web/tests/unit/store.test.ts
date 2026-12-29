@@ -220,12 +220,12 @@ it('names an unpublished global of which nothing is stored, and never shows its 
 	expect((await titleOf(web)).title).toBe('old')
 })
 
-it('takes a global that was never saved as it is, although the CMS calls it a draft', async () => {
+it('takes a global that was never published as it is and says so, although the CMS calls it a draft', async () => {
 	cms.answer = url => (StubCms.nameOf(url) === 'terms' ? Response.json({ _status: 'draft' }) : undefined)
 	const web = await startWeb()
 	await web.refresh()
 	expect(web.storeState().missing).toEqual([])
-	expect(warn).not.toHaveBeenCalled()
+	expect(warn.mock.calls).toEqual([['content.never_published empty=/globals/terms?locale=en,/globals/terms?locale=cs']])
 })
 
 it('drops a document that left its list from every place, also the last one', async () => {

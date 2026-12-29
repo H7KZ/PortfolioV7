@@ -155,6 +155,7 @@ async function run(): Promise<boolean> {
 	const failed: string[] = []
 	const unpublished: string[] = []
 	const withheld: string[] = []
+	const neverPublished: string[] = []
 	let reason = ''
 	const read = async (wanted: string) => {
 		const name = wanted.split('&')[0]!
@@ -163,8 +164,10 @@ async function run(): Promise<boolean> {
 			const isGlobal = wanted.startsWith('/globals/')
 			if (isGlobal && !wasSaved(answer) && wasSaved(answers.get(wanted))) throw new Error('an empty global in place of a saved one')
 			// The page of an unpublished global has to exist, so it keeps the text that was published last. Without one it stays missing: a draft is not for visitors.
-			if (isGlobal && answer._status === 'draft' && wasSaved(answer)) (answers.has(wanted) ? unpublished : withheld).push(name)
+			const isDraft = isGlobal && answer._status === 'draft'
+			if (isDraft && wasSaved(answer)) (answers.has(wanted) ? unpublished : withheld).push(name)
 			else fresh.set(wanted, answer)
+			if (isDraft && !wasSaved(answer)) neverPublished.push(name)
 		} catch (error) {
 			failed.push(name)
 			reason ||= (error as Error).message
@@ -183,6 +186,7 @@ async function run(): Promise<boolean> {
 	if (failed.length > 0) console.warn(`content.refresh_failed kept=${failed.join(',')} error=${reason}`)
 	if (unpublished.length > 0) console.warn(`content.unpublished kept=${unpublished.join(',')}`)
 	if (withheld.length > 0) console.warn(`content.unpublished_missing publish=${withheld.join(',')}`)
+	if (neverPublished.length > 0) console.warn(`content.never_published empty=${neverPublished.join(',')}`)
 	if (!fresh.has(GATE)) return false
 
 	for (const [wanted, answer] of fresh) answers.set(wanted, answer)
