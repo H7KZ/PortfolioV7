@@ -143,6 +143,20 @@ it('answers every refusal with a code or the fields, and logs one line without p
 	])
 })
 
+it('stops reading a body that is too large, also one that does not say how large it is', async () => {
+	const status = await new Promise<number | undefined>((resolve, reject) => {
+		const headers = { 'content-type': 'application/json', origin: ORIGIN, 'cf-connecting-ip': `203.0.113.${visitor}` }
+		const request = http.request(url, { method: 'POST', headers }, response => resolve(response.resume().statusCode))
+		request.on('error', reject)
+		// Two parts without a length in front go out in chunks.
+		request.write(`{"values":{"fullName":"Jana","email":"jana@example.com","message":"${'x'.repeat(50_000)}`)
+		request.end(`${'x'.repeat(50_000)}"}}`)
+	})
+	expect(status).toBe(413)
+	expect(logged()).toEqual(['contact.refused status=413 reason=body_too_large'])
+	expect(rows).toHaveLength(0)
+})
+
 it('stores a message with a filled honeypot and marks it', async () => {
 	expect(await sendJson({ values, website: 'https://spam.test' })).toMatchObject({ status: 200 })
 	expect(await sendForm({ ...values, website: 'x' })).toMatchObject({ location: '/contact?sent=1' })
