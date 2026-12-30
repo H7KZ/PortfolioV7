@@ -50,6 +50,9 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'graphql'
         update-types: ['version-update:semver-major']
+      # h3 2 breaks the server: Nuxt 4 and its Nitro run on h3 1. It moves together with the next Nuxt major.
+      - dependency-name: 'h3'
+        update-types: ['version-update:semver-major']
 
   # Dockerfile base images (one directory per app).
   - package-ecosystem: docker
