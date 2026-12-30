@@ -50,16 +50,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  runner:
-    name: Pick runner
-    uses: ./.github/workflows/_runner.yml
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
-
   deployed:
     name: Read retained release digests
-    needs: [runner]
-    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment: production
     permissions:
@@ -108,9 +101,9 @@ jobs:
           echo "digests=$digests" >>"$GITHUB_OUTPUT"
           echo "Protected from the VPS: $digests" >>"$GITHUB_STEP_SUMMARY"
   cleanup:
-    needs: [runner, deployed]
+    needs: [deployed]
     name: Cleanup ${{ matrix.package }}
-    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -125,8 +118,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Ensure the GitHub CLI
-        run: bash deployment/scripts/ensure-gh.sh
       - name: Prune old versions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -190,9 +181,9 @@ jobs:
 
   alert:
     name: Alert on failure
-    needs: [runner, deployed, cleanup]
+    needs: [deployed, cleanup]
     if: failure()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 2
     permissions: {}
     steps:
