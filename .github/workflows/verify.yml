@@ -1,5 +1,5 @@
 # Checks the whole monorepo: toolkit pin, types, lint, unit tests, format, shipped dependencies, the
-# production builds and the CMS schema. Always on GitHub-hosted runners: it runs code from pull requests.
+# production builds and the CMS schema.
 
 name: Verify Code
 run-name: 'Verify Code · ${{ inputs.ref || github.ref_name }}'
@@ -28,7 +28,7 @@ permissions:
 jobs:
   verify-toolkit:
     name: Verify toolkit pin
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Check out source
@@ -41,7 +41,7 @@ jobs:
 
   verify-code:
     name: Type-check, lint, unit tests and format
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - name: Check out source
@@ -93,7 +93,7 @@ jobs:
 
   build:
     name: Production build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - name: Check out source
@@ -131,7 +131,7 @@ jobs:
 
   schema:
     name: Schema and migrations
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     services:
       postgres:

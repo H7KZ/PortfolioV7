@@ -5,11 +5,6 @@ name: Resolve Source (reusable)
 on:
   workflow_call:
     inputs:
-      hosted-only:
-        description: Pin this run to GitHub-hosted runners
-        type: boolean
-        required: false
-        default: false
       ref:
         description: Source branch, tag or SHA; blank = workflow ref
         required: false
@@ -20,9 +15,6 @@ on:
         type: boolean
         required: false
         default: false
-    secrets:
-      RUNNER_TOKEN:
-        required: false
     outputs:
       sha:
         description: Full commit SHA of the resolved source
@@ -35,18 +27,9 @@ permissions:
   contents: read
 
 jobs:
-  runner:
-    name: Pick runner
-    uses: ./.github/workflows/_runner.yml
-    with:
-      hosted-only: ${{ inputs.hosted-only }}
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
-
   source:
     name: Resolve source
-    needs: [runner]
-    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       sha: ${{ steps.source.outputs.sha }}
