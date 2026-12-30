@@ -15,12 +15,12 @@ whenever an advisory matches. GitHub reads `.github/dependabot.yml` from the **d
 **One PR per month** (06:00 Europe/Prague) holds every update of every ecosystem, majors included (multi-ecosystem group `all-dependencies`, commit prefix `build(deps)`). You edit it by hand and merge it; nothing is auto-merged.
 `cooldown`: a release must be 7 days old (npm majors 14). It is supply-chain protection against a bad or hijacked release; it does not delay security updates.
 
-| Ecosystem            | Directories                       | Ignored                                       |
-| -------------------- | --------------------------------- | --------------------------------------------- |
-| github-actions       | `/`                               | none                                          |
-| npm (pnpm workspace) | `/` (covers `apps/`, `packages/`) | `@types/node`, `typescript`, `graphql`: major |
-| docker (Dockerfiles) | `/apps/*`                         | `node`: major                                 |
-| docker-compose       | `/`, `/deployment/production`     | postgres: all versions                        |
+| Ecosystem            | Directories                       | Ignored                                             |
+| -------------------- | --------------------------------- | --------------------------------------------------- |
+| github-actions       | `/`                               | none                                                |
+| npm (pnpm workspace) | `/` (covers `apps/`, `packages/`) | `@types/node`, `typescript`, `graphql`, `h3`: major |
+| docker (Dockerfiles) | `/apps/*`                         | `node`: major                                       |
+| docker-compose       | `/`, `/deployment/production`     | postgres: all versions                              |
 
 ### Target branch
 
@@ -34,6 +34,7 @@ An `ignore` entry blocks only the listed update type; minor and patch updates of
 - **postgres, every version**: the pinned toolkit refuses a changed stable data image ("perform an explicit data upgrade first"), so any bumped tag would fail at deploy; a major also changes the on-disk format. Change the tag and digest by hand after a backup and restore proof. See [A major update](#a-major-update).
 - **node major**: Node moves by hand to the next LTS (even) major, together with `engines`, the Dockerfiles, `@types/node` and the CI Node version.
 - **@types/node major**: tracks the Node major above; bumped in the same change.
+- **h3 major**: Nuxt 4 and its Nitro run on h3 1, and the server code gets its events from them; h3 2 moves with the next Nuxt major.
 - **Check before keeping**: Adminer (the `/ops/db` prefix handling: strip prefix plus trailing-slash redirect).
 - **Skipped by nature**: images tagged by `${VAR}` (the app images built from this repository, pinned by digest at deploy time) cannot be resolved by Dependabot.
 
