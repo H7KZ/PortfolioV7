@@ -61,13 +61,13 @@ Home, a case study, the résumé and contact render the V7 copy in English and u
 
 ## Publish the KMK family domain
 
-The case study names the client's domain but shows the site as staging, without a link, until it answers there. At launch, edit the project in the CMS, in English and then in Czech, and publish each language:
+The case study shows the site as staging, without a domain or a link, until the site answers on its own domain. At launch, edit the project in the CMS, in English and then in Czech, and publish each language:
 
 1. Last row of Impact: value `Live` (`Živě`), small text = the domain.
 2. Links: a button `Visit <domain>` (`Otevřít <domain>`) with the `https://` address.
 3. The challenge: add the sentence `The site is live at <domain>.` (`Web běží na <domain>.`) with the link.
 
-Then set `live: true` in `CLIENT_DOMAINS` in `apps/cms/scripts/seed-v7.ts`, so a new local database shows the same.
+Then add `kmk_family: '<domain>'` to `CLIENT_DOMAINS` in `apps/cms/scripts/seed-v7.ts`, so a new local database shows the same.
 
 ## Reset an admin password
 
