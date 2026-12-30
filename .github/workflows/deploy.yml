@@ -60,17 +60,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  runner:
-    name: Pick runner
-    uses: ./.github/workflows/_runner.yml
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
-
   source:
     name: Resolve source
     uses: ./.github/workflows/_resolve.yml
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
     with:
       ref: ${{ inputs.ref }}
       require-main: true
@@ -87,11 +79,11 @@ jobs:
 
   resolve-images:
     name: Resolve images
-    needs: [runner, source, verify]
+    needs: [source, verify]
     if: >-
       !cancelled() && needs.source.result == 'success' &&
       (needs.verify.result == 'success' || needs.verify.result == 'skipped')
-    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -129,7 +121,7 @@ jobs:
           [[ "$tag" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || { echo 'Invalid image_tag' >&2; exit 1; }
           [[ "$MODE" != build ]] || exit 0
           prefix="$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
-          # Private to this job: self-hosted runners share one home directory, so another job's logout would drop this login.
+          # Private to this step, so the logout below leaves the runner's own Docker config alone.
           DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/docker-config.XXXXXXXX")"
           export DOCKER_CONFIG
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin >/dev/null
@@ -166,8 +158,6 @@ jobs:
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
       no_cache: ${{ inputs.no_cache }}
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   build-cms:
     name: Build CMS image
@@ -184,8 +174,6 @@ jobs:
       source_commit: ${{ needs.source.outputs.sha }}
       version: ${{ needs.source.outputs.version }}
       no_cache: ${{ inputs.no_cache }}
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
 
   host-sync:
     name: Sync host
@@ -222,11 +210,11 @@ jobs:
 
   release:
     name: Tag and publish GitHub Release
-    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: write
-    needs: [runner, source, deploy]
+    needs: [source, deploy]
     if: ${{ !cancelled() && needs.deploy.result == 'success' && inputs.environment == 'production' && inputs.operation == 'deploy' }}
     steps:
       - name: Checkout controller with history and tags
@@ -234,8 +222,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Ensure the GitHub CLI
-        run: bash deployment/scripts/ensure-gh.sh
       - name: Create tag and release
         env:
           GH_TOKEN: ${{ github.token }}

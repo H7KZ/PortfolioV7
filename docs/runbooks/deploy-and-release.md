@@ -1,6 +1,6 @@
 # Deploy and release
 
-Use this to ship code or configuration: what each workflow does, its inputs, and how a release moves from build to live. Verify Code, Backup Verify and Rollback always run on GitHub-hosted runners; other jobs run on the self-hosted runner when one is idle, otherwise on GitHub-hosted runners ([`_runner.yml`](../../.github/workflows/_runner.yml)); the self-hosted runner has no `gh`, so jobs that call it first run `deployment/scripts/ensure-gh.sh`, which fetches a pinned, checksum-verified copy. The server only receives immutable toolkit releases over SSH. For a server that does not exist yet use [Fresh server](fresh-server.md).
+Use this to ship code or configuration: what each workflow does, its inputs, and how a release moves from build to live. Every job runs on a GitHub-hosted `ubuntu-26.04` runner. The server only receives immutable toolkit releases over SSH. For a server that does not exist yet use [Fresh server](fresh-server.md).
 
 ## Targets
 
@@ -62,7 +62,7 @@ Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the r
 
 ## Verify Code
 
-Runs on pull requests to `main` and `develop`, by hand, and inside Deploy, always on GitHub-hosted runners and with read-only rights.
+Runs on pull requests to `main` and `develop`, by hand, and inside Deploy, with read-only rights.
 
 | Job                                     | Checks                                                                                                                                                             |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
