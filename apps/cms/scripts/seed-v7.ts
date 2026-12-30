@@ -1056,10 +1056,9 @@ interface CopyProject {
 }
 
 /**
- * Domains of client sites. Set `live` once the site answers there and seed again: only then the case study names the domain, says Live and links to it.
- * Until then anybody could register the name, so nothing on the page may show it.
+ * Domains of client sites. Add one once the site answers there and seed again: only then the case study names the domain, says Live and links to it.
  */
-const CLIENT_DOMAINS: Record<string, { domain: string; live: boolean }> = { kmk_family: { domain: 'client.example', live: false } }
+const CLIENT_DOMAINS: Record<string, string | undefined> = {}
 
 const CLIENT_COPY: Record<Locale, { status: string; sentence: string; visit: string }> = {
 	en: { status: 'Live', sentence: 'The site is live at', visit: 'Visit' },
@@ -1067,9 +1066,8 @@ const CLIENT_COPY: Record<Locale, { status: string; sentence: string; visit: str
 }
 
 function withClientDomain(project: CopyProject, locale: Locale): Json {
-	const client = CLIENT_DOMAINS[project.slug]
-	if (!client?.live) return projectData(project, locale)
-	const { domain } = client
+	const domain = CLIENT_DOMAINS[project.slug]
+	if (!domain) return projectData(project, locale)
 	const { status, sentence, visit } = CLIENT_COPY[locale]
 	const data = projectData(
 		{
