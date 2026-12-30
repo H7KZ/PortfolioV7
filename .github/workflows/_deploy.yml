@@ -7,11 +7,6 @@ name: Deploy Environment (reusable)
 on:
   workflow_call:
     inputs:
-      hosted-only:
-        description: Pin this run to GitHub-hosted runners
-        type: boolean
-        required: false
-        default: false
       environment:
         description: Release target (production)
         required: true
@@ -50,18 +45,9 @@ permissions:
   contents: read
 
 jobs:
-  runner:
-    name: Pick runner
-    uses: ./.github/workflows/_runner.yml
-    with:
-      hosted-only: ${{ inputs.hosted-only }}
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
-
   deploy:
     name: Apply release
-    needs: [runner]
-    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 120
     environment: ${{ inputs.environment }}
     permissions:
