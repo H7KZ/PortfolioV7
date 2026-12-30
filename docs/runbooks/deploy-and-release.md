@@ -64,18 +64,18 @@ Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the r
 
 Runs on pull requests to `main` and `develop`, by hand, and inside Deploy, always on GitHub-hosted runners and with read-only rights.
 
-| Job                                     | Checks                                                                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Verify toolkit pin                      | the vendored toolkit matches its lock                                                                                                      |
-| Type-check, lint, unit tests and format | the above, docs links, and no high or critical advisory in shipped packages ([audit](dependency-updates.md#audit-of-shipped-dependencies)) |
-| Production build                        | `pnpm build` of web and CMS                                                                                                                |
-| Schema and migrations                   | migrations run on an empty Postgres, `generate:types` changes nothing, `migrate:create` has nothing to add                                 |
+| Job                                     | Checks                                                                                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Verify toolkit pin                      | the vendored toolkit matches its lock                                                                                                                              |
+| Type-check, lint, unit tests and format | the above, docs links, and, on pull requests only, no high or critical advisory in shipped packages ([audit](dependency-updates.md#audit-of-shipped-dependencies)) |
+| Production build                        | `pnpm build` of web and CMS                                                                                                                                        |
+| Schema and migrations                   | migrations run on an empty Postgres, `generate:types` changes nothing, `migrate:create` has nothing to add                                                         |
 
 The last job is [`.github/scripts/check-schema.sh`](../../.github/scripts/check-schema.sh). Locally: point `DATABASE_URI` at an empty Postgres and run it with `bash`.
 
 ## Stage, then activate
 
-`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it to have everything on the server before a short switch, for example for a [Postgres upgrade](dependency-updates.md#postgres-patch-upgrade). A DNS cutover does not need it: the health check asks the server's own Traefik.
+`operation` `stage` runs everything except starting containers and moving pointers (the production dump still runs). It prints the release ID. When Host Sync fails, the release is staged all the same, but the run ends red. Activate it later with **Rollback**, `operation` `activate`, `release_id` that ID. Use it to have everything on the server before a short switch, for example for a [Postgres upgrade](dependency-updates.md#postgres-patch-upgrade). A DNS cutover does not need it: the health check asks the server's own Traefik.
 
 ## Practical recipes
 

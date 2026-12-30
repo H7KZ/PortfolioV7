@@ -1,5 +1,5 @@
-import { isDeepStrictEqual } from 'node:util'
 import type { Payload } from 'payload'
+import { isPending } from '../src/hooks/content/pending'
 
 /** Comment that `setup-local` leaves on a database it created. Production is reached through a tunnel on 127.0.0.1 too, so an address or a port proves nothing. */
 export const LOCAL_MARK = 'portfolio local setup'
@@ -49,17 +49,6 @@ export function seedCreates(env: Record<string, string | undefined>, { mark }: P
 
 type Json = Record<string, unknown>
 
-/** The content without its state, and without the empty values that only one of two equal documents may spell out. */
-function contentOf(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(contentOf)
-	if (typeof value !== 'object' || value === null) return value
-	const filled = Object.entries(value)
-		.filter(([key]) => !['_status', 'createdAt', 'updatedAt'].includes(key))
-		.map(([key, nested]) => [key, contentOf(nested)] as const)
-		.filter(([, nested]) => nested !== null && nested !== undefined)
-	return Object.fromEntries(filled)
-}
-
 /**
  * Why the owner's version of a document has to stay as it is, or null when the seed may write it. Both need every language: when one language is
  * published, Payload keeps a copy marked as a draft, and only a difference shows that the other language waits in it.
@@ -67,8 +56,7 @@ function contentOf(value: unknown): unknown {
 export function ownerKeeps(visible: Json, newest: Json): string | null {
 	if (visible.deletedAt) return 'is in the bin'
 	if (visible._status && visible._status !== 'published') return 'is not published'
-	if (newest._status && newest._status !== 'published' && !isDeepStrictEqual(contentOf(visible), contentOf(newest)))
-		return 'has a draft that is not published'
+	if (newest._status && newest._status !== 'published' && isPending(newest, visible)) return 'has a draft that is not published'
 	return null
 }
 

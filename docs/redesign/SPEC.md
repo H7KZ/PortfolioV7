@@ -242,7 +242,7 @@ Add `apps/cms/scripts/seed-v7.ts` and `pnpm --filter @portfolio/cms run seed:v7`
 - Adds redirects (301): `/projects/corac_sith` → `/projects/deeptrace`, `/projects/iont_info` → `/projects/iont_platform`, `/projects/iont_charge` → `/projects/iont_platform`, `/projects/iont_admin` → `/projects/iont_platform`, and the same under `/cs`.
 - Uploads assets from `docs/redesign/assets` into `media` (once, keyed by filename) with English and Czech alt text the script asks for in a `ALT` map at the top of the file. Alt text describes what the picture shows, not "screenshot of".
 - Strips the trailing `*` from skill names and sets `primary`.
-- Is idempotent and prints a summary. Has a `--dry-run` flag that prints the diff per document without writing.
+- Is idempotent and prints a summary. Without `SEED_V7_WRITE=1` it only prints the diff per document.
 - Never runs against production from an agent. Agents run it against the local Docker database only. Production seeding is an owner step in section 15, using the same tunnel procedure as `docs/runbooks/content-import.md`. Add a short runbook `docs/runbooks/v7-content-seed.md` and link it from `docs/README.md`.
 
 ---
@@ -447,7 +447,7 @@ Keep these exactly as written in the copy; do not invent stronger claims, do not
 ## 15. Owner checklist (cannot be done by agents)
 
 1. Review the PR, screenshots and `STATE.md`. Merge to `main` (this deploys development).
-2. Seed production with `docs/runbooks/v7-content-seed.md` (tunnel, production secret, `seed:v7 --dry-run` first).
+2. Seed production with `docs/runbooks/v7-content-seed.md` (tunnel, production secret, `seed:v7` without `SEED_V7_WRITE=1` first).
 3. Cloudflare: turn off Web Analytics automatic setup for jankominek.com so the beacon stops loading.
 4. Confirm the facts in section 14.
 5. Upload real screenshots for the placeholders in the CMS when they exist (shot list: each placeholder's `spec`).

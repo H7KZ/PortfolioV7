@@ -34,6 +34,14 @@ describe('where a file is used', () => {
 		expect(used({ href: 'https://site.test/media/my%20photo.jpg' })).toEqual(['Link'])
 	})
 
+	it.each(['/media/žába 1.pdf', '/media/%C5%BE%C3%A1ba%201.pdf', '/media/%c5%be%c3%a1ba%201.pdf', '/media/žába%201.pdf'])(
+		'finds a link however it is written: %s',
+		href => {
+			expect(fieldsUsing({ id: 5, filename: 'žába 1.pdf' }, fields, { href })).toEqual(['Link'])
+			expect(fieldsUsing({ id: 5, filename: '100%.pdf' }, fields, { href: '/media/100%25.pdf' })).toEqual(['Link'])
+		}
+	)
+
 	it('does not mistake another document or number for it', () => {
 		const content = { en: text({ type: 'upload', relationTo: 'media', value: 6 }) }
 		expect(used({ project: 5, thumbnail: 6, thumbnailLocal: { en: 55 }, content })).toEqual([])

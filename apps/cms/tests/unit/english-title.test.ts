@@ -69,7 +69,9 @@ describe('publishing needs an English title', () => {
 		expect(await save({ locale: 'cs', data: { ...onlyCzech, title: 'Ahoj' }, specific: true })).toBe('saved')
 		expect(await save({ locale: 'all', data: { ...onlyCzech, title: { cs: 'Ahoj' } } })).toBe('saved')
 		expect(await save({ locale: 'all', data: { ...onlyCzech, title: { en: 'Hello' } } })).toMatch(/only in Czech/)
-		expect(await save({ locale: 'en', data: { ...onlyCzech, title: '' } })).toMatch(/only in Czech\. Switch the language to Čeština/)
+		expect(await save({ locale: 'en', data: { ...onlyCzech, title: '' } })).toMatch(
+			/only in Czech\. Switch the language to Čeština.*choose Restore as draft/
+		)
 	})
 
 	it('asks for the English title again once the page is in both languages', async () => {

@@ -1,6 +1,6 @@
 import type { ArrayField, Field } from 'payload'
 import { OPTION_KEY_MAX } from '@portfolio/content/limits'
-import { group, list, text, textarea, unused } from '../fields'
+import { group, list, outOfForm, text, textarea, unused } from '../fields'
 import { needed } from '../hooks/content/checks'
 import { defineGlobal } from './define'
 
@@ -128,7 +128,8 @@ export const ContactForm = defineGlobal({
 						group(
 							'projectType',
 							[
-								unused(text('label', { required: true })),
+								// Names the choice in the message that is stored.
+								outOfForm(text('label', { required: true })),
 								unused(text('emptyOption', { required: true })),
 								options('A card in Services names one of these by its internal name, in the field Service in the contact form.')
 							],

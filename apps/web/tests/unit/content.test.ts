@@ -82,8 +82,14 @@ it('a picture carries its important part, and none when the CMS has none', async
 })
 
 it('the layout carries the offline texts of both languages and leaves the other error texts out', async () => {
-	const texts = { offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' }
-	expect((await loaders.layout('en', false)).offline).toEqual({ en: texts, cs: texts })
+	const en = { offlineTitle: 'Offline.', offlineMessage: 'No connection.', retryLabel: 'Again' }
+	const cs = { offlineTitle: 'Bez spojení.', offlineMessage: 'Nejste připojeni.', retryLabel: 'Znovu' }
+	cms.answer = url => {
+		if (StubCms.nameOf(url) !== 'errors') return undefined
+		return Response.json({ updatedAt: '2026-01-01T00:00:00.000Z', fallbackMessage: 'x', ...(url.searchParams.get('locale') === 'cs' ? cs : en) })
+	}
+	await start()
+	for (const locale of ['en', 'cs'] as const) expect((await loaders.layout(locale, false)).offline).toEqual({ en, cs })
 })
 
 it('gives every page the address the site runs at, whatever is typed in the CMS', async () => {
@@ -341,5 +347,26 @@ describe('links in a text', () => {
 				'#here'
 			])
 		)
+	})
+
+	it('do so in a post, a case study and the legal pages, too', async () => {
+		const contentHtml = textWith(['/contact'])
+		cms.lists.posts = published([{ id: 1, slug: 'a', title: 'A', date: '2026-01-01', contentHtml }])
+		cms.lists.projects = published([{ id: 1, slug: 'a', title: 'A.', kicker: 'x', card: { show: true }, contentHtml }])
+		cms.globals.privacy = { title: 'Privacy', contentHtml }
+		cms.globals.terms = { title: 'Terms', contentHtml }
+		await start()
+		for (const [locale, link] of [
+			['en', '/contact'],
+			['cs', '/cs/contact']
+		] as const) {
+			const texts = [
+				(await loaders.post('a', locale, false))?.post.contentHtml,
+				(await loaders.project('a', locale, false))?.project.contentHtml,
+				(await loaders.legal('privacy', locale, false)).contentHtml,
+				(await loaders.legal('terms', locale, false)).contentHtml
+			]
+			expect(texts).toEqual(Array.from({ length: 4 }, () => textWith([link])))
+		}
 	})
 })

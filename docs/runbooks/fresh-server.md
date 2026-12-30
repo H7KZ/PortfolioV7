@@ -49,7 +49,7 @@ systemctl enable --now docker
 usermod -aG docker deploy
 ```
 
-Harden SSH (key-only, no root login) and keep a second session open while you test it. Record the host key fingerprint for the `SSH_HOST_FINGERPRINT` secret:
+Harden SSH (key-only) and keep a second session open while you test it. Step 3 still needs root: switch root login off after it, and only when another way to root is left, such as the provider's console. Record the host key fingerprint for the `SSH_HOST_FINGERPRINT` secret:
 
 ```bash
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256
@@ -129,7 +129,7 @@ docker ps --format '{{.Names}}' | grep '^portfolio-' | xargs -r docker stop
 
 1. The commands above stop the schedules and the old containers. Keep the server powered but idle for a few days as a fallback.
 2. Revoke what the old host held: its B2 writer key (create a new one for the new host's `/etc/toolkit/portfolio.env`), its deploy key in GitHub if separate, and the Cloudflare token if it was host-specific.
-3. Take a final provider-level snapshot if you want one, then delete the server. If it was a shared host, remove only this repository's resources: containers `portfolio-*`, then volumes `portfolio-*-volume` and networks `portfolio-*-network`, after confirming the restore is good. Never prune the host.
+3. Take a final provider-level snapshot if you want one, then delete the server. If it was a shared host, remove only this repository's resources: containers `portfolio-*`, then volumes `portfolio-*-volume` and networks `portfolio-*-network`, after confirming the restore is good. Then its files, which hold every contact message and all secrets: `rm -rf /home/deploy/portfolio /opt/toolkit/portfolio /etc/toolkit/portfolio.env`, and any dump that somebody fetched to the home folder (`ls /home/deploy/*.pgdump`). This cannot be undone. Never prune the host.
 
 ## Verify
 

@@ -181,6 +181,8 @@ export async function renderRichText(state: SerializedEditorState | null | undef
 	if (!state?.root) return ''
 	const prepared = await prepare(state, req)
 	const html = convertLexicalToHTML({ converters, data: prepared, disableContainer: true })
+	// Empty lines would count as a translation, and visitors would get an empty page instead of the other language.
+	if (!/<(?:img|video|hr)\b/.test(html) && !html.replace(/<[^>]*>|&nbsp;/g, '').trim()) return ''
 	// Lexical writes the item number on every <li>, which HTML only allows inside <ol>; the browser numbers an <ol> by itself.
 	return html.replace(/(<li\b[^>]*?)\s+value="\d+"/g, '$1')
 }

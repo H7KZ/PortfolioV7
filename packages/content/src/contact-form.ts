@@ -70,9 +70,12 @@ function isCalendarDate(value: string): boolean {
 	return !value.startsWith('0000') && z.iso.date().safeParse(value).success
 }
 
-/** Postgres refuses null bytes, and a form post sends each line break as two characters. */
+/** Postgres refuses null bytes and half characters, and a form post sends each line break as two characters. */
 function clean(value: string): string {
-	return value.replaceAll('\0', '').replaceAll('\r\n', '\n')
+	return value
+		.replaceAll('\0', '')
+		.replace(/\p{Surrogate}/gu, '\ufffd')
+		.replaceAll('\r\n', '\n')
 }
 
 /**
