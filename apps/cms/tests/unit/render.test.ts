@@ -56,3 +56,26 @@ describe('text that shows a file', () => {
 		expect(showsMedia(null, 3)).toBe(false)
 	})
 })
+
+describe('a text without anything in it', () => {
+	const state = (...children: object[]) => ({ root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children } }) as never
+	const paragraph = (text = '') => ({
+		type: 'paragraph',
+		version: 1,
+		format: '',
+		indent: 0,
+		direction: null,
+		children: text ? [{ type: 'text', text, version: 1, format: 0, detail: 0, mode: 'normal', style: '' }] : []
+	})
+
+	it('is empty, however many lines it has, so the other language is shown', async () => {
+		for (const lines of [[], [paragraph()], [paragraph(), paragraph()], [paragraph(' '), paragraph('\u00a0')]]) {
+			expect(await renderRichText(state(...lines), {} as never)).toBe('')
+		}
+	})
+
+	it('is not empty with a single letter or a line across the page', async () => {
+		expect(await renderRichText(state(paragraph(), paragraph('a')), {} as never)).toContain('a')
+		expect(await renderRichText(state({ type: 'horizontalrule', version: 1 }), {} as never)).toContain('<hr')
+	})
+})

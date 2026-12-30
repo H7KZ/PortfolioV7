@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { normalizePath } from '@portfolio/content/addresses'
 import { Redirects } from '../../src/collections/redirects'
 import { isBuiltIn, redirectToProblem, slugProblem } from '../../src/hooks/addresses'
 
@@ -24,6 +25,14 @@ describe('slugs', () => {
 		expect(slugProblem('now', 'pages')).toBeNull()
 	})
 })
+
+it.each([
+	['/\\[', '/['],
+	['/\t/[', '/['],
+	['\\', '\\'],
+	['/\\other.test/page', '/other.test/page'],
+	['//other.test/Page/', '/other.test/page']
+])('%j is an address of this site', (typed, stored) => expect(normalizePath(typed)).toBe(stored))
 
 describe('addresses of the site', () => {
 	it('knows every file the web serves', () => {

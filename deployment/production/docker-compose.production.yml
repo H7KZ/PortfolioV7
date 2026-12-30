@@ -77,7 +77,8 @@ services:
       - traefik.http.routers.portfolio-stats-${PROJECT}.service=umami@docker
       - traefik.http.routers.portfolio-stats-${PROJECT}.middlewares=portfolio-stats-strip-${PROJECT}
       - traefik.http.middlewares.portfolio-stats-strip-${PROJECT}.stripprefix.prefixes=/stats
-    # Two replicas behind Traefik: a crash or a deploy (start-first) never drops the site. The CMS
+    # Two replicas behind Traefik: a crash or a deploy of a new image (start-first) never drops the site.
+    # A deploy that reuses the image recreates both at the same time. The CMS
     # tells every replica about a save: it resolves the portfolio-web alias to all its addresses.
     stop_grace_period: 20s
     healthcheck:

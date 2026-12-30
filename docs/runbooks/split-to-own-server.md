@@ -15,7 +15,7 @@ The web attaches to `public-network`, the CMS and Adminer to `portfolio-ops-netw
 
 ## Move to another server
 
-Follow [Fresh server](fresh-server.md), restore from backup, cut DNS over, then retire the old host's copy of the site: remove only this repository's containers, networks and volumes there.
+Follow [Fresh server](fresh-server.md), restore from backup, cut DNS over, then retire the old host's copy of the site as in [Decommission the old VPS](fresh-server.md#9-decommission-the-old-vps): remove only this repository's containers, networks, volumes and files there.
 
 ## History
 
