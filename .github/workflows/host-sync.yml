@@ -40,16 +40,9 @@ permissions:
   contents: read
 
 jobs:
-  runner:
-    name: Pick runner
-    uses: ./.github/workflows/_runner.yml
-    secrets:
-      RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
-
   sync:
     name: Sync host
-    needs: [runner]
-    runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     environment: production
     concurrency:
