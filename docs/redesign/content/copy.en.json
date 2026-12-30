@@ -702,7 +702,7 @@
         "quote": "I’ve worked with Jan on two projects so far. On both occasions, his problem-solving skills and experienced approach shined through. He is familiar with a variety of tools and procedures and is excellent at explaining them thoroughly to less experienced team members. He is also eager to learn new technologies, always dedicated to finding solutions that work best for both the project and the team. Anyone would be lucky to have him!"
       }
     ],
-    "testimonialsNote": "Quotes are LinkedIn recommendations, quoted verbatim in English in both locales. The home shows three; the cut point and 'Read more' come from home.testimonials.quoteLimit. Marek Vospěl, Petr Krejci and Zdeněk Glazer stay in the CMS with home visibility off.",
+    "testimonialsNote": "Quotes are LinkedIn recommendations, quoted verbatim in English in both locales. The home shows three; the cut point and 'Read more' come from home.testimonials.quoteLimit. The others stay in the CMS with home visibility off.",
     "projects": [
       {
         "slug": "ohlidame",

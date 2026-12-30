@@ -433,14 +433,14 @@ Visual tests: `apps/web/tests/redesign/visual.spec.ts` captures every route at t
 
 ---
 
-## 14. Facts the owner has not confirmed yet
+## 14. Facts to keep as written
 
-Keep these exactly as written in the copy; do not invent stronger claims, do not remove them. They are listed in the PR description for the owner to confirm:
+Keep these exactly as written in the copy; do not invent stronger claims, do not remove them:
 
 - DeepTrace: "Supports 1000+ nodes".
 - IONT: "ČSOB-certified", "five months" to launch.
 - Contact: "on-site Thursdays and Fridays".
-- Scorecard appears as a case study although it is not linked from LinkedIn yet.
+- Scorecard appears as a case study.
 
 ---
 
@@ -449,7 +449,6 @@ Keep these exactly as written in the copy; do not invent stronger claims, do not
 1. Review the PR, screenshots and `STATE.md`. Merge to `main` (this deploys development).
 2. Seed production with `docs/runbooks/v7-content-seed.md` (tunnel, production secret, `seed:v7` without `SEED_V7_WRITE=1` first).
 3. Cloudflare: turn off Web Analytics automatic setup for jankominek.com so the beacon stops loading.
-4. Confirm the facts in section 14.
-5. Upload real screenshots for the placeholders in the CMS when they exist (shot list: each placeholder's `spec`).
-6. Ask a native Czech reader to skim `/cs` once.
-7. Deploy production through the usual **Deploy** workflow.
+4. Upload real screenshots for the placeholders in the CMS when they exist (shot list: each placeholder's `spec`).
+5. Ask a native Czech reader to skim `/cs` once.
+6. Deploy production through the usual **Deploy** workflow.
