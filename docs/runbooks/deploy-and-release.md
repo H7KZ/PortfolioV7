@@ -62,7 +62,7 @@ Production's prepare hook (`deployment/scripts/pre-migrate-dump.sh`) dumps the r
 
 ## Verify Code
 
-Runs on pull requests to `main` and `develop`, by hand, and inside Deploy, with read-only rights.
+Runs on pull requests to `main`, by hand, and inside Deploy, with read-only rights.
 
 | Job                                     | Checks                                                                                                                                                             |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
