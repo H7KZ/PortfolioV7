@@ -43,7 +43,7 @@ Measured through a local gzip proxy, as Cloudflare compresses in production. Obs
 
 ## Full pre-launch check (2026-11-01)
 
-Report: [FULL-CHECK-REPORT.md](FULL-CHECK-REPORT.md), one row per check from [FULL-CHECK.md](FULL-CHECK.md). Twenty-eight defects fixed in the working tree (not committed): open redirects in `/_preview/exit` and `/cs//host`, `/media` errors, archived projects in the sitemap, `/resume/` duplicates, CSP without Cal.com, LCP preload and blog list image, overflow at 240 px, Czech typography and dates, five wrong alt texts, unbounded contact body, junk slugs filling the content cache, the contact form posting into the URL without JavaScript, missing `Vary` and `nosniff`, `li value` in rich text. Harness on the final build: 102 passed, 96 visual skipped. Mobile Lighthouse is 100 on home, résumé and contact; `/blog` (93) and `/projects/iont_platform` (92) stay under the 95 budget in the lab (observed LCP about 150 ms on the project page). Docker tools ran (gitleaks, Trivy, OSV, Hadolint, Dockle, zizmor, Semgrep, Nuclei, ZAP baseline, LanguageTool EN); ZAP full did not finish in 25 minutes and Docker fell over. Not run: dev host checks (no tunnel), native Czech review. New owner decisions: [OWNER-TODO.md](OWNER-TODO.md) section 9.
+Run from [FULL-CHECK.md](FULL-CHECK.md). Twenty-eight defects fixed in the working tree (not committed): open redirects in `/_preview/exit` and `/cs//host`, `/media` errors, archived projects in the sitemap, `/resume/` duplicates, CSP without Cal.com, LCP preload and blog list image, overflow at 240 px, Czech typography and dates, five wrong alt texts, unbounded contact body, junk slugs filling the content cache, the contact form posting into the URL without JavaScript, missing `Vary` and `nosniff`, `li value` in rich text. Harness on the final build: 102 passed, 96 visual skipped. Mobile Lighthouse is 100 on home, résumé and contact; `/blog` (93) and `/projects/iont_platform` (92) stay under the 95 budget in the lab (observed LCP about 150 ms on the project page). Docker tools ran (gitleaks, Trivy, OSV, Hadolint, Dockle, zizmor, Semgrep, Nuclei, ZAP baseline, LanguageTool EN); ZAP full did not finish in 25 minutes and Docker fell over. Not run: dev host checks (no tunnel), native Czech review. Owner decisions: [OWNER-TODO.md](OWNER-TODO.md) section 7.
 
 ## Decisions
 
@@ -67,7 +67,6 @@ Report: [FULL-CHECK-REPORT.md](FULL-CHECK-REPORT.md), one row per check from [FU
 - Lighthouse performance budget (see above).
 - The Traefik post body and excerpt contain em dashes and a "◆" in a heading (critic F-10, major). SPEC 7.7 keeps post content, so edit it in the CMS or waive it here.
 - `v7_cleanup` migration (drop V6-only fields: home taglines, names, stats, now title; services number; footer V6 fields; projects `gallery`; contact form slider and `budgetRange` message) once production is seeded.
-- Confirm the facts in SPEC 14.
 
 ## Pull request description
 
@@ -87,8 +86,7 @@ Owner checklist (SPEC 15):
 1. Review and merge to `main` (deploys development).
 2. Seed production with `docs/runbooks/v7-content-seed.md`, dry run first.
 3. Turn off Cloudflare Web Analytics automatic setup for the zone.
-4. Confirm the facts: DeepTrace "1000+ nodes"; IONT "ČSOB-certified" and "five months"; contact "on-site Thursdays and Fridays"; Scorecard shown as a case study.
-5. Have `/cs` read once by a native speaker.
-6. Deploy production through the Deploy workflow.
+4. Have `/cs` read once by a native speaker.
+5. Deploy production through the Deploy workflow.
 
 Known gaps: G4 visual match waits for Figma access; Lighthouse performance 88 to 93 against a 95 budget.

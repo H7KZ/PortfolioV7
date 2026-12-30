@@ -155,6 +155,6 @@ Run up to three page-builders in parallel worktrees. Each page task's done check
 
 ### T19 · Pull request · lead · opus
 
-- Prepare the PR from `feat/v7-redesign` to `main` (push and open it only if the owner asked for that in the session) with: summary, screenshots (EN, three widths, every page; CS for home and contact), gate table from `STATE.md`, Lighthouse numbers, the owner checklist (SPEC 15) and the unconfirmed facts (SPEC 14).
+- Prepare the PR from `feat/v7-redesign` to `main` (push and open it only if the owner asked for that in the session) with: summary, screenshots (EN, three widths, every page; CS for home and contact), gate table from `STATE.md`, Lighthouse numbers and the owner checklist (SPEC 15).
 - Do not merge. Do not deploy.
 - **Done:** PR link in `STATE.md`; lead stops.

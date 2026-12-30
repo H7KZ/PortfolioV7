@@ -151,14 +151,12 @@ W3C Web Sustainability Guidelines as a reference, page weight and estimated CO‚Ç
 | Public URL of dev and production through Access                     | Access policy, the agent uses a tunnel instead          |
 | Cloudflare zone, WAF, Web Analytics beacon                          | Dashboard login                                         |
 | Public scanners on dev: Webbkoll, Blacklight, Observatory, SSL Labs | They need a public URL. Production can run after launch |
-| CMS key rotation, production admin password                         | Secrets, `OWNER-TODO.md` section 1                      |
 | GitHub Environment variables, `UMAMI_WEBSITE_ID`                    | Repository settings                                     |
 | Real contact form delivery                                          | Sends a real message                                    |
 | Production seed, deploy and launch                                  | Only on the owner's word                                |
 | Search Console, Bing Webmaster, Rich Results Test on a public URL   | Accounts, and a public URL                              |
 | Scan jankominek.com with Ohl√≠d√°me                                   | It works, but it needs a go-ahead and a public site     |
 | NVDA pass on this PC                                                | The owner installs it and listens                       |
-| Facts in `OWNER-TODO.md` section 3, Intedat permission, `cv.pdf`    | Only the owner can settle them                          |
 | Restore of a production backup on a spare host                      | Needs a host                                            |
 
 ## C. Nobody here can fully prove these
@@ -177,7 +175,7 @@ W3C Web Sustainability Guidelines as a reference, page weight and estimated CO‚Ç
 
 ## Output
 
-`docs/redesign/FULL-CHECK-REPORT.md`: one row per check with passed, failed with evidence, fixed, or skipped with the reason, ordered by what a visitor would notice first. Fix only what the check proves broken and what needs no owner decision, then rerun that check. List owner decisions at the end.
+A report kept outside the repository: one row per check with passed, failed with evidence, fixed, or skipped with the reason, ordered by what a visitor would notice first. Fix only what the check proves broken and what needs no owner decision, then rerun that check. List owner decisions at the end.
 
 ## Sources
 
