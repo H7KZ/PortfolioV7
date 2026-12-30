@@ -35,7 +35,7 @@ env:
 jobs:
   source:
     name: Resolve source
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       sha: ${{ steps.source.outputs.sha }}
@@ -57,7 +57,7 @@ jobs:
     name: Check freshness
     needs: [source]
     if: (github.event_name == 'schedule' && github.event.schedule == '15 6 * * *') || (github.event_name == 'workflow_dispatch' && inputs.check != 'drill')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: Check out source
@@ -78,7 +78,7 @@ jobs:
     name: Restore drill
     needs: [source]
     if: (github.event_name == 'schedule' && github.event.schedule == '45 6 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.check != 'freshness')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - name: Check out source
