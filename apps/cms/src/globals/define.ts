@@ -27,7 +27,7 @@ export function defineGlobal({ slug, label, group, fields, description, previewP
 			preview: previewPath ? (_doc, { locale }) => previewUrl(previewPath, locale) : undefined
 		},
 		versions: previewPath ? { drafts: drafts(), max: 25 } : { max: 25 },
-		access: { read: canReadContent, update: isAdmin },
+		access: { read: canReadContent, readVersions: isAdmin, update: isAdmin },
 		hooks: { afterChange: [revalidateGlobalAfterChange] },
 		fields
 	}

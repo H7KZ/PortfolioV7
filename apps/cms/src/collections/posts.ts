@@ -35,6 +35,7 @@ export const Posts: CollectionConfig = {
 	versions: { drafts: drafts(), maxPerDoc: 25 },
 	access: {
 		read: canReadContent,
+		readVersions: isAdmin,
 		create: isAdmin,
 		update: isAdmin,
 		delete: isAdmin
