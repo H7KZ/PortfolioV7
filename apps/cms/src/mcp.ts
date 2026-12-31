@@ -1,5 +1,7 @@
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import type { Plugin } from 'payload'
 import { isAdmin } from './access'
+import { guardCollection, guardGlobal } from './hooks/mcp'
 
 const READ = { enabled: { find: true } }
 // Nothing can be deleted, so a mistake of the assistant never costs more than a correction.
@@ -10,7 +12,7 @@ const WRITE_GLOBAL = { enabled: { find: true, update: true } }
  * Lets an AI assistant read and edit the content at /api/mcp. Everything is off on a new key until somebody ticks it.
  * Messages from visitors and the accounts are left out, so no key can ever reach them.
  */
-export const mcp = mcpPlugin({
+const plugin = mcpPlugin({
 	collections: {
 		projects: WRITE,
 		posts: WRITE,
@@ -47,3 +49,5 @@ export const mcp = mcpPlugin({
 		access: { create: isAdmin, read: isAdmin, update: isAdmin, delete: isAdmin, unlock: isAdmin }
 	})
 })
+
+export const mcp: Plugin = config => plugin({ ...config, collections: config.collections?.map(guardCollection), globals: config.globals?.map(guardGlobal) })

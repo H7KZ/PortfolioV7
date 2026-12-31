@@ -3,8 +3,10 @@
 Use this to let an AI assistant read and edit content through the [Payload MCP plugin](https://payloadcms.com/docs/plugins/mcp). The CMS answers at `/api/mcp`; [`apps/cms/src/mcp.ts`](../../apps/cms/src/mcp.ts) lists what a key can be given.
 
 - A new key can do nothing until rights are ticked on it. It then acts as the admin who made it.
-- No key can delete anything or reach the messages from visitors and the accounts.
-- An edit to a published document is live at once, like Publish in the admin.
+- No key can delete, bin or unpublish anything, or reach the messages from visitors and the accounts.
+- An edit to a published document is live at once. One with unpublished changes, in either language, is refused unless `draft: true` is sent; a person then publishes it in the admin.
+- A new document is a draft unless `_status` is `published`.
+- Delete the keys of an account before the account itself, otherwise the database refuses.
 
 ## Make a key
 
