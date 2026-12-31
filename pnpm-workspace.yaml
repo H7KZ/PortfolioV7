@@ -29,6 +29,9 @@ audit:
     # dompurify 3.4, accepted 2026-12-27: comes with monaco-editor, which the CMS admin loads from its CDN, not from this
     # copy. monaco-editor pins the version.
     - GHSA-hrxw-jjj6-2g2j
+    # zod 3, accepted 2026-12-31: comes with @payloadcms/plugin-mcp, which checks the arguments of a tool with it, only after
+    # it accepted the key of an admin. The fix is zod 4, which the plugin does not take yet.
+    - GHSA-mrhx-c7xc-m3w5
     # tar 7, accepted 2026-12-27: only @mapbox/node-pre-gyp under Nuxt's file tracing uses it, at build time. It is not in a
     # production image. The fix is tar 8, which node-pre-gyp does not take yet.
     - GHSA-25mm-r35j-6hgm

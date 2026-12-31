@@ -9,6 +9,7 @@ import * as migration_20261227_034114_ui_ux from './20261227_034114_ui_ux';
 import * as migration_20261227_084148_contact_delivery from './20261227_084148_contact_delivery';
 import * as migration_20261227_220138_safe_defaults from './20261227_220138_safe_defaults';
 import * as migration_20261227_234843_drop_umami_numbers from './20261227_234843_drop_umami_numbers';
+import * as migration_20261231_180011_ai_access from './20261231_180011_ai_access';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261227_234843_drop_umami_numbers.up,
     down: migration_20261227_234843_drop_umami_numbers.down,
-    name: '20261227_234843_drop_umami_numbers'
+    name: '20261227_234843_drop_umami_numbers',
+  },
+  {
+    up: migration_20261231_180011_ai_access.up,
+    down: migration_20261231_180011_ai_access.down,
+    name: '20261231_180011_ai_access'
   },
 ];
