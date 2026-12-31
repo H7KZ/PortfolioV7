@@ -30,6 +30,7 @@ import { healthEndpoint } from './health'
 import { notifyContact } from './jobs/notify-contact'
 import { purgeContactSubmissions } from './jobs/purge-contact-submissions'
 import { loggerOptions } from './log-errors'
+import { mcp } from './mcp'
 import { sharpInTurn } from './media/picture'
 import { migrations } from './migrations'
 import { editor } from './rich-text/fields'
@@ -103,6 +104,7 @@ export default buildConfig({
 		})
 	},
 	plugins: [
+		mcp,
 		seoPlugin({
 			collections: ['projects', 'posts', 'pages'],
 			globals: ['home', 'resume', 'blog', 'contact', 'privacy', 'terms'],

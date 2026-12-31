@@ -12,6 +12,7 @@ Start at the root [README](../README.md) for what the project is and how to run 
 | set up, check or restore backups                             | [Backups](runbooks/backups.md)                             |
 | add a container or a deploy target                           | [Add a service](runbooks/add-a-service.md)                 |
 | create or rotate a secret or variable                        | [Secrets and config](runbooks/secrets-and-config.md)       |
+| let an AI assistant edit the CMS                             | [AI access](runbooks/ai-access.md)                         |
 | the shared Umami route, the database UI, Access paths        | [Shared services](runbooks/shared-services.md)             |
 | review a Dependabot PR, handle a major, move the toolkit pin | [Dependency updates](runbooks/dependency-updates.md)       |
 | diagnose a failure                                           | [Troubleshooting](runbooks/troubleshooting.md)             |

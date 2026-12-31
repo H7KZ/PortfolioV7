@@ -17,6 +17,7 @@ export const canSubmitContact: Access = ({ req }) => hasRole(req, 'admin', 'cont
 
 export const isAdminOrSelf: Access = ({ req }) => {
 	if (hasRole(req, 'admin')) return true
-	if (!req.user) return false
+	// A key for AI access has an id of its own, which must not pass for the id of an account.
+	if (req.user?.collection !== 'users') return false
 	return { id: { equals: req.user.id } }
 }
